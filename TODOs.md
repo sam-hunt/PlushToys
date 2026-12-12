@@ -20,8 +20,6 @@ deliberately left out of it.
 
 ## Repo setup follow-ups
 
-- No GitHub repo or `origin` yet; `.gitmodules` uses the family's relative `../rimworld-l10n.git`, which only resolves once `origin` exists.
-- Workshop text and README link `github.com/sam-hunt/PlushToys`; confirm once the repo exists.
 - `Lib.Harmony` stays on the family pin `3.0.0-rc.6` (rc.11 is out); bump family-wide at 3.0 final.
 - `Scripts/expected-injections.json` is a hand-written empty stub; regenerate with the L10nProbe once defs land.
 - Refresh and smoke shims load Harmony and Core only; add DLCs (or `WORLDS`) with the first gated compat root.
