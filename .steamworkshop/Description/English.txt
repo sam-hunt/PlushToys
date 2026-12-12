@@ -1,0 +1,33 @@
+Plush Toys
+
+Adds plush toys that take their look from the animals in your game.
+
+[h1]About[/h1]
+
+Each plush toy is made to look like a real animal from your game, including animals added by other mods. A pawn of any age can hold one in their hand, and the toy will stay in their hand even when they are not drafted.
+
+Toys are meant for children and for adults with no work to do. Holding one takes up a hand, so a busy worker or a soldier will be better off without it.
+
+[h1]Features[/h1]
+[list]
+[*][b]Plush toys[/b] made from cloth at a tailoring bench.
+[*][b]A mood boost[/b] while holding a toy, largest for children and babies.
+[*][b]Toy play[/b], a new learning activity for children.
+[*][b]Baby play[/b] with a toy, which babies will enjoy more.
+[*][b]Relics[/b] modeled on the ideoligion's venerated animals.
+[/list]
+
+[hr][/hr]
+[h1]Settings[/h1]
+The mod settings let you pick which kinds of creatures can appear as toys and how held toys are shown.
+
+[hr][/hr]
+[h1]Mod Compatibility[/h1]
+[list]
+[*]Requires Harmony.
+[*]Biotech, Ideology, Anomaly and Odyssey are optional. Without Biotech, the toy is a comfort item for adults only.
+[/list]
+
+[hr][/hr]
+[h1]Links[/h1]
+Source code, manual downloads and issue tracker: [url=https://github.com/sam-hunt/PlushToys]GitHub[/url]

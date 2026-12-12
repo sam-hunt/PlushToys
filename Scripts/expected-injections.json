@@ -1,0 +1,17 @@
+{
+  "meta": {
+    "gameBuild": "1.7.5028 rev893",
+    "activeDlcs": [
+      "Core"
+    ],
+    "modPackageId": "shunter.plushtoys",
+    "modName": "Plush Toys",
+    "activeMods": [
+      "brrainz.harmony",
+      "ludeon.rimworld",
+      "shunter.plushtoys",
+      "shunter.l10nprobe"
+    ]
+  },
+  "defInjections": {}
+}

@@ -1,0 +1,83 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <!-- Same runtime as the mod (RimWorld 1.7 is .NET 10), so the tests run on the
+         SDK's own runtime on every platform; no mono involved. -->
+    <TargetFramework>net10.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <IsPackable>false</IsPackable>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <!-- Headless: no live RimWorld game context, no maps, no Find.*. The tests cover repo
+         structure (LoadFolders.xml and the Defs/Patches layout) and any pure logic in the mod
+         that never touches the engine. -->
+  </PropertyGroup>
+
+  <!-- ===== Where the game's runtime assemblies come from =====
+       The post-build copy step below needs the game's real runtime DLLs, not the
+       Krafs ref/ stubs: those are reference assemblies and the CLR refuses to load
+       them when the JIT resolves types from them at test execution time. Resolution
+       order:
+         1. RIMWORLD_RUNTIME_PATH (or -p:RimWorldRuntimePath=...): an explicit folder
+            holding a 1.7 install's assemblies.
+         2. The install root itself: since 1.7 (Waylith) the install is flat, with
+            Assembly-CSharp.dll, UnityStubs.dll and the Waylith/Brutal libraries beside
+            RimWorld.exe, so the game that runs the mod also runs the tests.
+       RimWorldPath mirrors the main csproj's defaults; here it only feeds step 2. -->
+  <PropertyGroup>
+    <RimWorldPath Condition="'$(RimWorldPath)' == ''">$(RIMWORLD_PATH)</RimWorldPath>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(RimWorldPath)' == '' And $([MSBuild]::IsOSPlatform('Windows'))">
+    <RimWorldPath>C:\Program Files (x86)\Steam\steamapps\common\RimWorld</RimWorldPath>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(RimWorldPath)' == '' And $([MSBuild]::IsOSPlatform('Linux'))">
+    <RimWorldPath>$(HOME)/.local/share/Steam/steamapps/common/RimWorld</RimWorldPath>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(RimWorldPath)' == '' And $([MSBuild]::IsOSPlatform('OSX'))">
+    <RimWorldPath>$(HOME)/Library/Application Support/Steam/steamapps/common/RimWorld</RimWorldPath>
+  </PropertyGroup>
+  <PropertyGroup>
+    <RimWorldRuntimePath Condition="'$(RimWorldRuntimePath)' == ''">$(RIMWORLD_RUNTIME_PATH)</RimWorldRuntimePath>
+    <RimWorldRuntimePath Condition="'$(RimWorldRuntimePath)' == '' And Exists('$(RimWorldPath)/Assembly-CSharp.dll')">$(RimWorldPath)</RimWorldRuntimePath>
+    <UseRuntimeAssemblies Condition="'$(RimWorldRuntimePath)' != '' And Exists('$(RimWorldRuntimePath)/Assembly-CSharp.dll')">true</UseRuntimeAssemblies>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Pinned to the same build as the mod's csproj. GeneratePathProperty exposes
+         $(PkgKrafs_Rimworld_Ref) so the post-build target below can locate the
+         package's ref/ folder as a CI fallback when no runtime assembly source is found. -->
+    <PackageReference Include="Krafs.Rimworld.Ref" Version="1.7.5028" GeneratePathProperty="true" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.4">
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\Source\1.7\PlushToys.csproj" />
+  </ItemGroup>
+
+  <!-- Copy the game's runtime assemblies into the test output so the test host can
+       resolve Verse.* / RimWorld.* / UnityEngine.* types at JIT time. The .NET host
+       probes the application directory for assemblies its deps.json does not list,
+       which is how these are found. Everything managed in the install root that is not
+       part of the .NET runtime itself is taken (the game's own assemblies plus the
+       Waylith, Brutal and third-party libraries Assembly-CSharp and UnityStubs reference
+       transitively); the framework copies (System.*, Microsoft.*, netstandard, mscorlib)
+       and the host/runtime natives are excluded so the SDK's shared runtime stays in
+       charge. Fall back to Krafs's ref/ folder only when no install is found: that mode
+       keeps `dotnet build` green on CI without the game but cannot run the tests. -->
+  <Target Name="CopyRimWorldAssembliesToTestOutput" AfterTargets="Build">
+    <ItemGroup Condition="'$(UseRuntimeAssemblies)' == 'true'">
+      <_RimWorldAssemblies Include="$(RimWorldRuntimePath)/*.dll"
+                           Exclude="$(RimWorldRuntimePath)/System.*.dll;$(RimWorldRuntimePath)/Microsoft.*.dll;$(RimWorldRuntimePath)/netstandard.dll;$(RimWorldRuntimePath)/mscorlib.dll;$(RimWorldRuntimePath)/WindowsBase.dll;$(RimWorldRuntimePath)/RimWorld.dll;$(RimWorldRuntimePath)/coreclr.dll;$(RimWorldRuntimePath)/clr*.dll;$(RimWorldRuntimePath)/mscor*.dll;$(RimWorldRuntimePath)/hostfxr.dll;$(RimWorldRuntimePath)/hostpolicy.dll;$(RimWorldRuntimePath)/msquic.dll" />
+    </ItemGroup>
+    <ItemGroup Condition="'$(UseRuntimeAssemblies)' != 'true'">
+      <_RimWorldAssemblies Include="$(PkgKrafs_Rimworld_Ref)\ref\net10.0\*.dll" />
+    </ItemGroup>
+    <Copy SourceFiles="@(_RimWorldAssemblies)"
+          DestinationFolder="$(OutputPath)"
+          SkipUnchangedFiles="true" />
+  </Target>
+</Project>
