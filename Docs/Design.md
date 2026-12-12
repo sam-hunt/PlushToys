@@ -1,8 +1,9 @@
 # Plush Toys: design
 
-Status: scoped, nothing built. Decisions below marked **Decided** were made by the maintainer on
-2026-12-13. Items marked **Proposed** are the lead's recommendation and still open to change.
-Items marked **Verify** were read from the decompile but never run in game.
+Status: scoped, repo scaffolded, no mod content yet. Decisions marked **Decided** were made by the
+maintainer on 2026-12-13. Items marked **Proposed** are the lead's recommendation and still open
+to change. Items marked **Verify** can only be settled in a running game; everything else was
+read from the decompile.
 
 All engine facts were read from a decompile of RimWorld **1.7.5028 rev893** (`Assembly-CSharp.dll`)
 and the game's own XML. Paths like `Verse/Pawn.cs` are relative to that decompile. A greppable copy
@@ -33,7 +34,7 @@ XML only, one def:
   both tailoring benches, quality.
 - One fixed thrumbo texture; drawn only when a weapon would be.
 
-## 2. Naming and project setup (Proposed)
+## 2. Naming and project setup
 
 | Item | Value |
 |---|---|
@@ -42,16 +43,16 @@ XML only, one def:
 | Root namespace | `PlushToys` |
 | Def and Keyed prefix | `PLT_` |
 | Log prefix | `[Plush Toys]` |
-| Target | RimWorld 1.7 only, net10.0, from `~/dev/RimworldModTemplate` |
+| Target | RimWorld 1.7 only, net10.0 |
 
-- Start from the template and follow its `CLAUDE.md` and `Source/1.7/Settings/CLAUDE.md`.
-  `~/dev/MindTheBump` is the closest finished 1.7-only sibling.
-- The template pins `Krafs.Rimworld.Ref` to `1.7.4977-alpha.1` while the installed game is
-  1.7.5028. Bump the pin before writing code.
-- Harmony is required (see section 11), so keep the template's `brrainz.harmony` dependency.
+- The repo is scaffolded from `~/dev/RimworldModTemplate`; follow `CLAUDE.md` and
+  `Source/1.7/Settings/CLAUDE.md`. `~/dev/MindTheBump` is the closest finished 1.7-only sibling.
+- Harmony is required (see section 11).
 - **Soft DLC dependencies (Decided).** Biotech, Ideology, Anomaly and Odyssey content is optional.
   Gated defs and their DefInjected files go in compat load roots (`1.7/Mods/<Name>/` with
-  `IfModActive` in `LoadFolders.xml`), never `MayRequire` in the main tree.
+  `IfModActive` in `LoadFolders.xml`), never `MayRequire` in the main tree. A main-tree def must
+  not name a DLC def either (a Biotech `StatDef` in `statBases` is a cross-reference error
+  without Biotech); such values are added by a patch in the compat root.
 - Without Biotech every pawn is the Adult stage, so the toy is an adult comfort item with the mood
   thought, the stat offsets and the manipulation cost only.
 
@@ -72,16 +73,19 @@ Equipment (the primary slot) was ruled out on two verified facts:
 
 Worn apparel touches none of that code.
 
-### 3.2 Slot: custom layer, hands group (Proposed)
+### 3.2 Slot: custom layer, hands group (Decided)
 
-- A new `ApparelLayerDef` `PLT_HeldToy` and `bodyPartGroups` = `Hands`.
+- A new `ApparelLayerDef` `PLT_HeldToy` and `bodyPartGroups` = `Hands`. The layer def needs only
+  a `drawOrder` (a sort key for the worn list); it is not a utility layer, so the wording is
+  "Force wear" and the toy lists under Apparel in the gear tab.
 - A wear slot is a (layer, body part group) pair. `ApparelUtility.CanWearTogether` returns true
   as soon as two items share no layer, so nothing on a vanilla layer can conflict with the toy,
   including modded gloves. Two toys do conflict, which gives one toy per pawn.
-- On our own layer, `Hands` means only three things: the pawn needs at least one hand or finger
-  to hold it (`HasPartsToWear`), the render node can hide when no hand exists
-  (`linkedBodyPartsGroup`), and the toy takes a quarter of the damage from a hit to a hand
-  (`ArmorUtility.ApplyArmor`). No vanilla apparel uses the `Hands` group.
+- No vanilla or DLC apparel uses the `Hands` group. In the human body it holds the hand and its
+  five fingers on each side (the arm is `Arms`). On our own layer the group means two things:
+  - The pawn needs at least one hand or finger left to hold a toy (`HasPartsToWear`).
+  - The toy takes a quarter of every sharp, blunt or heat hit to a hand or finger
+    (`ArmorUtility`, a direct group match), and is destroyed at 0 hit points.
 - The utility slot (`Belt` layer, `Waist` group) was considered and rejected. It competes with
   shield belts and every pack, and the `Belt` layer carries hard-coded behaviour
   (`ApparelLayerDef.IsUtilityLayer`: pack rendering, "Equip" wording, the gear tab's Equipment
@@ -94,16 +98,23 @@ Worn apparel touches none of that code.
 
 One def, `PLT_PlushToy`, `thingClass` `PlushToys.PlushToy` (a subclass of `Apparel`).
 
-- Parent `ApparelBase` (not the makeable base): it supplies `CompQuality` and `CompStyleable`.
-  `CompStyleable` is required for relics (section 9).
+- Parent `ApparelBase` (not the makeable base). It supplies `CompQuality`, `CompStyleable`,
+  `CompForbiddable` and `CompColorable`, and nothing else the def needs: `thingCategories`, the
+  whole `apparel` block, `costList`, `Mass` and the full `recipeMaker` (section 10) are ours to
+  write. `CompStyleable` is required for relics (section 9).
+- Inherited values to override: `drawerType` (`MapMeshOnly`), `smeltable` (true), `Beauty` (-3),
+  `MaxHitPoints` (100), `Flammability` (1.0). `DeteriorationRate` 2 and `burnableByRecipe` true
+  stay: a toy left outdoors wears down and an unwanted one can be burned.
+- `CompColorable` stays (setting `Apparel.DesiredColor` logs an error without it), but our
+  graphic ignores the toy's own colour. **Verify** that a dyed toy looks unchanged.
 - `thingCategories`: `ApparelMisc`. No `tradeTags`, no `apparel.tags`, no `defaultOutfitTags`.
-- Not made from stuff. `stackLimit` 1. `tradeNeverGenerateStacked` true.
+- Not made from stuff. `stackLimit` 1. `tradeNeverGenerateStacked` true. `smeltable` false.
 - `graphicData`: a mod-shipped generic plush texture. It is the def-level icon (bill list,
   stockpile filters, relic precept) and the fallback when an instance has no valid animal.
 - `drawerType` `RealtimeOnly`, square `drawSize`, no `uiIconPath`.
 - `relicChance` 1 (section 9).
-- `statBases`: `MaxHitPoints` about 60, `Flammability` 1.2, `Mass` 0.15, `Beauty` 0 or small
-  positive, `EquipDelay` short, `BabyPlayGainFactor` 1.2 (section 7), `WorkToMake` 2500.
+- `statBases`: `MaxHitPoints` 60, `Flammability` 1.2, `Mass` 0.15, `Beauty` 0, `EquipDelay` 1
+  (dressing a baby waits this long), `WorkToMake` 2500. No Biotech stat here (section 2).
 
 `apparel` block, each line neutralising a vanilla system that would otherwise misfire:
 
@@ -111,7 +122,7 @@ One def, `PLT_PlushToy`, `thingClass` `PlushToys.PlushToy` (a subclass of `Appar
 |---|---|---|
 | `layers` | `PLT_HeldToy` | own slot |
 | `bodyPartGroups` | `Hands` | needs a hand |
-| `developmentalStageFilter` | `Baby, Child, Adult` | default is Adult only; life-stage changes drop apparel whose filter excludes the new stage |
+| `developmentalStageFilter` | `Baby, Child, Adult` | default is Adult only; every wear path checks it, and life-stage changes drop apparel whose filter excludes the new stage. No vanilla apparel lists `Baby`. |
 | `wearPerDay` | 0 | no daily wear-out |
 | `careIfDamaged` | false | no tattered apparel thought |
 | `careIfWornByCorpse` | false | no dead man's apparel thought, no tainted flag |
@@ -119,12 +130,14 @@ One def, `PLT_PlushToy`, `thingClass` `PlushToys.PlushToy` (a subclass of `Appar
 | `canBeDesiredForIdeo` | false | never an ideoligion's desired apparel |
 | `canBeGeneratedToSatisfyWarmth` | false | safeguard |
 | `generateCommonality`, `generateAllowChance` | 0 | generated pawns never spawn wearing one |
-| `wornGraphicPath` | empty | no default apparel node; only our custom node is built |
+| `wornGraphicPath` | empty | no default apparel node and nothing logged; only our custom node is built |
 | `renderNodeProperties` | one entry, section 5 | in-hand drawing |
 
-Hit points stay on, so a toy on the ground can burn and a toy in hand is slowly damaged by hits to
-that hand. Vanilla has no repair, so this is a small permanent risk. **Verify** it feels right in
-play; the alternative is `useHitPoints` false, which makes the toy indestructible.
+`apparel.drawData` and `apparel.parentTagDef` are read only on the `wornGraphicPath` branch, so
+they do nothing here; the node properties carry both.
+
+**Hit points stay on (Decided).** A toy on the ground can burn and a toy in hand is damaged by
+hits to that hand. Vanilla has no item repair, so this is a small permanent risk.
 
 ### 3.4 Per-instance state (`PlushToy : Apparel`)
 
@@ -141,21 +154,42 @@ Behaviour:
   rewards, debug spawn). Loading a save does not call it.
 - If `kind` is null after load (its mod was removed), re-roll once and log one line.
 - `CanStackWith` false. A split-off copy must copy the state.
-- Losing every hand part removes worn apparel without dropping it
-  (`Pawn_ApparelTracker.Notify_LostBodyPart` calls `Remove`). Override `Notify_Unequipped` to
-  drop the toy at the pawn when it is left with no holder. **Verify**.
+- `Notify_Equipped(Pawn)` and `Notify_Unequipped(Pawn)` are the wear hooks (virtual on `Thing`;
+  `Apparel` overrides the first, so call `base`). Every add and every removal goes through them,
+  including destruction. Neither runs when a save loads.
+- **Losing every hand part.** `Pawn_ApparelTracker.Notify_LostBodyPart` calls `Remove`, which
+  leaves the toy unspawned, unowned and undestroyed: it vanishes from the game. An override of
+  `Notify_Unequipped` cannot fix this, because a normal drop and a move to inventory look the
+  same at that moment (no owner, not yet spawned) and placing the toy there would double-spawn
+  it. Instead a Harmony prefix on `Notify_LostBodyPart` handles each worn toy that no longer
+  passes `HasPartsToWear`: `TryDrop` at the pawn when it is on a map, else
+  `TryMoveToInventory`. Vanilla's loop then finds nothing of ours to remove.
+- **Statues (Odyssey).** `CompStatue` stores only the def of each worn apparel and rebuilds it
+  with `MakeThing`, so a statue would show a freshly rolled animal. First cut: the render node
+  draws nothing on a statue. Carrying the animal over is ledgered.
 
 ### 3.5 Who holds it (Decided)
 
 - All ages can hold one.
 - **Only children pick one up on their own.** Vanilla would send every colonist to storage for
-  one: `JobGiver_OptimizeApparel.ApparelScoreGain` scores it 1.0 against a threshold of 0.05.
-  A Harmony postfix on `ApparelScoreGain` returns -1000 for our def unless the pawn is a child.
-  Babies never run the optimiser (their think tree has no such node).
-- Adults and babies get one by a player order: Force wear, or "dress other pawn" for a baby
-  (`FloatMenuOptionProvider_DressOtherPawn`, valid for colonist babies).
-- A non-forced toy is taken off again if the pawn's outfit policy disallows it. The default
-  "Anything" policy allows it through the Apparel category.
+  one: `JobGiver_OptimizeApparel.ApparelScoreGain` (`static float (Pawn pawn, Apparel ap,
+  List<float> wornScoresCache)`) scores it 1.0 against a threshold of 0.05. A Harmony postfix
+  returns -1000 for our def unless the pawn is a child. The optimiser takes a worn item off only
+  when the policy disallows it, never by score, so the postfix cannot strip a toy an adult holds.
+- The optimiser only considers toys that are in storage, unforbidden and allowed by the pawn's
+  policy. A child holding a toy at half hit points or less swaps it for a fresh one.
+- Babies never run the optimiser (their think tree has no such node).
+- Adults and babies get one by a player order: Force wear, or "Force X to wear" for another pawn
+  (`FloatMenuOptionProvider_DressOtherPawn`; any colonist is a valid target, babies included).
+  Both mark the toy forced, and a forced toy is never taken off automatically.
+- A non-forced toy is taken off again if the pawn's outfit policy disallows it. Of the default
+  policies, Anything and Nudist allow the toy; Worker, Soldier, Slave and Spacefarer do not.
+- A toy survives every life-stage change, since its filter lists all three stages.
+- **Adding the mod to a running save (Decided: left to the player).** Filters save a list of
+  allowed defs, so a new def is unticked in every existing apparel policy and stockpile. Until
+  the player ticks it, children do not fetch toys and toys are not hauled to storage; forced
+  toys work at once. This is vanilla behaviour for any added item. The Workshop page says so; an
+  automatic fix is ledgered.
 
 ### 3.6 Weapons (Decided: not blocked)
 
@@ -169,7 +203,7 @@ the manipulation factor in section 6.
 Source: every `PawnKindDef` that is not humanlike, has `lifeStages` and a non-null
 `bodyGraphicData`. Modded kinds come in automatically. Survey of the base game and DLCs:
 
-| Category | Kinds | Comes from | Default (Proposed) |
+| Category | Kinds | Comes from | Default (Decided) |
 |---|---|---|---|
 | Animals | 101 | Core 58, Biotech 2, Odyssey 41 | on |
 | Dryads | 8 | Ideology | on |
@@ -241,35 +275,93 @@ In the hand, Side mirrors the sprite when the pawn faces west.
   ("deer plush toy").
 - A Rename gizmo opens a `Dialog_Rename<PlushToy>` subclass; `PlushToy` implements
   `IRenameable`. With a custom name the label reads `Name (deer plush toy)`.
-- Override `Label` and `LabelNoCount` (both overridable).
+- Override `Label` and `LabelNoCount` (both overridable). The result must still pass through the
+  base comp transform: `ThingWithComps.LabelNoCount` lets `CompStyleable` turn the label into
+  the relic's "Name, Relic", which a plain override would lose.
 - Relics are not renamable; the relic precept names them.
 
 ## 5. Drawing the toy in the hand
 
-- `apparel.renderNodeProperties` with `nodeClass` `PawnRenderNode_HeldToy` and `workerClass`
-  `PawnRenderNodeWorker_HeldToy`. `Verse/DynamicPawnRenderNodeSetup_Apparel.cs` builds the node
-  and assigns `node.apparel` after construction, so never read it in the constructor.
-- With an empty `wornGraphicPath` no default apparel node is added and nothing errors.
-- Node: `GraphicFor` returns the toy's graphic; `GetMesh` returns a small quad.
-- Worker: per-facing hand offset and layer (in front for south, east and west; behind the body
-  for north), mirrored for west, scaled down for children. Workers are shared singletons, so no
-  per-pawn state.
-- `Pawn_ApparelTracker` dirties the render tree on wear and remove, so equip and unequip need no
-  code.
-- A plain `PawnRenderNodeWorker` inherits no hide rules. `CanDrawNow` must handle: the setting
-  off, the body hidden in bed, swimming (`NoBody` flag). Portraits should show the toy.
-- `CanDrawNow` is only re-evaluated when the tree recaches. Anything outside `PawnDrawParms`
-  (a setting change, drafting) needs `SetAllGraphicsDirty()` or `node.requestRecache`.
-- With a weapon drawn the toy stays visible in the other hand. **Verify** by eye; fall back to
-  hiding the toy while a weapon is displayed (`PawnRenderUtility.CarryWeaponOpenly` or aiming).
-- **Risk:** no vanilla apparel uses `renderNodeProperties` (only hediffs, genes and traits do).
-  This is the first thing to prototype.
+No vanilla apparel uses `renderNodeProperties` (only hediffs, genes and traits do), but the path
+was read end to end and is simple. Closest things to copy: the Biotech tail genes
+(`GeneDefs_Cosmetic.xml`: a body attachment with per-facing offsets and layers) and the Anomaly
+tentacle arm (`Hediffs_BodyParts_Prosthetic.xml`: `childScale`, per-facing flip).
+
+**Construction** (`Verse/DynamicPawnRenderNodeSetup_Apparel.cs`):
+
+- For each worn apparel with node properties, the node is built by
+  `Activator.CreateInstance(nodeClass, pawn, props, tree)`, so `PawnRenderNode_HeldToy` needs a
+  public `(Pawn, PawnRenderNodeProperties, PawnRenderTree)` constructor.
+- `node.apparel` is assigned after construction, and the base constructor calls the virtual
+  `MeshSetFor`. So neither the constructor nor `MeshSetFor` may read `apparel`. `GraphicFor`
+  runs later, on the main thread, with `apparel` set.
+- The node is attached to `props.parentTagDef`, or the tree root when unset.
+- With a `GraphicFor` override no `texPath` is needed; `workerClass` is
+  `PawnRenderNodeWorker_HeldToy`.
+
+**Parent and hiding (Decided: hidden while swimming, shown in every bed).**
+
+- Leave `parentTagDef` unset, so the node hangs off the tree root. A node is skipped whenever
+  its parent cannot draw, and the `Body` node does not draw in a bed that hides the sleeper, so
+  a toy parented to `Body` would vanish in an ordinary bed.
+- `CanDrawNow` is the base check, the "Show held toys" setting, and one hide rule: outside
+  portraits, no toy under the `NoBody` flag. Only swimming sets that flag; a bed hides the body
+  through the bed def (`bed_showSleeperBody`), not the flag.
+- **In a bed that hides the body** (ordinary beds, hospital beds and bedrolls;
+  `parms.bed != null` and `bed_showSleeperBody` false) the body and its apparel are not drawn,
+  only the head, with the tree root shifted so the head lands on the pillow. The toy gets its
+  own tucked-in placement there: beside the head, above the bed. `OffsetFor` and `LayerFor` are
+  evaluated every frame from the draw parameters, so the worker switches placement on
+  `parms.bed` with no recache. **Verify** by eye, including a double bed, where the toy must not
+  cover the partner's head.
+- A crib shows the sleeper's body, so a baby in a crib uses the normal in-hand placement, as
+  does a baby carried by an adult (drawn through the carrier with the baby's own tree).
+- The base worker already handles invisibility, damage flash and facing.
+- `linkedBodyPartsGroup` is not needed: losing the last hand removes the toy itself.
+
+**Layer.** A node's layer is absolute, not relative to its parent, and is clamped to -10..100.
+The body's apparel starts at 20, the head is 50, and the weapon node is 90 (-10 facing north).
+The toy sits above body apparel and below the weapon for south, east and west, and behind the
+body for north. A toy cannot get behind a north-facing weapon (both at the floor). **Verify**.
+
+**Position.** Per-facing offsets in `drawData`, on the side opposite the weapon. A carried weapon
+sits at (0, -0.22) facing south, (+0.22, -0.22) east, (-0.22, -0.22) west and (0, -0.11) north,
+scaled by the life stage's `equipmentDrawDistanceFactor`. An east-only offset is mirrored for
+west automatically, and `flip` mirrors the sprite.
+
+**Scale.** Nothing scales a node by age except its mesh. Leave `overrideMeshSize` unset, so the
+mesh follows the life stage's body width (baby 0.95, child 1.125, adult 1.5), and shrink it with
+`drawSize`; set `scaleOffsetByBodySize` so the offsets shrink too. The graphic's own `drawSize`
+multiplies the node scale, so build the hand graphic at size 1. **Verify** by eye.
+
+**Threading and caches.**
+
+- The worker runs inside a parallel job. `CanDrawNow`, `GetMaterial`, `GetMesh`, `OffsetFor`,
+  `ScaleFor` and `LayerFor` must not create Unity assets, call `GraphicDatabase` or
+  `MaterialPool`, or use `Rand`. Workers are shared singletons, so no per-pawn state.
+- `CanDrawNow` is re-run when the draw parameters change (facing, posture, bed, carried thing,
+  swimming, dead, flags). Offsets and scale are evaluated every frame. Neither notices a setting
+  change, drafting or a weapon appearing.
+- A zoomed-out pawn is drawn from a baked atlas frame that only `SetAllGraphicsDirty()`
+  refreshes. So a settings change calls `SetAllGraphicsDirty()` on every holder, and the toy's
+  visibility must not depend on state that changes without a tree rebuild.
+- `Pawn_ApparelTracker` dirties the render tree on wear and remove, and the tree is rebuilt on a
+  life-stage change, so equip, unequip and growing up need no code.
+
+**Other rules.**
+
+- `rotDrawMode` `Fresh, Rotting`: no toy on a dessicated corpse.
+- Nothing on a statue (section 3.4).
+- Portraits show the toy (the base worker draws in portraits).
+- With a weapon drawn the toy stays visible in the other hand. **Verify** by eye. Hiding it while
+  a weapon is displayed is a poor fallback, because drafting does not refresh the atlas frame.
+- Fallback if the node path disappoints: `Apparel.DrawWornExtras()` is virtual and called every
+  frame, but not in portraits and not for a carried baby.
 - Setting "Show held toys" (default on). Off hides the node only; all effects still apply.
 
-## 6. The cost: one hand (Proposed: Manipulation x0.7)
+## 6. The cost: one hand (Decided: Manipulation x0.7)
 
-Holding a toy multiplies **Manipulation by 0.7**. The maintainer decided on a manipulation cost
-in place of a weapon block; the magnitude and form below are the lead's recommendation.
+Holding a toy multiplies **Manipulation by 0.7**.
 
 Why Manipulation and not a work speed stat:
 
@@ -282,6 +374,9 @@ Why Manipulation and not a work speed stat:
 - It does **not** touch a child's learning. `LearningRateFactor` has no capacity factors, and
   neither `LearningUtility` nor the learning job drivers read Manipulation. A child's chores
   (hauling capacity, plant work) are slowed.
+- Jobs that need Manipulation at all (hauling, feeding a baby, eating) only check that it is
+  above zero, so the factor never locks a pawn out. One free side effect: social fight chance
+  scales with Manipulation and falls to a little over half.
 
 Why x0.7:
 
@@ -298,9 +393,15 @@ Manipulation, which makes them incapable. A factor never reaches zero.
 Implementation:
 
 - Capacities are only modified by hediffs and genes; apparel has no capacity or stat-factor
-  field. So: a `HediffDef` `PLT_HoldingToy` with one stage, `capMods` Manipulation
-  `postFactor` 0.7, visible in the health tab so the cost is legible.
-- The toy adds it in `Notify_Equipped` and removes it in `Notify_Unequipped`. The hediff class
+  field. So: a `HediffDef` `PLT_HoldingToy` with one stage (capacity mods live on the stage),
+  `capMods` Manipulation `postFactor` 0.7 (vanilla precedent: psychic hangover), no body part,
+  visible in the health tab so the cost is legible.
+- The def must be inert to every cure and health check: `isBad` false, `everCurableByItem`
+  false, `duplicationAllowed` false, and no comps or hediff givers (which also keeps world pawns
+  holding a toy mothballable). It is not tendable and has no price impact by default.
+- The toy adds it in `Notify_Equipped` (only when the pawn does not have it already) and removes
+  it in `Notify_Unequipped` (guarding a null `pawn.health`, since this also runs while a pawn is
+  destroyed). The hediff is saved with the pawn, so loading needs nothing. The hediff class
   overrides `ShouldRemove` to true when the pawn wears no toy, so a missed removal heals itself.
 - The factor lives in XML and is the main balance dial.
 
@@ -317,43 +418,66 @@ Biotech Learning need, babies by the Biotech Play need. Numbers are first-cut pr
 | 4 | Baby play with the toy | Biotech | 2 defs, 2 classes |
 | 5 | Bonded or venerated animal bonus | Core, Ideology for venerated | `ThoughtDef` + worker |
 | 6 | "Showed off plush toy" interaction | Core | 2 defs, 1 class |
-| 7 | "Slept with plush toy" memory | Core | comp + def + XML patch |
+| 7 | "Slept with plush toy" memory | Core | Harmony postfix + def |
 | 8 | Toy near a baby boosts play | Biotech | Harmony postfix |
 
 1. **Mood.** Situational thought, stages baby +4, child +5, adult +2.
-   `developmentalStageFilter` must list `Baby, Child, Adult` (the default omits Baby).
-   `nullifyingTraits` Psychopath and Anomaly's `Inhumanized`. Scale by quality in
-   `ThoughtWorker.MoodMultiplier`. Side effects for free: a baby's mood drives the crying and
-   giggling curves, and parents get the vanilla happy-child thoughts.
-2. **Stats.** `equippedStatOffsets` (applies to worn apparel): `RestRateMultiplier` +0.05,
-   `MentalBreakThreshold` -0.02. `LearningRateFactor` +0.10 is a Biotech stat, so add it with a
-   patch from the Biotech compat root. No quality scaling of stats in the first cut.
+   `developmentalStageFilter` must list `Baby, Child, Adult` (the default omits Baby), and
+   `validWhileDespawned` must be set or a carried baby loses the thought. `nullifyingTraits`
+   Psychopath. Inhumanized is a hediff, not a trait: the worker returns inactive on
+   `pawn.Inhumanized()`, which is safe without Anomaly and needs no gated XML. Scale by quality
+   in `ThoughtWorker.MoodMultiplier`. Side effects for free: a baby's mood drives the crying and
+   giggling curves, and parents get the vanilla happy-child thoughts once a child's mood passes
+   60%.
+2. **Stats.** `equippedStatOffsets` (applied to worn apparel by `StatWorker`):
+   `RestRateMultiplier` +0.05, `MentalBreakThreshold` -0.02. `LearningRateFactor` +0.10 is a
+   Biotech stat, so add it with a patch from the Biotech compat root. No quality scaling of
+   stats in the first cut.
 3. **Toy play** (name Decided). `LearningDesireDef` `PLT_ToyPlay` + `JobDef` + a
-   `LearningGiver` subclass + a `JobDriver`. `CanDo`: base checks and the child holds a toy, or
-   an allowed toy is reachable in storage. `TryGiveJob`: if not holding one, give a Wear job for
-   the nearest toy; otherwise the play job. The driver calls `FailOnChildLearningConditions()`
-   and `LearningUtility.LearningTickCheckEnd` each tick for `job.def.learningDuration`. Growth
-   points follow the Learning need level, so no further hook is needed. Needs an icon.
+   `LearningGiver` subclass + a `JobDriver`.
+   - **How often (Decided: a plain random activity).** A child has two active desires, redrawn
+     at random every 20000 to 40000 ticks by `selectionWeight`. Toy play joins that draw at
+     weight 1 (the vanilla total is 8.5) and is never gated on the colony owning a toy, like the
+     vanilla activities: `CanGiveDesire` stays true. Holding a toy does not make it active.
+   - `CanDo`: base checks, and the child holds a toy or an allowed toy is reachable in storage.
+     `TryGiveJob`: if not holding one, a Wear job for the nearest toy; otherwise the play job.
+   - The driver follows the sky dreaming driver: `FailOnChildLearningConditions()`, then one
+     toil calling `LearningUtility.LearningTickCheckEnd(pawn, delta)` for
+     `job.def.learningDuration`. Growth points follow the Learning need level, so no further
+     hook is needed.
+   - `iconPath` is required (the need bar draws it).
 4. **Baby play.** `BabyPlayDef` `PLT_PlayPlush` + `BabyPlayGiver` subclass + a
-   `JobDriver_BabyPlay` subclass modelled on `JobDriver_PlayStatic`. `CanDo`: the adult or the
-   baby holds a toy. Pass the toy as `playSource` to `BabyPlayUtility.PlayTickCheckEnd`, which
-   applies the toy's `BabyPlayGainFactor`. `WorkGiver_PlayWithBaby` picks up new defs by itself.
-   **Verify** that the stat reads from an item def.
+   `JobDriver_BabyPlay` subclass that copies the body of `JobDriver_PlayStatic`.
+   - `CanDo`: the adult or the baby holds a toy. An adult is always required; a baby cannot play
+     alone.
+   - **How often (Decided: random).** `WorkGiver_PlayWithBaby` takes the first doable play type
+     in random order, so toy play is one option among the vanilla ones. No patch.
+   - **The toy's gain factor (Proposed).** The driver multiplies the `playFactor` it passes to
+     `BabyPlayUtility.PlayTickCheckEnd` by 1.2, scaled by the toy's quality, and passes no
+     `playSource`. Putting `BabyPlayGainFactor` on the def instead would need a Biotech patch,
+     cannot scale with quality (the stat has no quality part), scales the adult's recreation by
+     quality as a side effect, and makes every toy lying in a room count +8 toward the Playroom
+     role. The price is that the factor is not shown as a stat; the description states it.
 5. **Bonded or venerated animal.** A second small thought (+2) when the toy's race matches a
-   living bonded animal of the pawn (`PawnRelationDefOf.Bond`) or `pawn.Ideo.IsVeneratedAnimal`.
-6. **Showed off.** `InteractionWorker` with `RandomSelectionWeight` 0.02 when the initiator
-   holds a toy; the recipient gets a small `Thought_MemorySocial` (+opinion). Babies cannot
-   initiate. Needs rule pack text.
-7. **Slept with.** A `ThingComp` added to the Human race def by XML patch, overriding
-   `Notify_AddBedThoughts(Pawn)` to grant a one-day +2 memory when the pawn holds a toy. Alien
-   races are not covered (ledgered).
+   living bonded animal of the pawn (`PawnRelationDefOf.Bond`) or
+   `pawn.Ideo.IsVeneratedAnimal(kind.race)` (the overload takes the race `ThingDef` and is false
+   without Ideology).
+6. **Showed off.** A custom `InteractionWorker` with `RandomSelectionWeight` 0.02 when the
+   initiator holds a toy (chitchat is 1); the recipient gets a small `Thought_MemorySocial`
+   (+opinion). Babies cannot initiate. The def needs a `symbol` texture and rule pack text.
+7. **Slept with (Proposed: a postfix, not a comp).** `Pawn.Notify_AddBedThoughts()` runs once
+   the pawn has slept a while. A Harmony postfix on it grants a one-day +2 memory when the pawn
+   holds a toy. This replaces the earlier plan of a comp patched onto the Human race def, and
+   covers every humanlike race.
 8. **Toy near a baby (Decided: in, since Harmony is already required).** Postfix on
-   `BabyPlayUtility.GetRoomPlayGainFactors`: if the baby holds a toy, or one lies in the room
-   within 9.9 cells, multiply once by 1.1. Vanilla hard-codes this bonus to `BabyDecoration`.
+   `BabyPlayUtility.GetRoomPlayGainFactors` (`static float (Pawn baby)`): if the baby holds a
+   toy (checked on `baby.apparel`; worn things are not in the room's list), or one lies in the
+   room within 9.9 cells, multiply once by 1.1. Vanilla hard-codes this bonus to
+   `BabyDecoration`; ours stacks with it. Each play job reads the value once, at its start.
 
 ## 8. Choosing the animal
 
-Setting "Animal choice": **Editable** or **Random** (gacha). Default Editable (Proposed).
+Setting "Animal choice": **Editable** or **Random** (gacha). Default Editable (Decided).
 
 - Random: the roll at creation is final and no gizmo is shown.
 - Editable: a "Choose animal" gizmo on the toy, on the ground
@@ -373,27 +497,39 @@ Setting "Animal choice": **Editable** or **Random** (gacha). Default Editable (P
 
 ## 9. Relics (Decided, Ideology)
 
-- `relicChance` > 0 on the def makes it a relic candidate (`RimWorld/PreceptWorker_Relic.cs`).
-- `Precept_Relic.GenerateRelic` calls `ThingMaker.MakeThing` (our normal roll runs), forces
-  Legendary quality, then sets `StyleSourcePrecept`, which needs `CompStyleable`.
+- `relicChance` != 0 is the only condition for a relic candidate
+  (`RimWorld/PreceptWorker_Relic.cs`), and it is also the pick weight. Vanilla relics weigh 1 to
+  5, so at 1 a plush relic is rare.
+  A relic def without `CompStyleable` is a config error.
+- `Precept_Relic.GenerateRelic()` (public, no parameters, returns the `Thing`) calls
+  `ThingMaker.MakeThing` (our normal roll runs), forces Legendary quality, then sets
+  `StyleSourcePrecept`.
 - Harmony postfix on `Precept_Relic.GenerateRelic`: if the result is a `PlushToy` and
   `__instance.ideo.VeneratedAnimals` is not empty, re-roll among the kinds whose race is one of
-  those animals, ignoring the category settings. With no venerated animal the normal roll stands.
+  those animals, ignoring the category settings. The list holds race `ThingDef`s, so match on
+  `kind.race`. With no venerated animal the normal roll stands.
 - The read happens when the relic thing is generated (when its quest resolves), so it uses the
   ideoligion's venerated animals at that moment. The relic precept in the ideoligion screen
   shows the generic def icon, because no thing exists yet.
-- A relic's animal and name are locked.
+- A relic's animal and name are locked. A relic is `thing.StyleSourcePrecept is Precept_Relic`.
+- A relic that is destroyed (burned, or worn down in a hand) fires the vanilla relic-lost
+  consequences, like any relic.
 
 ## 10. Crafting (Decided)
 
-- Both tailoring benches via `recipeMaker`: `recipeUsers` `ElectricTailoringBench` and
-  `HandTailoringBench`, `workSkill` Crafting, `workSpeedStat` `GeneralLaborSpeed`,
-  `effectWorking` `Tailor`, `soundWorking` `Recipe_Tailor`.
+- **Crafting spot and both tailoring benches** via `recipeMaker`: `recipeUsers` `CraftingSpot`,
+  `HandTailoringBench` and `ElectricTailoringBench`, `workSkill` Crafting, `workSpeedStat`
+  `GeneralLaborSpeed`, `effectWorking` `Tailor`, `soundWorking` `Recipe_Tailor`. `ApparelBase`
+  supplies no `recipeMaker`, so all of it is written out.
+- No research prerequisite. Both benches need Complex clothing, which Lost Tribe starts without;
+  the crafting spot is what lets a tribal colony make a toy from the start.
 - `costList`: **35 Cloth**, fixed. Not stuff-based (stuff colour would tint the animal texture
   and enable the human leather thought).
-- `WorkToMake` 2500 (Decided; vanilla kid romper 2000, T-shirt 1600, cowboy hat 1800; Thrumbo Plushie 3200). Quality from the crafter. No research prerequisite (Proposed).
-- `unfinishedThingDef`: a fixed-cost one (`UnfinishedBelt` is the vanilla pattern with
-  `stuffCategories Inherit="false"`); `UnfinishedApparel` is stuff-based. **Verify**.
+- `WorkToMake` 2500 (Decided; vanilla kid romper 2000, T-shirt 1600, cowboy hat 1800; Thrumbo
+  Plushie 3200). Quality from the crafter.
+- `unfinishedThingDef` `UnfinishedMask`: a Core def with no stuff and the unfinished-apparel
+  texture. With no stuff the label reads "unfinished" plus the product's label, so "mask" is
+  never shown. `UnfinishedApparel` is stuff-based and would name and tint itself after the cloth.
 - `useIngredientsForColor` false.
 
 ## 11. Harmony patches
@@ -401,6 +537,8 @@ Setting "Animal choice": **Editable** or **Random** (gacha). Default Editable (P
 | Target | Kind | Purpose |
 |---|---|---|
 | `JobGiver_OptimizeApparel.ApparelScoreGain` | postfix | only children auto-pickup |
+| `Pawn_ApparelTracker.Notify_LostBodyPart` | prefix | drop the toy when the last hand is lost |
+| `Pawn.Notify_AddBedThoughts` | postfix | "slept with plush toy" memory |
 | `BabyPlayUtility.GetRoomPlayGainFactors` | postfix | toy near a baby boosts play (Biotech) |
 | `Precept_Relic.GenerateRelic` | postfix | venerated animal for relics (Ideology) |
 | `StaticConstructorOnStartupUtility.CallAll` | postfix | rebuild the pool per play-data load |
@@ -429,20 +567,25 @@ graphic caches. Category changes re-filter the pool; existing toys keep their an
 
 ## 13. Art and text needed
 
-- Generic plush texture (def icon and fallback).
+- Generic plush texture (def icon and fallback). A placeholder is enough until step 3.
 - Gizmo icons: choose animal, rename.
 - Learning desire icon for Toy play; interaction symbol for showing off.
-- Preview image and Workshop text.
+- Preview image and Workshop text. The Workshop text notes that on an existing save the toy has
+  to be ticked in apparel policies and stockpiles (section 3.5).
 - Mod-shipped textures are re-resolved through getters, never held in plain statics.
-- Player-facing text follows `~/dev/rimworld-l10n/languages/English.md`.
+- Player-facing text follows `l10n/languages/English.md`.
 
 ## 14. Build order
 
-1. Repo from the template, pin bump, def with the generic texture, craftable at the benches.
-2. Per-instance graphic and icons, random roll, save and load. Check ground, gear tab, trade.
-3. In-hand render node. Check all facings, child and adult, bed, swimming, portrait, a drawn
-   weapon, and that a child holding a toy is still a non-combatant.
-4. Manipulation hediff and the auto-pickup patch.
+1. The def with a placeholder generic texture, the layer def, craftable at the spot and benches,
+   wearable by a baby, a child and an adult. Check the boot log, the gear tab and Force wear.
+2. In-hand render node, drawing the generic texture. This is the one part with no vanilla
+   precedent, so it comes before anything is built on it. Check all facings, baby, child and
+   adult, a bed (single and double), a bedroll, a crib, a carried baby, swimming, portrait,
+   zoomed out, a drawn weapon, and that a child holding a toy is still a non-combatant.
+3. Per-instance graphic and icons, random roll, save and load. Check ground, hand, gear tab,
+   trade.
+4. Manipulation hediff, the auto-pickup patch and the lost-hand patch.
 5. Mood thought and stat offsets.
 6. Settings, picker window, rename.
 7. Biotech: Toy play, baby play, room boost.
@@ -450,11 +593,12 @@ graphic caches. Category changes re-filter the pool; existing toys keep their an
 
 ## 15. Still to verify in game
 
-- The apparel render node path end to end (no vanilla precedent).
-- Hand offsets, sizes and layering by eye, including with a weapon drawn.
-- `BabyPlayGainFactor` read from an item def.
-- The unfinished thing def for a fixed-cost product at the tailoring bench.
-- Toy drop on losing all hand parts.
-- Relic generation with `CompStyleable` on our def.
-- Whether existing saves' outfit policies include a newly added apparel def.
+- The apparel render node end to end (read as sound in the decompile, never run).
+- Hand offsets, sizes and layering by eye for all three ages, including with a weapon drawn and
+  facing north, where toy and weapon share a layer.
+- The tucked-in placement in beds that hide the body, single and double.
+- Zoomed-out (atlas) drawing and the "Show held toys" toggle.
+- A dyed toy looks unchanged.
+- The lost-hand drop, on a map and in a caravan.
+- Relic generation and the relic label with our `Label` override.
 - Behaviour with alien race frameworks and animals using unusual graphic classes.

@@ -14,7 +14,11 @@ deliberately left out of it.
   pawns.
 - **Ground presentation:** experiment after the first cut with a ribbon or tag overlay, or a
   lying-down rotation, so a toy on the floor does not read as a tiny real animal.
-- **Alien races:** the "slept with plush toy" comp is patched onto the Human race only.
+- **Existing saves:** a one-time auto-allow of the toy in the apparel policies and stockpiles of
+  a save the mod is added to (a saved one-shot game component). The first cut leaves the ticking
+  to the player, as vanilla does for any added item.
+- **Statues:** a statue of a pawn holding a toy shows no toy. Carrying the animal over needs the
+  two `CompStatue` `_HookForMods` methods (the snapshot stores only the def).
 - **Quality scaling of the stat offsets:** left out of the first cut; quality scales only the
   mood thought and baby play.
 
