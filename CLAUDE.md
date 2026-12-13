@@ -11,13 +11,13 @@ to Manipulation. Requires Harmony (bootstrapped in `ModInit.cs`). Biotech, Ideol
 Odyssey are soft dependencies, gated by compat load roots (see Localization and Optional-Content
 Gating).
 
-**Design:** `Docs/Design.md` is the scoped design (Decided / Proposed / Verify markers, build
-order in section 14). `TODOs.md` is the ledger of what was left out of it. Read the design
-section for a feature before building it, and update it when a decision changes.
+**Design:** `Docs/Design.md` is the scoped design (Decided / Proposed / Rejected / Verify
+markers, build order in section 14). `TODOs.md` is the ledger of what was left out of it. Read
+the design section for a feature before building it, and update it when a decision changes.
 
 **Status:** all eight build steps of Design.md section 14 are coded, plus the Proposed additions
-(first-load allowance, statues, world presence, toy play polish, memorial toys, quality-scaled
-stat offsets, the show-off log naming the animal), and boot clean with and without the DLCs.
+(first-load allowance, statues, world presence, toy play polish, quality-scaled stat offsets,
+the show-off log naming the animal), and boot clean with and without the DLCs.
 The in-hand drawing and the new features are checked through the visual probe (Debugging);
 nothing has been played in a colony yet. Design.md section 15 lists what was seen and what is
 left. All art is placeholder (TODOs.md).

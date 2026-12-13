@@ -12,15 +12,12 @@ namespace PlushToys;
 public static class PLT_Textures
 {
     private const string ChooseAnimalPath = "PlushToys/UI/ChooseAnimal";
-    private const string MemorialPath = "PlushToys/UI/Memorial";
 
     private static Texture2D chooseAnimal;
-    private static Texture2D memorial;
 
     static PLT_Textures()
     {
         chooseAnimal = ContentFinder<Texture2D>.Get(ChooseAnimalPath);
-        memorial = ContentFinder<Texture2D>.Get(MemorialPath);
     }
 
     public static Texture2D ChooseAnimal
@@ -30,16 +27,6 @@ public static class PLT_Textures
             if (chooseAnimal == null)
                 chooseAnimal = ContentFinder<Texture2D>.Get(ChooseAnimalPath);
             return chooseAnimal;
-        }
-    }
-
-    public static Texture2D Memorial
-    {
-        get
-        {
-            if (memorial == null)
-                memorial = ContentFinder<Texture2D>.Get(MemorialPath);
-            return memorial;
         }
     }
 

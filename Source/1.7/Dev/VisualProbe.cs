@@ -168,8 +168,6 @@ public class VisualProbe : GameComponent
                     Check("holding toy mood", () => CheckHoldingToyMood(Find.CurrentMap));
                     Check("slept with toy", CheckSleptWithToy);
                     Check("show off", () => CheckShowOff(Find.CurrentMap));
-                    // Last: it runs a world pawn GC, which may discard pawns other checks made.
-                    Check("memorial", () => Probe_Memorial.Check(Find.CurrentMap));
                     Find.UIRoot.screenshotMode.Active = true;
                     foreach (Window w in new List<Window>(Find.WindowStack.Windows))
                         w.Close(false);

@@ -58,15 +58,6 @@
   <PLT_RenameToy>Rename</PLT_RenameToy>
   <PLT_RenameToyDesc>Give this toy a name. Leave the name empty to remove it.</PLT_RenameToyDesc>
 
-  <!-- Memorial plush: the gizmo, its float menu and the toy's inspect line. In the options {0}
-       is the animal's name or, unnamed, its kind ("A husky"), {1} its kind, and the last
-       placeholder the colonists bonded to it. In the inspect line {0} is the animal's name. -->
-  <PLT_MakeMemorial>Make memorial</PLT_MakeMemorial>
-  <PLT_MakeMemorialDesc>Make this toy a memorial of a bonded animal that has died. The toy will take the animal's look and name, and anyone who was bonded to the animal will be comforted while holding it.</PLT_MakeMemorialDesc>
-  <PLT_MemorialOptionNamed>{0} the {1}, bonded to {2}</PLT_MemorialOptionNamed>
-  <PLT_MemorialOption>{0}, bonded to {1}</PLT_MemorialOption>
-  <PLT_MemorialInspect>In memory of {0}.</PLT_MemorialInspect>
-
   <!-- Animal picker: tooltips of the variant looks. {0} is the number of the alternate skin. -->
   <PLT_VariantNormal>Normal</PLT_VariantNormal>
   <PLT_VariantFemale>Female</PLT_VariantFemale>
