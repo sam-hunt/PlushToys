@@ -2,16 +2,145 @@
   "meta": {
     "gameBuild": "1.7.5028 rev893",
     "activeDlcs": [
-      "Core"
+      "Core",
+      "Biotech"
     ],
     "modPackageId": "shunter.plushtoys",
     "modName": "Plush Toys",
     "activeMods": [
       "brrainz.harmony",
       "ludeon.rimworld",
+      "ludeon.rimworld.biotech",
       "shunter.plushtoys",
       "shunter.l10nprobe"
     ]
   },
-  "defInjections": {}
+  "defInjections": {
+    "ApparelLayerDef": {
+      "PLT_HeldToy.label": {
+        "english": "held",
+        "required": true
+      }
+    },
+    "HediffDef": {
+      "PLT_HoldingToy.description": {
+        "english": "A plush toy held in one hand. With only one hand free, manipulation will be reduced until the toy is put down.",
+        "required": true
+      },
+      "PLT_HoldingToy.label": {
+        "english": "holding a plush toy",
+        "required": true
+      }
+    },
+    "InteractionDef": {
+      "PLT_ShowOffToy.label": {
+        "english": "show off a plush toy",
+        "required": true
+      },
+      "PLT_ShowOffToy.logRulesInitiator.rulesStrings": {
+        "english": [
+          "r_logentry->[INITIATOR_nameDef] showed [RECIPIENT_nameDef] [INITIATOR_possessive] plush toy.",
+          "r_logentry(p=3)->[INITIATOR_nameDef] [showedoff] [INITIATOR_possessive] plush toy to [RECIPIENT_nameDef].",
+          "r_logentry(p=0.5)->[INITIATOR_nameDef] held up [INITIATOR_possessive] plush toy for [RECIPIENT_nameDef] to see.",
+          "showedoff(p=3)->showed off",
+          "showedoff->proudly showed",
+          "showedoff->happily showed",
+          "showedoff->held out"
+        ],
+        "isCollection": true,
+        "fullListAllowed": true,
+        "required": true
+      }
+    },
+    "JobDef": {
+      "PLT_PlayPlush.reportString": {
+        "english": "playing with TargetA.",
+        "required": true
+      },
+      "PLT_ToyPlay.reportString": {
+        "english": "playing with a plush toy.",
+        "required": true
+      }
+    },
+    "LearningDesireDef": {
+      "PLT_ToyPlay.description": {
+        "english": "Play pretend with a plush toy. Requires a plush toy.",
+        "required": true
+      },
+      "PLT_ToyPlay.label": {
+        "english": "toy play",
+        "required": true
+      }
+    },
+    "ThingDef": {
+      "PLT_PlushToy.apparel.renderNodeProperties.0.debugLabel": {
+        "english": "PLT_HeldToy"
+      },
+      "PLT_PlushToy.description": {
+        "english": "A soft cloth toy, stuffed and sewn in the shape of an animal. Anyone can hold one in a hand.\n\nHolding a plush toy is comforting, most of all for children and babies. The hand that holds it is not free for other things, so the holder's manipulation will be lower.",
+        "required": true
+      },
+      "PLT_PlushToy.label": {
+        "english": "plush toy",
+        "required": true
+      }
+    },
+    "ThoughtDef": {
+      "PLT_HoldingKindredToy.stages.holding_a_toy_of_a_favorite_animal.description": {
+        "english": "My plush toy looks just like an animal I care about.",
+        "required": true,
+        "normalized": "PLT_HoldingKindredToy.stages.0.description"
+      },
+      "PLT_HoldingKindredToy.stages.holding_a_toy_of_a_favorite_animal.label": {
+        "english": "holding a toy of a favorite animal",
+        "required": true,
+        "normalized": "PLT_HoldingKindredToy.stages.0.label"
+      },
+      "PLT_HoldingToyMood.stages.holding_a_plush_toy-0.description": {
+        "english": "My toy is soft. I like to squeeze it.",
+        "required": true,
+        "normalized": "PLT_HoldingToyMood.stages.0.description"
+      },
+      "PLT_HoldingToyMood.stages.holding_a_plush_toy-0.label": {
+        "english": "holding a plush toy",
+        "required": true,
+        "normalized": "PLT_HoldingToyMood.stages.0.label"
+      },
+      "PLT_HoldingToyMood.stages.holding_a_plush_toy-1.description": {
+        "english": "I love my plush toy. It goes everywhere with me.",
+        "required": true,
+        "normalized": "PLT_HoldingToyMood.stages.1.description"
+      },
+      "PLT_HoldingToyMood.stages.holding_a_plush_toy-1.label": {
+        "english": "holding a plush toy",
+        "required": true,
+        "normalized": "PLT_HoldingToyMood.stages.1.label"
+      },
+      "PLT_HoldingToyMood.stages.holding_a_plush_toy-2.description": {
+        "english": "It is a little silly, but holding it makes me feel better.",
+        "required": true,
+        "normalized": "PLT_HoldingToyMood.stages.2.description"
+      },
+      "PLT_HoldingToyMood.stages.holding_a_plush_toy-2.label": {
+        "english": "holding a plush toy",
+        "required": true,
+        "normalized": "PLT_HoldingToyMood.stages.2.label"
+      },
+      "PLT_ShownToy.stages.shown_a_plush_toy.label": {
+        "english": "shown a plush toy",
+        "required": true,
+        "normalized": "PLT_ShownToy.stages.0.label"
+      },
+      "PLT_SleptWithToy.stages.slept_with_a_plush_toy.description": {
+        "english": "I slept with my plush toy close by.",
+        "required": true,
+        "normalized": "PLT_SleptWithToy.stages.0.description"
+      },
+      "PLT_SleptWithToy.stages.slept_with_a_plush_toy.label": {
+        "english": "slept with a plush toy",
+        "required": true,
+        "normalized": "PLT_SleptWithToy.stages.0.label"
+      }
+    }
+  }
 }

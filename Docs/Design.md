@@ -1,7 +1,7 @@
 # Plush Toys: design
 
-Status: scoped, repo scaffolded, no mod content yet. Decisions marked **Decided** were made by the
-maintainer on 2026-12-13. Items marked **Proposed** are the lead's recommendation and still open
+Status: first cut coded (all of section 14), boot-tested, not yet checked in a running colony
+(section 15). Decisions marked **Decided** were made by the maintainer on 2026-12-13. Items marked **Proposed** are the lead's recommendation and still open
 to change. Items marked **Verify** can only be settled in a running game; everything else was
 read from the decompile.
 
@@ -458,17 +458,21 @@ Biotech Learning need, babies by the Biotech Play need. Numbers are first-cut pr
    - The driver follows the sky dreaming driver: `FailOnChildLearningConditions()`, then one
      toil calling `LearningUtility.LearningTickCheckEnd(pawn, delta)` for
      `job.def.learningDuration`. Growth points follow the Learning need level, so no further
-     hook is needed.
+     hook is needed. The child plays where it stands, and the job ends if the toy leaves its
+     hand. After fetching a toy the child draws its next activity afresh, so play may not
+     follow at once.
    - `iconPath` is required (the need bar draws it).
 4. **Baby play.** `BabyPlayDef` `PLT_PlayPlush` + `BabyPlayGiver` subclass + a
-   `JobDriver_BabyPlay` subclass that copies the body of `JobDriver_PlayStatic`.
+   `JobDriver_PlayStatic` subclass. The vanilla driver passes its cached, saved
+   `roomPlayGainFactor` as the play factor and only computes it while negative, so ours fills
+   it first (room factor times the toy's) and restates none of the vanilla body.
    - `CanDo`: the adult or the baby holds a toy. An adult is always required; a baby cannot play
      alone.
    - **How often (Decided: random).** `WorkGiver_PlayWithBaby` takes the first doable play type
      in random order, so toy play is one option among the vanilla ones. No patch.
-   - **The toy's gain factor (Proposed).** The driver multiplies the `playFactor` it passes to
-     `BabyPlayUtility.PlayTickCheckEnd` by 1.2, scaled by the toy's quality, and passes no
-     `playSource`. Putting `BabyPlayGainFactor` on the def instead would need a Biotech patch,
+   - **The toy's gain factor (Proposed).** The play factor is multiplied by 1 + 0.2 x the
+     toy's quality factor (1.2 at normal; `ToyUtility.QualityFactor`), and no `playSource` is
+     passed. Putting `BabyPlayGainFactor` on the def instead would need a Biotech patch,
      cannot scale with quality (the stat has no quality part), scales the adult's recreation by
      quality as a side effect, and makes every toy lying in a room count +8 toward the Playroom
      role. The price is that the factor is not shown as a stat; the description states it.

@@ -10,7 +10,7 @@ Toys are meant for children and for adults with no work to do. Holding one takes
 
 [h1]Features[/h1]
 [list]
-[*][b]Plush toys[/b] made from cloth at a tailoring bench.
+[*][b]Plush toys[/b] made from cloth at a crafting spot or a tailoring bench.
 [*][b]A mood boost[/b] while holding a toy, largest for children and babies.
 [*][b]Toy play[/b], a new learning activity for children.
 [*][b]Baby play[/b] with a toy, which babies will enjoy more.
@@ -20,6 +20,10 @@ Toys are meant for children and for adults with no work to do. Holding one takes
 [hr][/hr]
 [h1]Settings[/h1]
 The mod settings let you pick which kinds of creatures can appear as toys and how held toys are shown.
+
+[hr][/hr]
+[h1]Adding to a saved game[/h1]
+The mod can be added to a game in progress. As with any new item, plush toys will start unticked in your existing apparel policies and stockpiles. Tick them there and children will fetch toys on their own.
 
 [hr][/hr]
 [h1]Mod Compatibility[/h1]

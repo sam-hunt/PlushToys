@@ -15,7 +15,9 @@ Gating).
 order in section 14). `TODOs.md` is the ledger of what was left out of it. Read the design
 section for a feature before building it, and update it when a decision changes.
 
-**Status:** repo boilerplate only; no mod content yet. Work starts at Design.md section 14 step 1.
+**Status:** all eight build steps of Design.md section 14 are coded and boot clean with and
+without Biotech. Nothing has been checked by eye in a running colony yet: Design.md section 15
+is the list. All art is placeholder (TODOs.md).
 
 **1.7-only by design.** One `1.7/` content tree and one net10 assembly for the Waylith runtime,
 with no 1.6 fallback: a net10 DLL cannot load on 1.6's Mono. A 1.6 game would still pick up the
