@@ -13,8 +13,10 @@ namespace PlushToys;
 // inventory or a stockpile stack has no hook. Both paths hide under a multi-selection:
 // identical gizmos from several things merge into one button that acts on an arbitrary one.
 //
-// Relics never show either gizmo: the precept names and fixes them. Rename works whatever the
-// Animal choice setting says; Choose animal only when it is Editable.
+// Relics never show any of the gizmos: the precept names and fixes them. Rename works whatever
+// the Animal choice setting says; Choose animal only when it is Editable. Make memorial ignores
+// the setting too (remembering an animal is not re-rolling a look) and shows only while
+// ToyMemorial has a candidate, an answer it caches because gizmos are asked every frame.
 //
 // IRenameable (Verse): Dialog_Rename<T> seeds its text field from RenamableLabel and writes the
 // result back to it, and InspectPaneUtility shows InspectLabel as the inspector title. The
@@ -86,6 +88,17 @@ public partial class PlushToy : IRenameable
             icon = PLT_Textures.Rename,
             action = () => Find.WindowStack.Add(new Dialog_RenamePlushToy(this)),
         };
+
+        if (ToyMemorial.AnyCandidate())
+        {
+            yield return new Command_Action
+            {
+                defaultLabel = "PLT_MakeMemorial".Translate(),
+                defaultDesc = "PLT_MakeMemorialDesc".Translate(),
+                icon = PLT_Textures.Memorial,
+                action = () => ToyMemorial.OpenMenu(this),
+            };
+        }
     }
 }
 

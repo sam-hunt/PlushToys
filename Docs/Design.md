@@ -152,6 +152,8 @@ Saved in `ExposeData`:
 - `int lifeStageIndex` (always 0 in the first cut, stored for later)
 - `bool female`, `int altIndex` (-1 for none)
 - `string customName` (null for none)
+- The memorial state (section 8.1): a flag, the remembered animal's name and the list of
+  mourners (pawn references)
 
 Behaviour:
 
@@ -240,10 +242,11 @@ the manipulation factor in section 6.
   quality.
 - **Children arrive holding one.** A postfix on `PawnApparelGenerator.GenerateStartingApparelFor`
   gives a generated baby or child a toy with a chance taken from the settings (25% by default; at
-  0 the postfix returns before any `Rand` call), through the same steps vanilla's own gear uses (quality and hit points by pawn kind, then `Wear`, which adds the hediff). That one
-  method dresses every generated pawn: visitors' and traders' children, child raiders, and the
-  refugee, beggar and wanderer quests. Player starting pawns are left alone. Newborns are never
-  dressed by the generator, so a baby born in the colony has none.
+  0 the postfix returns before any `Rand` call), through the same steps vanilla's own gear uses
+  (quality and hit points by pawn kind, then `Wear`, which adds the hediff). That one method
+  dresses every generated pawn: visitors' and traders' children, child raiders, and the refugee,
+  beggar and wanderer quests. Player starting pawns are left alone. Newborns are never dressed
+  by the generator, so a baby born in the colony has none.
 - **Quest rewards: not viable.** Reward generation drops any item worth less than 15% of the
   reward's total value, and a toy is worth about as much as a shirt.
 
@@ -486,6 +489,7 @@ Biotech Learning need, babies by the Biotech Play need. Numbers are first-cut pr
 | 6 | "Showed off plush toy" interaction | Core | 2 defs, 1 class |
 | 7 | "Slept with plush toy" memory | Core | Harmony postfix + def |
 | 8 | Toy near a baby boosts play | Biotech | Harmony postfix |
+| 9 | Memorial of a dead bonded animal (Proposed) | Core | `ThoughtDef` + worker, section 8.1 |
 
 1. **Mood.** Situational thought, stages baby +4, child +5, adult +2.
    `developmentalStageFilter` must list `Baby, Child, Adult` (the default omits Baby), and
@@ -571,6 +575,52 @@ Setting "Animal choice": **Editable** or **Random** (gacha). Default Editable (D
 - Relics never show the gizmo.
 - **Not on the bill (Decided).** No per-bill choice.
 
+### 8.1 Memorial toys (Proposed)
+
+A toy can be made into a memorial of a dead animal that a colonist was bonded to. It takes that
+animal's look and name, and the colonists who were bonded to it get a mood thought while
+holding it.
+
+- **Trigger.** A "Make memorial" gizmo beside the other two, under the same gates (not a relic,
+  one thing selected, a player-controlled wearer). It shows only while a candidate exists, and
+  whatever the "Animal choice" setting says: Random forbids re-picking a look, and remembering
+  an animal is a different act. It opens a float menu, one option per animal: "Biscuit the
+  husky, bonded to Ann". An existing toy is converted; there is no separate recipe, because a
+  bill has no way to name the animal.
+- **Candidates.** Every dead, undiscarded animal that a living colonist has a `Bond` relation
+  with and whose kind is in the pool (category settings ignored, as for relics), each once,
+  with all its living bonded colonists. Colonists are
+  `PawnsFinder.AllMapsCaravansAndTravellingTransporters_Alive_Colonists`: maps (including
+  caskets and loaded transporters), caravans and pods in flight, slaves included. The scan
+  walks every container on every map, so the gizmo's answer is cached for 60 ticks.
+- **Why the animal is still there.** `Bond` has no `removeOnDeath`, so the relation stays on
+  both pawns. `Pawn.Kill` passes the dead pawn to `WorldPawns` at once and the corpse only
+  refers to it, so butchering or rotting away does not lose it. `WorldPawnGC` keeps a bonded
+  animal while a colonist bond exists (`GetCriticalPawnReason`, "BondedAnimal"). When the
+  colonist leaves the faction the animal is discarded at a later pass, which clears the bond.
+- **Applying.** The look is the animal's kind at the youngest stage, the female art when the
+  animal was female and the stage has some, and the animal's alternate skin
+  (`PawnGraphicUtils.GetGraphicIndex` re-derives it from the pawn's id, with no render tree).
+  The custom name becomes the animal's name. An animal with only a numbered name leaves the
+  toy's name alone (rare: bonding names the animal).
+- **State.** The toy saves the flag, the animal's name as it was, and the mourners: the
+  colonists bonded to the animal at that moment. It keeps no reference to the animal, so the
+  thought does not depend on how long the game keeps a dead world pawn. Mourners are saved
+  with `saveDestroyedThings` (a dead colonist is a destroyed thing that stays a world pawn, and
+  gets the thought back if resurrected); null and discarded entries are dropped on save and
+  load.
+- **Thought.** `PLT_HoldingMemorialToy`, situational, +4, one stage, not scaled by quality,
+  with the same stage filter, despawned, Psychopath and Inhumanized rules as the other holding
+  thoughts. It stacks with the main mood thought. Vanilla's bonded-animal-died memory is -8 for
+  20 days, so +4 with an adult's +2 for any toy takes back most of the grief while the toy is
+  in hand, and stays as a small lasting comfort.
+- **Surfaces.** The label already carries the name ("Biscuit (husky plush toy)"). The inspect
+  pane adds "In memory of Biscuit." and keeps saying so after a rename.
+- **Ending it.** Choosing another animal in the picker ends the memorial and keeps the name. A
+  rename does not end it. If the animal's mod is removed the toy re-rolls its look (section
+  3.4) and stays a memorial.
+- Not covered: a statue's copy of the toy, and relics.
+
 ## 9. Relics (Decided, Ideology)
 
 - `relicChance` != 0 is the only condition for a relic candidate
@@ -648,7 +698,7 @@ graphic caches. Category changes re-filter the pool; existing toys keep their an
 ## 13. Art and text needed
 
 - Generic plush texture (def icon and fallback). A placeholder is enough until step 3.
-- Gizmo icons: choose animal, rename.
+- Gizmo icons: choose animal, rename, make memorial.
 - Learning desire icon for Toy play; interaction symbol for showing off.
 - Preview image and Workshop text.
 - Mod-shipped textures are re-resolved through getters, never held in plain statics.

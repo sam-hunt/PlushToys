@@ -27,6 +27,19 @@ namespace PlushToys;
 // Cost. While worn the toy keeps the PLT_HoldingToy hediff on its holder (the Manipulation
 // factor; Defs/HediffDefs/HoldingToy.xml).
 //
+// Memorial. A toy made into a memorial of a dead bonded animal (Core/ToyMemorial.cs does the
+// search and the change of look) remembers three things: that it is one, the animal's name as
+// it was then (shown in the inspect pane even after a rename), and the colonists who were bonded
+// to the animal then, its mourners, who get PLT_HoldingMemorialToy while holding it. It holds
+// no reference to the animal itself, so nothing depends on how long the game keeps a dead
+// world pawn. Mourners are saved with saveDestroyedThings, because a dead colonist is a
+// destroyed thing that stays deep-saved in WorldPawns for good (WorldPawnGC keeps every pawn
+// that was ever a colonist), and Scribe_References would otherwise write it as null and lose it
+// for a later resurrection. A discarded pawn cannot be referenced at all (saving one with
+// saveDestroyedThings logs a warning), so discarded and null entries are dropped before every
+// save and after every load. A rename keeps the memorial; choosing another animal in the
+// picker (ChooseLook) ends it.
+//
 // Label. "deer plush toy", or "Name (deer plush toy)" once renamed. LabelNoCount rebuilds
 // vanilla's label around that name (GenLabel.LabelExtras adds quality and hit points) and then
 // runs the comps' TransformLabel as ThingWithComps does, which is where CompStyleable turns a
@@ -35,6 +48,9 @@ public partial class PlushToy : Apparel
 {
     private ToyLook look;
     private string customName;
+    private bool memorial;
+    private string memorialName;
+    private List<Pawn> mourners;
 
     private int graphicVersion = -1;
     private Graphic_ToyFace face;
@@ -57,6 +73,35 @@ public partial class PlushToy : Apparel
             customName = value.NullOrEmpty() ? null : value;
             cachedName = null;
         }
+    }
+
+    public bool IsMemorial => memorial;
+
+    // The remembered animal's name as it was when the memorial was made.
+    public string MemorialName => memorialName;
+
+    public bool IsMournedBy(Pawn pawn) => memorial && mourners != null && mourners.Contains(pawn);
+
+    public void SetMemorial(string animalName, IEnumerable<Pawn> mournersNow)
+    {
+        memorial = true;
+        memorialName = animalName;
+        mourners = new List<Pawn>(mournersNow);
+    }
+
+    public void ClearMemorial()
+    {
+        memorial = false;
+        memorialName = null;
+        mourners = null;
+    }
+
+    // A look picked by the player in the animal picker: the toy stops being a memorial, and
+    // keeps its custom name.
+    public void ChooseLook(ToyLook newLook)
+    {
+        ClearMemorial();
+        SetLook(newLook);
     }
 
     public void SetLook(ToyLook newLook)
@@ -144,6 +189,20 @@ public partial class PlushToy : Apparel
 
     public override bool CanStackWith(Thing other) => false;
 
+    // Apparel.GetInspectString appends its lines with a single newline, only when there is
+    // text before; the memorial line follows the same rule.
+    public override string GetInspectString()
+    {
+        string text = base.GetInspectString();
+        if (memorial && !memorialName.NullOrEmpty())
+        {
+            if (text.Length > 0)
+                text += "\n";
+            text += "PLT_MemorialInspect".Translate(memorialName);
+        }
+        return text;
+    }
+
     // The wear hooks (virtual on Thing; Pawn_ApparelTracker calls them for every add and every
     // removal, destruction included, and never when a save loads: the hediff is saved with the
     // pawn). pawn.health is null while a pawn is being destroyed.
@@ -170,8 +229,19 @@ public partial class PlushToy : Apparel
         Scribe_Values.Look(ref look.female, "toyFemale", false);
         Scribe_Values.Look(ref look.altIndex, "toyAlt", -1);
         Scribe_Values.Look(ref customName, "toyName");
+        if (Scribe.mode == LoadSaveMode.Saving)
+            mourners?.RemoveAll(p => p == null || p.Discarded);
+        Scribe_Values.Look(ref memorial, "toyMemorial", false);
+        Scribe_Values.Look(ref memorialName, "toyMemorialName");
+        Scribe_Collections.Look(ref mourners, "toyMourners", true, LookMode.Reference);
         if (Scribe.mode == LoadSaveMode.PostLoadInit)
         {
+            if (memorial)
+            {
+                mourners ??= new List<Pawn>();
+                mourners.RemoveAll(p => p == null || p.Discarded);
+            }
+
             if (look.kind == null)
             {
                 look = ToyPool.RandomLook();

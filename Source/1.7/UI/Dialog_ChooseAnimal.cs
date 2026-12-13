@@ -8,7 +8,9 @@ namespace PlushToys;
 // The animal picker for a toy: a searchable, scrollable grid with one cell per kind in
 // ToyPool.EnabledKinds (plus the toy's own kind when the settings have since filtered it out),
 // and a strip of variant looks below it when the selected kind has more than one. Accept
-// commits through PlushToy.SetLook; Cancel and the close button discard.
+// commits through PlushToy.ChooseLook, which also ends a memorial (the toy no longer looks like
+// the animal it remembers) and keeps the custom name; accepting the toy's current look changes
+// nothing. Cancel and the close button discard.
 //
 // The layout follows RimWorld.Dialog_SelectXenotypeIcon (1.7.5028 rev893): a highlighted cell
 // per entry in a scroll view, the selected one outlined. Differences: only the rows in view
@@ -184,7 +186,7 @@ public class Dialog_ChooseAnimal : Window
     private void Accept()
     {
         if (!toy.Destroyed && selected.IsValid && selected != toy.Look)
-            toy.SetLook(selected);
+            toy.ChooseLook(selected);
         Close();
     }
 }
