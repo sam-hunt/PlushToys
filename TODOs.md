@@ -7,13 +7,6 @@ deliberately left out of it.
   pawns.
 - **Ground presentation:** experiment after the first cut with a ribbon or tag overlay, or a
   lying-down rotation, so a toy on the floor does not read as a tiny real animal.
-- **Quality scaling of the stat offsets:** left out of the first cut; quality scales only the
-  mood thought and baby play. The bonded or venerated animal thought does not scale either.
-- **Show-off log text:** the social log does not name the toy's animal. `Pawn_InteractionsTracker`
-  creates a hard-coded `PlayLogEntry_Interaction` after the worker returns, and the extra rule
-  packs a worker can add are saved as def references, so nothing per-interaction survives a
-  save. It needs a `PlayLogEntry_Interaction` subclass with a saved animal, swapped in by a
-  Harmony patch on `TryInteractWith`.
 - **A statue's toy name:** a statue keeps the held toy's animal but not its custom name.
 - **Toys as quest rewards:** reward generation drops items worth under 15% of the reward's total,
   so a `thingSetMakerTags` entry would never be picked. It would need its own reward path.

@@ -5,7 +5,16 @@
        draw like chitchat, at weight 0.02 against chitchat's 1 (InteractionWorker_ShowOffToy),
        so a holder does it a few times a season at most. Babies never start it: the life stage's
        canInitiateSocialInteraction flag keeps them out of the random draw, and the worker
-       checks again. The symbol is a placeholder cut from the toy item art. -->
+       checks again. The symbol is a placeholder cut from the toy item art.
+
+       The log names the toy's animal. The entry is a plain vanilla one; GameComponent_ShowOffLog
+       (Source/1.7/Social/) keeps the toy's kind per entry id, and for an entry it has a kind
+       for, the text is resolved from these rules with the ANIMAL_ rules of that kind
+       (ANIMAL_label, ANIMAL_indefinite, ANIMAL_labelPlural, ...) and the constant TOY_hasAnimal
+       set to true. Without a record (an entry from before the feature, a patch that did not
+       apply, a kind whose mod is gone) vanilla resolves the same rules with no such constant,
+       so plushtoy falls to the rule without the animal and the sentence still reads cleanly. A
+       translator can reorder [ANIMAL_label] and the noun inside the first plushtoy rule. -->
   <InteractionDef>
     <defName>PLT_ShowOffToy</defName>
     <label>show off a plush toy</label>
@@ -14,9 +23,12 @@
     <recipientThought>PLT_ShownToy</recipientThought>
     <logRulesInitiator>
       <rulesStrings>
-        <li>r_logentry->[INITIATOR_nameDef] showed [RECIPIENT_nameDef] [INITIATOR_possessive] plush toy.</li>
-        <li>r_logentry(p=3)->[INITIATOR_nameDef] [showedoff] [INITIATOR_possessive] plush toy to [RECIPIENT_nameDef].</li>
-        <li>r_logentry(p=0.5)->[INITIATOR_nameDef] held up [INITIATOR_possessive] plush toy for [RECIPIENT_nameDef] to see.</li>
+        <li>r_logentry->[INITIATOR_nameDef] showed [RECIPIENT_nameDef] [INITIATOR_possessive] [plushtoy].</li>
+        <li>r_logentry(p=3)->[INITIATOR_nameDef] [showedoff] [INITIATOR_possessive] [plushtoy] to [RECIPIENT_nameDef].</li>
+        <li>r_logentry(p=0.5)->[INITIATOR_nameDef] held up [INITIATOR_possessive] [plushtoy] for [RECIPIENT_nameDef] to see.</li>
+
+        <li>plushtoy(TOY_hasAnimal==true)->[ANIMAL_label] plush toy</li>
+        <li>plushtoy(TOY_hasAnimal!=true)->plush toy</li>
 
         <li>showedoff(p=3)->showed off</li>
         <li>showedoff->proudly showed</li>

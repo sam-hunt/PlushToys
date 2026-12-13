@@ -501,8 +501,16 @@ Biotech Learning need, babies by the Biotech Play need. Numbers are first-cut pr
    60%.
 2. **Stats.** `equippedStatOffsets` (applied to worn apparel by `StatWorker`):
    `RestRateMultiplier` +0.05, `MentalBreakThreshold` -0.02. `LearningRateFactor` +0.10 is a
-   Biotech stat, so add it with a patch from the Biotech compat root. No quality scaling of
-   stats in the first cut.
+   Biotech stat, so add it with a patch from the Biotech compat root.
+   - **Quality (Proposed).** Each offset is multiplied by the toy's quality factor
+     (`ToyUtility.QualityFactor`, 0.6 awful to 1.5 legendary, the factor the mood thought
+     uses). `StatWorker.StatOffsetFromGear` passes a gear item's offset through the stat's
+     parts with the item as the request, so a `StatPart_ToyQuality` that acts only on a toy
+     scales the holder's value, the gear line in the holder's stat explanation and the toy's
+     own info card together, and the card explains it with vanilla's quality multiplier line.
+     `Startup.Run` adds the part to every stat the def offsets, so the Biotech stat needs no
+     gated XML. The bonded, venerated and memorial thoughts stay flat: they are about the
+     animal, not the sewing.
 3. **Toy play** (name Decided). `LearningDesireDef` `PLT_ToyPlay` + `JobDef` + a
    `LearningGiver` subclass + a `JobDriver`.
    - **How often (Decided: a plain random activity).** A child has two active desires, redrawn
@@ -545,6 +553,21 @@ Biotech Learning need, babies by the Biotech Play need. Numbers are first-cut pr
 6. **Showed off.** A custom `InteractionWorker` with `RandomSelectionWeight` 0.02 when the
    initiator holds a toy (chitchat is 1); the recipient gets a small `Thought_MemorySocial`
    (+opinion). Babies cannot initiate. The def needs a `symbol` texture and rule pack text.
+   - **The log names the animal (Proposed):** "Ann showed off her husky plush toy to Bob."
+     `TryInteractWith` builds a plain `PlayLogEntry_Interaction` itself, and what a worker can
+     hand back is saved as def references, so nothing per interaction survives a save. The
+     kind is kept in a side table instead, `GameComponent_ShowOffLog` (log entry id to
+     `PawnKindDef`, pruned on save): the worker's `Interacted` leaves the kind pending, a
+     postfix on `PlayLog.Add` maps the entry added next, and a prefix on
+     `PlayLogEntry_Interaction.ToGameStringFromPOV_Worker` writes the sentence for an entry
+     with a record, from the def's rules plus the kind's `ANIMAL_` rules and the constant
+     `TOY_hasAnimal`. The def's `plushtoy` rule has a branch for the constant being absent, so
+     any miss (an entry from before, a social fight skipping `Interacted`, a kind whose mod
+     is gone) reads "plush toy".
+   - **Not a `LogEntry` subclass.** A saved subclass loads as null once the mod is removed, the
+     play log never drops nulls, and a null entry throws in `PlayLog.Notify_PawnDiscarded`
+     (so in world pawn GC) and in every log tab. With the side table a removed mod costs two
+     load errors for the component and nothing stays behind.
 7. **Slept with (Proposed: a postfix, not a comp).** `Pawn.Notify_AddBedThoughts()` runs once
    the pawn has slept a while. A Harmony postfix on it grants a one-day +2 memory when the pawn
    holds a toy. This replaces the earlier plan of a comp patched onto the Human race def, and
@@ -671,6 +694,8 @@ holding it.
 | `CompStatue.CreateSnapshotOfPawn_HookForMods` | postfix | a statue remembers the held toy's look (Odyssey) |
 | `CompStatue.InitFakePawn_HookForMods` | postfix | the statue's rebuilt toy gets that look (Odyssey) |
 | `PawnApparelGenerator.GenerateStartingApparelFor` | postfix | generated children may hold a toy |
+| `PlayLog.Add` | postfix | tie a show-off's log entry to the toy's animal |
+| `PlayLogEntry_Interaction.ToGameStringFromPOV_Worker` | prefix | the show-off sentence names the animal |
 
 Patch from `ModInit`'s static constructor, each class in its own try/catch (template pattern).
 
