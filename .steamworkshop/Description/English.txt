@@ -23,7 +23,7 @@ The mod settings let you pick which kinds of creatures can appear as toys and ho
 
 [hr][/hr]
 [h1]Adding to a saved game[/h1]
-The mod can be added to a game in progress. As with any new item, plush toys will start unticked in your existing apparel policies and stockpiles. Tick them there and children will fetch toys on their own.
+The mod can be added to a game in progress. The first time the save is loaded, plush toys will be allowed in the apparel policies and stockpiles that already allow ordinary clothing, so children will fetch toys on their own.
 
 [hr][/hr]
 [h1]Mod Compatibility[/h1]
