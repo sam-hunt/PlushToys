@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Patch>
+
+  <!-- A held toy raises its holder's learning rate by 0.10 (Design.md section 7.2). The stat is
+       a Biotech def, so naming it in the main tree's equippedStatOffsets would be a
+       cross-reference error without Biotech; the node itself exists in the main def.
+
+       Balance: LearningRateFactor is 1 for a child. A school desk adds 0.2 per connected
+       blackboard (up to 0.6), so a toy is worth half a blackboard, carried everywhere and not
+       tied to a desk. It is a flat offset and does not scale with the toy's quality. -->
+  <Operation Class="PatchOperationAdd">
+    <xpath>/Defs/ThingDef[defName="PLT_PlushToy"]/equippedStatOffsets</xpath>
+    <value>
+      <LearningRateFactor>0.1</LearningRateFactor>
+    </value>
+  </Operation>
+
+</Patch>

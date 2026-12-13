@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+  <!-- Playing with a baby using a plush toy (Design.md section 7.4). WorkGiver_PlayWithBaby
+       takes the first doable BabyPlayDef in random order, so this joins the static play, walking
+       and toy box play with equal odds whenever a toy is held. The job multiplies the Play need
+       gain by 1 + 0.2 * the toy's quality factor, so 1.2 at normal quality. That sits just under the
+       toy box's BabyPlayGainFactor of 1.25, a built object tied to a room, and above plain static
+       play, which has no bonus. The room boost for a toy lying nearby (1.1, the same as a baby
+       decoration) is a separate patch and stacks with it. -->
+  <BabyPlayDef>
+    <defName>PLT_PlayPlush</defName>
+    <workerClass>PlushToys.BabyPlayGiver_PlayPlush</workerClass>
+    <jobDef>PLT_PlayPlush</jobDef>
+  </BabyPlayDef>
+
+</Defs>

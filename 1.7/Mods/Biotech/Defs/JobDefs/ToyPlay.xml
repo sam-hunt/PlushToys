@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+  <!-- The play job of the toy play learning activity. learningDuration is left at the JobDef
+       default of 20000 ticks, the same as sky dreaming; the job ends sooner when the Learning
+       need is nearly full. -->
+  <JobDef>
+    <defName>PLT_ToyPlay</defName>
+    <driverClass>PlushToys.JobDriver_ToyPlay</driverClass>
+    <reportString>playing with a plush toy.</reportString>
+  </JobDef>
+
+</Defs>

@@ -1,0 +1,63 @@
+using RimWorld;
+using Verse;
+using Verse.AI;
+
+namespace PlushToys;
+
+// The "toy play" learning activity (Defs in 1.7/Mods/Biotech/Defs/LearningDesireDefs/).
+//
+// A child gets a random set of learning activities (Pawn_LearningTracker draws from every
+// LearningDesireDef whose worker says CanGiveDesire, weighted by selectionWeight), and
+// JobGiver_Learn then picks randomly among the active ones that pass CanDo (1.7.5028 rev893).
+// CanGiveDesire is left at the base's true, so owning no toy never keeps the activity out of
+// the draw; it just fails CanDo until a toy exists.
+//
+// CanDo adds one condition to the base checks (Biotech active, a conscious child with a
+// Learning need below 0.9): the child already holds a toy, or an allowed, unforbidden toy sits
+// in storage within reach. TryGiveJob sends the child to wear that toy first (a vanilla Wear
+// job, the same one the apparel optimiser issues), and gives the play job once a toy is held.
+// Only children pass the base check, and a child is the one age that picks a toy up unasked
+// (JobGiver_OptimizeApparel_ApparelScoreGain_Patch), so the two never fight over it.
+public class LearningGiver_ToyPlay : LearningGiver
+{
+    public override bool CanDo(Pawn pawn)
+    {
+        if (!base.CanDo(pawn))
+            return false;
+        return pawn.HeldToy() != null || FindStoredToy(pawn) != null;
+    }
+
+    public override Job TryGiveJob(Pawn pawn)
+    {
+        if (pawn.HeldToy() != null)
+            return JobMaker.MakeJob(def.jobDef);
+        PlushToy toy = FindStoredToy(pawn);
+        return toy == null ? null : JobMaker.MakeJob(JobDefOf.Wear, toy);
+    }
+
+    // The nearest toy the child may take: in a storage place, allowed by the child's apparel
+    // policy, not forbidden or burning, wearable by this child (hands left, life stage), and
+    // reachable and unreserved. The filters mirror JobGiver_OptimizeApparel's candidate checks.
+    private static PlushToy FindStoredToy(Pawn pawn)
+    {
+        Map map = pawn.MapHeld;
+        if (map == null || !pawn.Spawned || pawn.outfits == null)
+            return null;
+        ApparelPolicy policy = pawn.outfits.CurrentApparelPolicy;
+        return GenClosest.ClosestThingReachable(
+            pawn.Position,
+            map,
+            ThingRequest.ForDef(PLT_DefOf.PLT_PlushToy),
+            PathEndMode.ClosestTouch,
+            TraverseParms.For(pawn),
+            9999f,
+            t => t is PlushToy toy
+                && policy.filter.Allows(toy)
+                && toy.IsInAnyStorage()
+                && !toy.IsForbidden(pawn)
+                && !toy.IsBurning()
+                && toy.def.apparel.developmentalStageFilter.Has(pawn.DevelopmentalStage)
+                && ApparelUtility.HasPartsToWear(pawn, toy.def)
+                && pawn.CanReserve(toy)) as PlushToy;
+    }
+}

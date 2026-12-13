@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+  <!-- The baby play job for PLT_PlayPlush. Biotech's abstract BabyPlay parent supplies the
+       report string, as it does for the vanilla play jobs. -->
+  <JobDef ParentName="BabyPlay">
+    <defName>PLT_PlayPlush</defName>
+    <driverClass>PlushToys.JobDriver_PlayPlush</driverClass>
+  </JobDef>
+
+</Defs>

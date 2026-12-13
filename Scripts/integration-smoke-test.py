@@ -23,12 +23,14 @@ engine.REPO_ROOT = Path(__file__).resolve().parent.parent
 engine.PACKAGE_ID = "shunter.plushtoys"
 
 # RATIONALE: the l10n CANONICAL_ACTIVE_MODS (Harmony, Core; the refresh shim
-# explains them). The optional DLC integrations are not built yet; when a
-# compat root or conditional patch lands, add that DLC (and any mod's own
-# hard deps) here so its seam actually runs. Probe last (auto-quit).
+# explains them) plus Biotech, so the gated 1.7/Mods/Biotech/ root loads and its
+# defs, patch and C# seams run. Ideology, Anomaly and Odyssey are not
+# integrated yet; add one here with its first compat root. Probe last
+# (auto-quit).
 engine.SMOKE_ACTIVE_MODS = [
     "brrainz.harmony",
     "ludeon.rimworld",
+    "ludeon.rimworld.biotech",
     "shunter.plushtoys",
     "shunter.l10nprobe",
 ]

@@ -3,5 +3,8 @@
     <v1.7>
         <li>/</li>
         <li>1.7</li>
+        <!-- Biotech: learning, play and the learning offset on the toy. Defs and patches that
+             name Biotech types or defs, so they cannot sit in the main tree. -->
+        <li IfModActive="ludeon.rimworld.biotech">1.7/Mods/Biotech</li>
     </v1.7>
 </loadFolders>

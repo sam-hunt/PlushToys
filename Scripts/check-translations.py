@@ -20,11 +20,10 @@ engine.REPO_ROOT = Path(__file__).resolve().parent.parent
 engine.PARITY_EXEMPT_FIELDS = set()
 
 # RATIONALE: no DLC is a hard dependency (About.xml's modDependencies lists
-# only Harmony). Biotech, Ideology, Anomaly and Odyssey content is optional
-# and will live in gated compat roots under 1.7/Mods/<Name>/, so a baseline
-# sidecar needs none of them. When a gated root's text lands, revisit this
-# together with the refresh shim's CANONICAL_ACTIVE_MODS or WORLDS.
-engine.REQUIRED_DLCS = set()
+# only Harmony). Biotech is soft but its gated root ships defs with text, so
+# the sidecar must have been generated with it. Ideology, Anomaly and Odyssey
+# are not used yet.
+engine.REQUIRED_DLCS = {"Biotech"}
 
 # No def subclasses rolled into a base-type database.
 engine.DEF_TYPE_ALIASES = {}
