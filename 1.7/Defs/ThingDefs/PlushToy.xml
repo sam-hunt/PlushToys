@@ -6,9 +6,9 @@
        child of its non-combatant protection (Design.md section 3.1).
 
        Parent is ApparelBase, not the makeable base: it supplies CompQuality, CompStyleable
-       (required for relicChance), CompForbiddable and CompColorable, and no recipeMaker, trade
-       tags or stuff. CompColorable has to stay (Apparel.DesiredColor errors without it); the
-       per-toy graphic ignores the toy's own colour.
+       (required for relicChance), CompForbiddable and CompColorable, and no recipeMaker or stuff.
+       CompColorable has to stay (Apparel.DesiredColor errors without it); the per-toy graphic
+       ignores the toy's own colour.
 
        Not stuff-based: stuff colour would tint the borrowed animal texture and human leather
        would bring its thought. UnfinishedMask is the Core unfinished def with no stuff, so the
@@ -43,6 +43,10 @@
        equippedStatOffsets apply to worn apparel as well as equipment (StatWorker), so the
        holder rests a little faster and breaks a little later. They do not scale with quality.
 
+       tradeTags Clothing is the tag vanilla's makeable clothing carries: every clothes trader's
+       market-value pool then includes the toy at a low chance, and every such trader buys it.
+       The exotic traders also stock it outright (Patches/TraderStock.xml).
+
        Balance: 35 cloth and 2500 work sit a little above a kid romper (2000 work). Mass and
        hit points are a small soft object's. No Biotech stat may be named here (a cross-ref
        error without Biotech); LearningRateFactor is patched in from the Biotech compat root. -->
@@ -73,6 +77,9 @@
       <RestRateMultiplier>0.05</RestRateMultiplier>
       <MentalBreakThreshold>-0.02</MentalBreakThreshold>
     </equippedStatOffsets>
+    <tradeTags>
+      <li>Clothing</li>
+    </tradeTags>
     <costList>
       <Cloth>35</Cloth>
     </costList>

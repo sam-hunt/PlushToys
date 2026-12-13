@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Patch>
+
+  <!-- Exotic goods traders stock a few plush toys outright. Every clothes trader's market pool
+       can also roll one through the Clothing trade tag on the toy def, but only at a low
+       chance; the exotic traders are the ones that sell curiosities, so they carry them
+       reliably. Both kinds are Core defs; the toy def is ours, so no gate is needed. -->
+  <Operation Class="PatchOperationAdd">
+    <xpath>/Defs/TraderKindDef[defName="Orbital_Exotic" or defName="Caravan_Outlander_Exotic"]/stockGenerators</xpath>
+    <value>
+      <li Class="StockGenerator_SingleDef">
+        <thingDef>PLT_PlushToy</thingDef>
+        <countRange>0~2</countRange>
+      </li>
+    </value>
+  </Operation>
+
+</Patch>
