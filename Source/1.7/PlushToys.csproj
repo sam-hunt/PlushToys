@@ -21,6 +21,12 @@
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
   </PropertyGroup>
 
+  <!-- Dev-only screenshot driver (Dev/VisualProbe.cs, run by Scripts/visual-probe.py).
+       Off unless -p:VisualProbe=true, so a normal build contains none of its code. -->
+  <PropertyGroup Condition="'$(VisualProbe)' == 'true'">
+    <DefineConstants>$(DefineConstants);PLT_VISUAL_PROBE</DefineConstants>
+  </PropertyGroup>
+
   <!-- ===== Compile references =====
        The build compiles against the published reference assemblies, never the local
        install, so local and CI builds reference the same bits; the local game is only
