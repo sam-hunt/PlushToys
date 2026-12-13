@@ -1,3 +1,4 @@
+using UnityEngine;
 using Verse;
 
 namespace PlushToys;
@@ -27,5 +28,19 @@ public class PawnRenderNodeWorker_HeldToy : PawnRenderNodeWorker
         if (parms.Statue || !PlushToysMod.Settings.showHeldToys)
             return false;
         return parms.Portrait || !parms.flags.FlagSet(PawnRenderFlags.NoBody);
+    }
+
+    // The node's mesh is the holder's square body mesh, so art that is not square (drawSize
+    // 2 x 1, say) would be stretched over it. The toy graphic's drawSize already holds the
+    // art's proportions with the longer side at ToyGraphics.GroundSize; apply them here.
+    public override Vector3 ScaleFor(PawnRenderNode node, PawnDrawParms parms)
+    {
+        Vector3 scale = base.ScaleFor(node, parms);
+        if (node.PrimaryGraphic is Graphic_ToyFace face)
+        {
+            scale.x *= face.drawSize.x / ToyGraphics.GroundSize;
+            scale.z *= face.drawSize.y / ToyGraphics.GroundSize;
+        }
+        return scale;
     }
 }

@@ -129,12 +129,14 @@ One def, `PLT_PlushToy`, `thingClass` `PlushToys.PlushToy` (a subclass of `Appar
 | `countsAsClothingForNudity` | false | Ideology "covered" precepts ignore layers and would count it as clothing |
 | `canBeDesiredForIdeo` | false | never an ideoligion's desired apparel |
 | `canBeGeneratedToSatisfyWarmth` | false | safeguard |
-| `generateCommonality`, `generateAllowChance` | 0 | generated pawns never spawn wearing one |
 | `wornGraphicPath` | empty | no default apparel node and nothing logged; only our custom node is built |
 | `renderNodeProperties` | one entry, section 5 | in-hand drawing |
 
 `apparel.drawData` and `apparel.parentTagDef` are read only on the `wornGraphicPath` branch, so
 they do nothing here; the node properties carry both.
+
+`generateCommonality` and `generateAllowChance` (fields of the ThingDef itself, not of the
+`apparel` block) are 0, so generated pawns never spawn wearing one.
 
 **Hit points stay on (Decided).** A toy on the ground can burn and a toy in hand is damaged by
 hits to that hand. Vanilla has no item repair, so this is a small permanent risk.
@@ -153,7 +155,8 @@ Behaviour:
 - Roll in `PostMake` (runs for every `ThingMaker.MakeThing`: crafting, trader stock, quest
   rewards, debug spawn). Loading a save does not call it.
 - If `kind` is null after load (its mod was removed), re-roll once and log one line.
-- `CanStackWith` false. A split-off copy must copy the state.
+- `CanStackWith` false. With `stackLimit` 1 a toy is never split, so no copy has to carry the
+  state.
 - `Notify_Equipped(Pawn)` and `Notify_Unequipped(Pawn)` are the wear hooks (virtual on `Thing`;
   `Apparel` overrides the first, so call `base`). Every add and every removal goes through them,
   including destruction. Neither runs when a save loads.
@@ -162,8 +165,9 @@ Behaviour:
   `Notify_Unequipped` cannot fix this, because a normal drop and a move to inventory look the
   same at that moment (no owner, not yet spawned) and placing the toy there would double-spawn
   it. Instead a Harmony prefix on `Notify_LostBodyPart` handles each worn toy that no longer
-  passes `HasPartsToWear`: `TryDrop` at the pawn when it is on a map, else
-  `TryMoveToInventory`. Vanilla's loop then finds nothing of ours to remove.
+  passes `HasPartsToWear`: `TryDrop` at the pawn when it is on a map (forbidden unless the
+  pawn is the player's), else `TryMoveToInventory`. Vanilla's loop then finds nothing of ours
+  to remove.
 - **Statues (Odyssey).** `CompStatue` stores only the def of each worn apparel and rebuilds it
   with `MakeThing`, so a statue would show a freshly rolled animal. First cut: the render node
   draws nothing on a statue. Carrying the animal over is ledgered.
@@ -237,11 +241,13 @@ Mirror `Verse/PawnRenderNode_AnimalPart.cs` `GraphicFor`:
    precedence over gender and are always based on the body data. The returned graphic shares one
    mutable `GraphicData` per alternate, so read what is needed at once.
 3. Else if female and `stage.femaleGraphicData` exists, use that.
-4. `GetShadowlessGraphic()`, or the toy draws the animal's shadow.
-5. Build a single-facing graphic from the chosen facing's material texture with
-   `GraphicDatabase.Get(typeof(Graphic_Single), texture, shader, size, color, colorTwo, data,
-   shaderParameters, maskPath)`. Pass the mask path explicitly (`path + "_eastm"` or
-   `"_southm"`), keep `color` and `colorTwo`. Do not use `Graphic.GetCopy`; it drops the mask.
+4. Take the chosen facing's material from that graphic (`MatEast` or `MatSouth`) and wrap it in
+   our own `Graphic_ToyFace`, which returns that one material for every rotation. The material
+   already carries shader, colour, second colour and mask, so no texture or mask path is
+   rebuilt, and with no `GraphicData` of its own the wrapper draws no shadow. The material came
+   from `MaterialPool`, which is what lets the icon code swap in the UI shader.
+5. A kind that ships only a west texture has `EastFlipped` set; the wrapper then mirrors its
+   mesh, and the in-hand node flips once more.
 
 Facts that shape this:
 
@@ -261,12 +267,20 @@ In the hand, Side mirrors the sprite when the pawn faces west.
 ### 4.4 Item graphic and icons
 
 - Override `Thing.Graphic` (virtual) to return the cached per-instance graphic, falling back to
-  `base.Graphic`. Override `DrawSize` to match.
+  `base.Graphic`. Override `DrawSize` to match. On the ground the graphic is wrapped in
+  `Graphic_RandomRotated` with the def's angle, as the def's own graphic is, so a toy lies at a
+  slight tilt like other apparel.
+- Override the `DrawColor` getter to return the art's tint. `Widgets.GetIconFor` colours an icon
+  with `thing.DrawColor` when the shader has no UI variant. It also makes dyeing a toy change
+  nothing visible.
+- Toys do not hold a graphic for good: `ToyGraphics.Version` goes up when the pose changes or
+  play data reloads, and each toy re-resolves when its own version is behind.
 - Do **not** override `UIIconOverride`. `Widgets.GetIconFor(Thing)` falls through to
   `thing.Graphic` and applies the UI shader with masks, so gear tab, trade, inspector and float
   menus all show the right animal with no extra code.
-- On a change of animal or pose: clear the cache, call `Notify_ColorChanged()`, and if worn call
-  `wearer.Drawer.renderer.SetAllGraphicsDirty()`.
+- On a change of animal: clear the toy's cache, call `Notify_ColorChanged()`, and if worn call
+  `wearer.Drawer.renderer.SetAllGraphicsDirty()`. On a change of pose: bump the version and
+  dirty every holder.
 - Ground size: fixed, about 0.6 of a cell (**Verify** by eye).
 
 ### 4.5 Name (Decided: in scope)
@@ -330,7 +344,9 @@ west automatically, and `flip` mirrors the sprite.
 **Scale.** Nothing scales a node by age except its mesh. Leave `overrideMeshSize` unset, so the
 mesh follows the life stage's body width (baby 0.95, child 1.125, adult 1.5), and shrink it with
 `drawSize`; set `scaleOffsetByBodySize` so the offsets shrink too. The graphic's own `drawSize`
-multiplies the node scale, so build the hand graphic at size 1. **Verify** by eye.
+plays no part in a node (`ScaleFor` reads it only for animation graphic states), so the hand
+uses the same graphic as the ground. The body mesh is square, so the worker's `ScaleFor`
+applies the art's own proportions for a kind whose `drawSize` is not square. **Verify** by eye.
 
 **Threading and caches.**
 
