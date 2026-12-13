@@ -18,7 +18,12 @@ namespace PlushToys;
 // takes named screenshots and quits the game. Beside the lineup it sets up the cases that are
 // read from the trace instead of seen (each logs "probe: check <name>: PASS|FAIL|SKIP ..."):
 // a statue of a toy holder, the first-load allowance, generated children, trader stock, a
-// holder losing both hands, and the fetch-then-play job queue.
+// holder losing both hands, and the fetch-then-play job queue. South of the lineup and beds,
+// outside every close-up frame, it sets up more: a caravan holder losing both hands, a relic
+// toy, the mood thoughts and the show-off interaction, baby play and the room boost in small
+// walled rooms, and a child walking to its own bedroom to play. After the map shots it opens
+// the animal picker, the rename dialog and the settings window one at a time for a shot each,
+// then shows the UI with one holder selected for a shot of its gizmos and inspect pane.
 //
 // Engine facts relied on (1.7.5028 rev893, decompile-verified):
 //   - The game instantiates every GameComponent subclass with a Game argument and calls
@@ -27,7 +32,40 @@ namespace PlushToys;
 //     ScreenCapture.CaptureScreenshot, which lands at the end of the frame, so shots are spaced
 //     a few frames apart.
 //   - UIRoot.screenshotMode.Active hides the UI; Window.drawInScreenshotMode is true by default,
-//     so open windows are closed instead.
+//     so open windows are closed instead. UIRoot_Play calls WindowStack.WindowStackOnGUI
+//     whatever the mode, and WindowStack and Window.WindowOnGUI skip only windows with
+//     drawInScreenshotMode false; neither Dialog_ModSettings, Dialog_Rename<T> nor our
+//     Dialog_ChooseAnimal sets it, so those three draw in screenshot mode.
+//   - Dialog_ModSettings(Mod) writes the mod's settings to disk in PreClose, so the probe opens
+//     a subclass whose PreClose does not. Selector.SelectorOnGUI opens the inspect tab once
+//     something is selected; MainTabsRoot.SetCurrentTab opens it at once.
+//   - CaravanMaker.MakeCaravan(pawns, faction, tile, true) despawns nothing it need not and
+//     holds the pawns in the caravan, so Thing.MapHeld is null for them; Caravan.RemoveAllPawns
+//     and WorldObject.Destroy undo it.
+//   - HediffSet.AddDirect calls Pawn_ApparelTracker.Notify_LostBodyPart after a missing part
+//     is added.
+//   - Precept_Relic: Precept_ThingDef.Init keeps a ThingDef set beforehand (setting it needs
+//     Precept.ideo, for the style reset), then names the precept; GenerateRelic makes the thing
+//     at forced Legendary quality and sets StyleSourcePrecept; Precept_ThingStyle
+//     .TransformThingLabel gives "<name>, relic". Ideo.VeneratedAnimals is cached and cleared
+//     by Ideo.RecachePrecepts, which AddPrecept calls; IdeoFoundation adds venerated animals as
+//     PreceptMaker.MakePrecept(PreceptDefOf.AnimalVenerated) and Init picks the animal.
+//   - ThoughtHandler.GetAllMoodThoughts lists memories with a non-zero offset and the active
+//     situational thoughts (rebuilt at once while dirty, as on a fresh pawn). A nullifying
+//     trait leaves a situational thought active with Thought.MoodOffset 0; MoodOffset is the
+//     stage's baseMoodEffect times ThoughtWorker.MoodMultiplier. MemoryThoughtHandler
+//     .TryGainMemory checks CanGetThought without the nullified test.
+//   - Pawn.Notify_AddBedThoughts has no preconditions of its own (Toils_LayDown
+//     .ApplyBedThoughts makes them).
+//   - Pawn_InteractionsTracker.TryInteractWith needs CanInteractNowWith (no interaction in the
+//     last 120 ticks, recipient spawned within 6 cells in line of sight, both awake and able to
+//     talk), never reads RandomSelectionWeight, gives the recipientThought and adds a
+//     PlayLogEntry_Interaction at index 0 of PlayLog.AllEntries.
+//   - JobDriver_BabyPlay keeps the play factor in the protected field roomPlayGainFactor;
+//     BabyPlayUtility.GetRoomPlayGainFactors returns 1 for a baby in no room or a huge one, so
+//     the nearby-toy boost is tried in a walled, roofed room. Room.ContainedAndAdjacentThings is
+//     rebuilt on every read, and a cell's room is rebuilt on demand after walls go up
+//     (RegionGrid.GetValidRegionAt).
 //   - CameraDriver.SetRootPosAndSize moves the camera; zoom is clamped to
 //     config.sizeRange, whose default minimum (11) is lowered to frame the lineup tightly.
 //   - A pawn is laid in a bed with a LayDown job (forceSleep) after claiming the bed.
@@ -103,6 +141,8 @@ public class VisualProbe : GameComponent
     private void Step()
     {
         stageFrames++;
+        if (stageFrames < 0)
+            return;
         switch (stage)
         {
             case 0:
@@ -123,6 +163,13 @@ public class VisualProbe : GameComponent
                     Find.TickManager.CurTimeSpeed = TimeSpeed.Paused;
                     ReapplyFacings();
                     Check("toy play after settling", ToyPlayAfterSettling);
+                    Check("baby play after settling", BabyPlayAfterSettling);
+                    Check("bedroom play after settling", BedroomPlayAfterSettling);
+                    Check("holding toy mood", () => CheckHoldingToyMood(Find.CurrentMap));
+                    Check("slept with toy", CheckSleptWithToy);
+                    Check("show off", () => CheckShowOff(Find.CurrentMap));
+                    // Last: it runs a world pawn GC, which may discard pawns other checks made.
+                    Check("memorial", () => Probe_Memorial.Check(Find.CurrentMap));
                     Find.UIRoot.screenshotMode.Active = true;
                     foreach (Window w in new List<Window>(Find.WindowStack.Windows))
                         w.Close(false);
@@ -172,8 +219,49 @@ public class VisualProbe : GameComponent
                 break;
             case 12:
                 Shot("PLT_probe_lineup_hidden");
+                Advance();
+                break;
+            // A shot is captured at the end of its frame, so whatever it shows is undone one
+            // stage later, never in the shot's own frame.
+            case 13:
                 PlushToysMod.Settings.showHeldToys = true;
                 PlushToysMod.Settings.Apply();
+                OpenWindow(() => new Dialog_ChooseAnimal(PickerToy()));
+                Advance();
+                break;
+            case 14:
+                WindowShot("PLT_probe_picker");
+                Advance();
+                break;
+            case 15:
+                CloseWindow();
+                OpenWindow(() => new Dialog_RenamePlushToy(RenameToy()));
+                Advance();
+                break;
+            case 16:
+                WindowShot("PLT_probe_rename");
+                Advance();
+                break;
+            case 17:
+                CloseWindow();
+                OpenWindow(() => new ProbeModSettingsDialog(LoadedModManager.GetMod<PlushToysMod>()));
+                Advance();
+                break;
+            case 18:
+                WindowShot("PLT_probe_settings");
+                Advance();
+                break;
+            case 19:
+                CloseWindow();
+                ShowGizmos();
+                Advance();
+                break;
+            case 20:
+                Shot("PLT_probe_gizmos");
+                Advance();
+                break;
+            case 21:
+                Find.Selector.ClearSelection();
                 Advance();
                 break;
             default:
@@ -193,9 +281,12 @@ public class VisualProbe : GameComponent
     private void SetUp(Map map)
     {
         IntVec3 c = map.Center;
+        mapCenter = c;
         lineupOrigin = new IntVec3(c.x - 12, 0, c.z + 4);
         bedsCenter = new IntVec3(c.x + 3, 0, c.z);
-        var area = new CellRect(c.x - 16, c.z - 9, 40, 19);
+        // z from c.z + 9 down to c.z - 9 for the lineup and beds, and on to c.z - 19 for the
+        // set pieces south of them (SetUpSouth).
+        var area = new CellRect(c.x - 16, c.z - 19, 40, 29);
 
         foreach (Pawn p in new List<Pawn>(map.mapPawns.AllPawnsSpawned))
             p.DeSpawn();
@@ -223,6 +314,7 @@ public class VisualProbe : GameComponent
         }
         SetUpBeds(map);
         SetUpExtras(map);
+        SetUpSouth(map);
     }
 
     // Midday light, whatever hour the scenario starts at.
@@ -263,6 +355,8 @@ public class VisualProbe : GameComponent
         Check("generated children", CheckGeneratedChildren);
         Check("trader stock", () => CheckTraderStock(map));
         Check("toy play jobs", () => CheckToyPlayJobs(map, husky));
+        Check("quality stats", () => Probe_QualityAndLog.CheckQualityStats(map));
+        Check("show-off log", () => Probe_QualityAndLog.CheckShowOffLog(map));
     }
 
     private static void GroundToy(Map map, IntVec3 cell, ToyLook look, Color? dye)
@@ -474,6 +568,552 @@ public class VisualProbe : GameComponent
             + $"holder learning {player.needs.learning.CurLevel:0.00}");
     }
 
+    // ----- Cases south of the lineup and beds (z from c.z - 17 to c.z - 10) -----
+    //
+    // The close-up frames reach about 6 cells either side of c.z, so nothing here shows in
+    // them. West to east along z = c.z - 17 .. c.z - 13: the baby play room, the room boost
+    // room and the child's bedroom (3 x 4 interiors with a door in the north wall); along
+    // z = c.z - 12: the relic and a plain toy, then (spawned after the settle) the show-off
+    // pair and a Psychopath holder. The child starts at (c.x + 5, c.z - 10).
+
+    private IntVec3 mapCenter;
+    private Pawn babyPlayAdult;
+    private Pawn babyPlayBaby;
+    private float babyPlayStartLevel;
+    private Pawn bedroomChild;
+    private CellRect bedroomInterior;
+
+    private static readonly System.Reflection.FieldInfo RoomPlayGainFactorField =
+        AccessTools.Field(typeof(JobDriver_BabyPlay), "roomPlayGainFactor");
+
+    private IntVec3 South(int dx, int dz) => new IntVec3(mapCenter.x + dx, 0, mapCenter.z + dz);
+
+    private void SetUpSouth(Map map)
+    {
+        ToyLook husky = ToyLineup.LookOf("Husky");
+        Check("lost hands in a caravan", () => CheckLostHandsInCaravan(map, husky));
+        Check("relic", () => CheckRelic(map, husky));
+        Check("kindred toy", CheckKindredToy);
+        Check("baby room boost", () => CheckBabyRoomBoost(map, husky));
+        Check("baby play giver", () => CheckBabyPlayGiver(map, husky));
+        Check("bedroom play job", () => CheckBedroomPlayJob(map, husky));
+    }
+
+    // Walls around the interior, a door at the given wall cell, and a constructed roof over the
+    // lot, all the player's. Returns the interior's room.
+    private static Room BuildRoom(Map map, CellRect interior, IntVec3 door)
+    {
+        CellRect outer = interior.ExpandedBy(1);
+        foreach (IntVec3 cell in outer.EdgeCells)
+        {
+            ThingDef def = cell == door ? ThingDefOf.Door : ThingDefOf.Wall;
+            Thing wall = ThingMaker.MakeThing(def, GenStuff.DefaultStuffFor(def));
+            wall.SetFaction(Faction.OfPlayer);
+            GenSpawn.Spawn(wall, cell, map);
+        }
+        foreach (IntVec3 cell in outer)
+            map.roofGrid.SetRoof(cell, RoofDefOf.RoofConstructed);
+        return interior.CenterCell.GetRoom(map);
+    }
+
+    private static string RoomText(Room room) =>
+        room == null ? "no room" : $"room {room.ID} cells {room.CellCount} proper {room.ProperRoom} huge {room.IsHuge}";
+
+    private static void FillNeeds(Pawn pawn)
+    {
+        if (pawn.needs?.food != null)
+            pawn.needs.food.CurLevelPercentage = 1f;
+        if (pawn.needs?.rest != null)
+            pawn.needs.rest.CurLevelPercentage = 1f;
+        if (pawn.needs?.joy != null)
+            pawn.needs.joy.CurLevelPercentage = 1f;
+    }
+
+    private static bool Near(float a, float b) => Mathf.Abs(a - b) < 0.001f;
+
+    // A holder away from any map, here in a caravan, loses both hands: the toy must go into
+    // the inventory (the patch's off-map branch) and the hediff must lift.
+    private static string CheckLostHandsInCaravan(Map map, ToyLook look)
+    {
+        Pawn pawn = ToyLineup.MakePawn(DevelopmentalStage.Adult, false);
+        PlushToy toy = ToyLineup.GiveToy(pawn, look);
+        Caravan caravan = CaravanMaker.MakeCaravan(new List<Pawn> { pawn }, Faction.OfPlayer, map.Tile, true);
+        try
+        {
+            bool inCaravan = pawn.GetCaravan() == caravan && pawn.MapHeld == null;
+            bool hadHediff = pawn.health.hediffSet.HasHediff(PLT_DefOf.PLT_HoldingToy);
+            foreach (BodyPartRecord hand in pawn.health.hediffSet.GetNotMissingParts().Where(part => part.def == BodyPartDefOf.Hand).ToList())
+                pawn.health.AddHediff(HediffDefOf.MissingBodyPart, hand);
+            bool inInventory = pawn.inventory.innerContainer.Contains(toy);
+            bool hediffAfter = pawn.health.hediffSet.HasHediff(PLT_DefOf.PLT_HoldingToy);
+            bool pass = inCaravan && hadHediff && pawn.HeldToy() == null && inInventory && !toy.Destroyed
+                && !toy.Spawned && !hediffAfter;
+            return Verdict(pass, $"in caravan off-map {inCaravan}, hediff before {hadHediff}, held after {pawn.HeldToy() != null}, "
+                + $"in inventory {inInventory}, destroyed {toy.Destroyed}, spawned {toy.Spawned}, "
+                + $"holder {toy.ParentHolder?.ToString() ?? "none"}, hediff after {hediffAfter}");
+        }
+        finally
+        {
+            caravan.RemoveAllPawns();
+            caravan.Destroy();
+        }
+    }
+
+    // A relic precept for the toy generates a Legendary relic toy named by the precept, with
+    // one of the ideoligion's venerated animals, and a relic on the ground has neither toy
+    // gizmo while a plain one has both.
+    private string CheckRelic(Map map, ToyLook look)
+    {
+        if (!ModsConfig.IdeologyActive)
+            return "SKIP no Ideology";
+        Ideo playerIdeo = Faction.OfPlayer.ideos?.PrimaryIdeo;
+        // Another faction's ideoligion where there is one, so the colony's moods are untouched.
+        Ideo ideo = Find.IdeoManager.IdeosListForReading.FirstOrDefault(i => !i.hidden && i != playerIdeo) ?? playerIdeo;
+        if (ideo == null)
+            return "FAIL no ideoligion to hold the relic precept";
+        string veneration = EnsureVeneratedToyAnimal(ideo);
+
+        var precept = (Precept_Relic)PreceptMaker.MakePrecept(PreceptDefOf.IdeoRelic);
+        precept.ideo = ideo;
+        precept.ThingDef = PLT_DefOf.PLT_PlushToy;
+        ideo.AddPrecept(precept, init: true);
+        Thing thing = precept.GenerateRelic();
+        if (thing is not PlushToy relic)
+            return Verdict(false, $"relic is {thing?.def?.defName ?? "null"}, not a plush toy");
+        GenSpawn.Spawn(relic, South(10, -12), map);
+        PlushToy plain = (PlushToy)ThingMaker.MakeThing(PLT_DefOf.PLT_PlushToy);
+        if (look.IsValid)
+            plain.SetLook(look);
+        GenSpawn.Spawn(plain, South(12, -12), map);
+
+        bool legendary = relic.TryGetQuality(out QualityCategory quality) && quality == QualityCategory.Legendary;
+        string label = relic.LabelNoCount;
+        bool named = !precept.Label.NullOrEmpty() && label.Contains(precept.Label);
+        List<ThingDef> venerated = ideo.VeneratedAnimals;
+        bool anyToyable = venerated.Any(race => ToyPool.AllKinds.Any(k => k.race == race));
+        bool animalOk = !anyToyable || (relic.Kind != null && venerated.Contains(relic.Kind.race));
+
+        List<string> relicGizmos;
+        List<string> plainGizmos;
+        AnimalChoice choice = PlushToysMod.Settings.animalChoice;
+        PlushToysMod.Settings.animalChoice = AnimalChoice.Editable;
+        try
+        {
+            relicGizmos = GizmosWhenSelected(relic);
+            plainGizmos = GizmosWhenSelected(plain);
+        }
+        finally
+        {
+            PlushToysMod.Settings.animalChoice = choice;
+            Find.Selector.ClearSelection();
+        }
+
+        bool pass = relic.IsRelic && legendary && named && animalOk && relicGizmos.Count == 0 && plainGizmos.Count == 2;
+        return Verdict(pass, $"ideo {ideo.name} ({veneration}), venerated [{string.Join(", ", venerated.Select(r => r.defName))}], "
+            + $"relic animal {relic.Kind?.defName ?? "none"}, is relic {relic.IsRelic}, quality {quality}, "
+            + $"precept name \"{precept.Label}\", label \"{label}\", relic gizmos [{string.Join(", ", relicGizmos)}], "
+            + $"plain toy gizmos [{string.Join(", ", plainGizmos)}]");
+    }
+
+    // Makes sure the ideoligion venerates at least one animal that can be a toy: adds a
+    // venerated-animal precept the way IdeoFoundation does when it venerates none, and moves
+    // it onto a toy animal when Init picked one that cannot be a toy.
+    private static string EnsureVeneratedToyAnimal(Ideo ideo)
+    {
+        static bool Toyable(ThingDef race) => ToyPool.AllKinds.Any(k => k.race == race);
+        if (ideo.VeneratedAnimals.Any(Toyable))
+            return "already venerates a toy animal";
+        var animal = (Precept_Animal)PreceptMaker.MakePrecept(PreceptDefOf.AnimalVenerated);
+        ideo.AddPrecept(animal, init: true);
+        if (Toyable(animal.ThingDef))
+            return "added venerated " + animal.ThingDef.defName;
+        PawnKindDef kind = DefDatabase<PawnKindDef>.GetNamedSilentFail("Husky");
+        if (kind == null || !ToyPool.Contains(kind))
+            kind = ToyPool.AllKinds.FirstOrDefault(k => k.RaceProps.Animal);
+        if (kind == null)
+            return "no toy animal to venerate";
+        string picked = animal.ThingDef?.defName ?? "none";
+        animal.ThingDef = kind.race;
+        ideo.RecachePrecepts();
+        return $"added venerated {picked}, moved to {kind.race.defName}";
+    }
+
+    // The toy gizmo labels a thing offers while it alone is selected.
+    private static List<string> GizmosWhenSelected(Thing thing)
+    {
+        Find.Selector.ClearSelection();
+        Find.Selector.Select(thing, false, false);
+        return ToyGizmoLabels(thing.GetGizmos());
+    }
+
+    private static List<string> ToyGizmoLabels(IEnumerable<Gizmo> gizmos)
+    {
+        string choose = "PLT_ChooseAnimal".Translate();
+        string rename = "PLT_RenameToy".Translate();
+        return gizmos.OfType<Command>().Select(c => c.defaultLabel).Where(l => l == choose || l == rename).ToList();
+    }
+
+    // The kindred thought is on for a holder bonded to a living animal of the toy's kind and
+    // off once that animal is dead.
+    private static string CheckKindredToy()
+    {
+        ThoughtDef def = DefDatabase<ThoughtDef>.GetNamed("PLT_HoldingKindredToy");
+        Pawn holder = null;
+        for (int i = 0; i < 10 && holder == null; i++)
+        {
+            Pawn candidate = ToyLineup.MakePawn(DevelopmentalStage.Adult, false);
+            if (!ThoughtUtility.ThoughtNullified(candidate, def))
+                holder = candidate;
+        }
+        if (holder == null)
+            return "SKIP ten generated adults all had the thought nullified";
+        PawnKindDef kind = new[] { "Husky", "Cat", "LabradorRetriever", "YorkshireTerrier", "Horse" }
+            .Select(n => DefDatabase<PawnKindDef>.GetNamedSilentFail(n))
+            .Concat(ToyPool.AllKinds)
+            .FirstOrDefault(k => k != null && ToyPool.Contains(k) && k.RaceProps.Animal && !k.RaceProps.Dryad
+                && !(holder.Ideo?.IsVeneratedAnimal(k.race) ?? false));
+        if (kind == null)
+            return "SKIP no toy animal the holder does not venerate";
+        ToyLineup.GiveToy(holder, ToyPool.RandomLookFor(kind));
+        bool unbonded = def.Worker.CurrentState(holder).Active;
+        Pawn animal = PawnGenerator.GeneratePawn(kind);
+        holder.relations.AddDirectRelation(PawnRelationDefOf.Bond, animal);
+        bool bonded = def.Worker.CurrentState(holder).Active;
+        animal.Kill(null);
+        bool afterDeath = def.Worker.CurrentState(holder).Active;
+        bool pass = !unbonded && bonded && animal.Dead && !afterDeath;
+        return Verdict(pass, $"toy {kind.defName}, active without a bond {unbonded}, with a living bonded {animal.def.defName} {bonded}, "
+            + $"animal dead {animal.Dead}, after its death {afterDeath}");
+    }
+
+    // A baby holding a toy, or a toy lying in its room within range, raises the room play
+    // factor by 1.1, and the two together still by 1.1.
+    private string CheckBabyRoomBoost(Map map, ToyLook look)
+    {
+        if (!ModsConfig.BiotechActive)
+            return "SKIP no Biotech";
+        Room built = BuildRoom(map, new CellRect(mapCenter.x - 5, mapCenter.z - 16, 4, 3), South(-3, -13));
+        Pawn baby = ToyLineup.MakePawn(DevelopmentalStage.Baby, false);
+        baby.HeldToy()?.Destroy();
+        GenSpawn.Spawn(baby, South(-4, -15), map);
+        Room room = baby.GetRoom();
+        float bare = BabyPlayUtility.GetRoomPlayGainFactors(baby);
+        PlushToy held = ToyLineup.GiveToy(baby, look);
+        float holding = BabyPlayUtility.GetRoomPlayGainFactors(baby);
+        held.Destroy();
+        GroundToy(map, South(-2, -15), look, null);
+        float nearby = BabyPlayUtility.GetRoomPlayGainFactors(baby);
+        ToyLineup.GiveToy(baby, look);
+        float both = BabyPlayUtility.GetRoomPlayGainFactors(baby);
+        bool pass = room != null && room == built && !room.IsHuge && Near(holding, bare * 1.1f) && Near(nearby, bare * 1.1f)
+            && Near(both, bare * 1.1f);
+        return Verdict(pass, $"{RoomText(room)} (built {built?.ID.ToString() ?? "none"}), no toy {bare:0.####}, holding {holding:0.####}, "
+            + $"toy on the floor {nearby:0.####}, both {both:0.####}");
+    }
+
+    // The baby play giver needs a toy on either side, gives PLT_PlayPlush, and the job is
+    // started here and looked at again after the settle time (BabyPlayAfterSettling).
+    private string CheckBabyPlayGiver(Map map, ToyLook look)
+    {
+        BabyPlayDef def = DefDatabase<BabyPlayDef>.GetNamedSilentFail("PLT_PlayPlush");
+        if (def == null)
+            return "SKIP no Biotech";
+        Room room = BuildRoom(map, new CellRect(mapCenter.x - 12, mapCenter.z - 16, 4, 3), South(-10, -13));
+        Pawn adult = ToyLineup.MakePawn(DevelopmentalStage.Adult, false);
+        adult.HeldToy()?.Destroy();
+        GenSpawn.Spawn(adult, South(-11, -15), map);
+        Pawn baby = ToyLineup.MakePawn(DevelopmentalStage.Baby, false);
+        baby.HeldToy()?.Destroy();
+        GenSpawn.Spawn(baby, South(-10, -15), map);
+        FillNeeds(adult);
+        FillNeeds(baby);
+
+        BabyPlayGiver giver = def.Worker;
+        bool neither = giver.CanDo(adult, baby);
+        PlushToy adultToy = ToyLineup.GiveToy(adult, look);
+        bool adultHolds = giver.CanDo(adult, baby);
+        adultToy.Destroy();
+        PlushToy babyToy = ToyLineup.GiveToy(baby, look);
+        babyToy.TryGetComp<CompQuality>()?.SetQuality(QualityCategory.Legendary, null);
+        bool babyHolds = giver.CanDo(adult, baby);
+
+        Job job = giver.TryGiveJob(adult, baby);
+        if (baby.needs.play != null)
+            baby.needs.play.CurLevel = 0.1f;
+        babyPlayStartLevel = baby.needs.play?.CurLevel ?? -1f;
+        if (job != null)
+            adult.jobs.StartJob(job, JobCondition.InterruptForced);
+        babyPlayAdult = adult;
+        babyPlayBaby = baby;
+
+        bool pass = !neither && adultHolds && babyHolds && job?.def == def.jobDef && adult.CurJob == job && baby.needs.play != null;
+        return Verdict(pass, $"{RoomText(room)}, can do with no toy {neither}, adult's toy {adultHolds}, baby's toy {babyHolds}, "
+            + $"job {job?.def?.defName ?? "none"} (def's {def.jobDef?.defName ?? "none"}), adult now doing {adult.CurJobDef?.defName ?? "none"}, "
+            + $"baby play {babyPlayStartLevel:0.00}");
+    }
+
+    private string BabyPlayAfterSettling()
+    {
+        if (babyPlayAdult == null || babyPlayBaby == null)
+            return "SKIP not set up";
+        JobDef playDef = DefDatabase<JobDef>.GetNamed("PLT_PlayPlush");
+        bool doing = babyPlayAdult.CurJobDef == playDef;
+        float cached = doing && babyPlayAdult.jobs.curDriver is JobDriver_BabyPlay driver
+            ? (float)RoomPlayGainFactorField.GetValue(driver)
+            : float.NaN;
+        PlushToy toy = babyPlayBaby.HeldToy() ?? babyPlayAdult.HeldToy();
+        float room = BabyPlayUtility.GetRoomPlayGainFactors(babyPlayBaby);
+        float expected = room * (toy == null ? 1f : 1f + 0.2f * toy.QualityFactor());
+        float play = babyPlayBaby.needs.play?.CurLevel ?? -1f;
+        bool pass = doing && play > babyPlayStartLevel + 0.01f && Near(cached, expected);
+        return Verdict(pass, $"adult job {babyPlayAdult.CurJobDef?.defName ?? "none"}, baby job {babyPlayBaby.CurJobDef?.defName ?? "none"}, "
+            + $"baby play {babyPlayStartLevel:0.00} -> {play:0.00}, cached factor {cached:0.####}, room factor {room:0.####}, "
+            + $"toy quality factor {toy?.QualityFactor().ToString("0.##") ?? "no toy"}, expected {expected:0.####}");
+    }
+
+    // A child holding a toy, with a bed of its own in a closed room a few cells away, is
+    // given a play job whose spot is in that room; after the settle time it must be there.
+    private string CheckBedroomPlayJob(Map map, ToyLook look)
+    {
+        LearningDesireDef desire = DefDatabase<LearningDesireDef>.GetNamedSilentFail("PLT_ToyPlay");
+        if (desire == null)
+            return "SKIP no Biotech";
+        bedroomInterior = new CellRect(mapCenter.x + 3, mapCenter.z - 16, 4, 3);
+        Room room = BuildRoom(map, bedroomInterior, South(5, -13));
+        var bed = (Building_Bed)ThingMaker.MakeThing(ThingDefOf.Bed, GenStuff.DefaultStuffFor(ThingDefOf.Bed));
+        bed.SetFaction(Faction.OfPlayer);
+        GenSpawn.Spawn(bed, South(3, -16), map, Rot4.North);
+
+        Pawn child = ToyLineup.MakePawn(DevelopmentalStage.Child, false);
+        GenSpawn.Spawn(child, South(5, -10), map);
+        ToyLineup.GiveToy(child, look);
+        FillNeeds(child);
+        child.needs.learning.CurLevel = 0.2f;
+        child.ownership.ClaimBedIfNonMedical(bed);
+        bool owns = child.ownership.OwnedBed == bed;
+        Job job = desire.Worker.TryGiveJob(child);
+        bool inRoom = job != null && job.targetA.IsValid && bedroomInterior.Contains(job.targetA.Cell);
+        if (job != null)
+            child.jobs.StartJob(job, JobCondition.InterruptForced);
+        bedroomChild = child;
+
+        bool pass = owns && room != null && room.ProperRoom && job?.def == desire.jobDef && inRoom;
+        return Verdict(pass, $"{RoomText(room)}, interior {bedroomInterior}, owns bed {owns}, child at {child.Position}, "
+            + $"job {job?.def?.defName ?? "none"} at {job?.targetA.Cell.ToString() ?? "-"}, spot in the bedroom {inRoom}");
+    }
+
+    private string BedroomPlayAfterSettling()
+    {
+        if (bedroomChild == null)
+            return "SKIP not set up";
+        JobDef playDef = DefDatabase<JobDef>.GetNamed("PLT_ToyPlay");
+        bool inRoom = bedroomInterior.Contains(bedroomChild.Position);
+        bool pass = inRoom && bedroomChild.CurJobDef == playDef;
+        return Verdict(pass, $"child at {bedroomChild.Position} (bedroom {bedroomInterior}), in the bedroom {inRoom}, "
+            + $"job {bedroomChild.CurJobDef?.defName ?? "none"}, toil {bedroomChild.jobs.curDriver?.CurToilString ?? "-"}, "
+            + $"learning {bedroomChild.needs.learning?.CurLevel.ToString("0.00") ?? "-"}");
+    }
+
+    // The holding mood is on at the stage for each age, scaled by the toy's quality, and does
+    // nothing for a Psychopath. Read from the lineup pawns after they have ticked.
+    private string CheckHoldingToyMood(Map map)
+    {
+        ThoughtDef def = DefDatabase<ThoughtDef>.GetNamed("PLT_HoldingToyMood");
+        var notes = new List<string>();
+        bool pass = true;
+        List<Pawn> holders = lineup.Select(e => e.pawn)
+            .Where(p => p.Spawned && p.HeldToy() != null && !ThoughtUtility.ThoughtNullified(p, def)).ToList();
+        Pawn Pick(DevelopmentalStage stage, Pawn other) => holders.FirstOrDefault(p => p != other && p.DevelopmentalStage == stage);
+
+        float Measure(string label, Pawn pawn, QualityCategory quality, int stage, bool needsBiotech)
+        {
+            if (pawn == null)
+            {
+                bool expectedMissing = needsBiotech && !ModsConfig.BiotechActive;
+                pass &= expectedMissing;
+                notes.Add(label + (expectedMissing ? " skipped (no Biotech)" : " MISSING"));
+                return 0f;
+            }
+            PlushToy toy = pawn.HeldToy();
+            toy.TryGetComp<CompQuality>()?.SetQuality(quality, null);
+            Thought thought = MoodThought(pawn, def);
+            float expected = def.stages[stage].baseMoodEffect * toy.QualityFactor();
+            float offset = thought?.MoodOffset() ?? 0f;
+            pass &= thought != null && thought.CurStageIndex == stage && Near(offset, expected);
+            notes.Add($"{label} {pawn.LabelShort}: stage {thought?.CurStageIndex.ToString() ?? "absent"}, "
+                + $"offset {offset:0.##} (expected {expected:0.##})");
+            return offset;
+        }
+
+        Pawn adult = Pick(DevelopmentalStage.Adult, null);
+        float normal = Measure("adult normal", adult, QualityCategory.Normal, 2, false);
+        float legendary = Measure("adult legendary", Pick(DevelopmentalStage.Adult, adult), QualityCategory.Legendary, 2, false);
+        Measure("child normal", Pick(DevelopmentalStage.Child, null), QualityCategory.Normal, 1, true);
+        Measure("baby normal", Pick(DevelopmentalStage.Baby, null), QualityCategory.Normal, 0, true);
+        notes.Add($"legendary/normal {(normal == 0f ? 0f : legendary / normal):0.##}");
+
+        Pawn psychopath = ToyLineup.MakePawn(DevelopmentalStage.Adult, false);
+        if (!psychopath.story.traits.HasTrait(TraitDefOf.Psychopath))
+            psychopath.story.traits.GainTrait(new Trait(TraitDefOf.Psychopath, 0, true));
+        GenSpawn.Spawn(psychopath, South(18, -12), map);
+        ToyLineup.GiveToy(psychopath, ToyLineup.LookOf("Husky"));
+        psychopath.drafter.Drafted = true;
+        Thought psychoThought = MoodThought(psychopath, def);
+        float psychoOffset = psychoThought?.MoodOffset() ?? 0f;
+        pass &= psychoOffset == 0f;
+        notes.Add($"psychopath {psychopath.LabelShort}: {(psychoThought == null ? "absent" : "present")}, offset {psychoOffset:0.##}, "
+            + $"nullified {ThoughtUtility.ThoughtNullified(psychopath, def)}");
+        return Verdict(pass, string.Join("; ", notes));
+    }
+
+    private static Thought MoodThought(Pawn pawn, ThoughtDef def)
+    {
+        var thoughts = new List<Thought>();
+        pawn.needs?.mood?.thoughts?.GetAllMoodThoughts(thoughts);
+        return thoughts.FirstOrDefault(t => t.def == def);
+    }
+
+    // The bed hook gives a sleeping holder the slept-with-toy memory.
+    private string CheckSleptWithToy()
+    {
+        Pawn sleeper = sleepers.FirstOrDefault(p => p.Spawned && p.HeldToy() != null && p.needs?.mood != null);
+        if (sleeper == null)
+            return "FAIL no sleeper holding a toy";
+        MemoryThoughtHandler memories = sleeper.needs.mood.thoughts.memories;
+        memories.RemoveMemoriesOfDef(PLT_DefOf.PLT_SleptWithToy);
+        sleeper.Notify_AddBedThoughts();
+        Thought_Memory memory = memories.GetFirstMemoryOfDef(PLT_DefOf.PLT_SleptWithToy);
+        return Verdict(memory != null, $"sleeper {sleeper.LabelShort} ({sleeper.DevelopmentalStage}), in bed {sleeper.InBed()}, "
+            + $"memory {(memory == null ? "absent" : "gained, offset " + memory.MoodOffset().ToString("0.##"))}");
+    }
+
+    // Show-off weights by age and toy, then one forced interaction between two fresh adults:
+    // the recipient's memory and the play log line.
+    private string CheckShowOff(Map map)
+    {
+        InteractionDef def = DefDatabase<InteractionDef>.GetNamed("PLT_ShowOffToy");
+        ThoughtDef shown = DefDatabase<ThoughtDef>.GetNamed("PLT_ShownToy");
+        Pawn initiator = ToyLineup.MakePawn(DevelopmentalStage.Adult, false);
+        GenSpawn.Spawn(initiator, South(15, -12), map);
+        ToyLineup.GiveToy(initiator, ToyLineup.LookOf("Husky"));
+        initiator.drafter.Drafted = true;
+        Pawn recipient = ToyLineup.MakePawn(DevelopmentalStage.Adult, false);
+        recipient.HeldToy()?.Destroy();
+        GenSpawn.Spawn(recipient, South(16, -12), map);
+        recipient.drafter.Drafted = true;
+
+        InteractionWorker worker = def.Worker;
+        Pawn child = lineup.Select(e => e.pawn).FirstOrDefault(p => p.Spawned && p.HeldToy() != null && p.DevelopmentalStage == DevelopmentalStage.Child);
+        Pawn baby = lineup.Select(e => e.pawn).FirstOrDefault(p => p.Spawned && p.HeldToy() != null && p.DevelopmentalStage == DevelopmentalStage.Baby);
+        float adultWeight = worker.RandomSelectionWeight(initiator, recipient);
+        float noToyWeight = worker.RandomSelectionWeight(recipient, initiator);
+        float childWeight = child == null ? -1f : worker.RandomSelectionWeight(child, recipient);
+        float babyWeight = baby == null ? -1f : worker.RandomSelectionWeight(baby, recipient);
+        bool weights = Near(adultWeight, 0.02f) && noToyWeight == 0f
+            && (child == null ? !ModsConfig.BiotechActive : Near(childWeight, 0.02f))
+            && (baby == null ? !ModsConfig.BiotechActive : babyWeight == 0f);
+
+        LogEntry newestBefore = Find.PlayLog.AllEntries.FirstOrDefault();
+        bool interacted = initiator.interactions.TryInteractWith(recipient, def);
+        LogEntry newest = Find.PlayLog.AllEntries.FirstOrDefault();
+        string text = newest != null && newest != newestBefore ? newest.ToGameStringFromPOV(initiator) : null;
+        bool textOk = !text.NullOrEmpty() && !text.Contains("[") && text.IndexOf("error", StringComparison.OrdinalIgnoreCase) < 0;
+        bool memory = recipient.needs.mood.thoughts.memories.Memories.Any(m => m.def == shown && m.otherPawn == initiator);
+        bool pass = weights && interacted && memory && textOk;
+        return Verdict(pass, $"weights adult holder {adultWeight:0.###}, no toy {noToyWeight:0.###}, "
+            + $"child holder {(child == null ? "none" : childWeight.ToString("0.###"))}, baby holder {(baby == null ? "none" : babyWeight.ToString("0.###"))}; "
+            + $"interacted {interacted}, recipient memory {memory}, log \"{text ?? "(no new entry)"}\"");
+    }
+
+    // ----- Window shots and the gizmo shot -----
+
+    private Window probeWindow;
+
+    private void OpenWindow(Func<Window> make)
+    {
+        try
+        {
+            probeWindow = make();
+            Find.WindowStack.Add(probeWindow);
+            Trace($"probe: opened {probeWindow.GetType().Name}");
+        }
+        catch (Exception ex)
+        {
+            probeWindow = null;
+            Log.Error("[Plush Toys] probe: could not open a window: " + ex);
+        }
+    }
+
+    private void WindowShot(string name)
+    {
+        if (probeWindow == null || !Find.WindowStack.IsOpen(probeWindow))
+        {
+            Trace($"probe: shot {name} skipped, window {probeWindow?.GetType().Name ?? "none"} not open");
+            return;
+        }
+        Shot(name);
+    }
+
+    private void CloseWindow()
+    {
+        if (probeWindow != null && Find.WindowStack.IsOpen(probeWindow))
+            probeWindow.Close(false);
+        Trace($"probe: closed {probeWindow?.GetType().Name ?? "no window"}, {Find.WindowStack.Count} window(s) left");
+        probeWindow = null;
+    }
+
+    // A horse toy on its last variant, so the picker shows its variant strip.
+    private static PlushToy PickerToy()
+    {
+        var toy = (PlushToy)ThingMaker.MakeThing(PLT_DefOf.PLT_PlushToy);
+        PawnKindDef horse = DefDatabase<PawnKindDef>.GetNamedSilentFail("Horse");
+        if (horse != null && ToyPool.Contains(horse))
+        {
+            List<ToyLook> variants = ToyPool.VariantsOf(horse);
+            toy.SetLook(variants[variants.Count - 1]);
+            Trace($"probe: picker on Horse, {variants.Count} variants, selected alt {toy.Look.altIndex} female {toy.Look.female}");
+        }
+        else
+        {
+            Trace($"probe: picker on {toy.Kind?.defName ?? "none"} (Horse not in the pool)");
+        }
+        return toy;
+    }
+
+    private static PlushToy RenameToy()
+    {
+        var toy = (PlushToy)ThingMaker.MakeThing(PLT_DefOf.PLT_PlushToy);
+        ToyLook look = ToyLineup.LookOf("Husky");
+        if (look.IsValid)
+            toy.SetLook(look);
+        toy.CustomName = "Biscuit";
+        return toy;
+    }
+
+    // The UI back on, one adult holder selected, the inspect tab open.
+    private void ShowGizmos()
+    {
+        Find.UIRoot.screenshotMode.Active = false;
+        PlushToysMod.Settings.animalChoice = AnimalChoice.Editable;
+        Pawn holder = lineup.Select(e => e.pawn)
+            .FirstOrDefault(p => p.Spawned && p.HeldToy() != null && p.DevelopmentalStage == DevelopmentalStage.Adult);
+        if (holder == null)
+        {
+            Trace("probe: no adult holder to select");
+            return;
+        }
+        Find.Selector.ClearSelection();
+        Find.Selector.Select(holder, false, false);
+        Find.MainTabsRoot.SetCurrentTab(MainButtonDefOf.Inspect, false);
+        Frame(holder.DrawPos, 8f);
+        Check("held toy gizmos", () =>
+        {
+            List<string> labels = ToyGizmoLabels(holder.GetGizmos());
+            return Verdict(labels.Count == 2, $"{holder.LabelShort} selected alone {Find.Selector.SingleSelectedThing == holder}, "
+                + $"colonist player controlled {holder.IsColonistPlayerControlled}, toy gizmos [{string.Join(", ", labels)}]");
+        });
+    }
+
     private void SetUpBeds(Map map)
     {
         var beds = new List<(string def, bool needsBiotech)>
@@ -607,6 +1247,19 @@ public class VisualProbe : GameComponent
     {
         done = true;
         Root.Shutdown();
+    }
+}
+
+// The mod settings window as the options menu opens it, except that closing it does not write
+// the settings to disk: the probe changes them in memory only.
+public class ProbeModSettingsDialog : Dialog_ModSettings
+{
+    public ProbeModSettingsDialog(Mod mod) : base(mod)
+    {
+    }
+
+    public override void PreClose()
+    {
     }
 }
 #endif

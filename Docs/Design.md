@@ -1,10 +1,11 @@
 # Plush Toys: design
 
 Status: first cut coded (all of section 14) plus the Proposed additions in sections 3.4, 3.5,
-3.7 and 7. Boot-tested, and checked in a running game through the visual probe's screenshots and
-checks (section 15), but not yet played in a colony. Decisions marked **Decided** were made by the maintainer on 2026-12-13. Items marked **Proposed** are the lead's recommendation and still open
-to change. Items marked **Verify** can only be settled in a running game; everything else was
-read from the decompile.
+3.7, 7 and 8.1. Boot-tested, and checked in a running game through the visual probe's
+screenshots and checks (section 15), but not yet played in a colony. Decisions marked
+**Decided** were made by the maintainer on 2026-12-13. Items marked **Proposed** are the lead's
+recommendation and still open to change. Items marked **Verify** can only be settled in a
+running game; everything else was read from the decompile.
 
 All engine facts were read from a decompile of RimWorld **1.7.5028 rev893** (`Assembly-CSharp.dll`)
 and the game's own XML. Paths like `Verse/Pawn.cs` are relative to that decompile. A greppable copy
@@ -763,10 +764,15 @@ by eye):
 - "Show held toys" off hides the toy on every pawn.
 - A dyed toy looks the same as an undyed one, in the hand and on the ground.
 - A statue of a holder shows the same animal in the statue's stone colour.
+- The picker opens on the toy's kind with its variant strip (a horse and its six skins), the
+  rename dialog opens on the toy's name, and the settings window lays out every row including
+  the chance slider.
+- A selected holder shows the Choose animal, Rename and Make memorial gizmos.
 
 Proved by the probe's checks:
 
 - A holder who loses both hands drops the toy at their feet, unforbidden, and loses the hediff.
+  In a caravan the toy moves to the holder's inventory instead.
 - A statue's toy has the subject's look (both `CompStatue` hook patches run).
 - The first-load allowance ticks the toy in the Anything and Nudist policies, a default
   stockpile and a shelf, and leaves an edited stockpile alone.
@@ -775,16 +781,33 @@ Proved by the probe's checks:
 - Exotic traders stock about one toy each, a bulk goods trader rarely, clothes traders buy
   them and an arms dealer does not.
 - A child sent to fetch a stored toy has the play job queued, and ends up holding the toy and
-  playing.
+  playing. A child with a bedroom walks into it and plays there.
+- A relic toy is legendary, takes a venerated animal, is labelled with the precept's name
+  ("Archo-Toy, relic") and offers no toy gizmos.
+- The mood thought has the right stage for a baby, a child and an adult and scales with
+  quality; a Psychopath gets nothing from it. The kindred thought follows a living bonded
+  animal and stops at its death. A sleeper holding a toy gains the slept-with memory.
+- Showing off has weight 0.02 for a holder and 0 for a baby or a pawn without a toy, gives
+  the recipient its memory, and the log names the animal from both points of view. The play
+  log holds a plain vanilla entry, the side table keeps the kind after the toy is changed and
+  destroyed, and an entry without a record reads "plush toy".
+- Baby play: the giver needs a toy on the adult or the baby, the job runs and raises the
+  baby's play, and the cached factor is the room's times the toy's (1.43 for a legendary toy
+  held in the room). The room boost is 1.1 for a held toy, for a toy on the floor, and for
+  both together.
+- The three stat offsets are 1.5 times larger for a legendary toy, in the holder's value, the
+  gear line and the toy's info card.
+- Memorial: a dead bonded animal is offered once and still is after its corpse is destroyed
+  and a world pawn GC; the toy takes its kind, skin and name; the mourner gets +4 and another
+  holder of such a toy nothing; the inspect line shows; a rename keeps the memorial and the
+  picker ends it.
 
 Still to verify:
 
 - Hand offsets, sizes and layering by eye, as a matter of taste, including the toy under a
   south-facing rifle.
-- The lost-hand drop in a caravan (the move to inventory).
-- Relic generation and the relic label with our `Label` override.
-- The picker window, the rename dialog and the settings window.
-- Baby play with a toy and the room boost, the mood thoughts and the show-off interaction over
-  time in a colony.
-- A child walking to its bedroom to play (the probe's children were outdoors).
+- The mood thoughts, toy play, baby play and the show-off interaction over time in a colony:
+  the probe proves each works when started, not how often they come up or how they feel.
+- The Make memorial float menu by hand, and the gizmo appearing after a bonded animal dies.
+- A save and load of a memorial toy and of a show-off log entry.
 - Behaviour with alien race frameworks and animals using unusual graphic classes.
