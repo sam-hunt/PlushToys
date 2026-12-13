@@ -20,6 +20,11 @@ namespace PlushToys;
 public partial class PlushToysSettings
 {
     private const float SectionGap = 12f;
+
+    // Anomaly's name colour (Settings/CLAUDE.md table): the pale yellow-green of its DLC icon.
+    // ColorLibrary has no such colour, so it is the hue of the DLC's own badge fill,
+    // ExpansionDef.primaryColor (58, 62, 41), lifted to a pale tint.
+    private static readonly Color AnomalyColor = GenColor.FromHex("d6e685");
     private const float Indent = 24f;
 
     public void ResetToDefaults()
@@ -70,9 +75,8 @@ public partial class PlushToysSettings
         ToggleRow(listing, "PLT_CreatureMechanoids".Translate(), "PLT_CreatureMechanoidsDesc".Translate(), ref mechanoids);
         GatedToggleRow(listing, "PLT_CreatureDrones", "PLT_CreatureDronesDesc", ref drones,
             ModContentPack.OdysseyModPackageId, ColorLibrary.LightPurple);
-        // Colour pending the maintainer's pick (Settings/CLAUDE.md table)
         GatedToggleRow(listing, "PLT_CreatureEntities", "PLT_CreatureEntitiesDesc", ref entities,
-            ModContentPack.AnomalyModPackageId, null);
+            ModContentPack.AnomalyModPackageId, AnomalyColor);
 
         listing.End();
 
