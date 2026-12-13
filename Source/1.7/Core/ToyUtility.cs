@@ -22,8 +22,9 @@ public static class ToyUtility
         return null;
     }
 
-    // How much a toy's quality scales its mood thought and its baby play bonus. Normal is 1;
-    // the spread is kept narrow so a legendary toy is a treat and an awful one still a toy.
+    // How much a toy's quality scales its mood thought, its baby play bonus and its stat offsets
+    // (StatPart_ToyQuality). Normal is 1; the spread is kept narrow so a legendary toy is a
+    // treat and an awful one still a toy.
     public static float QualityFactor(this PlushToy toy)
     {
         if (!toy.TryGetQuality(out QualityCategory quality))

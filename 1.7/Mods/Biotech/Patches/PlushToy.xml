@@ -7,7 +7,8 @@
 
        Balance: LearningRateFactor is 1 for a child. A school desk adds 0.2 per connected
        blackboard (up to 0.6), so a toy is worth half a blackboard, carried everywhere and not
-       tied to a desk. It is a flat offset and does not scale with the toy's quality. -->
+       tied to a desk. That is at normal quality: like the other offsets it is multiplied by the
+       toy's quality factor (Source/1.7/Stats/StatPart_ToyQuality.cs). -->
   <Operation Class="PatchOperationAdd">
     <xpath>/Defs/ThingDef[defName="PLT_PlushToy"]/equippedStatOffsets</xpath>
     <value>

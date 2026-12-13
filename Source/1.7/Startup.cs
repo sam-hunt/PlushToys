@@ -1,17 +1,20 @@
 namespace PlushToys;
 
 // Everything this mod derives from the loaded defs at startup: the pool of animals a toy can
-// be modeled on, and the cache of graphics borrowed from them. Idempotent, and run on every
+// be modeled on, the cache of graphics borrowed from them, and the quality part on each stat
+// the toy offsets (StatPart_ToyQuality). Idempotent, and run on every
 // play-data load, not only the first: ModInit's static constructor runs it once per process,
 // and the postfix on StaticConstructorOnStartupUtility.CallAll
 // (Patches/StaticConstructorOnStartupUtility_CallAll_Patch.cs) again after every in-process
 // reload (a main-menu language switch), which replaces every def instance and kills
-// mod-shipped textures, so both caches would otherwise point at dead objects.
+// mod-shipped textures, so both caches would otherwise point at dead objects and the new
+// StatDefs would lack the part.
 public static class Startup
 {
     public static void Run()
     {
         ToyPool.Rebuild();
         ToyGraphics.Invalidate();
+        StatPart_ToyQuality.Install(PLT_DefOf.PLT_PlushToy);
     }
 }
