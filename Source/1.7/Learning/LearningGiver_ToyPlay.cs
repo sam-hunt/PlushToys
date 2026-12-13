@@ -15,7 +15,13 @@ namespace PlushToys;
 // CanDo adds one condition to the base checks (Biotech active, a conscious child with a
 // Learning need below 0.9): the child already holds a toy, or an allowed, unforbidden toy sits
 // in storage within reach. TryGiveJob sends the child to wear that toy first (a vanilla Wear
-// job, the same one the apparel optimiser issues), and gives the play job once a toy is held.
+// job, the same one the apparel optimiser issues) and queues the play job behind it, so play
+// starts as soon as the toy is in hand instead of the child re-rolling its activity
+// (ThinkNode_QueuedJob runs ahead of the colonist subtree, and starting a job from the think
+// tree leaves the queue alone). Once a toy is held the play job is given directly. Either way
+// the job's target A is the spot ToyPlaySpot chose. The queue is checked first so repeated
+// calls never stack play jobs; a queued job whose fetch failed ends at once in the driver
+// (no toy held) and is not requeued.
 // Only children pass the base check, and a child is the one age that picks a toy up unasked
 // (JobGiver_OptimizeApparel_ApparelScoreGain_Patch), so the two never fight over it.
 public class LearningGiver_ToyPlay : LearningGiver
@@ -30,9 +36,31 @@ public class LearningGiver_ToyPlay : LearningGiver
     public override Job TryGiveJob(Pawn pawn)
     {
         if (pawn.HeldToy() != null)
-            return JobMaker.MakeJob(def.jobDef);
+            return MakePlayJob(pawn);
         PlushToy toy = FindStoredToy(pawn);
-        return toy == null ? null : JobMaker.MakeJob(JobDefOf.Wear, toy);
+        if (toy == null)
+            return null;
+        if (!HasQueuedPlayJob(pawn))
+            pawn.jobs.jobQueue.EnqueueFirst(MakePlayJob(pawn));
+        return JobMaker.MakeJob(JobDefOf.Wear, toy);
+    }
+
+    private Job MakePlayJob(Pawn pawn)
+    {
+        Job job = JobMaker.MakeJob(def.jobDef, ToyPlaySpot.Choose(pawn));
+        job.isLearningDesire = true;
+        return job;
+    }
+
+    private bool HasQueuedPlayJob(Pawn pawn)
+    {
+        JobQueue queue = pawn.jobs.jobQueue;
+        for (int i = 0; i < queue.Count; i++)
+        {
+            if (queue[i].job.def == def.jobDef)
+                return true;
+        }
+        return false;
     }
 
     // The nearest toy the child may take: in a storage place, allowed by the child's apparel
