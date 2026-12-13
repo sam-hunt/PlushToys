@@ -1,0 +1,144 @@
+using System;
+using RimWorld;
+using UnityEngine;
+using Verse;
+
+namespace PlushToys;
+
+// The settings window (Design.md section 12), following Settings/CLAUDE.md.
+//
+// The three creature rows that need a DLC (Dryads: Ideology, Drones: Odyssey, Anomaly
+// entities: Anomaly) stay visible when it is missing: disabled, greyed, drawn unticked, with the
+// requirement in the label. The stored field is never written while the row is locked, so the
+// player's choice returns with the DLC. The requirement suffix shows only while unmet.
+//
+// A DLC's localized name comes from its ExpansionDef, which Core ships whether or not the DLC
+// is owned; the lookup compares linkedMod case-insensitively because
+// ModLister.GetExpansionWithIdentifier compares exactly and the ids differ in case (verified in
+// ModLister and ModContentPack, 1.7.5028 rev893). The name is coloured and handed to the
+// translation as an argument, so translators never touch the markup.
+public partial class PlushToysSettings
+{
+    private const float SectionGap = 12f;
+    private const float Indent = 24f;
+
+    public void ResetToDefaults()
+    {
+        showHeldToys = true;
+        pose = ToyPose.Side;
+        animalChoice = AnimalChoice.Editable;
+        animals = true;
+        dryads = true;
+        insectoids = false;
+        mechanoids = false;
+        drones = false;
+        entities = false;
+    }
+
+    public void DoWindowContents(Rect inRect)
+    {
+        const float buttonHeight = 30f;
+        const float buttonWidth = 200f;
+
+        Listing_Standard listing = new Listing_Standard();
+        listing.Begin(new Rect(inRect.x, inRect.y, inRect.width, inRect.height - buttonHeight - 10f));
+
+        ToggleRow(listing, "PLT_ShowHeldToys".Translate(), "PLT_ShowHeldToysDesc".Translate(), ref showHeldToys);
+
+        listing.Gap(SectionGap);
+        ChoiceRow(listing, "PLT_Pose".Translate(), "PLT_PoseDesc".Translate(), ref pose,
+            (ToyPose.Side, "PLT_PoseSide".Translate(), "PLT_PoseSideDesc".Translate()),
+            (ToyPose.Front, "PLT_PoseFront".Translate(), "PLT_PoseFrontDesc".Translate()));
+
+        listing.Gap(SectionGap);
+        ChoiceRow(listing, "PLT_AnimalChoice".Translate(), "PLT_AnimalChoiceDesc".Translate(), ref animalChoice,
+            (AnimalChoice.Editable, "PLT_ChoiceEditable".Translate(), "PLT_ChoiceEditableDesc".Translate()),
+            (AnimalChoice.Random, "PLT_ChoiceRandom".Translate(), "PLT_ChoiceRandomDesc".Translate()));
+
+        listing.Gap(SectionGap);
+        Text.Font = GameFont.Medium;
+        Rect header = listing.GetRect(Text.LineHeight);
+        Widgets.Label(header, "PLT_Creatures".Translate());
+        TooltipHandler.TipRegion(header, "PLT_CreaturesDesc".Translate());
+        Text.Font = GameFont.Small;
+        listing.Gap(4f);
+
+        ToggleRow(listing, "PLT_CreatureAnimals".Translate(), "PLT_CreatureAnimalsDesc".Translate(), ref animals);
+        GatedToggleRow(listing, "PLT_CreatureDryads", "PLT_CreatureDryadsDesc", ref dryads,
+            ModContentPack.IdeologyModPackageId, ColorLibrary.Salmon);
+        ToggleRow(listing, "PLT_CreatureInsectoids".Translate(), "PLT_CreatureInsectoidsDesc".Translate(), ref insectoids);
+        ToggleRow(listing, "PLT_CreatureMechanoids".Translate(), "PLT_CreatureMechanoidsDesc".Translate(), ref mechanoids);
+        GatedToggleRow(listing, "PLT_CreatureDrones", "PLT_CreatureDronesDesc", ref drones,
+            ModContentPack.OdysseyModPackageId, ColorLibrary.LightPurple);
+        // Colour pending the maintainer's pick (Settings/CLAUDE.md table)
+        GatedToggleRow(listing, "PLT_CreatureEntities", "PLT_CreatureEntitiesDesc", ref entities,
+            ModContentPack.AnomalyModPackageId, null);
+
+        listing.End();
+
+        if (Widgets.ButtonText(new Rect(inRect.x, inRect.yMax - buttonHeight, buttonWidth, buttonHeight),
+                "RestoreToDefaultSettings".Translate()))
+            ResetToDefaults();
+    }
+
+    // forced: null for a live row, false for one a missing mod or DLC locks. The stored field is
+    // never written while forced.
+    private static void ToggleRow(Listing_Standard listing, string label, string tooltip, ref bool value, bool? forced = null)
+    {
+        Rect row = listing.GetRect(Text.LineHeight);
+        Widgets.DrawHighlightIfMouseover(row);
+        TooltipHandler.TipRegion(row, tooltip);
+        if (forced is bool shown)
+        {
+            GUI.color = Widgets.InactiveColor;
+            Widgets.CheckboxLabeled(row, label, ref shown, disabled: true);
+        }
+        else
+        {
+            Widgets.CheckboxLabeled(row, label, ref value);
+        }
+        GUI.color = Color.white;
+    }
+
+    private static void GatedToggleRow(Listing_Standard listing, string labelKey, string tooltipKey,
+        ref bool value, string packageId, Color? nameColor)
+    {
+        bool active = ModDetection.IsActive(packageId);
+        // Resolve() keeps the colour tags; the implicit string conversion would strip them.
+        string label = labelKey.Translate().Resolve();
+        if (!active)
+            label += "PLT_RequiresSuffix".Translate(ExpansionName(packageId, nameColor)).Resolve();
+        ToggleRow(listing, label, tooltipKey.Translate(), ref value, active ? null : false);
+    }
+
+    // A label, then one radio row per option, indented.
+    private static void ChoiceRow<T>(Listing_Standard listing, string label, string tooltip, ref T value,
+        params (T option, string label, string tooltip)[] options) where T : struct, Enum
+    {
+        Rect row = listing.GetRect(Text.LineHeight);
+        Widgets.Label(row, label);
+        TooltipHandler.TipRegion(row, tooltip);
+        foreach (var (option, optionLabel, optionTooltip) in options)
+        {
+            if (listing.RadioButton(optionLabel, value.Equals(option), Indent, optionTooltip))
+                value = option;
+        }
+    }
+
+    // The DLC's localized name from its ExpansionDef, coloured, or the package id's last segment
+    // when no ExpansionDef matches.
+    private static string ExpansionName(string packageId, Color? color)
+    {
+        string name = null;
+        foreach (ExpansionDef expansion in ModLister.AllExpansions)
+        {
+            if (string.Equals(expansion.linkedMod, packageId, StringComparison.OrdinalIgnoreCase))
+            {
+                name = expansion.label;
+                break;
+            }
+        }
+        name ??= packageId.Substring(packageId.LastIndexOf('.') + 1).CapitalizeFirst();
+        return color is Color c ? name.Colorize(c) : name;
+    }
+}

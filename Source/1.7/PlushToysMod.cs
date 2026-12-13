@@ -20,6 +20,8 @@ public class PlushToysMod : Mod
     // Also the Workshop title: the translation checker couples the two.
     public override string SettingsCategory() => "PLT_SettingsCategory".Translate();
 
+    public override void DoSettingsWindowContents(Rect inRect) => Settings.DoWindowContents(inRect);
+
     // Runs when the settings window closes.
     public override void WriteSettings()
     {

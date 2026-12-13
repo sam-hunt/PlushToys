@@ -10,4 +10,53 @@
   <!-- The label of a toy the player has named. {0} is the name, {1} the label above. -->
   <PLT_ToyLabelNamed>{0} ({1})</PLT_ToyLabelNamed>
 
+  <!-- Settings window. Each toggle's tooltip follows "When enabled, ... When disabled, ... Default: ...". -->
+  <PLT_ShowHeldToys>Show held toys</PLT_ShowHeldToys>
+  <PLT_ShowHeldToysDesc>When enabled, a pawn holding a toy will be drawn with it in one hand. When disabled, the toy will not be drawn, but it will still give its benefits and its cost. Default: on.</PLT_ShowHeldToysDesc>
+
+  <!-- Toy pose: how a toy's animal is drawn, in the hand, on the ground and in icons. -->
+  <PLT_Pose>Toy pose</PLT_Pose>
+  <PLT_PoseDesc>Which view of the animal a toy is drawn with. Default: side.</PLT_PoseDesc>
+  <PLT_PoseSide>Side</PLT_PoseSide>
+  <PLT_PoseSideDesc>Toys will show the animal from the side.</PLT_PoseSideDesc>
+  <PLT_PoseFront>Front</PLT_PoseFront>
+  <PLT_PoseFrontDesc>Toys will show the animal from the front.</PLT_PoseFrontDesc>
+
+  <!-- Animal choice: whether the player can change a toy's animal after it is made. -->
+  <PLT_AnimalChoice>Animal choice</PLT_AnimalChoice>
+  <PLT_AnimalChoiceDesc>Editable lets you change a toy's animal with a button on the toy. Random keeps the animal a toy was made with. Default: editable.</PLT_AnimalChoiceDesc>
+  <PLT_ChoiceEditable>Editable</PLT_ChoiceEditable>
+  <PLT_ChoiceEditableDesc>A toy can be changed to look like any available animal.</PLT_ChoiceEditableDesc>
+  <PLT_ChoiceRandom>Random</PLT_ChoiceRandom>
+  <PLT_ChoiceRandomDesc>A toy will keep the animal it was made with.</PLT_ChoiceRandomDesc>
+
+  <!-- The section of creature toggles. -->
+  <PLT_Creatures>Toy animals</PLT_Creatures>
+  <PLT_CreaturesDesc>The kinds of creature a toy can look like. Toys that already exist will keep their animal.</PLT_CreaturesDesc>
+  <PLT_CreatureAnimals>Animals</PLT_CreatureAnimals>
+  <PLT_CreatureAnimalsDesc>When enabled, new toys can look like animals. When disabled, they will not. Default: on.</PLT_CreatureAnimalsDesc>
+  <PLT_CreatureDryads>Dryads</PLT_CreatureDryads>
+  <PLT_CreatureDryadsDesc>When enabled, new toys can look like dryads. When disabled, they will not. Default: on.</PLT_CreatureDryadsDesc>
+  <PLT_CreatureInsectoids>Insectoids</PLT_CreatureInsectoids>
+  <PLT_CreatureInsectoidsDesc>When enabled, new toys can look like insectoids. When disabled, they will not. Default: off.</PLT_CreatureInsectoidsDesc>
+  <PLT_CreatureMechanoids>Mechanoids</PLT_CreatureMechanoids>
+  <PLT_CreatureMechanoidsDesc>When enabled, new toys can look like mechanoids. When disabled, they will not. Default: off.</PLT_CreatureMechanoidsDesc>
+  <PLT_CreatureDrones>Drones</PLT_CreatureDrones>
+  <PLT_CreatureDronesDesc>When enabled, new toys can look like drones. When disabled, they will not. Default: off.</PLT_CreatureDronesDesc>
+  <PLT_CreatureEntities>Anomaly entities</PLT_CreatureEntities>
+  <PLT_CreatureEntitiesDesc>When enabled, new toys can look like Anomaly entities. When disabled, they will not. Default: off.</PLT_CreatureEntitiesDesc>
+  <!-- Appended to a locked row's label. {0} is the coloured DLC name. -->
+  <PLT_RequiresSuffix> (requires {0})</PLT_RequiresSuffix>
+
+  <!-- Gizmos. -->
+  <PLT_ChooseAnimal>Choose animal</PLT_ChooseAnimal>
+  <PLT_ChooseAnimalDesc>Change which animal this toy looks like.</PLT_ChooseAnimalDesc>
+  <PLT_RenameToy>Rename</PLT_RenameToy>
+  <PLT_RenameToyDesc>Give this toy a name. Leave the name empty to remove it.</PLT_RenameToyDesc>
+
+  <!-- Animal picker: tooltips of the variant looks. {0} is the number of the alternate skin. -->
+  <PLT_VariantNormal>Normal</PLT_VariantNormal>
+  <PLT_VariantFemale>Female</PLT_VariantFemale>
+  <PLT_VariantAlternate>Alternate {0}</PLT_VariantAlternate>
+
 </LanguageData>
