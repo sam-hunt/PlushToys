@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+  <!-- Given once per sleep by Pawn_Notify_AddBedThoughts_Patch when the sleeper holds a toy.
+       Balanced against the vanilla bed memories it sits beside (slept in a bedroom runs -2 to
+       +4 by room impressiveness, for one day): the same one day, and equal to a middling
+       bedroom, so a toy never replaces a good room. stackLimit 1 makes a second sleep refresh
+       the memory instead of stacking a second copy.
+
+       No Inhumanized nullifier here (it would need a DLC gate); the patch skips such pawns. -->
+  <ThoughtDef>
+    <defName>PLT_SleptWithToy</defName>
+    <durationDays>1</durationDays>
+    <stackLimit>1</stackLimit>
+    <developmentalStageFilter>Baby, Child, Adult</developmentalStageFilter>
+    <nullifyingTraits>
+      <li>Psychopath</li>
+    </nullifyingTraits>
+    <stages>
+      <li>
+        <label>slept with a plush toy</label>
+        <description>I slept with my plush toy close by.</description>
+        <baseMoodEffect>2</baseMoodEffect>
+      </li>
+    </stages>
+  </ThoughtDef>
+
+</Defs>

@@ -10,6 +10,7 @@ public static class PLT_DefOf
 {
     public static ThingDef PLT_PlushToy;
     public static HediffDef PLT_HoldingToy;
+    public static ThoughtDef PLT_SleptWithToy;
 
     static PLT_DefOf()
     {

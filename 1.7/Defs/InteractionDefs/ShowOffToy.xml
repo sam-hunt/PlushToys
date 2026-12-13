@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+  <!-- A pawn holding a toy occasionally shows it to someone nearby. Chosen by the random social
+       draw like chitchat, at weight 0.02 against chitchat's 1 (InteractionWorker_ShowOffToy),
+       so a holder does it a few times a season at most. Babies never start it: the life stage's
+       canInitiateSocialInteraction flag keeps them out of the random draw, and the worker
+       checks again. The symbol is a placeholder cut from the toy item art. -->
+  <InteractionDef>
+    <defName>PLT_ShowOffToy</defName>
+    <label>show off a plush toy</label>
+    <workerClass>PlushToys.InteractionWorker_ShowOffToy</workerClass>
+    <symbol>PlushToys/UI/ShowOffToy</symbol>
+    <recipientThought>PLT_ShownToy</recipientThought>
+    <logRulesInitiator>
+      <rulesStrings>
+        <li>r_logentry->[INITIATOR_nameDef] showed [RECIPIENT_nameDef] [INITIATOR_possessive] plush toy.</li>
+        <li>r_logentry(p=3)->[INITIATOR_nameDef] [showedoff] [INITIATOR_possessive] plush toy to [RECIPIENT_nameDef].</li>
+        <li>r_logentry(p=0.5)->[INITIATOR_nameDef] held up [INITIATOR_possessive] plush toy for [RECIPIENT_nameDef] to see.</li>
+
+        <li>showedoff(p=3)->showed off</li>
+        <li>showedoff->proudly showed</li>
+        <li>showedoff->happily showed</li>
+        <li>showedoff->held out</li>
+      </rulesStrings>
+    </logRulesInitiator>
+  </InteractionDef>
+
+</Defs>

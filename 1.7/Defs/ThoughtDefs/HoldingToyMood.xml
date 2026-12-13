@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+  <!-- The mood from holding a toy, the mod's main reward. Situational, so it lasts exactly as
+       long as the toy is in hand (Defs/HediffDefs/HoldingToy.xml is the price).
+
+       Stage index follows the holder's developmental stage (ThoughtWorker_HoldingToy): baby 0,
+       child 1, adult 2. Balanced against vanilla's comfort thoughts: an adult's +2 is below a
+       fine meal's +5 and equal to a middling bedroom, which is not worth a 30% manipulation
+       loss on its own, so adults only gain from a toy when they have no work to do. A child's
+       +5 equals a fine meal and makes up for the child's lack of a recreation need. A baby's
+       mood drives its crying and giggling, so its +4 is felt by the whole colony. Quality
+       scales all three through the worker (ToyUtility.QualityFactor).
+
+       A baby has no traits, so the Psychopath nullifier only ever applies to older pawns.
+       Baby must be listed in the stage filter, because the default leaves it out, and
+       validWhileDespawned keeps the thought on a baby carried by an adult.
+       Inhumanized (Anomaly) is checked in the worker, not here, because a hediff reference in
+       this file would need a DLC gate. -->
+  <ThoughtDef>
+    <defName>PLT_HoldingToyMood</defName>
+    <workerClass>PlushToys.ThoughtWorker_HoldingToy</workerClass>
+    <validWhileDespawned>true</validWhileDespawned>
+    <developmentalStageFilter>Baby, Child, Adult</developmentalStageFilter>
+    <nullifyingTraits>
+      <li>Psychopath</li>
+    </nullifyingTraits>
+    <stages>
+      <li>
+        <label>holding a plush toy</label>
+        <description>My toy is soft. I like to squeeze it.</description>
+        <baseMoodEffect>4</baseMoodEffect>
+      </li>
+      <li>
+        <label>holding a plush toy</label>
+        <description>I love my plush toy. It goes everywhere with me.</description>
+        <baseMoodEffect>5</baseMoodEffect>
+      </li>
+      <li>
+        <label>holding a plush toy</label>
+        <description>It is a little silly, but holding it makes me feel better.</description>
+        <baseMoodEffect>2</baseMoodEffect>
+      </li>
+    </stages>
+  </ThoughtDef>
+
+</Defs>
