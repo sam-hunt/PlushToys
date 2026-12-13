@@ -10,9 +10,12 @@ namespace PlushToys;
 // (PawnRenderNodeWorker_Body, bed_showSleeperBody). So the toy shows in every bed, in its
 // normal in-hand place. The one hide rule mirrors the Body worker's other branch: outside
 // portraits, nothing under the NoBody flag, which only swimming sets (PawnRenderer). A statue
-// shows no toy: CompStatue rebuilds worn apparel from the def alone, so the toy on it would be
-// a different animal from the one the pawn held. The "Show held toys" setting hides the node
-// only; the settings window redraws every holder when it closes (PlushToysSettings.Apply).
+// draws the toy like any holder: CompStatue rebuilds the worn apparel, the toy's look comes
+// back through ToySnapshot (the CompStatue_*_HookForMods patches), and the node's graphic is
+// the toy's StatueGraphic. The "Show held toys" setting hides the node only, and only on a
+// pawn: a statue's toy is part of the sculpture (and nothing redraws a statue's fake pawn when
+// the setting changes). The settings window redraws every holder when it closes
+// (PlushToysSettings.Apply).
 //
 // Workers are shared singletons called from the parallel pre-draw: no per-pawn state, no Unity
 // asset creation, no GraphicDatabase, MaterialPool or Rand in here. CanDrawNow is only re-run
@@ -25,7 +28,7 @@ public class PawnRenderNodeWorker_HeldToy : PawnRenderNodeWorker
     {
         if (!base.CanDrawNow(node, parms))
             return false;
-        if (parms.Statue || !PlushToysMod.Settings.showHeldToys)
+        if (!parms.Statue && !PlushToysMod.Settings.showHeldToys)
             return false;
         return parms.Portrait || !parms.flags.FlagSet(PawnRenderFlags.NoBody);
     }

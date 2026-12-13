@@ -49,6 +49,10 @@ public class Graphic_ToyFace : Graphic
 // for and present. AlternateGraphic.GetGraphic reuses one mutable GraphicData per alternate, so
 // the material is taken from the result at once and nothing else of it is kept.
 //
+// A statue (Odyssey CompStatue) draws the same art as plain stone: StatueFaceFor swaps the
+// material for a cutout one on the same texture in white, since the render node's property
+// block supplies the statue colour and masks and second colours must not show through.
+//
 // Version goes up whenever a cached graphic may be stale: the pose setting changed, or play
 // data was reloaded, which replaces defs and kills mod-shipped textures. Toys compare it
 // against the version they resolved at, so every toy refreshes itself wherever it is.
@@ -59,11 +63,14 @@ public static class ToyGraphics
 
     private static readonly Dictionary<ToyLook, Graphic_ToyFace> faces = new Dictionary<ToyLook, Graphic_ToyFace>();
 
+    private static readonly Dictionary<ToyLook, Graphic_ToyFace> statueFaces = new Dictionary<ToyLook, Graphic_ToyFace>();
+
     public static int Version { get; private set; }
 
     public static void Invalidate()
     {
         faces.Clear();
+        statueFaces.Clear();
         Version++;
     }
 
@@ -75,8 +82,22 @@ public static class ToyGraphics
             return null;
         if (!faces.TryGetValue(look, out Graphic_ToyFace face))
         {
-            face = Build(look);
+            face = Build(look, statue: false);
             faces[look] = face;
+        }
+        return face;
+    }
+
+    // The same art for a statue: same texture and proportions, cutout shader, white. Null when
+    // the look cannot be resolved.
+    public static Graphic_ToyFace StatueFaceFor(ToyLook look)
+    {
+        if (!look.IsValid)
+            return null;
+        if (!statueFaces.TryGetValue(look, out Graphic_ToyFace face))
+        {
+            face = Build(look, statue: true);
+            statueFaces[look] = face;
         }
         return face;
     }
@@ -104,7 +125,7 @@ public static class ToyGraphics
         GUI.color = old;
     }
 
-    private static Graphic_ToyFace Build(ToyLook look)
+    private static Graphic_ToyFace Build(ToyLook look, bool statue)
     {
         PawnKindDef kind = look.kind;
         if (kind.lifeStages.NullOrEmpty())
@@ -124,6 +145,14 @@ public static class ToyGraphics
         Material mat = side ? source.MatEast : source.MatSouth;
         if (mat == null || mat == BaseContent.BadMat)
             return null;
+
+        if (statue)
+        {
+            mat = MaterialPool.MatFrom(new MaterialRequest(mat.mainTexture, ShaderDatabase.Cutout)
+            {
+                color = Color.white,
+            });
+        }
 
         // Keep the art's proportions; the longer side is GroundSize.
         Vector2 size = source.drawSize;

@@ -20,7 +20,9 @@ namespace PlushToys;
 // Widgets.GetIconFor falls through to Graphic and applies the UI shader with masks, so the gear
 // tab, trade, inspector and float menus all show the right animal. DrawColor follows the art's
 // tint for the icon paths that have no UI shader, which also means dyeing a toy changes nothing
-// visible. HandGraphic is the same art unwrapped, for the in-hand render node.
+// visible. HandGraphic is the same art unwrapped, for the in-hand render node; StatueGraphic is
+// that art as a plain white cutout, for the node when the holder is a statue (ToySnapshot
+// carries the look into a statue's rebuilt copy of the toy).
 //
 // Cost. While worn the toy keeps the PLT_HoldingToy hediff on its holder (the Manipulation
 // factor; Defs/HediffDefs/HoldingToy.xml).
@@ -85,6 +87,10 @@ public partial class PlushToy : Apparel
             return face ?? base.Graphic;
         }
     }
+
+    // The toy's art for the in-hand node on a statue. Looked up on demand (ToyGraphics caches
+    // it per look), so only toys that end up on a statue ever build the extra material.
+    public Graphic StatueGraphic => ToyGraphics.StatueFaceFor(look) ?? HandGraphic;
 
     public override Vector2 DrawSize
     {

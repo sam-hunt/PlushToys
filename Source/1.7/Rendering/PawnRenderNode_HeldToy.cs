@@ -16,6 +16,10 @@ namespace PlushToys;
 // humanlike body set, whose width follows the life stage, so the toy shrinks with a child or a
 // baby and the props' drawSize scales it down from there. The graphic's own drawSize plays no
 // part (PawnRenderNodeWorker.ScaleFor reads it only for animation graphic states).
+//
+// On a statue (the holder's renderer has a StatueColor) the graphic is the toy's StatueGraphic:
+// the base worker's property block replaces the material colour with the statue's, so the art
+// has to be a plain white cutout for the stone colour to show as it does on the body.
 public class PawnRenderNode_HeldToy : PawnRenderNode
 {
     public PawnRenderNode_HeldToy(Pawn pawn, PawnRenderNodeProperties props, PawnRenderTree tree)
@@ -23,7 +27,12 @@ public class PawnRenderNode_HeldToy : PawnRenderNode
     {
     }
 
-    public override Graphic GraphicFor(Pawn pawn) => (apparel as PlushToy)?.HandGraphic ?? apparel?.Graphic;
+    public override Graphic GraphicFor(Pawn pawn)
+    {
+        if (apparel is PlushToy toy)
+            return pawn.Drawer.renderer.StatueColor.HasValue ? toy.StatueGraphic : toy.HandGraphic;
+        return apparel?.Graphic;
+    }
 
     // XOR with the art's own mirroring (ToyGraphics): a kind that ships only a west texture.
     public override bool FlipGraphic(PawnDrawParms parms) =>
