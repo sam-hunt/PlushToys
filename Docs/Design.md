@@ -1,7 +1,8 @@
 # Plush Toys: design
 
-Status: first cut coded (all of section 14), boot-tested, not yet checked in a running colony
-(section 15). Decisions marked **Decided** were made by the maintainer on 2026-12-13. Items marked **Proposed** are the lead's recommendation and still open
+Status: first cut coded (all of section 14) plus the Proposed additions in sections 3.4, 3.5,
+3.7 and 7. Boot-tested, and checked in a running game through the visual probe's screenshots and
+checks (section 15), but not yet played in a colony. Decisions marked **Decided** were made by the maintainer on 2026-12-13. Items marked **Proposed** are the lead's recommendation and still open
 to change. Items marked **Verify** can only be settled in a running game; everything else was
 read from the decompile.
 
@@ -107,7 +108,8 @@ One def, `PLT_PlushToy`, `thingClass` `PlushToys.PlushToy` (a subclass of `Appar
   stay: a toy left outdoors wears down and an unwanted one can be burned.
 - `CompColorable` stays (setting `Apparel.DesiredColor` logs an error without it), but our
   graphic ignores the toy's own colour. **Verify** that a dyed toy looks unchanged.
-- `thingCategories`: `ApparelMisc`. No `tradeTags`, no `apparel.tags`, no `defaultOutfitTags`.
+- `thingCategories`: `ApparelMisc`. `tradeTags`: `Clothing` (section 3.7). No `apparel.tags`, no
+  `defaultOutfitTags`.
 - Not made from stuff. `stackLimit` 1. `tradeNeverGenerateStacked` true. `smeltable` false.
 - `graphicData`: a mod-shipped generic plush texture. It is the def-level icon (bill list,
   stockpile filters, relic precept) and the fallback when an instance has no valid animal.
@@ -136,7 +138,8 @@ One def, `PLT_PlushToy`, `thingClass` `PlushToys.PlushToy` (a subclass of `Appar
 they do nothing here; the node properties carry both.
 
 `generateCommonality` and `generateAllowChance` (fields of the ThingDef itself, not of the
-`apparel` block) are 0, so generated pawns never spawn wearing one.
+`apparel` block) are 0, so vanilla's apparel generator never picks one. The only way a generated
+pawn gets a toy is the patch in section 3.7.
 
 **Hit points stay on (Decided).** A toy on the ground can burn and a toy in hand is damaged by
 hits to that hand. Vanilla has no item repair, so this is a small permanent risk.
@@ -168,9 +171,15 @@ Behaviour:
   passes `HasPartsToWear`: `TryDrop` at the pawn when it is on a map (forbidden unless the
   pawn is the player's), else `TryMoveToInventory`. Vanilla's loop then finds nothing of ours
   to remove.
-- **Statues (Odyssey).** `CompStatue` stores only the def of each worn apparel and rebuilds it
-  with `MakeThing`, so a statue would show a freshly rolled animal. First cut: the render node
-  draws nothing on a statue. Carrying the animal over is ledgered.
+- **Statues (Odyssey; Proposed).** `CompStatue` stores only the def of each worn apparel and
+  rebuilds it with `MakeThing`, so the statue's copy of the toy rolls a fresh animal. Its two
+  empty `_HookForMods` methods are the way in: a postfix on `CreateSnapshotOfPawn_HookForMods`
+  stores the held toy's look in the statue's saved mod-data dictionary (as a `ToySnapshot`, an
+  `IExposable`, which that dictionary's deep save requires), and a postfix on
+  `InitFakePawn_HookForMods` applies it to the rebuilt toy. The fake pawn's apparel is added
+  without `Wear`, so it gets no hediff and the toy has no wearer. A statue saved before this
+  existed, or whose animal's mod is gone, keeps the rolled look. The custom name is not kept.
+  Drawing is in section 5.
 
 ### 3.5 Who holds it (Decided)
 
@@ -189,16 +198,54 @@ Behaviour:
 - A non-forced toy is taken off again if the pawn's outfit policy disallows it. Of the default
   policies, Anything and Nudist allow the toy; Worker, Soldier, Slave and Spacefarer do not.
 - A toy survives every life-stage change, since its filter lists all three stages.
-- **Adding the mod to a running save (Decided: left to the player).** Filters save a list of
-  allowed defs, so a new def is unticked in every existing apparel policy and stockpile. Until
-  the player ticks it, children do not fetch toys and toys are not hauled to storage; forced
-  toys work at once. This is vanilla behaviour for any added item. The Workshop page says so; an
-  automatic fix is ledgered.
+- **Adding the mod to a running save (Proposed: allowed once, automatically).** Filters save a
+  list of allowed defs and nothing in the game re-adds a def that appeared later, so the toy
+  would be unticked in every existing apparel policy and stockpile: no child would fetch one and
+  none would be hauled to storage. `GameComponent_AllowToysOnce` fixes that the first time such
+  a save loads (a saved flag; a new game sets it without touching anything, because fresh
+  filters are built from categories and already include the toy).
+  - The rule is "this filter would have included the toy": it already allows a whole reference
+    set of **Core** defs. Core only, because a DLC or mod added after the save was made would
+    read as "the player unticked this".
+  - Storage: the reference set is every other Core def in the toy's category (`ApparelMisc`:
+    shirts, pants, parka, duster and so on), less what the storage's parent settings forbid.
+    Leaving one of those unticked leaves the toy alone. Storage is every stockpile zone, every
+    player storage building and every storage group on every map (a bookcase can never take a
+    toy). Hit-point and quality ranges and special filters are left alone.
+  - Apparel policies: the policy allows every Core apparel def (the default Anything policy), or
+    every Core apparel def that covers neither legs nor torso (the default Nudist policy). Those
+    are the two default policies a fresh game lets the toy into. The category rule does not
+    work for policies: the default Worker policy allows all the ordinary clothes through their
+    outfit tag, which the toy does not have.
+  - Not reached: storage that is not spawned (a minified shelf, a blueprint, a gravship in
+    flight). Removing and re-adding the mod loses the flag, so the fix runs again.
+  - The dev-mode action "Redo first-load allowance" unticks the toy everywhere and runs the
+    rule again, to see it work without an old save.
 
 ### 3.6 Weapons (Decided: not blocked)
 
 A pawn may hold a toy and a weapon together. No equip patches. The cost of the occupied hand is
 the manipulation factor in section 6.
+
+### 3.7 World presence (Proposed)
+
+- **Traders buy and sometimes sell toys.** A trader deals in a def only when one of its stock
+  generators handles it, so with no trade tag no trader would even buy a toy. `tradeTags`
+  `Clothing` is the tag vanilla's makeable clothing carries: every trader with a clothing line
+  buys toys, and its market-value pool can roll one (a low chance per trader; the pool holds
+  every clothing def). The toy is Neolithic, so tribal traders qualify too.
+- **Exotic goods traders stock them outright.** An XML patch adds a `StockGenerator_SingleDef`
+  (0 to 2 toys) to `Orbital_Exotic` and `Caravan_Outlander_Exotic`. Trader stock goes through
+  `MakeThing`, so each toy rolls its animal from the enabled pool, and gets a trader-item
+  quality.
+- **Children arrive holding one.** A postfix on `PawnApparelGenerator.GenerateStartingApparelFor`
+  gives a generated baby or child a toy with a 25% chance, through the same steps vanilla's own
+  gear uses (quality and hit points by pawn kind, then `Wear`, which adds the hediff). That one
+  method dresses every generated pawn: visitors' and traders' children, child raiders, and the
+  refugee, beggar and wanderer quests. Player starting pawns are left alone. Newborns are never
+  dressed by the generator, so a baby born in the colony has none.
+- **Quest rewards: not viable.** Reward generation drops any item worth less than 15% of the
+  reward's total value, and a toy is worth about as much as a shirt.
 
 ## 4. Appearance
 
@@ -321,6 +368,12 @@ tentacle arm (`Hediffs_BodyParts_Prosthetic.xml`: `childScale`, per-facing flip)
 - `CanDrawNow` is the base check, the "Show held toys" setting, and one hide rule: outside
   portraits, no toy under the `NoBody` flag. Only swimming sets that flag; a bed hides the body
   through the bed def (`bed_showSleeperBody`), not the flag.
+- **On a statue (Proposed)** the node draws like any other holder's. The base worker replaces
+  the material's colour with the statue's stone colour, and vanilla nodes switch to a plain
+  cutout shader there, so masks and second colours do not show through. The toy does the same:
+  on a statue the node's graphic is the same art as a white cutout material
+  (`ToyGraphics.StatueFaceFor`). The "Show held toys" setting does not apply to a statue: the
+  toy is part of the sculpture.
 - **In a bed that hides the body** (ordinary beds, hospital beds and bedrolls;
   `bed_showSleeperBody` false) the body and its apparel are not drawn, only the head, with the
   tree root shifted so the head lands on the pillow. The toy keeps its normal in-hand placement,
@@ -365,7 +418,6 @@ applies the art's own proportions for a kind whose `drawSize` is not square. **V
 **Other rules.**
 
 - `rotDrawMode` `Fresh, Rotting`: no toy on a dessicated corpse.
-- Nothing on a statue (section 3.4).
 - Portraits show the toy (the base worker draws in portraits).
 - With a weapon drawn the toy stays visible in the other hand. **Verify** by eye. Hiding it while
   a weapon is displayed is a poor fallback, because drafting does not refresh the atlas frame.
@@ -458,9 +510,15 @@ Biotech Learning need, babies by the Biotech Play need. Numbers are first-cut pr
    - The driver follows the sky dreaming driver: `FailOnChildLearningConditions()`, then one
      toil calling `LearningUtility.LearningTickCheckEnd(pawn, delta)` for
      `job.def.learningDuration`. Growth points follow the Learning need level, so no further
-     hook is needed. The child plays where it stands, and the job ends if the toy leaves its
-     hand. After fetching a toy the child draws its next activity afresh, so play may not
-     follow at once.
+     hook is needed. The job ends if the toy leaves the child's hand.
+   - **Where (Proposed).** Before playing the child walks to a random free cell of its own
+     bedroom, or failing that of the room it is in; outdoors or in a huge room it plays where it
+     stands. Nothing is reserved, as with sky dreaming.
+   - **Play follows the fetch (Proposed).** When the giver sends the child for a stored toy it
+     also puts the play job at the head of the child's job queue, which the think tree serves
+     before anything else, so the child plays as soon as the toy is in hand. Without that the
+     child would draw its next activity afresh. If the fetch fails the queued job ends at once
+     (no toy held) and is not requeued.
    - `iconPath` is required (the need bar draws it).
 4. **Baby play.** `BabyPlayDef` `PLT_PlayPlush` + `BabyPlayGiver` subclass + a
    `JobDriver_PlayStatic` subclass. The vanilla driver passes its cached, saved
@@ -560,6 +618,9 @@ Setting "Animal choice": **Editable** or **Random** (gacha). Default Editable (D
 | `BabyPlayUtility.GetRoomPlayGainFactors` | postfix | toy near a baby boosts play (Biotech) |
 | `Precept_Relic.GenerateRelic` | postfix | venerated animal for relics (Ideology) |
 | `StaticConstructorOnStartupUtility.CallAll` | postfix | rebuild the pool per play-data load |
+| `CompStatue.CreateSnapshotOfPawn_HookForMods` | postfix | a statue remembers the held toy's look (Odyssey) |
+| `CompStatue.InitFakePawn_HookForMods` | postfix | the statue's rebuilt toy gets that look (Odyssey) |
+| `PawnApparelGenerator.GenerateStartingApparelFor` | postfix | generated children may hold a toy |
 
 Patch from `ModInit`'s static constructor, each class in its own try/catch (template pattern).
 
@@ -588,8 +649,7 @@ graphic caches. Category changes re-filter the pool; existing toys keep their an
 - Generic plush texture (def icon and fallback). A placeholder is enough until step 3.
 - Gizmo icons: choose animal, rename.
 - Learning desire icon for Toy play; interaction symbol for showing off.
-- Preview image and Workshop text. The Workshop text notes that on an existing save the toy has
-  to be ticked in apparel policies and stockpiles (section 3.5).
+- Preview image and Workshop text.
 - Mod-shipped textures are re-resolved through getters, never held in plain statics.
 - Player-facing text follows `l10n/languages/English.md`.
 
@@ -609,14 +669,46 @@ graphic caches. Category changes re-filter the pool; existing toys keep their an
 7. Biotech: Toy play, baby play, room boost.
 8. Bonded and venerated thought, relic patch, interaction, slept-with memory.
 
-## 15. Still to verify in game
+## 15. Verification in game
 
-- The apparel render node end to end (read as sound in the decompile, never run).
-- Hand offsets, sizes and layering by eye for all three ages, including with a weapon drawn and
-  facing north, where toy and weapon share a layer.
-- The toy lying over the bed in beds that hide the body, single and double.
-- Zoomed-out (atlas) drawing and the "Show held toys" toggle.
-- A dyed toy looks unchanged.
-- The lost-hand drop, on a map and in a caravan.
+`Scripts/visual-probe.py` boots the real game into a test map, spawns a lineup of toy holders and
+takes screenshots, and logs a PASS or FAIL line for each case that cannot be seen. Run on
+1.7.5028 rev893 with every DLC.
+
+Seen in the screenshots, nothing wrong found (placement and size are still the maintainer's call
+by eye):
+
+- The in-hand node draws for adults, children and babies at all four facings, with the side and
+  the front pose, and with a rifle drawn. Facing north the toy sits behind the body and shows
+  at the pawn's side.
+- Sleepers in a bed, a double bed and a bedroll show the toy over the blanket; so does a baby in
+  a crib, and a carried baby keeps its toy.
+- Zoomed out (the atlas frame) the toys are still drawn.
+- "Show held toys" off hides the toy on every pawn.
+- A dyed toy looks the same as an undyed one, in the hand and on the ground.
+- A statue of a holder shows the same animal in the statue's stone colour.
+
+Proved by the probe's checks:
+
+- A holder who loses both hands drops the toy at their feet, unforbidden, and loses the hediff.
+- A statue's toy has the subject's look (both `CompStatue` hook patches run).
+- The first-load allowance ticks the toy in the Anything and Nudist policies, a default
+  stockpile and a shelf, and leaves an edited stockpile alone.
+- About a quarter of generated children and babies hold a toy with its hediff; adults and
+  player starters never do.
+- Exotic traders stock about one toy each, a bulk goods trader rarely, clothes traders buy
+  them and an arms dealer does not.
+- A child sent to fetch a stored toy has the play job queued, and ends up holding the toy and
+  playing.
+
+Still to verify:
+
+- Hand offsets, sizes and layering by eye, as a matter of taste, including the toy under a
+  south-facing rifle.
+- The lost-hand drop in a caravan (the move to inventory).
 - Relic generation and the relic label with our `Label` override.
+- The picker window, the rename dialog and the settings window.
+- Baby play with a toy and the room boost, the mood thoughts and the show-off interaction over
+  time in a colony.
+- A child walking to its bedroom to play (the probe's children were outdoors).
 - Behaviour with alien race frameworks and animals using unusual graphic classes.

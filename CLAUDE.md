@@ -15,9 +15,11 @@ Gating).
 order in section 14). `TODOs.md` is the ledger of what was left out of it. Read the design
 section for a feature before building it, and update it when a decision changes.
 
-**Status:** all eight build steps of Design.md section 14 are coded and boot clean with and
-without Biotech. Nothing has been checked by eye in a running colony yet: Design.md section 15
-is the list. All art is placeholder (TODOs.md).
+**Status:** all eight build steps of Design.md section 14 are coded, plus the Proposed additions
+(first-load allowance, statues, world presence, toy play polish), and boot clean with and
+without the DLCs. The in-hand drawing and the new features are checked through the visual probe
+(Debugging); nothing has been played in a colony yet. Design.md section 15 lists what was seen
+and what is left. All art is placeholder (TODOs.md).
 
 **1.7-only by design.** One `1.7/` content tree and one net10 assembly for the Waylith runtime,
 with no 1.6 fallback: a net10 DLL cannot load on 1.6's Mono. A 1.6 game would still pick up the
@@ -204,7 +206,15 @@ assembly attributes stay `X.Y.Z.0`); `release.yml` treats any suffixed tag as a 
    Unity-facing signatures. `Version.txt` in the same folder names the build; a decompile-verified
    call path in a file header should name the build it was verified on, since unstable builds
    move. The `rimworld-logs` skill covers both.
-5. **Greppable decompile:** a full `ilspycmd -p` decompile of the build Design.md was written
+5. **Dev tools:** dev mode has a "Plush Toys" debug action category (`Source/1.7/Dev/ToyDebugActions.cs`:
+   a lineup of toy holders, a toy for a clicked pawn, a replay of the first-load allowance).
+   `python3 Scripts/visual-probe.py` (game closed, about six minutes) builds with
+   `-p:VisualProbe=true`, boots the game straight into a test map, takes `PLT_probe_*.png`
+   screenshots of the lineup and beds, logs `probe: check ...: PASS|FAIL` lines for the cases
+   that cannot be seen, quits, and restores the normal deploy. The driver
+   (`Source/1.7/Dev/VisualProbe.cs`) is compiled only under that flag and never ships; add a
+   case there when a feature can only be proved in a running game.
+6. **Greppable decompile:** a full `ilspycmd -p` decompile of the build Design.md was written
    against lives at `~/.cache/rw-decompile/<build>/` (outside the repo; never copy from it). Check
    `$RIMWORLD_PATH/Version.txt` against the folder name before trusting it, and regenerate for a
    new build with `ilspycmd -p -o ~/.cache/rw-decompile/<build> "$RIMWORLD_PATH/Assembly-CSharp.dll"`.
