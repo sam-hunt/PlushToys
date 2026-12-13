@@ -19,8 +19,6 @@ deliberately left out of it.
 - **A statue's toy name:** a statue keeps the held toy's animal but not its custom name.
 - **Toys as quest rewards:** reward generation drops items worth under 15% of the reward's total,
   so a `thingSetMakerTags` entry would never be picked. It would need its own reward path.
-- **Chance setting for arriving children:** the 25% is a constant in
-  `PawnApparelGenerator_GenerateStartingApparelFor_Patch`.
 
 ## Before release
 

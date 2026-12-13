@@ -239,8 +239,8 @@ the manipulation factor in section 6.
   `MakeThing`, so each toy rolls its animal from the enabled pool, and gets a trader-item
   quality.
 - **Children arrive holding one.** A postfix on `PawnApparelGenerator.GenerateStartingApparelFor`
-  gives a generated baby or child a toy with a 25% chance, through the same steps vanilla's own
-  gear uses (quality and hit points by pawn kind, then `Wear`, which adds the hediff). That one
+  gives a generated baby or child a toy with a chance taken from the settings (25% by default; at
+  0 the postfix returns before any `Rand` call), through the same steps vanilla's own gear uses (quality and hit points by pawn kind, then `Wear`, which adds the hediff). That one
   method dresses every generated pawn: visitors' and traders' children, child raiders, and the
   refugee, beggar and wanderer quests. Player starting pawns are left alone. Newborns are never
   dressed by the generator, so a baby born in the colony has none.
@@ -634,6 +634,7 @@ coloured DLC names).
 | Show held toys | toggle | on |
 | Toy pose | Side / Front | Side |
 | Animal choice | Editable / Random | Editable |
+| Children arriving with a toy | 0% to 100% in 5% steps | 25% |
 | Animals | toggle | on |
 | Dryads (Ideology) | toggle | on |
 | Insectoids | toggle | off |

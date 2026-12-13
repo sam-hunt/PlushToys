@@ -30,6 +30,10 @@
   <PLT_ChoiceRandom>Random</PLT_ChoiceRandom>
   <PLT_ChoiceRandomDesc>A toy will keep the animal it was made with.</PLT_ChoiceRandomDesc>
 
+  <!-- The slider for how often generated children and babies arrive with a toy. {0} is the current percentage. -->
+  <PLT_ChildToyChance>Children arriving with a toy: {0}</PLT_ChildToyChance>
+  <PLT_ChildToyChanceDesc>The chance that a child or baby from outside the colony will arrive holding a toy. Default: 25%.</PLT_ChildToyChanceDesc>
+
   <!-- The section of creature toggles. -->
   <PLT_Creatures>Toy animals</PLT_Creatures>
   <PLT_CreaturesDesc>The kinds of creature a toy can look like. Toys that already exist will keep their animal.</PLT_CreaturesDesc>

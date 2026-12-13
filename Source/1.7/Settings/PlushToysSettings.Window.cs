@@ -32,6 +32,7 @@ public partial class PlushToysSettings
         showHeldToys = true;
         pose = ToyPose.Side;
         animalChoice = AnimalChoice.Editable;
+        childToyChance = DefaultChildToyChance;
         animals = true;
         dryads = true;
         insectoids = false;
@@ -59,6 +60,9 @@ public partial class PlushToysSettings
         ChoiceRow(listing, "PLT_AnimalChoice".Translate(), "PLT_AnimalChoiceDesc".Translate(), ref animalChoice,
             (AnimalChoice.Editable, "PLT_ChoiceEditable".Translate(), "PLT_ChoiceEditableDesc".Translate()),
             (AnimalChoice.Random, "PLT_ChoiceRandom".Translate(), "PLT_ChoiceRandomDesc".Translate()));
+
+        listing.Gap(SectionGap);
+        PercentSliderRow(listing, "PLT_ChildToyChance", "PLT_ChildToyChanceDesc", ref childToyChance);
 
         listing.Gap(SectionGap);
         Text.Font = GameFont.Medium;
@@ -102,6 +106,19 @@ public partial class PlushToysSettings
             Widgets.CheckboxLabeled(row, label, ref value);
         }
         GUI.color = Color.white;
+    }
+
+    // A slider from 0% to 100% in 5% steps; the label carries the current value as {0}.
+    private static void PercentSliderRow(Listing_Standard listing, string labelKey, string tooltipKey, ref float value)
+    {
+        Rect row = listing.GetRect(Text.LineHeight);
+        Widgets.DrawHighlightIfMouseover(row);
+        TooltipHandler.TipRegion(row, tooltipKey.Translate());
+        Rect labelRect = row.LeftPart(0.6f);
+        Rect sliderRect = row.RightPart(0.4f);
+        Widgets.Label(labelRect, labelKey.Translate(value.ToStringPercent()));
+        // The slider's own rect sits a little inside the row so it centres on the label's line.
+        value = Widgets.HorizontalSlider(sliderRect.ContractedBy(0f, 2f), value, 0f, 1f, roundTo: 0.05f);
     }
 
     private static void GatedToggleRow(Listing_Standard listing, string labelKey, string tooltipKey,

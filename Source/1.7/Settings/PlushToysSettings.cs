@@ -29,6 +29,10 @@ public partial class PlushToysSettings : ModSettings
     public ToyPose pose = ToyPose.Side;
     public AnimalChoice animalChoice = AnimalChoice.Editable;
 
+    // The chance that a generated child or baby arrives holding a toy.
+    public const float DefaultChildToyChance = 0.25f;
+    public float childToyChance = DefaultChildToyChance;
+
     public bool animals = true;
     public bool dryads = true;
     public bool insectoids;
@@ -53,6 +57,7 @@ public partial class PlushToysSettings : ModSettings
         Scribe_Values.Look(ref showHeldToys, "showHeldToys", true);
         Scribe_Values.Look(ref pose, "pose", ToyPose.Side);
         Scribe_Values.Look(ref animalChoice, "animalChoice", AnimalChoice.Editable);
+        Scribe_Values.Look(ref childToyChance, "childToyChance", DefaultChildToyChance);
         Scribe_Values.Look(ref animals, "animals", true);
         Scribe_Values.Look(ref dryads, "dryads", true);
         Scribe_Values.Look(ref insectoids, "insectoids", false);

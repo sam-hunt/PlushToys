@@ -20,17 +20,21 @@ namespace PlushToys.Patches;
 // post-processed (quality and hit points by pawn kind) as PawnApparelGenerator's own GiveToPawn
 // does, and Wear runs Notify_Equipped, which adds the holding hediff.
 //
-// Rand: group generation can run inside a Rand.PushState seeded block (PawnGroupMakerUtility,
-// for a seeded group such as a preview). The extra rolls here are a function of that seed and
-// the load order, so the same seed gives the same pawns in one mod setup; it does not give the
-// same pawns as a setup without this mod.
+// The chance is the childToyChance setting. At 0 the postfix returns before any Rand call, so
+// generation draws exactly what it would without this mod.
+//
+// Rand: above 0, group generation can run inside a Rand.PushState seeded block
+// (PawnGroupMakerUtility, for a seeded group such as a preview). The extra rolls here are a
+// function of that seed, the load order and the setting, so the same seed gives the same pawns
+// in one mod setup and setting; it does not give the same pawns as a setup without this mod.
 [HarmonyPatch(typeof(PawnApparelGenerator), nameof(PawnApparelGenerator.GenerateStartingApparelFor))]
 public static class PawnApparelGenerator_GenerateStartingApparelFor_Patch
 {
-    private const float ToyChance = 0.25f;
-
     public static void Postfix(Pawn pawn, PawnGenerationRequest request)
     {
+        float chance = PlushToysMod.Settings.childToyChance;
+        if (chance <= 0f)
+            return;
         if (pawn.apparel == null
             || !pawn.RaceProps.Humanlike
             || pawn.Dead
@@ -41,7 +45,7 @@ public static class PawnApparelGenerator_GenerateStartingApparelFor_Patch
             return;
         }
         ThingDef toyDef = PLT_DefOf.PLT_PlushToy;
-        if (!ApparelUtility.HasPartsToWear(pawn, toyDef) || !Rand.Chance(ToyChance))
+        if (!ApparelUtility.HasPartsToWear(pawn, toyDef) || !Rand.Chance(chance))
             return;
         Apparel toy = (Apparel)ThingMaker.MakeThing(toyDef);
         PawnGenerator.PostProcessGeneratedGear(toy, pawn);
