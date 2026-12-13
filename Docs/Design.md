@@ -308,14 +308,12 @@ tentacle arm (`Hediffs_BodyParts_Prosthetic.xml`: `childScale`, per-facing flip)
   portraits, no toy under the `NoBody` flag. Only swimming sets that flag; a bed hides the body
   through the bed def (`bed_showSleeperBody`), not the flag.
 - **In a bed that hides the body** (ordinary beds, hospital beds and bedrolls;
-  `parms.bed != null` and `bed_showSleeperBody` false) the body and its apparel are not drawn,
-  only the head, with the tree root shifted so the head lands on the pillow. The toy gets its
-  own tucked-in placement there: beside the head, above the bed. `OffsetFor` and `LayerFor` are
-  evaluated every frame from the draw parameters, so the worker switches placement on
-  `parms.bed` with no recache. **Verify** by eye, including a double bed, where the toy must not
-  cover the partner's head.
-- A crib shows the sleeper's body, so a baby in a crib uses the normal in-hand placement, as
-  does a baby carried by an adult (drawn through the carrier with the baby's own tree).
+  `bed_showSleeperBody` false) the body and its apparel are not drawn, only the head, with the
+  tree root shifted so the head lands on the pillow. The toy keeps its normal in-hand placement,
+  so it lies over the bed where the hidden torso's hand would be. No bed-specific offset: a toy
+  beside the head would clutter the pillow. **Verify** by eye, including a double bed.
+- A crib shows the sleeper's body, and a baby carried by an adult is drawn through the carrier
+  with its own tree; both use the same placement.
 - The base worker already handles invisibility, damage flash and facing.
 - `linkedBodyPartsGroup` is not needed: losing the last hand removes the toy itself.
 
@@ -596,7 +594,7 @@ graphic caches. Category changes re-filter the pool; existing toys keep their an
 - The apparel render node end to end (read as sound in the decompile, never run).
 - Hand offsets, sizes and layering by eye for all three ages, including with a weapon drawn and
   facing north, where toy and weapon share a layer.
-- The tucked-in placement in beds that hide the body, single and double.
+- The toy lying over the bed in beds that hide the body, single and double.
 - Zoomed-out (atlas) drawing and the "Show held toys" toggle.
 - A dyed toy looks unchanged.
 - The lost-hand drop, on a map and in a caravan.
