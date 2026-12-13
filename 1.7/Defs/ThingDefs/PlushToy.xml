@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+  <!-- The plush toy. Worn apparel on its own layer (ApparelLayerDefs/HeldToy.xml), not
+       equipment: anything in the primary slot refreshes lastCombatantTick and so strips a
+       child of its non-combatant protection (Design.md section 3.1).
+
+       Parent is ApparelBase, not the makeable base: it supplies CompQuality, CompStyleable
+       (required for relicChance), CompForbiddable and CompColorable, and no recipeMaker, trade
+       tags or stuff. CompColorable has to stay (Apparel.DesiredColor errors without it); the
+       per-toy graphic ignores the toy's own colour.
+
+       Not stuff-based: stuff colour would tint the borrowed animal texture and human leather
+       would bring its thought. UnfinishedMask is the Core unfinished def with no stuff, so the
+       unfinished label is "unfinished" plus this def's label; UnfinishedApparel would name and
+       tint itself after the cloth.
+
+       graphicData is the def-level icon (bill list, filters, relic precept) and the fallback
+       when a toy has no valid animal. Each toy overrides Graphic with its animal (PlushToy.cs),
+       which needs RealtimeOnly drawing.
+
+       bodyPartGroups Hands: no vanilla apparel uses the group. On our own layer it means a
+       pawn needs a hand or finger left to hold a toy (HasPartsToWear), and the toy takes part
+       of every hit to a hand (ArmorUtility). The Gear tab sorts by bodyPartGroups[0], so the
+       list must never be empty.
+
+       Each apparel line switches off a vanilla system that would misfire on a held toy; the
+       table in Design.md section 3.3 has the reason per line. wornGraphicPath stays empty so
+       no default apparel node is built (ApparelGraphicRecordGetter returns early), only the
+       renderNodeProperties entry.
+
+       The render node (Source/1.7/Rendering/) draws the toy in the hand. Its layer is absolute
+       and clamped to -10..100: body apparel starts at 20, the head is 50 and a carried weapon
+       is 90, or -10 facing north. So 85 puts the toy over the clothes and under the weapon, and
+       -5 facing north puts it behind the body. The mesh is the holder's body mesh (width 1.5
+       for an adult, less for a child or a baby), so drawSize is a fraction of the body, and
+       scaleOffsetByBodySize shrinks the offsets with the body type the same way. The offsets
+       keep the toy in one hand, away from a carried weapon (drawn at x 0 facing south and
+       x +0.22 facing east). West takes the east offset mirrored and flips the sprite, so a
+       side-on animal faces the way the holder does. Fresh, Rotting: no toy on a dessicated
+       corpse.
+
+       equippedStatOffsets apply to worn apparel as well as equipment (StatWorker), so the
+       holder rests a little faster and breaks a little later. They do not scale with quality.
+
+       Balance: 35 cloth and 2500 work sit a little above a kid romper (2000 work). Mass and
+       hit points are a small soft object's. No Biotech stat may be named here (a cross-ref
+       error without Biotech); LearningRateFactor is patched in from the Biotech compat root. -->
+  <ThingDef ParentName="ApparelBase">
+    <defName>PLT_PlushToy</defName>
+    <label>plush toy</label>
+    <description>A soft cloth toy, stuffed and sewn in the shape of an animal. Anyone can hold one in a hand.\n\nHolding a plush toy is comforting, most of all for children and babies. The hand that holds it is not free for other things, so the holder's manipulation will be lower.</description>
+    <thingClass>PlushToys.PlushToy</thingClass>
+    <techLevel>Neolithic</techLevel>
+    <drawerType>RealtimeOnly</drawerType>
+    <smeltable>false</smeltable>
+    <tradeNeverGenerateStacked>true</tradeNeverGenerateStacked>
+    <relicChance>1</relicChance>
+    <graphicData>
+      <texPath>PlushToys/Things/PlushToy</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>(0.6, 0.6)</drawSize>
+    </graphicData>
+    <statBases>
+      <MaxHitPoints>60</MaxHitPoints>
+      <Flammability>1.2</Flammability>
+      <Mass>0.15</Mass>
+      <Beauty>0</Beauty>
+      <EquipDelay>1</EquipDelay>
+      <WorkToMake>2500</WorkToMake>
+    </statBases>
+    <equippedStatOffsets>
+      <RestRateMultiplier>0.05</RestRateMultiplier>
+      <MentalBreakThreshold>-0.02</MentalBreakThreshold>
+    </equippedStatOffsets>
+    <costList>
+      <Cloth>35</Cloth>
+    </costList>
+    <thingCategories>
+      <li>ApparelMisc</li>
+    </thingCategories>
+    <recipeMaker>
+      <workSpeedStat>GeneralLaborSpeed</workSpeedStat>
+      <workSkill>Crafting</workSkill>
+      <effectWorking>Tailor</effectWorking>
+      <soundWorking>Recipe_Tailor</soundWorking>
+      <recipeUsers>
+        <li>CraftingSpot</li>
+        <li>HandTailoringBench</li>
+        <li>ElectricTailoringBench</li>
+      </recipeUsers>
+      <unfinishedThingDef>UnfinishedMask</unfinishedThingDef>
+      <useIngredientsForColor>false</useIngredientsForColor>
+    </recipeMaker>
+    <apparel>
+      <layers>
+        <li>PLT_HeldToy</li>
+      </layers>
+      <bodyPartGroups>
+        <li>Hands</li>
+      </bodyPartGroups>
+      <developmentalStageFilter>Baby, Child, Adult</developmentalStageFilter>
+      <wearPerDay>0</wearPerDay>
+      <careIfDamaged>false</careIfDamaged>
+      <careIfWornByCorpse>false</careIfWornByCorpse>
+      <countsAsClothingForNudity>false</countsAsClothingForNudity>
+      <canBeDesiredForIdeo>false</canBeDesiredForIdeo>
+      <canBeGeneratedToSatisfyWarmth>false</canBeGeneratedToSatisfyWarmth>
+      <renderNodeProperties>
+        <li>
+          <debugLabel>PLT_HeldToy</debugLabel>
+          <nodeClass>PlushToys.PawnRenderNode_HeldToy</nodeClass>
+          <workerClass>PlushToys.PawnRenderNodeWorker_HeldToy</workerClass>
+          <rotDrawMode>Fresh, Rotting</rotDrawMode>
+          <baseLayer>85</baseLayer>
+          <drawSize>(0.33, 0.33)</drawSize>
+          <drawData>
+            <scaleOffsetByBodySize>true</scaleOffsetByBodySize>
+            <dataSouth>
+              <offset>(-0.22, 0, -0.2)</offset>
+            </dataSouth>
+            <dataEast>
+              <offset>(0.1, 0, -0.2)</offset>
+            </dataEast>
+            <dataWest>
+              <flip>true</flip>
+            </dataWest>
+            <dataNorth>
+              <offset>(0.22, 0, -0.2)</offset>
+              <layer>-5</layer>
+            </dataNorth>
+          </drawData>
+        </li>
+      </renderNodeProperties>
+    </apparel>
+    <generateCommonality>0</generateCommonality>
+    <generateAllowChance>0</generateAllowChance>
+  </ThingDef>
+
+</Defs>

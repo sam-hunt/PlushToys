@@ -4,8 +4,9 @@ using Verse;
 
 namespace PlushToys;
 
-// Mod entry point. Applies every Harmony-attributed class in this assembly, then logs that the
-// mod loaded.
+// Mod entry point. Applies every Harmony-attributed class in this assembly, runs the
+// def-derived startup work (Startup.Run) for this first load, then logs that the mod loaded.
+// Later play-data reloads run Startup.Run from the CallAll postfix.
 //
 // The classes are patched one by one, each in its own try/catch, where Harmony.PatchAll would
 // stop at the first that throws and leave every later class unpatched. PatchAll is this same
@@ -37,6 +38,7 @@ public static class ModInit
             }
         }
 
-        Log.Message("[Plush Toys] Mod loaded.");
+        Startup.Run();
+        Log.Message($"[Plush Toys] Mod loaded. {ToyPool.AllKinds.Count} animals can be made into toys.");
     }
 }

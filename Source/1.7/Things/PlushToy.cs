@@ -1,0 +1,198 @@
+using System.Collections.Generic;
+using RimWorld;
+using UnityEngine;
+using Verse;
+
+namespace PlushToys;
+
+// The plush toy thing: worn apparel on the PLT_HeldToy layer (Defs/ThingDefs/PlushToy.xml)
+// that looks like one animal, chosen per toy.
+//
+// Look. PostMake rolls it, and PostMake runs for every ThingMaker.MakeThing (crafting, trader
+// stock, quest rewards, debug spawn) but not when a save loads. The kind is saved as a def
+// reference, so it survives mod-list changes; if its mod is gone the toy rolls again once on
+// load. stackLimit is 1 and CanStackWith is false, so two toys never merge and a toy is never
+// split.
+//
+// Graphic. Thing.Graphic is overridden with the animal's art (ToyGraphics), wrapped the way the
+// def's own graphic is so a toy on the ground lies at a slight random angle; the def graphic is
+// the fallback when the look cannot be resolved. UIIconOverride is deliberately left alone:
+// Widgets.GetIconFor falls through to Graphic and applies the UI shader with masks, so the gear
+// tab, trade, inspector and float menus all show the right animal. DrawColor follows the art's
+// tint for the icon paths that have no UI shader, which also means dyeing a toy changes nothing
+// visible. HandGraphic is the same art unwrapped, for the in-hand render node.
+//
+// Cost. While worn the toy keeps the PLT_HoldingToy hediff on its holder (the Manipulation
+// factor; Defs/HediffDefs/HoldingToy.xml).
+//
+// Label. "deer plush toy", or "Name (deer plush toy)" once renamed. LabelNoCount rebuilds
+// vanilla's label around that name (GenLabel.LabelExtras adds quality and hit points) and then
+// runs the comps' TransformLabel as ThingWithComps does, which is where CompStyleable turns a
+// relic's label into the precept's name.
+public partial class PlushToy : Apparel
+{
+    private ToyLook look;
+    private string customName;
+
+    private int graphicVersion = -1;
+    private Graphic_ToyFace face;
+    private Graphic groundGraphic;
+    private string cachedName;
+
+    public ToyLook Look => look;
+
+    // The animal the toy is modeled on, or null for a blank toy (no eligible animal).
+    public PawnKindDef Kind => look.kind;
+
+    public bool IsRelic => StyleSourcePrecept is Precept_Relic;
+
+    // The player-given name, or null.
+    public string CustomName
+    {
+        get => customName;
+        set
+        {
+            customName = value.NullOrEmpty() ? null : value;
+            cachedName = null;
+        }
+    }
+
+    public void SetLook(ToyLook newLook)
+    {
+        look = ToyPool.Sanitized(newLook);
+        graphicVersion = -1;
+        cachedName = null;
+        // Refreshes the map mesh and selection state the way a recolour does.
+        Notify_ColorChanged();
+        Wearer?.Drawer?.renderer?.SetAllGraphicsDirty();
+    }
+
+    public override Graphic Graphic
+    {
+        get
+        {
+            ResolveGraphic();
+            return groundGraphic ?? base.Graphic;
+        }
+    }
+
+    // The toy's art for the in-hand node: one material for every facing.
+    public Graphic HandGraphic
+    {
+        get
+        {
+            ResolveGraphic();
+            return face ?? base.Graphic;
+        }
+    }
+
+    public override Vector2 DrawSize
+    {
+        get
+        {
+            ResolveGraphic();
+            return face?.drawSize ?? base.DrawSize;
+        }
+    }
+
+    public override Color DrawColor
+    {
+        get
+        {
+            ResolveGraphic();
+            return face?.color ?? base.DrawColor;
+        }
+        set => base.DrawColor = value;
+    }
+
+    // "deer plush toy", or "Name (deer plush toy)".
+    public string ToyName
+    {
+        get
+        {
+            if (cachedName == null)
+            {
+                string plain = look.IsValid
+                    ? (string)"PLT_ToyLabel".Translate(look.kind.label)
+                    : def.label;
+                cachedName = customName == null
+                    ? plain
+                    : (string)"PLT_ToyLabelNamed".Translate(customName, plain);
+            }
+            return cachedName;
+        }
+    }
+
+    public override string LabelNoCount => TransformedByComps(ToyName + GenLabel.LabelExtras(this, true, true));
+
+    public override string LabelNoParenthesis => ToyName;
+
+    public override string GetCustomLabelNoCount(bool includeHp = true) =>
+        TransformedByComps(ToyName + GenLabel.LabelExtras(this, includeHp, true));
+
+    public override void PostMake()
+    {
+        base.PostMake();
+        look = ToyPool.RandomLook();
+    }
+
+    public override bool CanStackWith(Thing other) => false;
+
+    // The wear hooks (virtual on Thing; Pawn_ApparelTracker calls them for every add and every
+    // removal, destruction included, and never when a save loads: the hediff is saved with the
+    // pawn). pawn.health is null while a pawn is being destroyed.
+    public override void Notify_Equipped(Pawn pawn)
+    {
+        base.Notify_Equipped(pawn);
+        if (pawn.health != null && !pawn.health.hediffSet.HasHediff(PLT_DefOf.PLT_HoldingToy))
+            pawn.health.AddHediff(PLT_DefOf.PLT_HoldingToy);
+    }
+
+    public override void Notify_Unequipped(Pawn pawn)
+    {
+        base.Notify_Unequipped(pawn);
+        Hediff holding = pawn.health?.hediffSet?.GetFirstHediffOfDef(PLT_DefOf.PLT_HoldingToy);
+        if (holding != null)
+            pawn.health.RemoveHediff(holding);
+    }
+
+    public override void ExposeData()
+    {
+        base.ExposeData();
+        Scribe_Defs.Look(ref look.kind, "toyKind");
+        Scribe_Values.Look(ref look.lifeStageIndex, "toyLifeStage", 0);
+        Scribe_Values.Look(ref look.female, "toyFemale", false);
+        Scribe_Values.Look(ref look.altIndex, "toyAlt", -1);
+        Scribe_Values.Look(ref customName, "toyName");
+        if (Scribe.mode == LoadSaveMode.PostLoadInit)
+        {
+            if (look.kind == null)
+            {
+                look = ToyPool.RandomLook();
+                Log.Message($"[Plush Toys] {ThingID} lost its animal (its mod was removed?) and was given a new one: {look.kind?.defName ?? "none"}.");
+            }
+            else
+            {
+                look = ToyPool.Sanitized(look);
+            }
+        }
+    }
+
+    private void ResolveGraphic()
+    {
+        if (graphicVersion == ToyGraphics.Version)
+            return;
+        graphicVersion = ToyGraphics.Version;
+        face = ToyGraphics.FaceFor(look);
+        float angle = def.graphicData?.onGroundRandomRotateAngle ?? 0f;
+        groundGraphic = face == null || angle <= 0.01f ? face : new Graphic_RandomRotated(face, angle);
+    }
+
+    private string TransformedByComps(string label)
+    {
+        List<ThingComp> comps = AllComps;
+        for (int i = 0; i < comps.Count; i++)
+            label = comps[i].TransformLabel(label);
+        return label;
+    }
+}

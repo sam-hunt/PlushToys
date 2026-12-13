@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+  <!-- The plush toy's own apparel layer. A wear slot is a (layer, body part group) pair and
+       ApparelUtility.CanWearTogether passes as soon as two items share no layer, so nothing on
+       a vanilla or modded layer can conflict with a toy, while two toys do (one per pawn).
+       Only the Belt layer is a utility layer (ApparelLayerDef.IsUtilityLayer), so a toy reads
+       "Force wear" and lists under Apparel in the gear tab. drawOrder is only the sort key of
+       the worn list; it sits between utility (300) and headgear (400). -->
+  <ApparelLayerDef>
+    <defName>PLT_HeldToy</defName>
+    <label>held</label>
+    <drawOrder>350</drawOrder>
+  </ApparelLayerDef>
+
+</Defs>

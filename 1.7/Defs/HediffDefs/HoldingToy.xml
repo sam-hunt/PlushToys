@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+  <!-- The cost of a held toy: one hand. Apparel has no capacity or stat-factor field, and
+       capacities are only modified by hediffs and genes, so the toy adds this hediff while it
+       is worn (PlushToy.Notify_Equipped / Notify_Unequipped; Hediff_HoldingToy removes a
+       stray one by itself). Visible in the health tab so the cost is legible.
+
+       Manipulation and not a work speed stat: it reaches every manual work speed, carrying
+       capacity, shooting and melee accuracy, surgery and tending, so no pawn with a job holds
+       a toy for free mood. It does not touch a child's learning rate.
+
+       A post-factor and not an offset: an offset of -0.3 could push an injured or frail pawn
+       to zero Manipulation and make them incapable, a factor never reaches zero. 0.7 sits with
+       vanilla's -30% conditions (frail, muscle parasites); a lost arm is -50%. This number is
+       the mod's main balance dial.
+
+       Inert to every cure and health check: not bad, not curable by an item, not duplicated,
+       no comps and no givers (which also keeps a world pawn holding a toy mothballable). -->
+  <HediffDef>
+    <defName>PLT_HoldingToy</defName>
+    <label>holding a plush toy</label>
+    <description>A plush toy held in one hand. With only one hand free, manipulation will be reduced until the toy is put down.</description>
+    <hediffClass>PlushToys.Hediff_HoldingToy</hediffClass>
+    <defaultLabelColor>(0.8, 0.8, 0.8)</defaultLabelColor>
+    <isBad>false</isBad>
+    <everCurableByItem>false</everCurableByItem>
+    <duplicationAllowed>false</duplicationAllowed>
+    <stages>
+      <li>
+        <capMods>
+          <li>
+            <capacity>Manipulation</capacity>
+            <postFactor>0.7</postFactor>
+          </li>
+        </capMods>
+      </li>
+    </stages>
+  </HediffDef>
+
+</Defs>
