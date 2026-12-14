@@ -17,6 +17,11 @@ namespace PlushToys;
 // the setting changes). The settings window redraws every holder when it closes
 // (PlushToysSettings.Apply).
 //
+// The worker never chooses a material or a colour. A tainted toy is drawn rotten on any
+// holder, a corpse at any rot stage included, because the node's graphic is then the toy's
+// Tainted face (PlushToy.HandGraphic, ToyGraphics), and the base property block takes the
+// colour from whatever material the node drew with.
+//
 // Workers are shared singletons called from the parallel pre-draw: no per-pawn state, no Unity
 // asset creation, no GraphicDatabase, MaterialPool or Rand in here. CanDrawNow is only re-run
 // when the draw parms change (PawnDrawParms.ShouldRecache), and a zoomed-out pawn is drawn from

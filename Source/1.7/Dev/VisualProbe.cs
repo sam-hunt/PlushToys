@@ -17,13 +17,21 @@ namespace PlushToys;
 // clears an area, lays the toy lineup and a group of beds, lets the game tick briefly, then
 // takes named screenshots and quits the game. Beside the lineup it sets up the cases that are
 // read from the trace instead of seen (each logs "probe: check <name>: PASS|FAIL|SKIP ..."):
-// a statue of a toy holder, the first-load allowance, generated children, trader stock, a
+// a statue of a toy holder, tainted toys (held by a fresh, a rotting and a dessicated corpse and
+// by a living pawn, and on the ground; seen in the lineup shots too, and the corpses checked
+// again for a redraw after a pose change), the
+// first-load allowance, generated children, trader stock, a
 // holder losing both hands, and the fetch-then-play job queue. South of the lineup and beds,
 // outside every close-up frame, it sets up more: a caravan holder losing both hands, a relic
 // toy, the mood thoughts and the show-off interaction, baby play and the room boost in small
 // walled rooms, and a child walking to its own bedroom to play. After the map shots it opens
 // the animal picker, the rename dialog and the settings window one at a time for a shot each,
 // then shows the UI with one holder selected for a shot of its gizmos and inspect pane.
+// North of the lineup, outside every close-up frame, a size ladder of toys from small to large
+// authored animals (a child, an adult and a toy on the ground per column) is shot whole and by
+// halves, once with ToyGraphics.Stylise off and once on (PLT_probe_sizes*). With -pltdumptex
+// it also writes each ladder animal's texture and mask as PLT_probe_tex_*.png and traces the
+// material's details.
 //
 // Engine facts relied on (1.7.5028 rev893, decompile-verified):
 //   - The game instantiates every GameComponent subclass with a Game argument and calls
@@ -70,6 +78,9 @@ namespace PlushToys;
 //     config.sizeRange, whose default minimum (11) is lowered to frame the lineup tightly.
 //   - A pawn is laid in a bed with a LayDown job (forceSleep) after claiming the bed.
 //   - Root.Shutdown() ends the game.
+//   - Game textures are not CPU-readable; TextureAtlasHelper.MakeReadableTextureInstance blits
+//     one to a temporary render texture and reads it back into a new Texture2D, which
+//     EncodeToPNG encodes and the caller destroys.
 // Heartbeat from boot onward, so a run that never reaches a map still shows how far it got.
 [StaticConstructorOnStartup]
 public static class VisualProbeBoot
@@ -114,6 +125,8 @@ public class VisualProbe : GameComponent
     private IntVec3 bedsCenter;
     private List<LineupEntry> lineup;
     private readonly List<Pawn> sleepers = new List<Pawn>();
+    private readonly List<LineupEntry> ladder = new List<LineupEntry>();
+    private readonly List<PawnKindDef> ladderKinds = new List<PawnKindDef>();
 
     public VisualProbe(Game game)
     {
@@ -168,6 +181,7 @@ public class VisualProbe : GameComponent
                     Check("holding toy mood", () => CheckHoldingToyMood(Find.CurrentMap));
                     Check("slept with toy", CheckSleptWithToy);
                     Check("show off", () => CheckShowOff(Find.CurrentMap));
+                    Check("tainted toys", CheckTaintedToys);
                     Find.UIRoot.screenshotMode.Active = true;
                     foreach (Window w in new List<Window>(Find.WindowStack.Windows))
                         w.Close(false);
@@ -201,6 +215,7 @@ public class VisualProbe : GameComponent
                 Advance();
                 break;
             case 9:
+                Check("corpse holders redrawn", CheckCorpsesRedrawn);
                 SetPose(ToyPose.Side);
                 Frame(LineupCenter(), 30f);
                 Advance();
@@ -209,56 +224,108 @@ public class VisualProbe : GameComponent
                 Shot("PLT_probe_zoomedout");
                 Advance();
                 break;
+            // The size ladder, once without and once with the toy styling, in the Side pose with
+            // held toys shown.
             case 11:
+                SetStylise(false);
+                Frame(LadderCenter(0, LadderLast), 7f);
+                Advance();
+                break;
+            case 12:
+                Shot("PLT_probe_sizes_plain");
+                Advance();
+                break;
+            case 13:
+                Frame(LadderCenter(0, LadderSplit - 1), 3.5f);
+                Advance();
+                break;
+            case 14:
+                Shot("PLT_probe_sizes_left_plain");
+                Advance();
+                break;
+            case 15:
+                Frame(LadderCenter(LadderSplit, LadderLast), 3.5f);
+                Advance();
+                break;
+            case 16:
+                Shot("PLT_probe_sizes_right_plain");
+                Advance();
+                break;
+            case 17:
+                SetStylise(true);
+                Frame(LadderCenter(0, LadderLast), 7f);
+                Advance();
+                break;
+            case 18:
+                Shot("PLT_probe_sizes");
+                Advance();
+                break;
+            case 19:
+                Frame(LadderCenter(0, LadderSplit - 1), 3.5f);
+                Advance();
+                break;
+            case 20:
+                Shot("PLT_probe_sizes_left");
+                Advance();
+                break;
+            case 21:
+                Frame(LadderCenter(LadderSplit, LadderLast), 3.5f);
+                Advance();
+                break;
+            case 22:
+                Shot("PLT_probe_sizes_right");
+                Advance();
+                break;
+            case 23:
                 PlushToysMod.Settings.showHeldToys = false;
                 PlushToysMod.Settings.Apply();
                 Frame(LineupCenter(), 6f);
                 Advance();
                 break;
-            case 12:
+            case 24:
                 Shot("PLT_probe_lineup_hidden");
                 Advance();
                 break;
             // A shot is captured at the end of its frame, so whatever it shows is undone one
             // stage later, never in the shot's own frame.
-            case 13:
+            case 25:
                 PlushToysMod.Settings.showHeldToys = true;
                 PlushToysMod.Settings.Apply();
                 OpenWindow(() => new Dialog_ChooseAnimal(PickerToy()));
                 Advance();
                 break;
-            case 14:
+            case 26:
                 WindowShot("PLT_probe_picker");
                 Advance();
                 break;
-            case 15:
+            case 27:
                 CloseWindow();
                 OpenWindow(() => new Dialog_RenamePlushToy(RenameToy()));
                 Advance();
                 break;
-            case 16:
+            case 28:
                 WindowShot("PLT_probe_rename");
                 Advance();
                 break;
-            case 17:
+            case 29:
                 CloseWindow();
                 OpenWindow(() => new ProbeModSettingsDialog(LoadedModManager.GetMod<PlushToysMod>()));
                 Advance();
                 break;
-            case 18:
+            case 30:
                 WindowShot("PLT_probe_settings");
                 Advance();
                 break;
-            case 19:
+            case 31:
                 CloseWindow();
                 ShowGizmos();
                 Advance();
                 break;
-            case 20:
+            case 32:
                 Shot("PLT_probe_gizmos");
                 Advance();
                 break;
-            case 21:
+            case 33:
                 Find.Selector.ClearSelection();
                 Advance();
                 break;
@@ -282,9 +349,9 @@ public class VisualProbe : GameComponent
         mapCenter = c;
         lineupOrigin = new IntVec3(c.x - 12, 0, c.z + 4);
         bedsCenter = new IntVec3(c.x + 3, 0, c.z);
-        // z from c.z + 9 down to c.z - 9 for the lineup and beds, and on to c.z - 19 for the
-        // set pieces south of them (SetUpSouth).
-        var area = new CellRect(c.x - 16, c.z - 19, 40, 29);
+        // z from c.z + 9 down to c.z - 9 for the lineup and beds, on to c.z - 19 for the set
+        // pieces south of them (SetUpSouth), and up to c.z + 18 for the size ladder north of them.
+        var area = new CellRect(c.x - 16, c.z - 19, 40, 38);
 
         foreach (Pawn p in new List<Pawn>(map.mapPawns.AllPawnsSpawned))
             p.DeSpawn();
@@ -313,6 +380,7 @@ public class VisualProbe : GameComponent
         SetUpBeds(map);
         SetUpExtras(map);
         SetUpSouth(map);
+        SetUpLadder(map);
     }
 
     // Midday light, whatever hour the scenario starts at.
@@ -347,6 +415,23 @@ public class VisualProbe : GameComponent
         GroundToy(map, Extra(9, -2), husky, null);
         GroundToy(map, Extra(10, -2), ToyLineup.LookOf("Thrumbo"), null);
 
+        // Tainted toys, which should be drawn rotten wherever they are: held by a fresh, a
+        // rotting and a dessicated corpse, held by a living pawn, and on the ground beside the
+        // clean ones.
+        corpseHolders.Add((CorpseHolder(map, Extra(-2, 0), husky, RotStage.Fresh), RotDrawMode.Fresh));
+        corpseHolders.Add((CorpseHolder(map, Extra(9, 0), husky, RotStage.Rotting), RotDrawMode.Rotting));
+        corpseHolders.Add((CorpseHolder(map, Extra(12, -2), husky, RotStage.Dessicated), RotDrawMode.Dessicated));
+        taintedHolder = ToyLineup.MakePawn(DevelopmentalStage.Adult, false);
+        GenSpawn.Spawn(taintedHolder, Extra(11, 0), map);
+        PlushToy taintedToy = ToyLineup.GiveToy(taintedHolder, husky);
+        taintedToy.WornByCorpse = true;
+        taintedHolder.Drawer.renderer.SetAllGraphicsDirty();
+        taintedHolder.drafter.Drafted = true;
+        taintedHolder.Rotation = Rot4.South;
+        lineup.Add(new LineupEntry { row = 0, column = 5, cell = taintedHolder.Position, facing = Rot4.South, pawn = taintedHolder, toy = taintedToy, description = "adult, tainted toy" });
+        taintedGroundToy = GroundToy(map, Extra(11, -2), husky, null);
+        taintedGroundToy.WornByCorpse = true;
+
         Check("statue", () => CheckStatue(map));
         Check("lost hands", () => CheckLostHands(map, husky));
         Check("first-load allowance", () => CheckAllowance(map));
@@ -357,7 +442,118 @@ public class VisualProbe : GameComponent
         Check("show-off log", () => Probe_QualityAndLog.CheckShowOffLog(map));
     }
 
-    private static void GroundToy(Map map, IntVec3 cell, ToyLook look, Color? dye)
+    private readonly List<(Pawn pawn, RotDrawMode mode)> corpseHolders = new List<(Pawn pawn, RotDrawMode mode)>();
+    private Pawn taintedHolder;
+    private PlushToy taintedGroundToy;
+
+    private static Pawn CorpseHolder(Map map, IntVec3 cell, ToyLook look, RotStage stage)
+    {
+        Pawn pawn = ToyLineup.MakePawn(DevelopmentalStage.Adult, false);
+        GenSpawn.Spawn(pawn, cell, map);
+        ToyLineup.GiveToy(pawn, look);
+        pawn.Kill(null);
+        if (stage != RotStage.Fresh)
+            pawn.Corpse.GetComp<CompRottable>().RotImmediately(stage);
+        return pawn;
+    }
+
+    // A tainted toy must be drawn rotten wherever it is, as vanilla draws tainted apparel: in the
+    // hand of a corpse at every rot stage (the death itself must taint the toy and redraw the
+    // holder), in a living hand, and on the ground. Run after the settle, when the render trees
+    // have been drawn and resolved.
+    private string CheckTaintedToys()
+    {
+        bool pass = true;
+        var detail = new List<string>();
+        foreach ((Pawn pawn, RotDrawMode mode) in corpseHolders)
+        {
+            RotDrawMode actual = pawn.Drawer.renderer.CurRotDrawMode;
+            string held = HeldTainted(pawn, mode, out bool ok);
+            pass &= ok && actual == mode;
+            detail.Add($"{mode} corpse (rot mode {actual}): {held}");
+        }
+        detail.Add("living holder: " + HeldTainted(taintedHolder, RotDrawMode.Fresh, out bool living));
+        Color rotten = RottenColorOf(taintedGroundToy);
+        Material groundMat = taintedGroundToy.Graphic.MatSingleFor(taintedGroundToy);
+        bool ground = groundMat.color.IndistinguishableFrom(rotten) && groundMat.GetMaskTexture() == null
+            && taintedGroundToy.DrawColor.IndistinguishableFrom(rotten);
+        detail.Add($"ground: material {groundMat.shader.name} {groundMat.color}, DrawColor {taintedGroundToy.DrawColor} (expected {rotten})");
+        return Verdict(pass && living && ground, string.Join("; ", detail));
+    }
+
+    // The rotten mix of the colour a toy's art has when it is not tainted. A pooled material
+    // holds its colour at 8 bits a channel, so compare with IndistinguishableFrom.
+    private static Color RottenColorOf(PlushToy toy) =>
+        PawnRenderUtility.GetRottenColor(ToyGraphics.FaceFor(toy.Look).MatSingle.color);
+
+    private static string HeldTainted(Pawn holder, RotDrawMode mode, out bool pass)
+    {
+        pass = false;
+        PlushToy toy = holder.HeldToy();
+        PawnRenderNode node = FindHeldToyNode(holder.Drawer.renderer.renderTree.rootNode);
+        if (toy == null || node == null)
+            return $"toy {toy != null}, held-toy node {node != null}";
+        var parms = new PawnDrawParms
+        {
+            pawn = holder,
+            facing = Rot4.South,
+            rotDrawMode = mode,
+            tint = Color.white,
+            dead = holder.Dead,
+        };
+        bool draws = node.Worker.CanDrawNow(node, parms);
+        bool taintedFace = node.PrimaryGraphic == ToyGraphics.FaceFor(toy.Look, ToyFaceKind.Tainted);
+        Material mat = node.PrimaryGraphic?.NodeGetMat(parms);
+        if (mat == null)
+            return "held-toy node has no material";
+        MaterialPropertyBlock block = node.Worker.GetMaterialPropertyBlock(node, mat, parms);
+        Color drawn = block.GetColor(ShaderPropertyIDs.Color);
+        block.Clear();
+        Color rotten = RottenColorOf(toy);
+        bool masked = mat.GetMaskTexture() != null;
+        pass = toy.WornByCorpse && draws && taintedFace && drawn.IndistinguishableFrom(rotten) && !masked
+            && toy.DrawColor.IndistinguishableFrom(rotten);
+        return $"tainted {toy.WornByCorpse}, draws {draws}, tainted face {taintedFace}, shader {mat.shader.name} "
+            + $"(masked {masked}), drawn {drawn}, DrawColor {toy.DrawColor} (expected {rotten})";
+    }
+
+    // A settings change drops every cached toy graphic, so each corpse's node must have taken
+    // the toy's new one (ToyUtility.DirtyAllHolders has to reach corpses). Run with the corpses
+    // in view, a few frames after a pose change.
+    private string CheckCorpsesRedrawn()
+    {
+        bool pass = true;
+        var detail = new List<string>();
+        foreach ((Pawn pawn, RotDrawMode mode) in corpseHolders)
+        {
+            PawnRenderNode node = FindHeldToyNode(pawn.Drawer.renderer.renderTree.rootNode);
+            PlushToy toy = pawn.HeldToy();
+            bool current = node != null && toy != null && node.PrimaryGraphic == toy.HandGraphic;
+            pass &= current;
+            detail.Add($"{mode} {current}");
+        }
+        return Verdict(pass, "node graphic is the toy's current one: " + string.Join(", ", detail));
+    }
+
+    private static PawnRenderNode FindHeldToyNode(PawnRenderNode node)
+    {
+        if (node == null)
+            return null;
+        if (node is PawnRenderNode_HeldToy)
+            return node;
+        if (node.children != null)
+        {
+            foreach (PawnRenderNode child in node.children)
+            {
+                PawnRenderNode found = FindHeldToyNode(child);
+                if (found != null)
+                    return found;
+            }
+        }
+        return null;
+    }
+
+    private static PlushToy GroundToy(Map map, IntVec3 cell, ToyLook look, Color? dye)
     {
         var toy = (PlushToy)ThingMaker.MakeThing(PLT_DefOf.PLT_PlushToy);
         if (look.IsValid)
@@ -365,6 +561,7 @@ public class VisualProbe : GameComponent
         if (dye.HasValue)
             toy.DrawColor = dye.Value;
         GenSpawn.Spawn(toy, cell, map);
+        return toy;
     }
 
     private static void Check(string name, Func<string> body)
@@ -1023,6 +1220,125 @@ public class VisualProbe : GameComponent
             + $"interacted {interacted}, recipient memory {memory}, log \"{text ?? "(no new entry)"}\"");
     }
 
+    // ----- Size ladder north of the lineup (z from c.z + 12 to c.z + 16) -----
+    //
+    // Toys of animals from small to large authored art, one column per animal, 2 cells apart
+    // from x = c.x - 14: a child holding the toy facing south at z = c.z + 16, an adult facing
+    // east at c.z + 14 and the toy on the ground at c.z + 12. The close-up frames reach about
+    // 6.5 cells either side of c.z, so none shows it. The ladder keeps its own pawn list so that
+    // LineupCenter, which reads the main lineup's rows, does not move.
+
+    private static readonly string[] LadderKindNames =
+    {
+        "Chicken", "GuineaPig", "Bluebird", "Cat", "Husky", "Megaspider", "Deer", "Elephant",
+        "Thrumbo", "Mech_CentipedeBlaster", "HiveQueen",
+    };
+
+    private int LadderLast => ladderKinds.Count - 1;
+
+    private int LadderSplit => (ladderKinds.Count + 1) / 2;
+
+    private Vector3 LadderCenter(int first, int last) =>
+        new Vector3(mapCenter.x - 14 + first + last + 0.5f, 0f, mapCenter.z + 14.5f);
+
+    private void SetUpLadder(Map map)
+    {
+        IntVec3 c = mapCenter;
+        DevelopmentalStage childStage = ModsConfig.BiotechActive ? DevelopmentalStage.Child : DevelopmentalStage.Adult;
+        foreach (string name in LadderKindNames)
+        {
+            PawnKindDef kind = DefDatabase<PawnKindDef>.GetNamedSilentFail(name);
+            if (kind == null || !ToyPool.Contains(kind))
+            {
+                Trace("probe: ladder skips " + name + (kind == null ? " (no such kind)" : " (not in the toy pool)"));
+                continue;
+            }
+            int col = ladderKinds.Count;
+            int x = c.x - 14 + col * 2;
+            var look = new ToyLook(kind);
+            var cells = new[] { new IntVec3(x, 0, c.z + 16), new IntVec3(x, 0, c.z + 14), new IntVec3(x, 0, c.z + 12) };
+            if (cells.Any(cell => !cell.InBounds(map)))
+            {
+                Trace("probe: ladder skips " + name + " (cells out of bounds)");
+                continue;
+            }
+            ladderKinds.Add(kind);
+            AddLadderPawn(map, 0, col, cells[0], Rot4.South, childStage, look, "ladder " + (childStage == DevelopmentalStage.Child ? "child" : "adult") + ", " + name);
+            AddLadderPawn(map, 1, col, cells[1], Rot4.East, DevelopmentalStage.Adult, look, "ladder adult, " + name);
+            GroundToy(map, cells[2], look, null);
+            Vector2? drawSize = kind.lifeStages?.FirstOrDefault()?.bodyGraphicData?.drawSize;
+            Trace($"probe: ladder col={col} x={x} kind={name} drawSize={(drawSize.HasValue ? drawSize.Value.ToString() : "unknown")}");
+        }
+
+        if (GenCommandLine.CommandLineArgPassed("pltdumptex"))
+        {
+            foreach (PawnKindDef kind in ladderKinds)
+                DumpTexture(kind);
+        }
+    }
+
+    private void AddLadderPawn(Map map, int row, int col, IntVec3 cell, Rot4 facing, DevelopmentalStage stage,
+        ToyLook look, string description)
+    {
+        Pawn pawn = ToyLineup.MakePawn(stage, false);
+        GenSpawn.Spawn(pawn, cell, map);
+        PlushToy toy = ToyLineup.GiveToy(pawn, look);
+        ToyLineup.HoldStill(pawn);
+        pawn.Rotation = facing;
+        ladder.Add(new LineupEntry { row = row, column = col, cell = cell, facing = facing, pawn = pawn, toy = toy, description = description });
+    }
+
+    private void SetStylise(bool on)
+    {
+        ToyGraphics.Stylise = on;
+        PlushToysMod.Settings.Apply();
+        ReapplyFacings();
+        Trace("probe: stylise " + on);
+    }
+
+    // Writes the animal's own texture (and its mask under CutoutComplex) as a PNG beside the
+    // screenshots, for prototyping offline; the files are game art and stay out of the repo.
+    private static void DumpTexture(PawnKindDef kind)
+    {
+        try
+        {
+            Graphic_ToyFace face = ToyGraphics.FaceFor(new ToyLook(kind));
+            Material mat = face?.MatSingle;
+            if (mat == null || mat.mainTexture is not Texture2D tex)
+            {
+                Trace($"probe: tex {kind.defName} FAILED no material or texture");
+                return;
+            }
+            bool complex = mat.shader == ShaderDatabase.CutoutComplex;
+            WritePng(tex, $"PLT_probe_tex_{kind.defName}.png");
+            if (complex && mat.GetTexture(ShaderPropertyIDs.MaskTex) is Texture2D mask)
+                WritePng(mask, $"PLT_probe_tex_{kind.defName}_mask.png");
+            Vector2? drawSize = kind.lifeStages?.FirstOrDefault()?.bodyGraphicData?.drawSize;
+            Trace($"probe: tex {kind.defName} name={tex.name} size={tex.width}x{tex.height} mips={tex.mipmapCount} "
+                + $"filter={tex.filterMode} shader={mat.shader.name} color={mat.color} "
+                + $"colorTwo={(complex ? mat.GetColor(ShaderPropertyIDs.ColorTwo).ToString() : "n/a")} "
+                + $"drawSize={(drawSize.HasValue ? drawSize.Value.ToString() : "unknown")} mirrored={face.mirrored}");
+        }
+        catch (Exception ex)
+        {
+            Trace($"probe: tex {kind.defName} FAILED {ex.Message}");
+        }
+    }
+
+    private static void WritePng(Texture2D source, string fileName)
+    {
+        Texture2D readable = TextureAtlasHelper.MakeReadableTextureInstance(source);
+        try
+        {
+            System.IO.File.WriteAllBytes(System.IO.Path.Combine(GenFilePaths.ScreenshotFolderPath, fileName),
+                readable.EncodeToPNG());
+        }
+        finally
+        {
+            UnityEngine.Object.Destroy(readable);
+        }
+    }
+
     // ----- Window shots and the gizmo shot -----
 
     private Window probeWindow;
@@ -1169,6 +1485,11 @@ public class VisualProbe : GameComponent
 
     private void ReapplyFacings()
     {
+        foreach (LineupEntry e in ladder)
+        {
+            if (e.pawn.Spawned)
+                e.pawn.Rotation = e.facing;
+        }
         foreach (LineupEntry e in lineup)
         {
             if (!e.pawn.Spawned)
@@ -1188,7 +1509,7 @@ public class VisualProbe : GameComponent
     // Everything that must hold before the first frame of the shot.
     private void Prepare()
     {
-        Find.CameraDriver.config.sizeRange = new FloatRange(5f, Find.CameraDriver.config.sizeRange.max);
+        Find.CameraDriver.config.sizeRange = new FloatRange(3f, Find.CameraDriver.config.sizeRange.max);
         Find.Selector.ClearSelection();
     }
 

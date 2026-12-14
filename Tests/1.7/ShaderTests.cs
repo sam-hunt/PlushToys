@@ -1,0 +1,74 @@
+using System;
+using System.IO;
+using System.Linq;
+using System.Text.RegularExpressions;
+using System.Xml.Linq;
+using Xunit;
+
+namespace PlushToys.Tests;
+
+public class ShaderTests
+{
+    private static readonly string RepoRoot = FindRepoRoot();
+
+    private static readonly string ShaderDir = Path.Combine(RepoRoot, "1.7", "Shaders");
+
+    private static string FindRepoRoot()
+    {
+        for (var dir = new DirectoryInfo(AppDomain.CurrentDomain.BaseDirectory); dir != null; dir = dir.Parent)
+        {
+            if (File.Exists(Path.Combine(dir.FullName, "PlushToys.sln")))
+                return dir.FullName;
+        }
+        throw new InvalidOperationException("PlushToys.sln not found above the test output folder");
+    }
+
+    // The game finds shader sources by bare file name across every mod, mod folders before its
+    // own, so an unprefixed file here could shadow a vanilla shader for everyone.
+    [Fact]
+    public void EveryShaderFile_CarriesThePrefix()
+    {
+        var unprefixed = Directory.EnumerateFiles(ShaderDir, "*.glsl", SearchOption.AllDirectories)
+            .Select(Path.GetFileName)
+            .Where(name => !name!.StartsWith("PLT_", StringComparison.Ordinal))
+            .ToList();
+        Assert.True(unprefixed.Count == 0, "shader files without the PLT_ prefix: " + string.Join(", ", unprefixed));
+    }
+
+    // A ShaderDef naming a file that is not there only fails in the running game, on first use.
+    [Fact]
+    public void EveryShaderDef_NamesAFileThatExists()
+    {
+        var defDir = Path.Combine(RepoRoot, "1.7", "Defs", "ShaderDefs");
+        var defs = Directory.EnumerateFiles(defDir, "*.xml", SearchOption.AllDirectories)
+            .SelectMany(file => XDocument.Load(file).Root!.Elements("ShaderDef"))
+            .ToList();
+        Assert.NotEmpty(defs);
+        foreach (var def in defs)
+        {
+            string defName = def.Element("defName")!.Value;
+            var files = def.Element("shaderProgram")!.Elements()
+                .Where(e => e.Name.LocalName.EndsWith("ShaderFileName", StringComparison.Ordinal))
+                .Select(e => e.Value.Trim())
+                .ToList();
+            Assert.True(files.Count > 0, defName + " names no shader file");
+            foreach (string file in files)
+                Assert.True(File.Exists(Path.Combine(ShaderDir, file)), $"{defName} names {file}, which is not in 1.7/Shaders");
+        }
+    }
+
+    // An include of one of our own files must resolve here; any other name is the game's.
+    [Fact]
+    public void EveryOwnInclude_Exists()
+    {
+        foreach (string file in Directory.EnumerateFiles(ShaderDir, "*.glsl", SearchOption.AllDirectories))
+        {
+            foreach (Match include in Regex.Matches(File.ReadAllText(file), "^\\s*#include\\s+\"([^\"]+)\"", RegexOptions.Multiline))
+            {
+                string name = include.Groups[1].Value;
+                if (name.StartsWith("PLT_", StringComparison.Ordinal))
+                    Assert.True(File.Exists(Path.Combine(ShaderDir, name)), $"{Path.GetFileName(file)} includes {name}, which is not in 1.7/Shaders");
+            }
+        }
+    }
+}

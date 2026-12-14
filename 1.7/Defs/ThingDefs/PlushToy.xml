@@ -29,6 +29,15 @@
        no default apparel node is built (ApparelGraphicRecordGetter returns early), only the
        renderNodeProperties entry.
 
+       careIfWornByCorpse is on (the base game's default, written out because it is a choice):
+       a toy is tainted by its holder's death as clothes are. That brings the tainted mark on
+       the label, the tainted apparel thought for a child or adult who holds it next, a tenth
+       of the market value, no sale to traders, and the tainted filter in stockpiles, apparel
+       policies and bills. No child fetches a tainted toy on its own: the optimiser scores it
+       below its threshold, and the default policies disallow tainted apparel. A tainted
+       toy is drawn rotten in the hand, on the ground and as an icon, as vanilla draws
+       tainted apparel (PlushToy.cs, ToyGraphics.cs).
+
        The render node (Source/1.7/Rendering/) draws the toy in the hand. Its layer is absolute
        and clamped to -10..100: body apparel starts at 20, the head is 50 and a carried weapon
        is 90, or -10 facing north. So 85 puts the toy over the clothes and under the weapon, and
@@ -37,8 +46,9 @@
        scaleOffsetByBodySize shrinks the offsets with the body type the same way. The offsets
        keep the toy in one hand, away from a carried weapon (drawn at x 0 facing south and
        x +0.22 facing east). West takes the east offset mirrored and flips the sprite, so a
-       side-on animal faces the way the holder does. Fresh, Rotting: no toy on a dessicated
-       corpse.
+       side-on animal faces the way the holder does. rotDrawMode lists all three modes (the
+       default too): a corpse keeps its toy in hand down to the skeleton. The node has no
+       rot rule of its own; the toy is rotten because it is tainted.
 
        equippedStatOffsets apply to worn apparel as well as equipment (StatWorker), so the
        holder rests a little faster and breaks a little later. Each is multiplied by the toy's
@@ -111,7 +121,7 @@
       <developmentalStageFilter>Baby, Child, Adult</developmentalStageFilter>
       <wearPerDay>0</wearPerDay>
       <careIfDamaged>false</careIfDamaged>
-      <careIfWornByCorpse>false</careIfWornByCorpse>
+      <careIfWornByCorpse>true</careIfWornByCorpse>
       <countsAsClothingForNudity>false</countsAsClothingForNudity>
       <canBeDesiredForIdeo>false</canBeDesiredForIdeo>
       <canBeGeneratedToSatisfyWarmth>false</canBeGeneratedToSatisfyWarmth>
@@ -120,7 +130,7 @@
           <debugLabel>PLT_HeldToy</debugLabel>
           <nodeClass>PlushToys.PawnRenderNode_HeldToy</nodeClass>
           <workerClass>PlushToys.PawnRenderNodeWorker_HeldToy</workerClass>
-          <rotDrawMode>Fresh, Rotting</rotDrawMode>
+          <rotDrawMode>Fresh, Rotting, Dessicated</rotDrawMode>
           <baseLayer>85</baseLayer>
           <drawSize>(0.33, 0.33)</drawSize>
           <drawData>

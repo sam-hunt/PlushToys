@@ -20,6 +20,12 @@ namespace PlushToys;
 // On a statue (the holder's renderer has a StatueColor) the graphic is the toy's StatueGraphic:
 // the base worker's property block replaces the material colour with the statue's, so the art
 // has to be a plain white cutout for the stone colour to show as it does on the body.
+//
+// FOOTGUN: the graphic is chosen here, on the main thread, and is one material for every draw
+// (Graphic_ToyFace). PawnRenderNode warms the invisible variant of exactly that material; a
+// graphic that answered NodeGetMat with a second material by draw state would have the
+// parallel pre-draw create its invisible variant (InvisibilityMatPool). A new look for the
+// held toy is a new face picked here, never a branch at draw time.
 public class PawnRenderNode_HeldToy : PawnRenderNode
 {
     public PawnRenderNode_HeldToy(Pawn pawn, PawnRenderNodeProperties props, PawnRenderTree tree)

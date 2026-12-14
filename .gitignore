@@ -35,6 +35,9 @@ _ReSharper*/
 *.rws
 *.rws.old
 
+# Visual probe screenshots and trace per run (Scripts/visual-probe.py)
+ProbeShots/
+
 # OS specific
 .DS_Store
 Thumbs.db

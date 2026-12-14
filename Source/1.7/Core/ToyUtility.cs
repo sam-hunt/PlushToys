@@ -42,17 +42,33 @@ public static class ToyUtility
         };
     }
 
+    private static readonly List<Corpse> tmpCorpses = new List<Corpse>();
+
     // Redraws every pawn that holds a toy, after a setting that changes how held toys look.
     // SetAllGraphicsDirty is the only thing that refreshes the atlas frame a zoomed-out pawn
-    // is drawn from.
+    // is drawn from, and the only thing that makes a render node take a new graphic.
+    //
+    // FOOTGUN: PawnsFinder's "alive or dead" lists hold the world's dead and no corpse on a
+    // map, so corpses are swept here by hand, the ones inside a grave or being carried too.
+    // A statue's fake pawn is in neither sweep (PawnRenderNodeWorker_HeldToy).
     public static void DirtyAllHolders()
     {
         if (Current.ProgramState != ProgramState.Playing)
             return;
         foreach (Pawn pawn in PawnsFinder.AllMapsWorldAndTemporary_AliveOrDead)
+            DirtyIfHolder(pawn);
+        foreach (Map map in Find.Maps)
         {
-            if (pawn.HeldToy() != null)
-                pawn.Drawer?.renderer?.SetAllGraphicsDirty();
+            ThingOwnerUtility.GetAllThingsRecursively(map, ThingRequest.ForGroup(ThingRequestGroup.Corpse), tmpCorpses);
+            foreach (Corpse corpse in tmpCorpses)
+                DirtyIfHolder(corpse.InnerPawn);
         }
+        tmpCorpses.Clear();
+    }
+
+    private static void DirtyIfHolder(Pawn pawn)
+    {
+        if (pawn.HeldToy() != null)
+            pawn.Drawer?.renderer?.SetAllGraphicsDirty();
     }
 }

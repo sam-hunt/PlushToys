@@ -3,6 +3,11 @@
 Scope and decisions for the first cut are in `Docs/Design.md`. This ledger holds what was
 deliberately left out of it.
 
+- The Stop hook now watches `Shaders/` folders, so the sibling repos need the updated copy
+- Mod settings option (default enabled) that skips modded animals with custom shaders since they won't get our outline
+- Could we have a fixed mechanoid tint (maybe color configurable in mod settings) since the faction tint no longer passes through in our custom shader. we probably don't want a third shader variant?
+- should/could icons and statues also get our outline-enhancing shader?
+
 - **Creepy variants:** Anomaly entity toys with their own thoughts, different for different
   pawns.
 - **Ground presentation:** experiment after the first cut with a ribbon or tag overlay, or a

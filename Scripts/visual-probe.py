@@ -5,7 +5,11 @@
 # screenshots, then restores the normal deploy and prints where the PNGs and the relevant log
 # lines are. Opens the game fullscreen on the desktop for a couple of minutes; the game must
 # be closed first.
-#   python3 Scripts/visual-probe.py [--mods full|core] [--timeout SECONDS]
+#   python3 Scripts/visual-probe.py [--mods full|core] [--timeout SECONDS] [--dump-textures]
+# Screenshots and the trace (trace.txt) go to ProbeShots/<YYYY-MM-DD_HHMMSS>/ under the repo
+# root (gitignored); the 10 newest run folders are kept. --dump-textures also passes
+# -pltdumptex, so the driver writes the size ladder's source textures as PLT_probe_tex_*.png;
+# those are game art and go to a fresh temp folder outside the repo, never into ProbeShots/.
 # The first boot spends about 3 minutes inside the Play scene load before any map exists.
 # "core" skips the DLCs: no Biotech, so no child/baby/crib rows.
 # Reuses the shared engine's boot helpers (l10n/refresh/refresh_expectations.py); the engine's
@@ -20,9 +24,13 @@ import subprocess
 import sys
 import tempfile
 import time
+from datetime import datetime
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
+SHOTS_ROOT = REPO / "ProbeShots"
+KEEP_RUNS = 10
+RUN_FOLDER = re.compile(r"^\d{4}-\d{2}-\d{2}_\d{6}$")
 sys.path.insert(0, str(REPO / "l10n" / "refresh"))
 import refresh_expectations as engine  # noqa: E402  (import after sys.path edit)
 
@@ -56,6 +64,8 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--mods", choices=sorted(MODS), default="full")
     ap.add_argument("--timeout", type=int, default=900)
+    ap.add_argument("--dump-textures", action="store_true",
+                    help="also write the size ladder's source textures (game art) to a temp folder")
     args = ap.parse_args()
 
     rw = os.environ.get("RIMWORLD_PATH")
@@ -72,14 +82,18 @@ def main():
     for old in [*shots.glob("PLT_probe_*.png"), shots / "PLT_probe_trace.txt"]:
         old.unlink(missing_ok=True)
 
-    out = Path(tempfile.mkdtemp(prefix="plt-probe-", dir=os.environ.get("TMPDIR", "/tmp")))
+    out = SHOTS_ROOT / datetime.now().strftime("%Y-%m-%d_%H%M%S")
+    out.mkdir(parents=True, exist_ok=True)
     started = time.time()
     try:
         build("Source/1.7/PlushToys.csproj", "-c", "Release", "-p:VisualProbe=true")
         with engine.pinned_boot(rw, MODS[args.mods]):
-            print(f"Launching {layout.exe} -quicktest -pltprobe ({args.mods} mods)...")
+            game_args = ["-quicktest", "-pltprobe"]
+            if args.dump_textures:
+                game_args.append("-pltdumptex")
+            print(f"Launching {layout.exe} {' '.join(game_args)} ({args.mods} mods)...")
             try:
-                subprocess.run([f"./{layout.exe}", "-quicktest", "-pltprobe"], cwd=rw,
+                subprocess.run([f"./{layout.exe}", *game_args], cwd=rw,
                                check=False, timeout=args.timeout)
             except subprocess.TimeoutExpired:
                 print(f"TIMEOUT after {args.timeout}s: killing the game", file=sys.stderr)
@@ -88,17 +102,31 @@ def main():
         # The Mods folder must never keep the probe build.
         build("PlushToys.sln", "-c", "Release")
 
-    found = sorted(shots.glob("PLT_probe_*.png"))
+    textures = sorted(shots.glob("PLT_probe_tex_*.png"))
+    found = [png for png in sorted(shots.glob("PLT_probe_*.png")) if png not in textures]
     for png in found:
         shutil.copy2(png, out / png.name)
     print(f"\n{len(found)} screenshot(s) in {out}")
     for png in sorted(out.glob("*.png")):
         print("  " + str(png))
 
+    if textures:
+        tex_dir = Path(tempfile.mkdtemp(prefix="plt-probe-tex-"))
+        for png in textures:
+            shutil.copy2(png, tex_dir / png.name)
+            png.unlink()
+        print(f"\n{len(textures)} texture dump(s) in {tex_dir}")
+
     trace = shots / "PLT_probe_trace.txt"
     if trace.is_file():
+        shutil.copy2(trace, out / "trace.txt")
         print(f"\nProbe trace ({trace}):")
         print(trace.read_text(encoding="utf-8", errors="replace"))
+
+    runs = sorted(d for d in SHOTS_ROOT.iterdir() if d.is_dir() and RUN_FOLDER.match(d.name))
+    for old in runs[:-KEEP_RUNS]:
+        shutil.rmtree(old)
+    print(f"\nScreenshots: {out}")
 
     if log.is_file() and log.stat().st_mtime >= started:
         print(f"\nLog lines from {log}:")

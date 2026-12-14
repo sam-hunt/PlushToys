@@ -24,6 +24,14 @@ namespace PlushToys;
 // that art as a plain white cutout, for the node when the holder is a statue (ToySnapshot
 // carries the look into a statue's rebuilt copy of the toy).
 //
+// Tainted. A toy its holder died holding (WornByCorpse) is drawn rotten wherever it is drawn,
+// as vanilla draws tainted apparel: in a hand, on the ground and as an icon, until a
+// resurrection clears the flag. Vanilla gets there through Apparel.DrawColor; the toy's art
+// does not take a colour that way, so ResolveGraphic picks the Tainted face instead and
+// DrawColor follows it (ToyGraphics has the detail). Nothing tells a toy that the flag
+// changed, so ResolveGraphic compares it on every call; the holder's render tree is dirtied
+// by the death or the resurrection itself.
+//
 // Cost. While worn the toy keeps the PLT_HoldingToy hediff on its holder (the Manipulation
 // factor; Defs/HediffDefs/HoldingToy.xml).
 //
@@ -37,6 +45,7 @@ public partial class PlushToy : Apparel
     private string customName;
 
     private int graphicVersion = -1;
+    private bool graphicTainted;
     private Graphic_ToyFace face;
     private Graphic groundGraphic;
     private string cachedName;
@@ -88,9 +97,8 @@ public partial class PlushToy : Apparel
         }
     }
 
-    // The toy's art for the in-hand node on a statue. Looked up on demand (ToyGraphics caches
-    // it per look), so only toys that end up on a statue ever build the extra material.
-    public Graphic StatueGraphic => ToyGraphics.StatueFaceFor(look) ?? HandGraphic;
+    // The toy's art for the in-hand node on a statue.
+    public Graphic StatueGraphic => ToyGraphics.FaceFor(look, ToyFaceKind.Statue) ?? HandGraphic;
 
     public override Vector2 DrawSize
     {
@@ -186,10 +194,11 @@ public partial class PlushToy : Apparel
 
     private void ResolveGraphic()
     {
-        if (graphicVersion == ToyGraphics.Version)
+        if (graphicVersion == ToyGraphics.Version && graphicTainted == WornByCorpse)
             return;
         graphicVersion = ToyGraphics.Version;
-        face = ToyGraphics.FaceFor(look);
+        graphicTainted = WornByCorpse;
+        face = ToyGraphics.FaceFor(look, graphicTainted ? ToyFaceKind.Tainted : ToyFaceKind.Plain);
         float angle = def.graphicData?.onGroundRandomRotateAngle ?? 0f;
         groundGraphic = face == null || angle <= 0.01f ? face : new Graphic_RandomRotated(face, angle);
     }

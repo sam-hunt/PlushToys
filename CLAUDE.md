@@ -17,7 +17,8 @@ the design section for a feature before building it, and update it when a decisi
 
 **Status:** all eight build steps of Design.md section 14 are coded, plus the Proposed additions
 (first-load allowance, statues, world presence, toy play polish, quality-scaled stat offsets,
-the show-off log naming the animal), and boot clean with and without the DLCs.
+the show-off log naming the animal) and the toy shader that evens out line weight (Design.md
+4.6), and boot clean with and without the DLCs.
 The in-hand drawing and the new features are checked through the visual probe (Debugging);
 nothing has been played in a colony yet. Design.md section 15 lists what was seen and what is
 left. All art is placeholder (TODOs.md).
@@ -120,12 +121,14 @@ Textures/        - Art (version-independent, loaded via the "/" root; no Common/
   Assemblies/    - Compiled DLLs (build output, gitignored)
   Defs/          - XML definitions (ThingDefs, etc.)
   Patches/       - XML patches to modify base game/other mods
+  Shaders/       - GLSL shader sources (the toy shaders; see Conventions)
 Source/1.7/      - C# source code targeting net10.0
 Tests/1.7/       - Headless xunit tests (repo structure, pure logic)
 Scripts/         - Translation checker, refresh and smoke-test shims over l10n/
 l10n/            - rimworld-l10n toolkit (git submodule, pinned to a release tag)
 .steamworkshop/  - Workshop title and description per language
 Docs/            - Design.md (scoped design)
+ProbeShots/      - Visual probe screenshots per run (gitignored)
 LoadFolders.xml  - Tells RimWorld which folders to load per game version
 CHANGELOG.md     - Keep a Changelog format; load-bearing for releases (see below)
 TODOs.md         - Ledger of what the design deliberately left out
@@ -168,6 +171,11 @@ TODOs.md         - Ledger of what the design deliberately left out
 - All defs and Keyed keys use the `PLT_` prefix. **One def per file** in every `Defs/` `.xml`,
   named after the def with the prefix stripped. Defs load recursively and the deploy manifest
   globs, so new files/subfolders need no build change.
+- **Shaders:** a shader is a GLSL file in `1.7/Shaders/` plus a `ShaderDef` naming it. Every
+  shader file carries the `PLT_` prefix, includes too: the game finds shader sources by bare
+  file name across all mods, mod folders before its own, so an unprefixed name could shadow a
+  vanilla shader for every mod. They compile on first use in the running game, so the only
+  proof a shader builds is a visual probe run with no shader error in the log.
 - **C#:** root namespace `PlushToys`; patch classes live in `Source/1.7/Patches/` under the
   `.Patches` namespace suffix to avoid RimWorld type-name conflicts. Log with the `[Plush Toys]`
   prefix.
@@ -209,10 +217,12 @@ assembly attributes stay `X.Y.Z.0`); `release.yml` treats any suffixed tag as a 
    move. The `rimworld-logs` skill covers both.
 5. **Dev tools:** dev mode has a "Plush Toys" debug action category (`Source/1.7/Dev/ToyDebugActions.cs`:
    a lineup of toy holders, a toy for a clicked pawn, a replay of the first-load allowance).
-   `python3 Scripts/visual-probe.py` (game closed, about six minutes) builds with
+   `python3 Scripts/visual-probe.py` (game closed, two to six minutes) builds with
    `-p:VisualProbe=true`, boots the game straight into a test map, takes `PLT_probe_*.png`
-   screenshots of the lineup and beds, logs `probe: check ...: PASS|FAIL` lines for the cases
-   that cannot be seen, quits, and restores the normal deploy. The driver
+   screenshots of the lineup, the beds and a size ladder of toys (each with the toy shader off
+   and on), logs `probe: check ...: PASS|FAIL` lines for the cases that cannot be seen, quits,
+   and restores the normal deploy. The screenshots and the trace land in
+   `ProbeShots/<date_time>/` (gitignored, ten newest runs kept). The driver
    (`Source/1.7/Dev/VisualProbe.cs`) is compiled only under that flag and never ships; add a
    case there when a feature can only be proved in a running game.
 6. **Greppable decompile:** a full `ilspycmd -p` decompile of the build Design.md was written

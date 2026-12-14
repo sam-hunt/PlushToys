@@ -4,29 +4,49 @@ using Verse;
 
 namespace PlushToys;
 
-// One facing of an animal's body art, as a graphic of its own. It reuses the material the
-// animal's own graphic already holds, so shader, tint, second colour and mask all come along
-// with no texture paths to rebuild (several kinds share a texture and differ only by tint, and
-// many use mask shaders). The same material answers every rotation, which is what lets the
-// in-hand render node show the side view whichever way the holder faces.
+// One facing of an animal's body art, as a graphic of its own. The same material answers
+// every rotation, which is what lets the in-hand render node show the side view whichever way
+// the holder faces. With no GraphicData there is no shadow.
 //
-// The material came out of MaterialPool, so Widgets.GetIconFor can swap in the UI shader for
-// icons (MaterialPool.TryGetRequestForMat). With no GraphicData there is no shadow.
+// A face holds two materials, and every draw path asks for its own by name
+// (1.7.5028 rev893). Adding a draw path or a material means adding a row here:
+//
+//   icons               MatAt, MatSingle   mat        Widgets.GetIconFor swaps in the UI shader
+//                                                     through MaterialPool's request, so this
+//                                                     one must be pooled
+//   ground, at a tilt   MatSingleFor       WorldMat   Graphic_RandomRotated
+//   ground, untilted    DrawWorker         WorldMat
+//   in the hand         NodeGetMat         WorldMat
+//
+// mat is the art as ToyGraphics resolved it for this kind of face, and WorldMat the same art
+// under a toy shader where ToyGraphics made one (it restores the line weight the shrink took
+// away). A face never changes what it draws by who holds it or in what state: a different
+// look is a different face (ToyFaceKind), which keeps every material choice on the main
+// thread, in ToyGraphics.Build.
+//
+// FOOTGUN: toyMat can be destroyed under a face that something still holds
+// (ToyGraphics.Invalidate; a render node keeps its graphic until its tree is next dirtied).
+// WorldMat therefore falls back through Unity's overloaded null check, which is true for a
+// destroyed material. Keep it an explicit `!= null` test.
 public class Graphic_ToyFace : Graphic
 {
     private readonly Material mat;
+
+    // The styled material for world draws, or null when the art is drawn as it is.
+    private readonly Material toyMat;
 
     // True when the art has to be mirrored to face east (a kind that ships only a west
     // texture: Graphic_Multi.EastFlipped).
     public readonly bool mirrored;
 
-    public Graphic_ToyFace(Material mat, Graphic source, Vector2 drawSize, bool mirrored)
+    public Graphic_ToyFace(Material mat, Material toyMat, Graphic source, Color color, Vector2 drawSize, bool mirrored)
     {
         this.mat = mat;
+        this.toyMat = toyMat;
         this.mirrored = mirrored;
         this.drawSize = drawSize;
+        this.color = color;
         path = source.path;
-        color = source.color;
         colorTwo = source.colorTwo;
     }
 
@@ -34,10 +54,34 @@ public class Graphic_ToyFace : Graphic
 
     public override Material MatAt(Rot4 rot, Thing thing = null) => mat;
 
+    public Material WorldMat => toyMat != null ? toyMat : mat;
+
+    public override Material MatSingleFor(Thing thing) => WorldMat;
+
+    // Called from the parallel pre-draw: it may only hand out a material that already exists.
+    public override Material NodeGetMat(PawnDrawParms parms) => WorldMat;
+
+    public override void DrawWorker(Vector3 loc, Rot4 rot, ThingDef thingDef, Thing thing, float extraRotation)
+    {
+        Quaternion turn = QuatFromRot(rot) * Quaternion.AngleAxis(extraRotation, Vector3.up);
+        Graphics.DrawMesh(MeshAt(rot), loc, turn, WorldMat, 0);
+    }
+
     public override Mesh MeshAt(Rot4 rot) =>
         mirrored ? MeshPool.GridPlaneFlip(drawSize) : MeshPool.GridPlane(drawSize);
 
     public override Graphic GetColoredVersion(Shader newShader, Color newColor, Color newColorTwo) => this;
+}
+
+// The three ways a look is drawn. Each is a face of its own, cached per look.
+public enum ToyFaceKind
+{
+    // The animal's art as the animal wears it.
+    Plain,
+    // A tainted toy (Apparel.WornByCorpse): the art whole in the rotten mix of its colour.
+    Tainted,
+    // In the hand of a statue: the art in white, for the statue's stone colour.
+    Statue,
 }
 
 // Builds and caches the graphics a toy borrows from its animal. Main thread only: resolving a
@@ -49,9 +93,59 @@ public class Graphic_ToyFace : Graphic
 // for and present. AlternateGraphic.GetGraphic reuses one mutable GraphicData per alternate, so
 // the material is taken from the result at once and nothing else of it is kept.
 //
-// A statue (Odyssey CompStatue) draws the same art as plain stone: StatueFaceFor swaps the
-// material for a cutout one on the same texture in white, since the render node's property
-// block supplies the statue colour and masks and second colours must not show through.
+// Which materials a face gets depends on its kind and on the shader of the animal's own
+// material. This is the whole matrix; a new shader path means a new row, in Build and
+// ToyMaterialFor together:
+//
+//   kind      animal's shader     mat (icons)                       WorldMat, when line weight is owed
+//   Plain     Cutout              the animal's own                  PLT_ToyCutout
+//   Plain     CutoutComplex       the animal's own                  PLT_ToyCutoutComplex
+//   Plain     CutoutWithOverlay   the animal's own                  PLT_ToyCutout, no overlay
+//   Plain     anything else       the animal's own                  the animal's own
+//   Tainted   any                 pooled Cutout, rotten colour      PLT_ToyCutout
+//   Statue    any                 pooled Cutout, white              none, WorldMat is mat
+//
+// WorldMat is mat itself when no line weight is owed, when Stylise is off, and when the toy
+// shader is not usable.
+//
+// FOOTGUN: on that fallback a Plain mechanoid's own CutoutWithOverlay material is drawn in the
+// hand with its overlay in the holder's faction colour (the base PawnRenderNodeWorker sets it
+// on any material whose shader is CutoutWithOverlay itself) and on the ground without one (no
+// property block there, and the shader's overlay opacity defaults to 0). Under the toy
+// shader there is no overlay in either place. Every vanilla mechanoid's art is large enough
+// to be owed line weight, so the fallback shows only for a small modded one or a toy shader
+// that failed to compile.
+//
+// Tainted. Vanilla draws tainted apparel in PawnRenderUtility.GetRottenColor of its colour,
+// wherever it is drawn: Apparel.DrawColor returns the rotten mix while WornByCorpse is set, and
+// the worn graphic, the ground graphic and the icon are all built from DrawColor
+// (ApparelGraphicRecordGetter, GraphicData.GraphicColoredFor, Widgets.GetIconFor). The toy
+// follows that with a face of its own: PlushToy picks the Tainted face while it is tainted,
+// for the hand, the ground and the icon alike, and its DrawColor is that face's colour. The
+// one departure is the mask. Under CutoutComplex a colour tints only where the mask is red, so
+// the rotten colour would leave most of an animal's art clean; as PawnRenderNode_AnimalPart
+// does for a rotting animal, the Tainted face is the same art under Cutout, tinted whole.
+//
+// A statue (Odyssey CompStatue) draws the same art as plain stone: the Statue face is a
+// cutout on the same texture in white, since the render node's property block supplies the
+// statue colour and masks and second colours must not show through.
+//
+// Line weight. Every toy is drawn with its longer side at GroundSize (and smaller still in
+// the hand), whatever size the art was authored for, so a hive queen's art (4 cells) is shrunk
+// to 15% where a bluebird's (0.6) is not shrunk at all, and its outline goes with it. Art
+// authored larger than a toy therefore gets a material of its own under a toy shader
+// (Defs/ShaderDefs/ToyCutout.xml and ToyCutoutComplex.xml, Shaders/PLT_ToyInk.glsl) that adds
+// back the share of LineWidth the shrink removed, so all toys carry about the weight of art
+// authored at toy size. The shaders mirror Cutout and CutoutComplex, and with no line weight
+// set they draw exactly as those do. The shaders are ShaderDefs, resolved by name through
+// ShaderDatabase.LoadShader, which hands back the same late-bound Shader on every call
+// (1.7.5028 rev893).
+//
+// FOOTGUN: the toy shader materials are ours, not MaterialPool's (a pooled request cannot
+// carry the per-animal amounts), so Invalidate destroys them and nothing may keep one past
+// it: whoever calls Invalidate must also redraw every holder (PlushToysSettings.Apply), and
+// Graphic_ToyFace falls back to the animal's own material for a holder that was missed. They
+// also have no MaterialPool request, so they can never serve as an icon material.
 //
 // Version goes up whenever a cached graphic may be stale: the pose setting changed, or play
 // data was reloaded, which replaces defs and kills mod-shipped textures. Toys compare it
@@ -61,43 +155,43 @@ public static class ToyGraphics
     // Ground size of the longer side, in cells.
     public const float GroundSize = 0.6f;
 
-    private static readonly Dictionary<ToyLook, Graphic_ToyFace> faces = new Dictionary<ToyLook, Graphic_ToyFace>();
+    // The line weight every toy is brought up to, as a share of its longer side: about what
+    // vanilla art authored at GroundSize carries.
+    private const float LineWidth = 0.045f;
 
-    private static readonly Dictionary<ToyLook, Graphic_ToyFace> statueFaces = new Dictionary<ToyLook, Graphic_ToyFace>();
+    private static readonly int InkId = Shader.PropertyToID("_PLT_Ink");
+
+    private static readonly List<Material> toyMaterials = new List<Material>();
+
+    private static readonly Dictionary<(ToyLook look, ToyFaceKind kind), Graphic_ToyFace> faces =
+        new Dictionary<(ToyLook look, ToyFaceKind kind), Graphic_ToyFace>();
 
     public static int Version { get; private set; }
+
+    // Off draws every toy with its animal's own material. Only the visual probe turns it off,
+    // for a before and after pair; follow a change with PlushToysSettings.Apply.
+    internal static bool Stylise = true;
 
     public static void Invalidate()
     {
         faces.Clear();
-        statueFaces.Clear();
+        foreach (Material mat in toyMaterials)
+            Object.Destroy(mat);
+        toyMaterials.Clear();
         Version++;
     }
 
     // The toy graphic for a look in the current pose, sized for the ground, or null when the
-    // look cannot be resolved (no kind, or art that failed to load).
-    public static Graphic_ToyFace FaceFor(ToyLook look)
+    // look cannot be resolved (no kind, or art that failed to load). Faces are built on demand,
+    // so only a look that ends up tainted or on a statue ever builds those materials.
+    public static Graphic_ToyFace FaceFor(ToyLook look, ToyFaceKind kind = ToyFaceKind.Plain)
     {
         if (!look.IsValid)
             return null;
-        if (!faces.TryGetValue(look, out Graphic_ToyFace face))
+        if (!faces.TryGetValue((look, kind), out Graphic_ToyFace face))
         {
-            face = Build(look, statue: false);
-            faces[look] = face;
-        }
-        return face;
-    }
-
-    // The same art for a statue: same texture and proportions, cutout shader, white. Null when
-    // the look cannot be resolved.
-    public static Graphic_ToyFace StatueFaceFor(ToyLook look)
-    {
-        if (!look.IsValid)
-            return null;
-        if (!statueFaces.TryGetValue(look, out Graphic_ToyFace face))
-        {
-            face = Build(look, statue: true);
-            statueFaces[look] = face;
+            face = Build(look, kind);
+            faces[(look, kind)] = face;
         }
         return face;
     }
@@ -125,7 +219,7 @@ public static class ToyGraphics
         GUI.color = old;
     }
 
-    private static Graphic_ToyFace Build(ToyLook look, bool statue)
+    private static Graphic_ToyFace Build(ToyLook look, ToyFaceKind faceKind)
     {
         PawnKindDef kind = look.kind;
         if (kind.lifeStages.NullOrEmpty())
@@ -146,11 +240,15 @@ public static class ToyGraphics
         if (mat == null || mat == BaseContent.BadMat)
             return null;
 
-        if (statue)
+        // The Tainted and Statue faces are the art whole in one colour: a pooled Cutout on the
+        // same texture. Pooled, because mat is the icon material.
+        Color color = source.color;
+        if (faceKind != ToyFaceKind.Plain)
         {
+            color = faceKind == ToyFaceKind.Statue ? Color.white : PawnRenderUtility.GetRottenColor(mat.color);
             mat = MaterialPool.MatFrom(new MaterialRequest(mat.mainTexture, ShaderDatabase.Cutout)
             {
-                color = Color.white,
+                color = color,
             });
         }
 
@@ -158,6 +256,42 @@ public static class ToyGraphics
         Vector2 size = source.drawSize;
         float longest = Mathf.Max(size.x, size.y);
         size = longest > 0f ? size / longest * GroundSize : new Vector2(GroundSize, GroundSize);
-        return new Graphic_ToyFace(mat, source, size, mirrored: side && source.EastFlipped);
+        Material toyMat = faceKind == ToyFaceKind.Statue ? null : ToyMaterialFor(mat, longest, size);
+        return new Graphic_ToyFace(mat, toyMat, source, color, size, mirrored: side && source.EastFlipped);
+    }
+
+    // The art of mat under the toy shader that matches its own, with the line weight owed to
+    // art authored authoredSize cells long and drawn at size. Null when nothing is owed, the
+    // shader has no toy counterpart, or the toy shader is not usable.
+    private static Material ToyMaterialFor(Material mat, float authoredSize, Vector2 size)
+    {
+        if (!Stylise || authoredSize <= GroundSize)
+            return null;
+        bool masked = mat.shader == ShaderDatabase.CutoutComplex;
+        if (!masked && mat.shader != ShaderDatabase.Cutout && mat.shader != ShaderDatabase.CutoutWithOverlay)
+            return null;
+        Shader shader = ShaderDatabase.LoadShader(masked ? "PLT_ToyCutoutComplex" : "PLT_ToyCutout");
+        if (shader == null || !shader.isSupported)
+            return null;
+
+        // Lines shrink with the art, so what is owed is the share of LineWidth lost, in UV
+        // units of each axis of the quad.
+        float lost = 1f - GroundSize / authoredSize;
+        float width = LineWidth * lost;
+        var toyMat = new Material(shader)
+        {
+            mainTexture = mat.mainTexture,
+            color = mat.color,
+            renderQueue = mat.renderQueue,
+        };
+        if (masked)
+        {
+            toyMat.SetTexture(ShaderPropertyIDs.MaskTex, mat.GetTexture(ShaderPropertyIDs.MaskTex));
+            toyMat.SetColor(ShaderPropertyIDs.ColorTwo, mat.GetColor(ShaderPropertyIDs.ColorTwo));
+        }
+        toyMat.SetVector(InkId, new Vector4(width * GroundSize / size.x, width * GroundSize / size.y,
+            Mathf.Clamp01(lost * 3f), 0f));
+        toyMaterials.Add(toyMat);
+        return toyMat;
     }
 }

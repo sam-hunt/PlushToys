@@ -133,7 +133,7 @@ public static class ToyLineup
         }
     }
 
-    private static void HoldStill(Pawn pawn)
+    internal static void HoldStill(Pawn pawn)
     {
         if (pawn.drafter != null)
         {

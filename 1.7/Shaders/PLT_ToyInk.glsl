@@ -1,0 +1,78 @@
+// Line weight for a plush toy's borrowed animal art, shared by the PLT_Toy* shaders.
+//
+// Every toy is drawn at about the same size, so art authored for a large animal is shrunk
+// far more than art authored for a small one, and its outline and interior lines shrink with
+// it until the texture filtering averages them into the fill. This puts the lost weight back:
+// a dark rim around the silhouette, and interior dark lines spread a little.
+//
+// The amount comes per material in _PLT_Ink (ToyGraphics.cs works it out from how far the art
+// is shrunk):
+//   xy  the line width to add, in UV units along u and v (the quad is not always square)
+//   z   strength, 0 = leave the art alone, 1 = full
+//
+// Textures are sampled as stored (no sRGB decoding), and the engine bleeds colour into fully
+// transparent texels, so a transparent texel's rgb is fill colour, never line art.
+
+const vec3 PLT_INK_COLOR = vec3(0.09, 0.08, 0.08);
+
+// Where the added width goes. Most of the rim sits outside the silhouette, so thin parts of
+// the art (horns, tusks, legs) are not swallowed by it; the rest goes inward, over the art's
+// own faded outline. Interior lines spread by the inward share on each side and at half
+// strength: at full strength shading turns to mud on art shrunk the most.
+const float PLT_RIM_OUT = 0.7;
+const float PLT_RIM_IN = 0.3;
+const float PLT_LINE_MIX = 0.5;
+
+float PLT_Luma(vec3 rgb)
+{
+    return dot(rgb, vec3(0.2126, 0.7152, 0.0722));
+}
+
+// The quad's UV, pulled in about the centre so the outer rim has room inside the quad.
+vec2 PLT_ToyUv(vec2 uv, vec4 ink)
+{
+    return (uv - 0.5) * (1.0 + 2.0 * PLT_RIM_OUT * ink.xy) + 0.5;
+}
+
+// A texel, transparent outside the texture.
+vec4 PLT_ToyTap(sampler2D tex, vec2 uv)
+{
+    vec4 t = texture(tex, clamp(uv, 0.0, 1.0));
+    vec2 inside = step(vec2(0.0), uv) * step(uv, vec2(1.0));
+    t.a *= inside.x * inside.y;
+    return t;
+}
+
+// Reads three rings of eight texels around uv and returns
+//   x  how much of the ink colour this fragment takes: 1 across the rim, 0 inside the body
+//   y  what to multiply the body colour by, so that a dark line nearby spreads onto it
+//   z  coverage: the centre's alpha, or a neighbour's where the rim reaches past the art
+// Two rings reach outward (at the outer share and half of it, so a thin part between the
+// outer taps is still found) and one inward, which also looks for darker art.
+// centre is PLT_ToyTap at uv, untinted.
+vec3 PLT_ToyInk(sampler2D tex, vec2 uv, vec4 centre, vec4 ink)
+{
+    float lumaCentre = PLT_Luma(centre.rgb);
+    float minAlpha = centre.a;
+    float maxAlpha = centre.a;
+    float minLuma = lumaCentre;
+
+    for (int i = 0; i < 8; ++i)
+    {
+        float angle = 0.7854 * float(i);
+        vec2 outward = vec2(cos(angle), sin(angle)) * ink.xy * PLT_RIM_OUT;
+        maxAlpha = max(maxAlpha, PLT_ToyTap(tex, uv + outward).a);
+
+        angle += 0.3927;
+        vec2 turned = vec2(cos(angle), sin(angle)) * ink.xy;
+        maxAlpha = max(maxAlpha, PLT_ToyTap(tex, uv + turned * PLT_RIM_OUT * 0.5).a);
+
+        vec4 t = PLT_ToyTap(tex, uv + turned * PLT_RIM_IN);
+        minAlpha = min(minAlpha, t.a);
+        minLuma = min(minLuma, mix(lumaCentre, PLT_Luma(t.rgb), step(0.5, t.a)));
+    }
+
+    float rim = (1.0 - smoothstep(0.25, 0.75, minAlpha)) * ink.z;
+    float darken = clamp(minLuma / max(lumaCentre, 0.001), 0.0, 1.0);
+    return vec3(rim, mix(1.0, darken, ink.z * PLT_LINE_MIX), mix(centre.a, maxAlpha, ink.z));
+}
