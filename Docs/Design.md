@@ -57,6 +57,8 @@ What the design deliberately left out is in `TODOs.md`.
   toy on a dessicated corpse.
 - **The toy shader** that evens out line weight (section 4.6) was added. The first cut drew
   every toy with its animal's own material.
+- **A toy is always drawn from the animal's side** (section 4.3, Changed). The first cut had a
+  "Toy pose" setting with a Front option.
 
 ## Engine facts
 

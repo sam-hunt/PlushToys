@@ -147,9 +147,10 @@ public enum ToyFaceKind
 // Graphic_ToyFace falls back to the animal's own material for a holder that was missed. They
 // also have no MaterialPool request, so they can never serve as an icon material.
 //
-// Version goes up whenever a cached graphic may be stale: the pose setting changed, or play
-// data was reloaded, which replaces defs and kills mod-shipped textures. Toys compare it
-// against the version they resolved at, so every toy refreshes itself wherever it is.
+// Version goes up whenever a cached graphic may be stale: a settings change dropped them
+// (Invalidate), or play data was reloaded, which replaces defs and kills mod-shipped
+// textures. Toys compare it against the version they resolved at, so every toy refreshes
+// itself wherever it is.
 public static class ToyGraphics
 {
     // Ground size of the longer side, in cells.
@@ -181,9 +182,9 @@ public static class ToyGraphics
         Version++;
     }
 
-    // The toy graphic for a look in the current pose, sized for the ground, or null when the
-    // look cannot be resolved (no kind, or art that failed to load). Faces are built on demand,
-    // so only a look that ends up tainted or on a statue ever builds those materials.
+    // The toy graphic for a look, sized for the ground, or null when the look cannot be
+    // resolved (no kind, or art that failed to load). Faces are built on demand, so only a
+    // look that ends up tainted or on a statue ever builds those materials.
     public static Graphic_ToyFace FaceFor(ToyLook look, ToyFaceKind kind = ToyFaceKind.Plain)
     {
         if (!look.IsValid)
@@ -235,8 +236,7 @@ public static class ToyGraphics
         if (source == null)
             return null;
 
-        bool side = PlushToysMod.Settings.pose == ToyPose.Side;
-        Material mat = side ? source.MatEast : source.MatSouth;
+        Material mat = source.MatEast;
         if (mat == null || mat == BaseContent.BadMat)
             return null;
 
@@ -257,7 +257,7 @@ public static class ToyGraphics
         float longest = Mathf.Max(size.x, size.y);
         size = longest > 0f ? size / longest * GroundSize : new Vector2(GroundSize, GroundSize);
         Material toyMat = faceKind == ToyFaceKind.Statue ? null : ToyMaterialFor(mat, longest, size);
-        return new Graphic_ToyFace(mat, toyMat, source, color, size, mirrored: side && source.EastFlipped);
+        return new Graphic_ToyFace(mat, toyMat, source, color, size, mirrored: source.EastFlipped);
     }
 
     // The art of mat under the toy shader that matches its own, with the line weight owed to

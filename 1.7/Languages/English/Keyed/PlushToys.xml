@@ -14,14 +14,6 @@
   <PLT_ShowHeldToys>Show held toys</PLT_ShowHeldToys>
   <PLT_ShowHeldToysDesc>When enabled, a pawn holding a toy will be drawn with it in one hand. When disabled, the toy will not be drawn, but it will still give its benefits and its cost. Default: on.</PLT_ShowHeldToysDesc>
 
-  <!-- Toy pose: how a toy's animal is drawn, in the hand, on the ground and in icons. -->
-  <PLT_Pose>Toy pose</PLT_Pose>
-  <PLT_PoseDesc>Which view of the animal a toy is drawn with. Default: side.</PLT_PoseDesc>
-  <PLT_PoseSide>Side</PLT_PoseSide>
-  <PLT_PoseSideDesc>Toys will show the animal from the side.</PLT_PoseSideDesc>
-  <PLT_PoseFront>Front</PLT_PoseFront>
-  <PLT_PoseFrontDesc>Toys will show the animal from the front.</PLT_PoseFrontDesc>
-
   <!-- Animal choice: whether the player can change a toy's animal after it is made. -->
   <PLT_AnimalChoice>Animal choice</PLT_AnimalChoice>
   <PLT_AnimalChoiceDesc>Editable lets you change a toy's animal with a button on the toy. Random keeps the animal a toy was made with. Default: editable.</PLT_AnimalChoiceDesc>

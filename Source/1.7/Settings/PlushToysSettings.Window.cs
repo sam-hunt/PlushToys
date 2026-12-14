@@ -30,7 +30,6 @@ public partial class PlushToysSettings
     public void ResetToDefaults()
     {
         showHeldToys = true;
-        pose = ToyPose.Side;
         animalChoice = AnimalChoice.Editable;
         childToyChance = DefaultChildToyChance;
         animals = true;
@@ -50,11 +49,6 @@ public partial class PlushToysSettings
         listing.Begin(new Rect(inRect.x, inRect.y, inRect.width, inRect.height - buttonHeight - 10f));
 
         ToggleRow(listing, "PLT_ShowHeldToys".Translate(), "PLT_ShowHeldToysDesc".Translate(), ref showHeldToys);
-
-        listing.Gap(SectionGap);
-        ChoiceRow(listing, "PLT_Pose".Translate(), "PLT_PoseDesc".Translate(), ref pose,
-            (ToyPose.Side, "PLT_PoseSide".Translate(), "PLT_PoseSideDesc".Translate()),
-            (ToyPose.Front, "PLT_PoseFront".Translate(), "PLT_PoseFrontDesc".Translate()));
 
         listing.Gap(SectionGap);
         ChoiceRow(listing, "PLT_AnimalChoice".Translate(), "PLT_AnimalChoiceDesc".Translate(), ref animalChoice,

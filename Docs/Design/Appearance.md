@@ -68,10 +68,12 @@ Facts that shape this:
   then the base worker gives it an overlay in the holder's faction colour in the hand, while
   on the ground it has none.
 
-### 4.3 Pose (Decided)
+### 4.3 Pose (Changed)
 
-Setting "Toy pose": **Side** (default, the east-facing sprite) or **Front** (south-facing).
-In the hand, Side mirrors the sprite when the pawn faces west.
+Changed by the maintainer on 2026-12-14; the first cut had a "Toy pose" setting with a Front
+option (the south-facing sprite). A toy is always drawn with the animal's side view (its
+east-facing sprite), on the ground, in icons and in the hand. In the hand the sprite is
+mirrored when the holder faces west (section 5).
 
 ### 4.4 Item graphic and icons
 
@@ -92,13 +94,14 @@ In the hand, Side mirrors the sprite when the pawn faces west.
   - The one departure from vanilla apparel is the mask. A masked shader tints only where the
     mask is red, which on an animal's art would leave most of it clean, so the Tainted face is
     the same art under `Cutout`, tinted whole, as a rotting animal's own body is drawn.
-- Toys do not hold a graphic for good: `ToyGraphics.Version` goes up when the pose changes or
-  play data reloads, and each toy re-resolves when its own version is behind.
+- Toys do not hold a graphic for good: `ToyGraphics.Version` goes up when a settings change
+  drops the cached graphics or play data reloads, and each toy re-resolves when its own
+  version is behind.
 - Do **not** override `UIIconOverride`. `Widgets.GetIconFor(Thing)` falls through to
   `thing.Graphic` and applies the UI shader with masks, so gear tab, trade, inspector and float
   menus all show the right animal with no extra code.
 - On a change of animal: clear the toy's cache, call `Notify_ColorChanged()`, and if worn call
-  `wearer.Drawer.renderer.SetAllGraphicsDirty()`. On a change of pose: bump the version and
+  `wearer.Drawer.renderer.SetAllGraphicsDirty()`. On a settings change: bump the version and
   dirty every holder.
 - Ground size: fixed, about 0.6 of a cell (**Verify** by eye).
 
@@ -162,9 +165,9 @@ Setting "Animal choice": **Editable** or **Random** (gacha). Default Editable (D
 - Picker: our own `Window`. Vanilla has no reusable grid picker. Model the grid on
   `RimWorld/Dialog_SelectXenotypeIcon.cs`, the search on `QuickSearchWidget`, and the family's
   `~/dev/UniqueWeaponsUnbound/Source/1.6/UI/Dialog_WeaponCustomization.Texture.cs`. One cell per
-  kind, drawn with our own graphic in the current pose, with the kind label as tooltip. When the
-  selected kind has variants (female art, alternate skins) show a variant strip below the grid.
-  Commit on Accept.
+  kind, drawn with our own graphic, with the kind label as tooltip. When the selected kind
+  has variants (female art, alternate skins) show a variant strip below the grid. Commit on
+  Accept.
 - Relics never show the gizmo.
 - **Not on the bill (Decided).** No per-bill choice.
 

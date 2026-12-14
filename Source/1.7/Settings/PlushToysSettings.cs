@@ -2,14 +2,6 @@ using Verse;
 
 namespace PlushToys;
 
-public enum ToyPose
-{
-    // The animal's side view (its east-facing sprite), mirrored when the holder faces west.
-    Side,
-    // The animal's front view (its south-facing sprite).
-    Front,
-}
-
 public enum AnimalChoice
 {
     // The player may change a toy's animal with a gizmo.
@@ -26,7 +18,6 @@ public enum AnimalChoice
 public partial class PlushToysSettings : ModSettings
 {
     public bool showHeldToys = true;
-    public ToyPose pose = ToyPose.Side;
     public AnimalChoice animalChoice = AnimalChoice.Editable;
 
     // The chance that a generated child or baby arrives holding a toy.
@@ -55,7 +46,6 @@ public partial class PlushToysSettings : ModSettings
     {
         base.ExposeData();
         Scribe_Values.Look(ref showHeldToys, "showHeldToys", true);
-        Scribe_Values.Look(ref pose, "pose", ToyPose.Side);
         Scribe_Values.Look(ref animalChoice, "animalChoice", AnimalChoice.Editable);
         Scribe_Values.Look(ref childToyChance, "childToyChance", DefaultChildToyChance);
         Scribe_Values.Look(ref animals, "animals", true);
@@ -67,9 +57,9 @@ public partial class PlushToysSettings : ModSettings
     }
 
     // Makes the game match the stored values after they change: the pool is re-filtered, every
-    // cached toy graphic is dropped (the pose may have changed) and every holder is redrawn
-    // (pose, and the "Show held toys" toggle, which the render worker reads). Cheap enough to
-    // run unconditionally when the settings window closes.
+    // cached toy graphic is dropped and every holder is redrawn (the "Show held toys" toggle
+    // is read by the render worker). Cheap enough to run unconditionally when the settings
+    // window closes.
     public void Apply()
     {
         ToyPool.RefreshEnabled();

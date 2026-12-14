@@ -13,9 +13,8 @@ takes screenshots, and logs a PASS or FAIL line for each case that cannot be see
 Seen in the screenshots, nothing wrong found (placement and size are still the maintainer's call
 by eye):
 
-- The in-hand node draws for adults, children and babies at all four facings, with the side and
-  the front pose, and with a rifle drawn. Facing north the toy sits behind the body and shows
-  at the pawn's side.
+- The in-hand node draws for adults, children and babies at all four facings, and with a rifle
+  drawn. Facing north the toy sits behind the body and shows at the pawn's side.
 - Sleepers in a bed, a double bed and a bedroll show the toy over the blanket; so does a baby in
   a crib, and a carried baby keeps its toy.
 - Zoomed out (the atlas frame) the toys are still drawn.
@@ -28,7 +27,7 @@ by eye):
 - A selected holder shows the Choose animal and Rename gizmos.
 - A tainted toy is rotten brown all over wherever it is: held by a fresh, a rotting and a
   dessicated corpse, held by a living pawn, and on the ground beside clean ones. The corpses'
-  toys take the new pose when the pose setting changes.
+  toys are redrawn after a settings change.
 - The size ladder (chicken to hive queen, in a child's hand, an adult's hand and on the
   ground): with the toy shader the large animals carry an outline as bold as the small ones',
   their interiors are not darkened, and animals authored at toy size look the same with the
@@ -67,8 +66,8 @@ Proved by the probe's checks:
 - A holder's death taints the toy and redraws the holder: on a fresh, a rotting and a
   dessicated corpse the node draws the toy's Tainted face, an unmasked material in the rotten
   mix of the art's colour, and the toy's `DrawColor` is that colour. The same holds for a
-  tainted toy in a living hand and on the ground. After a pose change each corpse's node holds
-  the toy's new graphic.
+  tainted toy in a living hand and on the ground. After a settings change each corpse's node
+  holds the toy's new graphic.
 - A selected holder offers exactly the Choose animal and Rename gizmos.
 
 Still to verify:

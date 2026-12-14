@@ -30,7 +30,6 @@ coloured DLC names).
 | Setting | Type | Default |
 |---|---|---|
 | Show held toys | toggle | on |
-| Toy pose | Side / Front | Side |
 | Animal choice | Editable / Random | Editable |
 | Children arriving with a toy | 0% to 100% in 5% steps | 25% |
 | Animals | toggle | on |
@@ -40,9 +39,9 @@ coloured DLC names).
 | Drones (Odyssey) | toggle | off |
 | Anomaly entities (Anomaly) | toggle | off |
 
-Pose and display changes must dirty the render tree of every pawn holding a toy and the toy
-graphic caches. Category changes re-filter the pool; existing toys keep their animal. The
-window also has the family's "Restore to default settings" button.
+Display changes must dirty the render tree of every pawn holding a toy and the toy graphic
+caches. Category changes re-filter the pool; existing toys keep their animal. The window also
+has the family's "Restore to default settings" button.
 
 ## 13. Art and text needed
 

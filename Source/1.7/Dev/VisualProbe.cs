@@ -19,9 +19,9 @@ namespace PlushToys;
 // read from the trace instead of seen (each logs "probe: check <name>: PASS|FAIL|SKIP ..."):
 // a statue of a toy holder, tainted toys (held by a fresh, a rotting and a dessicated corpse and
 // by a living pawn, and on the ground; seen in the lineup shots too, and the corpses checked
-// again for a redraw after a pose change), the
-// first-load allowance, generated children, trader stock, a
-// holder losing both hands, and the fetch-then-play job queue. South of the lineup and beds,
+// again for a redraw after a settings change), the first-load allowance, generated children,
+// trader stock, a holder losing both hands, and the fetch-then-play job queue. South of the
+// lineup and beds,
 // outside every close-up frame, it sets up more: a caravan holder losing both hands, a relic
 // toy, the mood thoughts and the show-off interaction, baby play and the room boost in small
 // walled rooms, and a child walking to its own bedroom to play. After the map shots it opens
@@ -194,7 +194,7 @@ public class VisualProbe : GameComponent
                 Advance();
                 break;
             case 4:
-                Shot("PLT_probe_lineup_side");
+                Shot("PLT_probe_lineup");
                 Advance();
                 break;
             case 5:
@@ -202,130 +202,126 @@ public class VisualProbe : GameComponent
                 Advance();
                 break;
             case 6:
-                Shot("PLT_probe_beds_side");
+                Shot("PLT_probe_beds");
                 Advance();
                 break;
             case 7:
-                SetPose(ToyPose.Front);
-                Frame(LineupCenter(), 6f);
+                // What closing the settings window does.
+                PlushToysMod.Settings.Apply();
+                ReapplyFacings();
+                Frame(LineupCenter(), 30f);
                 Advance();
                 break;
             case 8:
-                Shot("PLT_probe_lineup_front");
+                Shot("PLT_probe_zoomedout");
                 Advance();
                 break;
             case 9:
                 Check("corpse holders redrawn", CheckCorpsesRedrawn);
-                SetPose(ToyPose.Side);
-                Frame(LineupCenter(), 30f);
                 Advance();
                 break;
+            // The size ladder, once without and once with the toy styling, with held toys
+            // shown.
             case 10:
-                Shot("PLT_probe_zoomedout");
-                Advance();
-                break;
-            // The size ladder, once without and once with the toy styling, in the Side pose with
-            // held toys shown.
-            case 11:
                 SetStylise(false);
                 Frame(LadderCenter(0, LadderLast), 7f);
                 Advance();
                 break;
-            case 12:
+            case 11:
                 Shot("PLT_probe_sizes_plain");
                 Advance();
                 break;
-            case 13:
+            case 12:
                 Frame(LadderCenter(0, LadderSplit - 1), 3.5f);
                 Advance();
                 break;
-            case 14:
+            case 13:
                 Shot("PLT_probe_sizes_left_plain");
                 Advance();
                 break;
-            case 15:
+            case 14:
                 Frame(LadderCenter(LadderSplit, LadderLast), 3.5f);
                 Advance();
                 break;
-            case 16:
+            case 15:
                 Shot("PLT_probe_sizes_right_plain");
                 Advance();
                 break;
-            case 17:
+            case 16:
                 SetStylise(true);
                 Frame(LadderCenter(0, LadderLast), 7f);
                 Advance();
                 break;
-            case 18:
+            case 17:
                 Shot("PLT_probe_sizes");
                 Advance();
                 break;
-            case 19:
+            case 18:
                 Frame(LadderCenter(0, LadderSplit - 1), 3.5f);
                 Advance();
                 break;
-            case 20:
+            case 19:
                 Shot("PLT_probe_sizes_left");
                 Advance();
                 break;
-            case 21:
+            case 20:
                 Frame(LadderCenter(LadderSplit, LadderLast), 3.5f);
                 Advance();
                 break;
-            case 22:
+            case 21:
                 Shot("PLT_probe_sizes_right");
                 Advance();
                 break;
-            case 23:
+            case 22:
                 PlushToysMod.Settings.showHeldToys = false;
                 PlushToysMod.Settings.Apply();
                 Frame(LineupCenter(), 6f);
                 Advance();
                 break;
-            case 24:
+            case 23:
                 Shot("PLT_probe_lineup_hidden");
                 Advance();
                 break;
             // A shot is captured at the end of its frame, so whatever it shows is undone one
             // stage later, never in the shot's own frame.
-            case 25:
+            case 24:
                 PlushToysMod.Settings.showHeldToys = true;
                 PlushToysMod.Settings.Apply();
                 OpenWindow(() => new Dialog_ChooseAnimal(PickerToy()));
                 Advance();
                 break;
-            case 26:
+            case 25:
                 WindowShot("PLT_probe_picker");
                 Advance();
                 break;
-            case 27:
+            case 26:
                 CloseWindow();
                 OpenWindow(() => new Dialog_RenamePlushToy(RenameToy()));
                 Advance();
                 break;
-            case 28:
+            case 27:
                 WindowShot("PLT_probe_rename");
                 Advance();
                 break;
-            case 29:
+            case 28:
                 CloseWindow();
                 OpenWindow(() => new ProbeModSettingsDialog(LoadedModManager.GetMod<PlushToysMod>()));
                 Advance();
                 break;
-            case 30:
+            case 29:
                 WindowShot("PLT_probe_settings");
                 Advance();
                 break;
-            case 31:
+            case 30:
                 CloseWindow();
                 ShowGizmos();
                 Advance();
                 break;
-            case 32:
+            case 31:
                 Shot("PLT_probe_gizmos");
                 Advance();
                 break;
-            case 33:
+            case 32:
                 Find.Selector.ClearSelection();
                 Advance();
                 break;
@@ -519,7 +515,7 @@ public class VisualProbe : GameComponent
 
     // A settings change drops every cached toy graphic, so each corpse's node must have taken
     // the toy's new one (ToyUtility.DirtyAllHolders has to reach corpses). Run with the corpses
-    // in view, a few frames after a pose change.
+    // in view, a few frames after a settings change.
     private string CheckCorpsesRedrawn()
     {
         bool pass = true;
@@ -1526,15 +1522,6 @@ public class VisualProbe : GameComponent
         CameraDriver driver = Find.CameraDriver;
         driver.SetRootPosAndSize(center, size);
         Trace($"probe: camera at ({center.x:0.0}, {center.z:0.0}) size {size}");
-    }
-
-    private void SetPose(ToyPose pose)
-    {
-        // In memory only: the settings are never written to disk.
-        PlushToysMod.Settings.pose = pose;
-        PlushToysMod.Settings.Apply();
-        ReapplyFacings();
-        Trace("probe: pose " + pose);
     }
 
     private static void Shot(string name)
