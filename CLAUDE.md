@@ -223,9 +223,9 @@ assembly attributes stay `X.Y.Z.0`); `release.yml` treats any suffixed tag as a 
    a lineup of toy holders, a toy for a clicked pawn, a replay of the first-load allowance).
    `python3 Scripts/visual-probe.py` (game closed, two to six minutes) builds with
    `-p:VisualProbe=true`, boots the game straight into a test map, takes `PLT_probe_*.png`
-   screenshots of the lineup, the beds and a size ladder of toys (each with the toy shader off
-   and on), logs `probe: check ...: PASS|FAIL` lines for the cases that cannot be seen, quits,
-   and restores the normal deploy. The screenshots and the trace land in
+   screenshots of the lineup, the beds and a size ladder of toys, logs
+   `probe: check ...: PASS|FAIL` lines for the cases that cannot be seen, quits, and restores
+   the normal deploy. The screenshots and the trace land in
    `ProbeShots/<date_time>/` (gitignored, ten newest runs kept). The driver
    (`Source/1.7/Dev/VisualProbe.cs`) is compiled only under that flag and never ships; add a
    case there when a feature can only be proved in a running game.

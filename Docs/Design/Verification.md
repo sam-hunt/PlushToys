@@ -30,9 +30,9 @@ by eye):
   dessicated corpse, held by a living pawn, and on the ground beside clean ones. The corpses'
   toys are redrawn after a settings change.
 - The size ladder (chicken to hive queen, in a child's hand, an adult's hand and on the
-  ground): with the toy shader the large animals carry an outline as bold as the small ones',
-  their interiors are not darkened, and animals authored at toy size look the same with the
-  shader off and on. Both shaders compile and draw with no error in the log.
+  ground): with the toy shader the large animals carry an outline as bold as the small ones'
+  and their interiors are not darkened. Animals authored at toy size keep their own material,
+  so the shader cannot change them. Both shaders compile and draw with no error in the log.
 
 Proved by the probe's checks:
 

@@ -105,8 +105,7 @@ public enum ToyFaceKind
 //   Tainted   any                 pooled Cutout, rotten colour      PLT_ToyCutout
 //   Statue    any                 pooled Cutout, white              none, WorldMat is mat
 //
-// WorldMat is mat itself when no line weight is owed, when Stylise is off, and when the toy
-// shader is not usable.
+// WorldMat is mat itself when no line weight is owed and when the toy shader is not usable.
 //
 // FOOTGUN: on that fallback a Plain mechanoid's own CutoutWithOverlay material is drawn in the
 // hand with its overlay in the holder's faction colour (the base PawnRenderNodeWorker sets it
@@ -168,10 +167,6 @@ public static class ToyGraphics
         new Dictionary<(ToyLook look, ToyFaceKind kind), Graphic_ToyFace>();
 
     public static int Version { get; private set; }
-
-    // Off draws every toy with its animal's own material. Only the visual probe turns it off,
-    // for a before and after pair; follow a change with PlushToysSettings.Apply.
-    internal static bool Stylise = true;
 
     public static void Invalidate()
     {
@@ -265,7 +260,7 @@ public static class ToyGraphics
     // shader has no toy counterpart, or the toy shader is not usable.
     private static Material ToyMaterialFor(Material mat, float authoredSize, Vector2 size)
     {
-        if (!Stylise || authoredSize <= GroundSize)
+        if (authoredSize <= GroundSize)
             return null;
         bool masked = mat.shader == ShaderDatabase.CutoutComplex;
         if (!masked && mat.shader != ShaderDatabase.Cutout && mat.shader != ShaderDatabase.CutoutWithOverlay)

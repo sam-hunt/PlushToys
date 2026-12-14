@@ -29,9 +29,8 @@ namespace PlushToys;
 // then shows the UI with one holder selected for a shot of its gizmos and inspect pane.
 // North of the lineup, outside every close-up frame, a size ladder of toys from small to large
 // authored animals (a child, an adult and a toy on the ground per column) is shot whole and by
-// halves, once with ToyGraphics.Stylise off and once on (PLT_probe_sizes*). With -pltdumptex
-// it also writes each ladder animal's texture and mask as PLT_probe_tex_*.png and traces the
-// material's details.
+// halves (PLT_probe_sizes*). With -pltdumptex it also writes each ladder animal's texture and
+// mask as PLT_probe_tex_*.png and traces the material's details.
 //
 // Engine facts relied on (1.7.5028 rev893, decompile-verified):
 //   - The game instantiates every GameComponent subclass with a Game argument and calls
@@ -220,15 +219,13 @@ public class VisualProbe : GameComponent
                 Check("corpse holders redrawn", CheckCorpsesRedrawn);
                 Advance();
                 break;
-            // The size ladder, once without and once with the toy styling, with held toys
-            // shown.
+            // The size ladder, whole and by halves.
             case 10:
-                SetStylise(false);
                 Frame(LadderCenter(0, LadderLast), 7f);
                 Advance();
                 break;
             case 11:
-                Shot("PLT_probe_sizes_plain");
+                Shot("PLT_probe_sizes");
                 Advance();
                 break;
             case 12:
@@ -236,7 +233,7 @@ public class VisualProbe : GameComponent
                 Advance();
                 break;
             case 13:
-                Shot("PLT_probe_sizes_left_plain");
+                Shot("PLT_probe_sizes_left");
                 Advance();
                 break;
             case 14:
@@ -244,84 +241,59 @@ public class VisualProbe : GameComponent
                 Advance();
                 break;
             case 15:
-                Shot("PLT_probe_sizes_right_plain");
-                Advance();
-                break;
-            case 16:
-                SetStylise(true);
-                Frame(LadderCenter(0, LadderLast), 7f);
-                Advance();
-                break;
-            case 17:
-                Shot("PLT_probe_sizes");
-                Advance();
-                break;
-            case 18:
-                Frame(LadderCenter(0, LadderSplit - 1), 3.5f);
-                Advance();
-                break;
-            case 19:
-                Shot("PLT_probe_sizes_left");
-                Advance();
-                break;
-            case 20:
-                Frame(LadderCenter(LadderSplit, LadderLast), 3.5f);
-                Advance();
-                break;
-            case 21:
                 Shot("PLT_probe_sizes_right");
                 Advance();
                 break;
-            case 22:
+            case 16:
                 PlushToysMod.Settings.showHeldToys = false;
                 PlushToysMod.Settings.Apply();
                 Frame(LineupCenter(), 6f);
                 Advance();
                 break;
-            case 23:
+            case 17:
                 Shot("PLT_probe_lineup_hidden");
                 Advance();
                 break;
             // A shot is captured at the end of its frame, so whatever it shows is undone one
             // stage later, never in the shot's own frame.
-            case 24:
+            case 18:
                 PlushToysMod.Settings.showHeldToys = true;
                 PlushToysMod.Settings.Apply();
                 OpenWindow(() => new Dialog_ChooseAnimal(PickerToy()));
                 Advance();
                 break;
-            case 25:
+            case 19:
                 WindowShot("PLT_probe_picker");
                 Advance();
                 break;
-            case 26:
+            case 20:
                 CloseWindow();
                 OpenWindow(() => new Dialog_RenamePlushToy(RenameToy()));
                 Advance();
                 break;
-            case 27:
+            case 21:
                 WindowShot("PLT_probe_rename");
                 Advance();
                 break;
-            case 28:
+            case 22:
                 CloseWindow();
                 OpenWindow(() => new ProbeModSettingsDialog(LoadedModManager.GetMod<PlushToysMod>()));
                 Advance();
                 break;
-            case 29:
+            case 23:
                 WindowShot("PLT_probe_settings");
                 Advance();
                 break;
-            case 30:
+            case 24:
                 CloseWindow();
                 ShowGizmos();
                 Advance();
                 break;
-            case 31:
+            case 25:
                 Shot("PLT_probe_gizmos");
                 Advance();
                 break;
-            case 32:
+            case 26:
                 Find.Selector.ClearSelection();
                 Advance();
                 break;
@@ -1282,14 +1254,6 @@ public class VisualProbe : GameComponent
         ToyLineup.HoldStill(pawn);
         pawn.Rotation = facing;
         ladder.Add(new LineupEntry { row = row, column = col, cell = cell, facing = facing, pawn = pawn, toy = toy, description = description });
-    }
-
-    private void SetStylise(bool on)
-    {
-        ToyGraphics.Stylise = on;
-        PlushToysMod.Settings.Apply();
-        ReapplyFacings();
-        Trace("probe: stylise " + on);
     }
 
     // Writes the animal's own texture (and its mask under CutoutComplex) as a PNG beside the

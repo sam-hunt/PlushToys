@@ -1,6 +1,5 @@
 # TODOs
 
-- can we drop the `_plain` images from the ProbeShots? we don't use them anymore since adding the outline normalization step to the shader, right?
 - The Stop hook now watches `Shaders/` folders, so the sibling repos need the updated copy
 - Mod settings option (default enabled) that skips modded animals with custom shaders since they won't get our outline
 - Animal picker gizmo should render the current animal as its icon, drop the placeholder texture
