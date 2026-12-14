@@ -70,6 +70,8 @@ Proved by the probe's checks:
   tainted toy in a living hand and on the ground. After a settings change each corpse's node
   holds the toy's new graphic.
 - A selected holder offers exactly the Choose animal and Rename gizmos.
+- The toy's recipe leaves our own unfinished thing with no stuff, labelled "Unfinished plush
+  toy" and untinted. In the lineup shot it is a cut piece of white cloth.
 
 Still to verify:
 

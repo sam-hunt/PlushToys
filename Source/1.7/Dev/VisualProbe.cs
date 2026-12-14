@@ -20,7 +20,8 @@ namespace PlushToys;
 // a statue of a toy holder, tainted toys (held by a fresh, a rotting and a dessicated corpse and
 // by a living pawn, and on the ground; seen in the lineup shots too, and the corpses checked
 // again for a redraw after a settings change), the first-load allowance, generated children,
-// trader stock, a holder losing both hands, and the fetch-then-play job queue. South of the
+// trader stock, a holder losing both hands, the fetch-then-play job queue, and an unfinished
+// toy on the ground right of the shelf (seen in the lineup shots too). South of the
 // lineup and beds,
 // outside every close-up frame, it sets up more: a caravan holder losing both hands, a relic
 // toy, the mood thoughts and the show-off interaction, baby play and the room boost in small
@@ -57,6 +58,12 @@ namespace PlushToys;
 //     .TransformThingLabel gives "<name>, relic". Ideo.VeneratedAnimals is cached and cleared
 //     by Ideo.RecachePrecepts, which AddPrecept calls; IdeoFoundation adds venerated animals as
 //     PreceptMaker.MakePrecept(PreceptDefOf.AnimalVenerated) and Init picks the animal.
+//   - Toils_Recipe makes the unfinished thing as ThingMaker.MakeThing(recipe.unfinishedThingDef,
+//     stuff), with stuff the dominant ingredient only when that def is stuff-made, and binds
+//     it to the bill; UnfinishedThing.Recipe is the private recipeInt the bound bill sets, and
+//     a bill outside a bill stack throws in Bill.DeletedOrDereferenced, so the probe sets the
+//     field instead. UnfinishedThing.LabelNoCount is "UnfinishedItem" with the product's label
+//     when the thing has no stuff.
 //   - ThoughtHandler.GetAllMoodThoughts lists memories with a non-zero offset and the active
 //     situational thoughts (rebuilt at once while dirty, as on a fresh pawn). A nullifying
 //     trait leaves a situational thought active with Thought.MoodOffset 0; MoodOffset is the
@@ -408,6 +415,35 @@ public class VisualProbe : GameComponent
         Check("toy play jobs", () => CheckToyPlayJobs(map, husky));
         Check("quality stats", () => Probe_QualityAndLog.CheckQualityStats(map));
         Check("show-off log", () => Probe_QualityAndLog.CheckShowOffLog(map));
+        Check("unfinished toy", () => CheckUnfinishedToy(map));
+    }
+
+    // The unfinished thing of the toy's recipe, made as a bench makes it: our own def, no
+    // stuff (so no cloth in its name and no cloth tint), named after the toy.
+    private string CheckUnfinishedToy(Map map)
+    {
+        List<RecipeDef> recipes = DefDatabase<RecipeDef>.AllDefsListForReading
+            .Where(r => r.ProducedThingDef == PLT_DefOf.PLT_PlushToy).ToList();
+        if (recipes.Count == 0)
+            return "FAIL no recipe makes the toy";
+        RecipeDef recipe = recipes[0];
+        ThingDef def = recipe.unfinishedThingDef;
+        if (def == null)
+            return $"FAIL {recipe.defName} has no unfinished thing";
+
+        var unfinished = (UnfinishedThing)ThingMaker.MakeThing(def, def.MadeFromStuff ? ThingDefOf.Cloth : null);
+        AccessTools.Field(typeof(UnfinishedThing), "recipeInt").SetValue(unfinished, recipe);
+        unfinished.workLeft = recipe.WorkAmountTotal(unfinished) / 2f;
+        GenSpawn.Spawn(unfinished, Extra(12, -4), map);
+
+        string expectedLabel = "UnfinishedItem".Translate(PLT_DefOf.PLT_PlushToy.label);
+        bool pass = recipes.All(r => r.unfinishedThingDef == def)
+            && def.defName == "PLT_UnfinishedPlushToy"
+            && unfinished.Stuff == null
+            && unfinished.LabelNoCount == expectedLabel
+            && unfinished.DrawColor == Color.white;
+        return Verdict(pass, $"{recipes.Count} recipe(s), def {def.defName}, def label '{def.label}', stuff {unfinished.Stuff?.defName ?? "none"}, "
+            + $"label '{unfinished.LabelNoCount}', colour {unfinished.DrawColor}, texture {unfinished.Graphic?.path}");
     }
 
     private readonly List<(Pawn pawn, RotDrawMode mode)> corpseHolders = new List<(Pawn pawn, RotDrawMode mode)>();

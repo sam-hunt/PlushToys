@@ -11,9 +11,8 @@
        ignores the toy's own colour.
 
        Not stuff-based: stuff colour would tint the borrowed animal texture and human leather
-       would bring its thought. UnfinishedMask is the Core unfinished def with no stuff, so the
-       unfinished label is "unfinished" plus this def's label; UnfinishedApparel would name and
-       tint itself after the cloth.
+       would bring its thought. The unfinished thing is our own def for the same reason
+       (ThingDefs/UnfinishedPlushToy.xml).
 
        graphicData is the def-level icon (bill list, filters, relic precept) and the fallback
        when a toy has no valid animal. Each toy overrides Graphic with its animal (PlushToy.cs),
@@ -117,7 +116,7 @@
         <li>HandTailoringBench</li>
         <li>ElectricTailoringBench</li>
       </recipeUsers>
-      <unfinishedThingDef>UnfinishedMask</unfinishedThingDef>
+      <unfinishedThingDef>PLT_UnfinishedPlushToy</unfinishedThingDef>
       <useIngredientsForColor>false</useIngredientsForColor>
     </recipeMaker>
     <apparel>

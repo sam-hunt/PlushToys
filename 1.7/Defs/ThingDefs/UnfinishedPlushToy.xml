@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+  <!-- The half-made toy a crafter leaves at the bench (the recipeMaker of ThingDefs/PlushToy.xml
+       names it). Our own def, as Core has one per product family (belt, pack, mask), so
+       that the stockpile filter's "Unfinished" list names a plush toy and can allow or forbid
+       it apart from other unfinished things.
+
+       The texture is Core's unfinished apparel one, a cut piece of cloth: the closest vanilla
+       look to a half-sewn cloth toy until the toy has its own art (TODOs.md, Art).
+
+       No stuff, as the toy has none. The parent's stuffCategories are dropped because the
+       game gives a stuff-made unfinished thing the dominant ingredient as its stuff
+       (Toils_Recipe, 1.7.5028 rev893), which would name and tint it after the cloth.
+
+       In play the label and description shown are the product's ("unfinished" plus the toy's
+       label, UnfinishedThing.LabelNoCount and DescriptionFlavor); the label here is what the
+       stockpile filter shows. -->
+  <ThingDef ParentName="UnfinishedBase">
+    <defName>PLT_UnfinishedPlushToy</defName>
+    <label>unfinished plush toy</label>
+    <description>An unfinished plush toy.</description>
+    <graphicData>
+      <texPath>Things/Item/Unfinished/UnfinishedApparel</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+    <stuffCategories Inherit="false" />
+  </ThingDef>
+
+</Defs>

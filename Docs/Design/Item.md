@@ -248,7 +248,9 @@ the manipulation factor in section 6.
   and enable the human leather thought).
 - `WorkToMake` 2500 (Decided; vanilla kid romper 2000, T-shirt 1600, cowboy hat 1800; Thrumbo
   Plushie 3200). Quality from the crafter.
-- `unfinishedThingDef` `UnfinishedMask`: a Core def with no stuff and the unfinished-apparel
-  texture. With no stuff the label reads "unfinished" plus the product's label, so "mask" is
-  never shown. `UnfinishedApparel` is stuff-based and would name and tint itself after the cloth.
+- `unfinishedThingDef` `PLT_UnfinishedPlushToy` (**Changed**): our own def with no stuff and
+  Core's unfinished-apparel texture, as Core has one unfinished def per product family. With no
+  stuff the label reads "unfinished" plus the product's label. `UnfinishedApparel` is stuff-based
+  and would name and tint itself after the cloth. The first cut borrowed Core's `UnfinishedMask`,
+  which draws the same texture but is listed as "unfinished mask" in the stockpile filter.
 - `useIngredientsForColor` false.

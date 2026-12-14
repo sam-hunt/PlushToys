@@ -63,6 +63,8 @@ What the design deliberately left out is in `TODOs.md`.
   views.
 - **A toy is always drawn from the animal's side** (section 4.3, Changed). The first cut had a
   "Toy pose" setting with a Front option.
+- **The unfinished toy is its own def** (section 10, Changed). The first cut borrowed Core's
+  unfinished mask, which looks the same but is named a mask in the stockpile filter.
 
 ## Engine facts
 

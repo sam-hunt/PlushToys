@@ -11,7 +11,6 @@
 - resolve anti-idiomaticity issues in the animal picker dialog: layout, spacing, and the occlusion of the main grid when the variant subpicker is active etc.
 - hide plush toy render node while pawn is carrying something? weapon while drafted, hauling things, or carrying babies etc.
 
-- swap unfinished thing to unfinished clothing item if it isn't already. It's a better placeholder than a mask/headwear.
 - **Creepy variants:** Anomaly entity toys with their own thoughts, different for different pawns. could pawns with occultist/psychopath/volatile etc traits have a greatly increased chance of rolling anomaly entity toys on crafting completion relative to pawns without those traits?
 - **A statue's toy name:** a statue keeps the held toy's animal but not its custom name. is that visible anywhere? an easy copy?
 - **Toys as quest rewards:** reward generation drops items worth under 15% of the reward's total, so a `thingSetMakerTags` entry would never be picked. It would need its own reward path. do we want this? A custom quest perhaps?
@@ -20,7 +19,7 @@
 
 - **Toddler hero** A child in a synthread romper, carrying a thrumbo plush with a ribbon. pacifier?
 - **Ground presentation:** commission a ribbon overlay to center over the plush, so a toy on the floor does not read as a tiny real animal.
-- **unfinished thing** commission a custom texture for unfinished plush toys' things
+- **unfinished thing** commission a custom texture for unfinished plush toys' things (`PLT_UnfinishedPlushToy` borrows Core's unfinished apparel texture until then)
 - **Bake ui icons** a thrumbo with the centered ribbon overlay, for toy play icon, show-off symbol, and `ModIcon.png`?
 
 ## Before release
