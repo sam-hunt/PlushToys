@@ -49,7 +49,8 @@ creature rows.
 ## 13. Art and text needed
 
 - Generic plush texture (def icon and fallback). A placeholder is enough until step 3.
-- Gizmo icon: choose animal. Rename uses vanilla's own icon.
+- No gizmo icons (**Changed**): Choose animal draws the toy itself and Rename uses vanilla's
+  own icon. The first cut shipped a texture for Choose animal.
 - Learning desire icon for Toy play; interaction symbol for showing off.
 - Preview image (not made yet, `TODOs.md`) and Workshop text.
 - Mod-shipped textures are re-resolved through getters, never held in plain statics.

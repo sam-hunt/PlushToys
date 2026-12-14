@@ -66,6 +66,9 @@ What the design deliberately left out is in `TODOs.md`.
 - **A setting skips animals the toy shader cannot restyle** (sections 4.6 and 12), on by
   default, under a Compatibility heading of its own. The first cut drew every animal's toy,
   faint or not.
+- **The toy's gizmos show on the toy alone, and Choose animal draws the toy as its icon**
+  (sections 8 and 13, Changed). The first cut also put both gizmos on a selected holder's bar
+  and shipped an icon texture for Choose animal.
 - **The unfinished toy is its own def** (section 10, Changed). The first cut borrowed Core's
   unfinished mask, which looks the same but is named a mask in the stockpile filter.
 

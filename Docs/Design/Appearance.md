@@ -109,8 +109,9 @@ mirrored when the holder faces west (section 5).
 
 - Default label: the animal's label plus "plush toy", via a Keyed string with a placeholder
   ("deer plush toy").
-- A Rename gizmo opens a `Dialog_Rename<PlushToy>` subclass; `PlushToy` implements
-  `IRenameable`. With a custom name the label reads `Name (deer plush toy)`.
+- A Rename gizmo on the toy (section 8 says when it shows) opens a `Dialog_Rename<PlushToy>`
+  subclass; `PlushToy` implements `IRenameable`. With a custom name the label reads
+  `Name (deer plush toy)`.
 - Override `Label` and `LabelNoCount` (both overridable). The result must still pass through the
   base comp transform: `ThingWithComps.LabelNoCount` lets `CompStyleable` turn the label into
   the relic's "Name, Relic", which a plain override would lose.
@@ -176,12 +177,16 @@ Setting "Animal choice": **Editable** or **Random** (gacha). Default Editable (D
 
 - Random: the roll at creation is final and the "Choose animal" gizmo is not shown. Rename
   stays: it works whatever this setting says.
-- Editable: a "Choose animal" gizmo on the toy, on the ground
-  (`ThingComp.CompGetGizmosExtra` or `Thing.GetGizmos`) and while held
-  (`CompGetWornGizmosExtra`). Worn gizmos are yielded for any selected pawn, so gate on a
-  player-controlled wearer. Hide under multi-selection (family pattern,
-  `~/dev/UniqueWeaponsUnbound/Source/1.6/Comps/CompCustomizeGizmo.cs`). There is no hook for
-  inventory items.
+- Editable: a "Choose animal" gizmo on the toy (`Thing.GetGizmos`), shown whenever the toy
+  itself is selected: on the ground or a shelf, and inside a container whose tab selects its
+  contents, as an outfit stand's does. Its icon is the toy, so the button shows the animal it
+  is now. Hide under multi-selection (family pattern,
+  `~/dev/UniqueWeaponsUnbound/Source/1.6/Comps/CompCustomizeGizmo.cs`).
+- **Changed: nothing on the holder.** The first cut also showed both gizmos on the bar of a
+  selected pawn holding the toy (`Apparel.GetWornGizmos`) and gave Choose animal a fixed icon.
+  They cluttered the holder's bar, so they are the toy's alone. Vanilla has no way to select a
+  worn or carried thing, so a toy in a hand is dropped to be renamed or changed (`TODOs.md`
+  holds the open question of a way in from the Gear tab).
 - Picker: our own `Window`. Vanilla has no reusable grid picker. Model the grid on
   `RimWorld/Dialog_SelectXenotypeIcon.cs`, the search on `QuickSearchWidget`, and the family's
   `~/dev/UniqueWeaponsUnbound/Source/1.6/UI/Dialog_WeaponCustomization.Texture.cs`. One cell per

@@ -25,10 +25,12 @@ namespace PlushToys;
 // toy on the ground right of the shelf (seen in the lineup shots too). South of the
 // lineup and beds,
 // outside every close-up frame, it sets up more: a caravan holder losing both hands, a relic
-// toy, the mood thoughts and the show-off interaction, baby play and the room boost in small
-// walled rooms, and a child walking to its own bedroom to play. After the map shots it opens
-// the animal picker, the rename dialog and the settings window one at a time for a shot each,
-// then shows the UI with one holder selected for a shot of its gizmos and inspect pane.
+// toy, a toy on an outfit stand, the mood thoughts and the show-off interaction, baby play and
+// the room boost in small walled rooms, and a child walking to its own bedroom to play. After
+// the map shots it opens the animal picker, the rename dialog and the settings window one at
+// a time for a shot each, then shows the UI with a toy on the ground selected for a shot of
+// its inspect pane and gizmo bar (a selected holder offers none of the toy's gizmos, checked
+// first).
 // North of the lineup, outside every close-up frame, a size ladder of toys from small to large
 // authored animals (a child, an adult and a toy on the ground per column) is shot whole and by
 // halves (PLT_probe_sizes*). With -pltdumptex it also writes each ladder animal's texture and
@@ -388,7 +390,7 @@ public class VisualProbe : GameComponent
         dyed.Rotation = Rot4.South;
         lineup.Add(new LineupEntry { row = 0, column = 4, cell = dyed.Position, facing = Rot4.South, pawn = dyed, toy = dyedToy, description = "adult, dyed toy" });
         GroundToy(map, Extra(8, -2), husky, Color.magenta);
-        GroundToy(map, Extra(9, -2), husky, null);
+        plainGroundToy = GroundToy(map, Extra(9, -2), husky, null);
         GroundToy(map, Extra(10, -2), ToyLineup.LookOf("Thrumbo"), null);
 
         // Tainted toys, which should be drawn rotten wherever they are: held by a fresh, a
@@ -451,6 +453,8 @@ public class VisualProbe : GameComponent
     private readonly List<(Pawn pawn, RotDrawMode mode)> corpseHolders = new List<(Pawn pawn, RotDrawMode mode)>();
     private Pawn taintedHolder;
     private PlushToy taintedGroundToy;
+    // The undyed, untainted toy on the ground in the lineup: the one selected for the gizmo shot.
+    private PlushToy plainGroundToy;
 
     private static Pawn CorpseHolder(Map map, IntVec3 cell, ToyLook look, RotStage stage)
     {
@@ -794,6 +798,7 @@ public class VisualProbe : GameComponent
         ToyLook husky = ToyLineup.LookOf("Husky");
         Check("lost hands in a caravan", () => CheckLostHandsInCaravan(map, husky));
         Check("relic", () => CheckRelic(map, husky));
+        Check("toy on an outfit stand", () => CheckToyOnOutfitStand(map, husky));
         Check("kindred toy", CheckKindredToy);
         Check("baby room boost", () => CheckBabyRoomBoost(map, husky));
         Check("baby play giver", () => CheckBabyPlayGiver(map, husky));
@@ -937,6 +942,49 @@ public class VisualProbe : GameComponent
         animal.ThingDef = kind.race;
         ideo.RecachePrecepts();
         return $"added venerated {picked}, moved to {kind.race.defName}";
+    }
+
+    // A toy on an outfit stand is not spawned, and selected the way ITab_ContentsOutfitStand
+    // selects it (1.7.5028 rev893) it still offers both toy gizmos.
+    private string CheckToyOnOutfitStand(Map map, ToyLook look)
+    {
+        if (!ModsConfig.OdysseyActive)
+            return "SKIP no Odyssey";
+        ThingDef standDef = DefDatabase<ThingDef>.GetNamedSilentFail("Building_OutfitStand");
+        if (standDef == null)
+            return "FAIL Building_OutfitStand def is missing";
+        Thing standThing = ThingMaker.MakeThing(standDef, GenStuff.DefaultStuffFor(standDef));
+        standThing.SetFaction(Faction.OfPlayer);
+        GenSpawn.Spawn(standThing, South(21, -12), map);
+        if (standThing is not Building_OutfitStand stand)
+            return $"FAIL {standDef.defName} spawned as {standThing.GetType().Name}, not an outfit stand";
+        var toy = (PlushToy)ThingMaker.MakeThing(PLT_DefOf.PLT_PlushToy);
+        if (look.IsValid)
+            toy.SetLook(look);
+        bool canStore = stand.CanEverStoreThing(toy);
+        bool added = stand.AddApparel(toy);
+        if (!added)
+            return $"FAIL stand refused the toy (can ever store {canStore}, room {stand.HasRoomForApparelOfDef(toy.def)})";
+
+        List<string> labels;
+        bool single;
+        AnimalChoice choice = PlushToysMod.Settings.animalChoice;
+        PlushToysMod.Settings.animalChoice = AnimalChoice.Editable;
+        try
+        {
+            Find.Selector.ClearSelection();
+            Find.Selector.Select(toy, false, false);
+            single = Find.Selector.SingleSelectedThing == toy;
+            labels = ToyGizmoLabels(toy.GetGizmos());
+        }
+        finally
+        {
+            PlushToysMod.Settings.animalChoice = choice;
+            Find.Selector.ClearSelection();
+        }
+        bool pass = !toy.Spawned && single && labels.Count == 2;
+        return Verdict(pass, $"stand accepted the toy {added} (can ever store {canStore}), in the stand "
+            + $"{stand.HeldItems.Contains(toy)}, spawned {toy.Spawned}, selected alone {single}, toy gizmos [{string.Join(", ", labels)}]");
     }
 
     // The toy gizmo labels a thing offers while it alone is selected.
@@ -1402,7 +1450,9 @@ public class VisualProbe : GameComponent
         return toy;
     }
 
-    // The UI back on, one adult holder selected, the inspect tab open.
+    // The UI back on. A selected adult holder offers none of the toy's gizmos; then a toy lying
+    // on the ground is selected alone, the inspect tab open and the camera on the toy, so the
+    // shot shows its inspect pane and its gizmo bar with the Choose animal button.
     private void ShowGizmos()
     {
         Find.UIRoot.screenshotMode.Active = false;
@@ -1416,13 +1466,32 @@ public class VisualProbe : GameComponent
         }
         Find.Selector.ClearSelection();
         Find.Selector.Select(holder, false, false);
-        Find.MainTabsRoot.SetCurrentTab(MainButtonDefOf.Inspect, false);
-        Frame(holder.DrawPos, 8f);
         Check("held toy gizmos", () =>
         {
             List<string> labels = ToyGizmoLabels(holder.GetGizmos());
-            return Verdict(labels.Count == 2, $"{holder.LabelShort} selected alone {Find.Selector.SingleSelectedThing == holder}, "
+            return Verdict(labels.Count == 0 && Find.Selector.SingleSelectedThing == holder && holder.IsColonistPlayerControlled,
+                $"{holder.LabelShort} selected alone {Find.Selector.SingleSelectedThing == holder}, "
                 + $"colonist player controlled {holder.IsColonistPlayerControlled}, toy gizmos [{string.Join(", ", labels)}]");
+        });
+
+        PlushToy toy = plainGroundToy;
+        if (toy == null || !toy.Spawned)
+        {
+            Trace("probe: no toy on the ground to select");
+            return;
+        }
+        Find.Selector.ClearSelection();
+        Find.Selector.Select(toy, false, false);
+        Find.MainTabsRoot.SetCurrentTab(MainButtonDefOf.Inspect, false);
+        Frame(toy.DrawPos, 8f);
+        Check("ground toy gizmos", () =>
+        {
+            List<Gizmo> gizmos = toy.GetGizmos().ToList();
+            List<string> labels = ToyGizmoLabels(gizmos);
+            bool chooseIsCommand = gizmos.OfType<Command_ChooseAnimal>().Any();
+            return Verdict(labels.Count == 2 && chooseIsCommand && Find.Selector.SingleSelectedThing == toy,
+                $"selected alone {Find.Selector.SingleSelectedThing == toy}, toy gizmos [{string.Join(", ", labels)}], "
+                + $"choose animal is a Command_ChooseAnimal {chooseIsCommand}");
         });
     }
 

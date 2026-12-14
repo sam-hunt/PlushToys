@@ -25,7 +25,8 @@ by eye):
 - The picker opens on the toy's kind with its variant strip (a horse and its six skins), the
   rename dialog opens on the toy's name, and the settings window lays out every row including
   the chance slider.
-- A selected holder shows the Choose animal and Rename gizmos.
+- A selected toy on the ground shows the Choose animal and Rename gizmos, and the Choose animal
+  button is drawn with the toy's animal.
 - A tainted toy is rotten brown all over wherever it is: held by a fresh, a rotting and a
   dessicated corpse, held by a living pawn, and on the ground beside clean ones. The corpses'
   toys are redrawn after a settings change.
@@ -69,7 +70,8 @@ Proved by the probe's checks:
   mix of the art's colour, and the toy's `DrawColor` is that colour. The same holds for a
   tainted toy in a living hand and on the ground. After a settings change each corpse's node
   holds the toy's new graphic.
-- A selected holder offers exactly the Choose animal and Rename gizmos.
+- A selected toy on the ground offers exactly the Choose animal and Rename gizmos, and so does
+  a toy selected on an outfit stand, where it is not spawned. A selected holder offers neither.
 - The unsupported-animals setting (4.6): the pool's verdict from def data matches the material built
   for every one of the game's 156 kinds, none of which is unstyled, and a stand-in for a
   modded animal (a thrumbo's art under `Transparent`) is left out of new toys while the
