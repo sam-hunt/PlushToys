@@ -1,6 +1,5 @@
 # TODOs
 
-- The Stop hook now watches `Shaders/` folders, so the sibling repos need the updated copy
 - Mod settings option (default enabled) that skips modded animals with custom shaders since they won't get our outline
 - Animal picker gizmo should render the current animal as its icon, drop the placeholder texture
 - Move the rename and animal picker gizmo off the pawn and onto the plush so it can be used on the ground or when selected and doesn't clutter a pawn's gizmo bar
@@ -43,3 +42,4 @@
 
 - CLAUDE.md and the csproj still claim `UnityEngine.*` facades in `Krafs.Rimworld.Ref`; 1.7.5028 ships none.
 - Krafs pin is still `1.7.4977-alpha.1`; `1.7.5028` is out and stable.
+- The Stop hook there watches `Shaders/` folders, but `StageMod` has no `.glsl` line and CLAUDE.md has no shader convention; bring both over from here.

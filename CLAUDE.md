@@ -104,11 +104,11 @@ atomically.
   it ships stripped too.
 - **Stop hook (`.claude/hooks/sync-mod.sh`):** rebuilds+redeploys after a Claude turn when
   mod-relevant files changed, logs to `$TMPDIR/<repo-folder-name>-build.log`. Tracked and wired
-  by the tracked `.claude/settings.json`, so a mod created from this template gets it for free.
-  This repo is the canonical home of the script: it is byte-identical across the mod family and
-  derives the solution, project folder and mod name itself, so change it here and copy it
-  verbatim into the sibling repos, never per repo. It bails when no RimWorld install is found,
-  so CI and contributors without the game are unaffected.
+  by the tracked `.claude/settings.json`. The script is byte-identical across the mod family and
+  derives the solution, project folder and mod name itself, so change it in the template
+  (`~/dev/RimworldModTemplate`, its canonical home) and copy it verbatim into every sibling
+  repo, never per repo. It bails when no RimWorld install is found, so CI and contributors
+  without the game are unaffected.
 
 **`.claude/` is only partly gitignored.** `.gitignore` carries `.claude/*` followed by
 `!.claude/skills/`, `!.claude/hooks/` and `!.claude/settings.json`, so the skills, the Stop hook
