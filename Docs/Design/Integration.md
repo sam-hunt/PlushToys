@@ -1,0 +1,70 @@
+# Plush Toys design: patches, settings, art and build order
+
+Part of the [Plush Toys design](../Design.md), which explains the status markers and maps
+every section number to its file. Section numbers run across the whole design, so a
+reference to "section N" may point into another file.
+
+## 11. Harmony patches
+
+| Target | Kind | Purpose |
+|---|---|---|
+| `JobGiver_OptimizeApparel.ApparelScoreGain` | postfix | only children auto-pickup |
+| `Pawn_ApparelTracker.Notify_LostBodyPart` | prefix | drop the toy when the last hand is lost |
+| `Pawn.Notify_AddBedThoughts` | postfix | "slept with plush toy" memory |
+| `BabyPlayUtility.GetRoomPlayGainFactors` | postfix | toy near a baby boosts play (Biotech) |
+| `Precept_Relic.GenerateRelic` | postfix | venerated animal for relics (Ideology) |
+| `StaticConstructorOnStartupUtility.CallAll` | postfix | rebuild the pool per play-data load |
+| `CompStatue.CreateSnapshotOfPawn_HookForMods` | postfix | a statue remembers the held toy's look (Odyssey) |
+| `CompStatue.InitFakePawn_HookForMods` | postfix | the statue's rebuilt toy gets that look (Odyssey) |
+| `PawnApparelGenerator.GenerateStartingApparelFor` | postfix | generated children may hold a toy |
+| `PlayLog.Add` | postfix | tie a show-off's log entry to the toy's animal |
+| `PlayLogEntry_Interaction.ToGameStringFromPOV_Worker` | prefix | the show-off sentence names the animal |
+
+Patch from `ModInit`'s static constructor, each class in its own try/catch (template pattern).
+
+## 12. Settings
+
+Follow `Source/1.7/Settings/CLAUDE.md` (gated rows stay visible and disabled, forced values,
+coloured DLC names).
+
+| Setting | Type | Default |
+|---|---|---|
+| Show held toys | toggle | on |
+| Toy pose | Side / Front | Side |
+| Animal choice | Editable / Random | Editable |
+| Children arriving with a toy | 0% to 100% in 5% steps | 25% |
+| Animals | toggle | on |
+| Dryads (Ideology) | toggle | on |
+| Insectoids | toggle | off |
+| Mechanoids | toggle | off |
+| Drones (Odyssey) | toggle | off |
+| Anomaly entities (Anomaly) | toggle | off |
+
+Pose and display changes must dirty the render tree of every pawn holding a toy and the toy
+graphic caches. Category changes re-filter the pool; existing toys keep their animal. The
+window also has the family's "Restore to default settings" button.
+
+## 13. Art and text needed
+
+- Generic plush texture (def icon and fallback). A placeholder is enough until step 3.
+- Gizmo icon: choose animal. Rename uses vanilla's own icon.
+- Learning desire icon for Toy play; interaction symbol for showing off.
+- Preview image (not made yet, `TODOs.md`) and Workshop text.
+- Mod-shipped textures are re-resolved through getters, never held in plain statics.
+- Player-facing text follows `l10n/languages/English.md`.
+
+## 14. Build order
+
+1. The def with a placeholder generic texture, the layer def, craftable at the spot and benches,
+   wearable by a baby, a child and an adult. Check the boot log, the gear tab and Force wear.
+2. In-hand render node, drawing the generic texture. This is the one part with no vanilla
+   precedent, so it comes before anything is built on it. Check all facings, baby, child and
+   adult, a bed (single and double), a bedroll, a crib, a carried baby, swimming, portrait,
+   zoomed out, a drawn weapon, and that a child holding a toy is still a non-combatant.
+3. Per-instance graphic and icons, random roll, save and load. Check ground, hand, gear tab,
+   trade.
+4. Manipulation hediff, the auto-pickup patch and the lost-hand patch.
+5. Mood thought and stat offsets.
+6. Settings, picker window, rename.
+7. Biotech: Toy play, baby play, room boost.
+8. Bonded and venerated thought, relic patch, interaction, slept-with memory.

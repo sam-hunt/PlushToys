@@ -1,7 +1,7 @@
 # TODOs
 
-Scope and decisions for the first cut are in `Docs/Design.md`. This ledger holds what was
-deliberately left out of it.
+Scope and decisions for the first cut are in `Docs/Design.md` and the section files it maps
+to. This ledger holds what was deliberately left out of it.
 
 - The Stop hook now watches `Shaders/` folders, so the sibling repos need the updated copy
 - Mod settings option (default enabled) that skips modded animals with custom shaders since they won't get our outline

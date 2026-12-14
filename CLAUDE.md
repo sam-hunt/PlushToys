@@ -11,9 +11,13 @@ to Manipulation. Requires Harmony (bootstrapped in `ModInit.cs`). Biotech, Ideol
 Odyssey are soft dependencies, gated by compat load roots (see Localization and Optional-Content
 Gating).
 
-**Design:** `Docs/Design.md` is the scoped design (Decided / Proposed / Rejected / Verify
-markers, build order in section 14). `TODOs.md` is the ledger of what was left out of it. Read
-the design section for a feature before building it, and update it when a decision changes.
+**Design:** `Docs/Design.md` is the index of the scoped design: its status, the markers
+(Decided / Proposed / Changed / Rejected / Verify) and a map from section number to the file
+under `Docs/Design/` that holds it. It is the first-cut design, amended since: where it and the
+code disagree the code is right. Section numbers are identifiers that code and def comments
+cite, so never renumber one. `TODOs.md` is the ledger of what was left out of it. Read the
+design section for a feature before building it, and when a decision changes update it there,
+mark it **Changed** and add it to the index's "Since the first cut" list.
 
 **Status:** all eight build steps of Design.md section 14 are coded, plus the Proposed additions
 (first-load allowance, statues, world presence, toy play polish, quality-scaled stat offsets,
@@ -127,7 +131,7 @@ Tests/1.7/       - Headless xunit tests (repo structure, pure logic)
 Scripts/         - Translation checker, refresh and smoke-test shims over l10n/
 l10n/            - rimworld-l10n toolkit (git submodule, pinned to a release tag)
 .steamworkshop/  - Workshop title and description per language
-Docs/            - Design.md (scoped design)
+Docs/            - Design.md (design index) and Design/ (its sections)
 ProbeShots/      - Visual probe screenshots per run (gitignored)
 LoadFolders.xml  - Tells RimWorld which folders to load per game version
 CHANGELOG.md     - Keep a Changelog format; load-bearing for releases (see below)

@@ -1,0 +1,85 @@
+# Plush Toys design: verification in game
+
+Part of the [Plush Toys design](../Design.md), which explains the status markers and maps
+every section number to its file. Section numbers run across the whole design, so a
+reference to "section N" may point into another file.
+
+## 15. Verification in game
+
+`Scripts/visual-probe.py` boots the real game into a test map, spawns a lineup of toy holders and
+takes screenshots, and logs a PASS or FAIL line for each case that cannot be seen. Run on
+1.7.5028 rev893 with every DLC.
+
+Seen in the screenshots, nothing wrong found (placement and size are still the maintainer's call
+by eye):
+
+- The in-hand node draws for adults, children and babies at all four facings, with the side and
+  the front pose, and with a rifle drawn. Facing north the toy sits behind the body and shows
+  at the pawn's side.
+- Sleepers in a bed, a double bed and a bedroll show the toy over the blanket; so does a baby in
+  a crib, and a carried baby keeps its toy.
+- Zoomed out (the atlas frame) the toys are still drawn.
+- "Show held toys" off hides the toy on every pawn.
+- A dyed toy looks the same as an undyed one, in the hand and on the ground.
+- A statue of a holder shows the same animal in the statue's stone colour.
+- The picker opens on the toy's kind with its variant strip (a horse and its six skins), the
+  rename dialog opens on the toy's name, and the settings window lays out every row including
+  the chance slider.
+- A selected holder shows the Choose animal and Rename gizmos.
+- A tainted toy is rotten brown all over wherever it is: held by a fresh, a rotting and a
+  dessicated corpse, held by a living pawn, and on the ground beside clean ones. The corpses'
+  toys take the new pose when the pose setting changes.
+- The size ladder (chicken to hive queen, in a child's hand, an adult's hand and on the
+  ground): with the toy shader the large animals carry an outline as bold as the small ones',
+  their interiors are not darkened, and animals authored at toy size look the same with the
+  shader off and on. Both shaders compile and draw with no error in the log.
+
+Proved by the probe's checks:
+
+- A holder who loses both hands drops the toy at their feet and loses the hediff (the toy was
+  unforbidden; that is logged, not checked). In a caravan the toy moves to the holder's
+  inventory instead.
+- A statue's toy has the subject's look (both `CompStatue` hook patches run).
+- The first-load allowance ticks the toy in the Anything and Nudist policies, a default
+  stockpile and a shelf, and leaves an edited stockpile alone.
+- About a quarter of generated children and babies hold a toy with its hediff; adults and
+  player starters never do.
+- Exotic traders stock about one toy each, a bulk goods trader buys them and a combat supplier
+  does not. (A bulk goods trader stocked 5 toys in 40 rolls; that count is logged, not
+  checked.)
+- A child sent to fetch a stored toy has the play job queued, and ends up holding the toy and
+  playing. A child with a bedroom walks into it and plays there.
+- A relic toy is legendary, takes a venerated animal, is labelled with the precept's name
+  ("Archo-Toy, relic") and offers no toy gizmos.
+- The mood thought has the right stage for a baby, a child and an adult and scales with
+  quality; a Psychopath gets nothing from it. The kindred thought follows a living bonded
+  animal and stops at its death. A sleeper holding a toy gains the slept-with memory.
+- Showing off has weight 0.02 for a holder and 0 for a baby or a pawn without a toy, gives
+  the recipient its memory, and the log names the animal from both points of view. The play
+  log holds a plain vanilla entry, the side table keeps the kind after the toy is changed and
+  destroyed, and an entry without a record reads "plush toy".
+- Baby play: the giver needs a toy on the adult or the baby, the job runs and raises the
+  baby's play, and the cached factor is the room's times the toy's (1.43 for a legendary toy
+  held in the room). The room boost is 1.1 for a held toy, for a toy on the floor, and for
+  both together.
+- The three stat offsets are 1.5 times larger for a legendary toy, in the holder's value, the
+  gear line and the toy's info card.
+- A holder's death taints the toy and redraws the holder: on a fresh, a rotting and a
+  dessicated corpse the node draws the toy's Tainted face, an unmasked material in the rotten
+  mix of the art's colour, and the toy's `DrawColor` is that colour. The same holds for a
+  tainted toy in a living hand and on the ground. After a pose change each corpse's node holds
+  the toy's new graphic.
+- A selected holder offers exactly the Choose animal and Rename gizmos.
+
+Still to verify:
+
+- Hand offsets, sizes and layering by eye, as a matter of taste, including the toy under a
+  south-facing rifle.
+- The mood thoughts, toy play, baby play and the show-off interaction over time in a colony:
+  the probe proves each works when started, not how often they come up or how they feel.
+- A save and load of a show-off log entry.
+- Behaviour with alien race frameworks and animals using unusual graphic classes.
+- The toy shader on modded animals, and what a player sees if it fails to compile (4.6).
+- A tainted toy in play: the label, its icon in the gear tab and in trade, the thought on an
+  adult and a child and none on a baby, a child swapping it for a clean one, and a
+  resurrected holder's toy coming clean (3.3).
