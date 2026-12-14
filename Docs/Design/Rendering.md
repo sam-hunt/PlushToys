@@ -47,15 +47,30 @@ tentacle arm (`Hediffs_BodyParts_Prosthetic.xml`: `childScale`, per-facing flip)
 - The base worker already handles invisibility, damage flash and facing.
 - `linkedBodyPartsGroup` is not needed: losing the last hand removes the toy itself.
 
-**Layer.** A node's layer is absolute, not relative to its parent, and is clamped to -10..100.
-The body's apparel starts at 20, the head is 50, and the weapon node is 90 (-10 facing north).
-The toy sits above body apparel and below the weapon for south, east and west, and behind the
-body for north. A toy cannot get behind a north-facing weapon (both at the floor). **Verify**.
+**Layer (Changed, by the maintainer on 2026-12-14; the first cut drew the toy facing north too,
+behind the body at layer -5).** A node's layer is absolute, not relative to its parent, and is
+clamped to -10..100. The body's apparel starts at 20, the head is 50, and the weapon node is 90
+(-10 facing north). The toy sits above body apparel and below the weapon for south, east and
+west. Facing north it is not drawn at all: `visibleFacing` lists the other three, and the base
+worker's `CanDrawNow` reads it. Only a standing holder can face north: a lying humanlike is
+drawn facing south, east or west (`PawnRenderer.LayingFacing`), so sleepers, babies, the downed
+and corpses always show their toy.
 
-**Position.** Per-facing offsets in `drawData`, on the side opposite the weapon. A carried weapon
-sits at (0, -0.22) facing south, (+0.22, -0.22) east, (-0.22, -0.22) west and (0, -0.11) north,
-scaled by the life stage's `equipmentDrawDistanceFactor`. An east-only offset is mirrored for
-west automatically, and `flip` mirrors the sprite.
+**Position (Changed, by the maintainer on 2026-12-14; the first cut held the toy further out, on
+the side opposite the weapon, upright, and set `flip` for west).** Per-facing offsets in
+`drawData`, low and just off the torso's centre line: to the viewer's left facing south, ahead
+of the holder side-on. A carried weapon sits at (0, -0.22) facing south, (+0.22, -0.22) east,
+(-0.22, -0.22) west and (0, -0.11) north, scaled by the life stage's
+`equipmentDrawDistanceFactor`, so the toy overlaps it a little, a layer below.
+
+- An east-only offset is mirrored for west automatically.
+- The toy is tilted by `rotationOffset`, clockwise facing south and east and by the same angle
+  anticlockwise facing west. A rotation is not mirrored for west, so west names its own.
+- The sprite faces the way the holder does with no `flip` anywhere: the body mesh set already
+  holds a mirrored mesh for west, and `flip` on top of it turned the animal back to face east.
+  The node flips only for art that is itself mirrored (a kind that ships only a west texture).
+  The base worker negates the tilt whenever the node flips, so the toy's worker undoes that:
+  mirrored art is tilted like any other.
 
 **Scale.** Nothing scales a node by age except its mesh. Leave `overrideMeshSize` unset, so the
 mesh follows the life stage's body width (baby 0.95, child 1.125, adult 1.5), and shrink it with

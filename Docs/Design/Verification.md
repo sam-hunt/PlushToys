@@ -13,8 +13,9 @@ takes screenshots, and logs a PASS or FAIL line for each case that cannot be see
 Seen in the screenshots, nothing wrong found (placement and size are still the maintainer's call
 by eye):
 
-- The in-hand node draws for adults, children and babies at all four facings, and with a rifle
-  drawn. Facing north the toy sits behind the body and shows at the pawn's side.
+- The in-hand node draws for adults, children and babies facing south, east and west, and with
+  a rifle drawn. The toy is tilted, clockwise facing south and east and anticlockwise facing
+  west, and side-on the animal faces the way the holder does. Facing north no toy is drawn.
 - Sleepers in a bed, a double bed and a bedroll show the toy over the blanket; so does a baby in
   a crib, and a carried baby keeps its toy.
 - Zoomed out (the atlas frame) the toys are still drawn.

@@ -41,6 +41,9 @@ public class PawnRenderNode_HeldToy : PawnRenderNode
     }
 
     // XOR with the art's own mirroring (ToyGraphics): a kind that ships only a west texture.
+    // The def sets no flip for any facing, so this is the only thing that flips the node: the
+    // mesh set already holds a mirrored mesh for west (GraphicMeshSet), and GetMesh flips
+    // whatever mesh the facing gives.
     public override bool FlipGraphic(PawnDrawParms parms) =>
         base.FlipGraphic(parms) ^ (PrimaryGraphic is Graphic_ToyFace { mirrored: true });
 }

@@ -40,15 +40,24 @@
 
        The render node (Source/1.7/Rendering/) draws the toy in the hand. Its layer is absolute
        and clamped to -10..100: body apparel starts at 20, the head is 50 and a carried weapon
-       is 90, or -10 facing north. So 85 puts the toy over the clothes and under the weapon, and
-       -5 facing north puts it behind the body. The mesh is the holder's body mesh (width 1.5
-       for an adult, less for a child or a baby), so drawSize is a fraction of the body, and
-       scaleOffsetByBodySize shrinks the offsets with the body type the same way. The offsets
-       keep the toy in one hand, away from a carried weapon (drawn at x 0 facing south and
-       x +0.22 facing east). West takes the east offset mirrored and flips the sprite, so a
-       side-on animal faces the way the holder does. rotDrawMode lists all three modes (the
-       default too): a corpse keeps its toy in hand down to the skeleton. The node has no
-       rot rule of its own; the toy is rotten because it is tainted.
+       is 90. So 85 puts the toy over the clothes and under the weapon. visibleFacing leaves
+       north out, so the toy is not drawn on a holder seen from behind (the base worker's
+       CanDrawNow reads it). The mesh is the holder's body mesh (width 1.5 for an adult, less
+       for a child or a baby), so drawSize is a fraction of the body, and scaleOffsetByBodySize
+       shrinks the offsets with the body type the same way.
+
+       The offsets put the toy low and just off the torso's centre line: to the viewer's left
+       facing south, ahead of the holder side-on. (A carried weapon is drawn at x 0 facing
+       south and x +0.22 facing east, a layer above.) rotationOffset tilts it, and positive is
+       clockwise on screen. West has no offset of its own, so it takes the east one mirrored
+       (DrawData.OffsetForRot); a rotation is not mirrored for it, so west names the east
+       angle negated. No facing sets flip: the holder's body mesh set already holds a mirrored
+       mesh for west (GraphicMeshSet, 1.7.5028 rev893), which is what turns a side-on animal
+       to face the way the holder does, and a flip on top would turn it back.
+
+       rotDrawMode lists all three modes (the default too): a corpse keeps its toy in hand
+       down to the skeleton. The node has no rot rule of its own; the toy is rotten because
+       it is tainted.
 
        equippedStatOffsets apply to worn apparel as well as equipment (StatWorker), so the
        holder rests a little faster and breaks a little later. Each is multiplied by the toy's
@@ -133,21 +142,24 @@
           <rotDrawMode>Fresh, Rotting, Dessicated</rotDrawMode>
           <baseLayer>85</baseLayer>
           <drawSize>(0.33, 0.33)</drawSize>
+          <visibleFacing>
+            <li>East</li>
+            <li>South</li>
+            <li>West</li>
+          </visibleFacing>
           <drawData>
             <scaleOffsetByBodySize>true</scaleOffsetByBodySize>
             <dataSouth>
-              <offset>(-0.22, 0, -0.2)</offset>
+              <offset>(-0.11, 0, -0.2)</offset>
+              <rotationOffset>10</rotationOffset>
             </dataSouth>
             <dataEast>
-              <offset>(0.1, 0, -0.2)</offset>
+              <offset>(0.05, 0, -0.2)</offset>
+              <rotationOffset>10</rotationOffset>
             </dataEast>
             <dataWest>
-              <flip>true</flip>
+              <rotationOffset>-10</rotationOffset>
             </dataWest>
-            <dataNorth>
-              <offset>(0.22, 0, -0.2)</offset>
-              <layer>-5</layer>
-            </dataNorth>
           </drawData>
         </li>
       </renderNodeProperties>

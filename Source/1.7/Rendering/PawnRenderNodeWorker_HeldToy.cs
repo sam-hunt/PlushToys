@@ -8,11 +8,14 @@ namespace PlushToys;
 // The node hangs off the tree root (no parentTagDef), because a node is skipped whenever its
 // parent cannot draw and the Body node does not draw in a bed that hides the sleeper
 // (PawnRenderNodeWorker_Body, bed_showSleeperBody). So the toy shows in every bed, in its
-// normal in-hand place. The one hide rule mirrors the Body worker's other branch: outside
-// portraits, nothing under the NoBody flag, which only swimming sets (PawnRenderer). A statue
-// draws the toy like any holder: CompStatue rebuilds the worn apparel, the toy's look comes
-// back through ToySnapshot (the CompStatue_*_HookForMods patches), and the node's graphic is
-// the toy's StatueGraphic. The "Show held toys" setting hides the node only, and only on a
+// normal in-hand place. The one hide rule here mirrors the Body worker's other branch: outside
+// portraits, nothing under the NoBody flag, which only swimming sets (PawnRenderer). The def
+// adds a second through visibleFacing, which the base CanDrawNow reads: no toy on a holder
+// facing north.
+//
+// A statue draws the toy like any holder: CompStatue rebuilds the worn apparel, the toy's look
+// comes back through ToySnapshot (the CompStatue_*_HookForMods patches), and the node's graphic
+// is the toy's StatueGraphic. The "Show held toys" setting hides the node only, and only on a
 // pawn: a statue's toy is part of the sculpture (and nothing redraws a statue's fake pawn when
 // the setting changes). The settings window redraws every holder when it closes
 // (PlushToysSettings.Apply).
@@ -36,6 +39,16 @@ public class PawnRenderNodeWorker_HeldToy : PawnRenderNodeWorker
         if (!parms.Statue && !PlushToysMod.Settings.showHeldToys)
             return false;
         return parms.Portrait || !parms.flags.FlagSet(PawnRenderFlags.NoBody);
+    }
+
+    // The base negates the angle whenever the node flips its graphic, which suits a node that
+    // flips to mirror itself. This node flips only to turn mirrored art the right way round
+    // (PawnRenderNode_HeldToy.FlipGraphic), in every facing alike, so the def's angles have to
+    // stand as written: undo the negation.
+    public override Quaternion RotationFor(PawnRenderNode node, PawnDrawParms parms)
+    {
+        Quaternion rotation = base.RotationFor(node, parms);
+        return node.PrimaryGraphic is Graphic_ToyFace { mirrored: true } ? Quaternion.Inverse(rotation) : rotation;
     }
 
     // The node's mesh is the holder's square body mesh, so art that is not square (drawSize
