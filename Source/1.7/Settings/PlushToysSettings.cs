@@ -31,6 +31,9 @@ public partial class PlushToysSettings : ModSettings
     public bool drones;
     public bool entities;
 
+    // Keeps a kind whose toy would be drawn faint (ToyPool.DrawsUnstyled) out of new toys.
+    public bool skipFaintAnimals = true;
+
     public bool CategoryEnabled(ToyCategory category) => category switch
     {
         ToyCategory.Animal => animals,
@@ -54,6 +57,7 @@ public partial class PlushToysSettings : ModSettings
         Scribe_Values.Look(ref mechanoids, "mechanoids", false);
         Scribe_Values.Look(ref drones, "drones", false);
         Scribe_Values.Look(ref entities, "entities", false);
+        Scribe_Values.Look(ref skipFaintAnimals, "skipFaintAnimals", true);
     }
 
     // Makes the game match the stored values after they change: the pool is re-filtered, every

@@ -38,9 +38,11 @@ coloured DLC names).
 | Mechanoids | toggle | off |
 | Drones (Odyssey) | toggle | off |
 | Anomaly entities (Anomaly) | toggle | off |
+| Skip animals with faint outlines (section 4.6) | toggle | on |
 
 Display changes must dirty the render tree of every pawn holding a toy and the toy graphic
-caches. Category changes re-filter the pool; existing toys keep their animal. The window also
+caches. Category changes and the faint-outline toggle re-filter the pool; existing toys keep
+their animal. The window also
 has the family's "Restore to default settings" button.
 
 ## 13. Art and text needed

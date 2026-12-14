@@ -1,0 +1,127 @@
+#if PLT_VISUAL_PROBE
+using System.Collections.Generic;
+using System.Linq;
+using HarmonyLib;
+using RimWorld;
+using UnityEngine;
+using Verse;
+
+namespace PlushToys;
+
+// Probe check for the "Skip animals with faint outlines" setting (ToyPool.DrawsUnstyled).
+// Compiled only with -p:VisualProbe=true; VisualProbe calls it once a map exists and logs the
+// verdict. It places nothing on the map.
+//
+// Three things it proves:
+//   - The pool's verdict, read from def data, matches the material ToyGraphics really builds,
+//     for every kind in the pool. A toy shader that failed to compile shows here too: every
+//     kind owed line weight would then be drawn unstyled while the pool calls it styled.
+//   - None of the game's own kinds is unstyled. The probe boots the game and its DLCs with no
+//     other mod, so a hit means a game update put an animal under a shader the toy shaders do
+//     not cover, and the setting's default would drop it from new toys unnoticed.
+//   - A stand-in for a modded animal (a thrumbo's art under Transparent) is left out of the
+//     enabled kinds while the setting is on and let in while it is off, and its toy is drawn
+//     with the animal's own material. The same art authored at toy size is not unstyled.
+//
+// Engine facts relied on (1.7.5028 rev893, decompile-verified): DefDatabase<T>.Add is public and
+// needs only a defName; Remove is private static and reindexes. The stand-in is removed and the
+// pool rebuilt before the check returns, so nothing later in the run can roll it.
+public static class Probe_FaintAnimals
+{
+    private static string Verdict(bool pass, string detail) => (pass ? "PASS " : "FAIL ") + detail;
+
+    public static string Check()
+    {
+        var disagree = new List<string>();
+        int styled = 0;
+        foreach (PawnKindDef kind in ToyPool.AllKinds)
+        {
+            Graphic_ToyFace face = ToyGraphics.FaceFor(new ToyLook(kind));
+            if (face == null)
+                continue;
+            bool built = BuiltUnstyled(kind, face);
+            if (face.WorldMat != face.MatSingle)
+                styled++;
+            if (ToyPool.DrawsUnstyled(kind) != built)
+                disagree.Add($"{kind.defName} (pool {ToyPool.DrawsUnstyled(kind)}, built {built}, shader {face.MatSingle.shader.name})");
+        }
+        string ownUnstyled = string.Join(", ", ToyPool.UnstyledKinds.Select(k => k.defName));
+        bool pass = disagree.Count == 0 && ToyPool.UnstyledKinds.Count == 0 && styled > 0;
+        string detail = $"{ToyPool.AllKinds.Count} kinds, {styled} under a toy shader, "
+            + $"disagreements [{string.Join("; ", disagree)}], unstyled among the game's own [{ownUnstyled}]";
+
+        PawnKindDef thrumbo = DefDatabase<PawnKindDef>.GetNamedSilentFail("Thrumbo");
+        if (thrumbo == null)
+            return Verdict(false, detail + "; no Thrumbo kind to model the stand-in on");
+
+        PawnKindDef faint = StandIn(thrumbo, "PLT_ProbeFaintThrumbo", ShaderTypeDefOf.Transparent, null);
+        PawnKindDef small = StandIn(thrumbo, "PLT_ProbeSmallThrumbo", ShaderTypeDefOf.Transparent, new Vector2(0.6f, 0.6f));
+        PlushToysSettings settings = PlushToysMod.Settings;
+        bool wasSkipping = settings.skipFaintAnimals;
+        bool wasAnimals = settings.animals;
+        bool pooled, flagged, smallFlagged, outWhenOn, inWhenOff, ownMaterial;
+        string shaderName;
+        DefDatabase<PawnKindDef>.Add(faint);
+        DefDatabase<PawnKindDef>.Add(small);
+        try
+        {
+            settings.animals = true;
+            settings.skipFaintAnimals = true;
+            ToyPool.Rebuild();
+            pooled = ToyPool.Contains(faint) && ToyPool.Contains(small);
+            flagged = ToyPool.UnstyledKinds.Contains(faint);
+            smallFlagged = ToyPool.UnstyledKinds.Contains(small);
+            outWhenOn = !ToyPool.EnabledKinds.Contains(faint) && ToyPool.EnabledKinds.Contains(small);
+            settings.skipFaintAnimals = false;
+            ToyPool.RefreshEnabled();
+            inWhenOff = ToyPool.EnabledKinds.Contains(faint);
+
+            Graphic_ToyFace face = ToyGraphics.FaceFor(new ToyLook(faint));
+            ownMaterial = face != null && face.WorldMat == face.MatSingle
+                && face.MatSingle.shader == ShaderDatabase.Transparent;
+            shaderName = face == null ? "no face" : face.WorldMat.shader.name;
+        }
+        finally
+        {
+            settings.skipFaintAnimals = wasSkipping;
+            settings.animals = wasAnimals;
+            var remove = AccessTools.Method(typeof(DefDatabase<PawnKindDef>), "Remove");
+            remove.Invoke(null, new object[] { faint });
+            remove.Invoke(null, new object[] { small });
+            ToyPool.Rebuild();
+        }
+        bool gone = !ToyPool.Contains(faint) && !ToyPool.Contains(small);
+
+        pass = pass && pooled && flagged && !smallFlagged && outWhenOn && inWhenOff && ownMaterial && gone;
+        return Verdict(pass, detail + $"; stand-in: pooled {pooled}, flagged {flagged}, toy-sized one flagged {smallFlagged}, "
+            + $"left out while on {outWhenOn}, let in while off {inWhenOff}, drawn with its own material {ownMaterial} "
+            + $"({shaderName}), removed {gone}");
+    }
+
+    // What ToyGraphics did for the kind's plain face: art owed line weight, left on the
+    // animal's own material.
+    private static bool BuiltUnstyled(PawnKindDef kind, Graphic_ToyFace face)
+    {
+        Vector2 size = kind.lifeStages[0].bodyGraphicData.drawSize;
+        return ToyGraphics.OwesLineWeight(Mathf.Max(size.x, size.y)) && face.WorldMat == face.MatSingle;
+    }
+
+    // A one-stage kind of the model's race with its youngest body art under another shader,
+    // and at another size when one is given.
+    private static PawnKindDef StandIn(PawnKindDef model, string defName, ShaderTypeDef shader, Vector2? drawSize)
+    {
+        var body = new GraphicData();
+        body.CopyFrom(model.lifeStages[0].bodyGraphicData);
+        body.shaderType = shader;
+        if (drawSize.HasValue)
+            body.drawSize = drawSize.Value;
+        return new PawnKindDef
+        {
+            defName = defName,
+            label = defName,
+            race = model.race,
+            lifeStages = new List<PawnKindLifeStage> { new PawnKindLifeStage { bodyGraphicData = body } },
+        };
+    }
+}
+#endif

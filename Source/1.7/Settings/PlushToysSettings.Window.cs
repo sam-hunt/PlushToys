@@ -38,6 +38,7 @@ public partial class PlushToysSettings
         mechanoids = false;
         drones = false;
         entities = false;
+        skipFaintAnimals = true;
     }
 
     public void DoWindowContents(Rect inRect)
@@ -75,6 +76,13 @@ public partial class PlushToysSettings
             ModContentPack.OdysseyModPackageId, ColorLibrary.LightPurple);
         GatedToggleRow(listing, "PLT_CreatureEntities", "PLT_CreatureEntitiesDesc", ref entities,
             ModContentPack.AnomalyModPackageId, AnomalyColor);
+
+        // The count is of the whole pool, whatever the rows above say, so the player can tell
+        // whether the row does anything with their mods before weighing it.
+        listing.Gap(SectionGap);
+        ToggleRow(listing, "PLT_SkipFaintAnimals".Translate(),
+            "PLT_SkipFaintAnimalsDesc".Translate(ToyPool.UnstyledKinds.Count, ToyPool.AllKinds.Count),
+            ref skipFaintAnimals);
 
         listing.End();
 

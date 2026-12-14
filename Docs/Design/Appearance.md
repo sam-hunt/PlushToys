@@ -133,6 +133,25 @@ reads as a pale, finely detailed miniature beside it.
 - Two shaders mirror `Cutout` and `CutoutComplex` (mask and second colour). `CutoutWithOverlay`
   takes the `Cutout` one, so a mechanoid toy shows no faction-coloured lights in the hand or
   on the ground. Art under any other shader, a mod's included, keeps its own material.
+- **Art the toy shaders cannot restyle (Decided 2026-12-15: the setting. Proposed: the
+  test).** Art that keeps its own material and is also authored larger than a toy makes a
+  faint toy beside the others. Such a kind stays in the pool, and the "Skip animals with faint
+  outlines" setting (section 12, on by default) keeps it out of new toys and out of the
+  picker. Toys that already exist keep their animal, and a relic still takes a venerated
+  animal's look whatever the setting says, as it does with the category toggles.
+  - The test has two halves, shared with the code that builds the materials
+    (`ToyGraphics.OwesLineWeight` and `HasToyShader`): the art is owed line weight, and its
+    shader has no toy counterpart. Art authored at toy size is drawn as it is under any
+    shader, so it is never skipped.
+  - It is not a test for mod shaders. Any shader but the three is caught, the game's own
+    included (`CutoutSkin`, `Transparent`, the mote shaders), and a mod's art under one of the
+    three is restyled like the game's.
+  - The game and its DLCs have no such kind at the youngest stage (the visual probe fails if
+    one appears). The piglet and the kid are `CutoutSkin`, but at 0.6 cells, toy size. The
+    grown pig is `CutoutSkin` at 1.6 cells, so offering older life stages would need a toy
+    counterpart for `CutoutSkin` first, or the setting would drop a vanilla animal.
+  - The settings tooltip says how many kinds the toggle applies to, and the startup log names
+    them, since nothing else shows that an animal was left out.
 - Only world draws change: in the hand and on the ground. Icons and statues use the animal's
   own material as before.
 - A toy's art can therefore be under one of several materials. The header of `ToyGraphics.cs`

@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using RimWorld;
+using UnityEngine;
 using Verse;
 
 namespace PlushToys;
@@ -19,9 +20,10 @@ public enum ToyCategory
 // youngest life stage has body art we can borrow, modded kinds included, sorted into the
 // settings' categories.
 //
-// Def data only, so nothing here needs the main thread; the graphics are built later
-// (ToyGraphics). Rebuilt on every play-data load (Startup.Run), because a reload replaces every
-// def instance, and built on demand if something asks first.
+// Read from def data: no graphic is built here (ToyGraphics does that, on demand). Rebuilt on
+// every play-data load (Startup.Run), because a reload replaces every def instance, and built
+// on demand if something asks first. Main thread only, as the graphics are: DrawsUnstyled
+// resolves a ShaderTypeDef's shader through ShaderDatabase's unguarded lookup.
 //
 // Category order matters (RaceProperties, 1.7.5028 rev893): Animal is true for every organic
 // non-tool-user that is not an Anomaly entity, which takes in insectoids and dryads, so the
@@ -30,11 +32,20 @@ public enum ToyCategory
 //
 // A kind whose body graphic class is Graphic_ActivityStaged (the fleshmass nucleus) is left
 // out: that graphic needs a live pawn's activity comp.
+//
+// Unstyled kinds. A kind whose art is owed line weight under a shader with no toy counterpart
+// (ToyGraphics, the "anything else" row) would make a faint toy, so it stays in the pool but
+// is kept out of EnabledKinds while the skipFaintAnimals setting is on. The test is on both
+// halves: art authored at toy size is drawn as it is whatever its shader, so vanilla's piglet
+// and kid (CutoutSkin, 0.6 cells) stay in. It reads the youngest stage's body data, the one
+// ToyLook draws; an alternate skin copies its body's shader (AlternateGraphic.GetGraphic,
+// 1.7.5028 rev893), and female art on another shader than the body's is not looked for.
 public static class ToyPool
 {
     private static List<PawnKindDef> all;
     private static List<PawnKindDef> enabled;
     private static Dictionary<PawnKindDef, ToyCategory> categories;
+    private static List<PawnKindDef> unstyled;
 
     // Every eligible kind, whatever the category settings say.
     public static IReadOnlyList<PawnKindDef> AllKinds
@@ -56,6 +67,16 @@ public static class ToyPool
         }
     }
 
+    // The eligible kinds that would make a faint toy, whatever the settings say.
+    public static IReadOnlyList<PawnKindDef> UnstyledKinds
+    {
+        get
+        {
+            EnsureBuilt();
+            return unstyled;
+        }
+    }
+
     public static void Rebuild()
     {
         all = new List<PawnKindDef>();
@@ -69,10 +90,11 @@ public static class ToyPool
             }
         }
         all.SortBy(k => k.label ?? k.defName, k => k.defName);
+        unstyled = all.FindAll(DrawsUnstyled);
         RefreshEnabled();
     }
 
-    // Re-applies the category settings to the pool. Existing toys keep their animal.
+    // Re-applies the settings to the pool. Existing toys keep their animal.
     public static void RefreshEnabled()
     {
         if (all == null)
@@ -81,7 +103,18 @@ public static class ToyPool
             return;
         }
         PlushToysSettings settings = PlushToysMod.Settings;
-        enabled = all.FindAll(k => settings.CategoryEnabled(categories[k]));
+        enabled = all.FindAll(k => settings.CategoryEnabled(categories[k])
+            && !(settings.skipFaintAnimals && unstyled.Contains(k)));
+    }
+
+    // True when a toy of this kind is owed line weight that no toy shader can give it. Takes
+    // any kind with body art, pooled or not.
+    public static bool DrawsUnstyled(PawnKindDef kind)
+    {
+        GraphicData body = kind.lifeStages[0].bodyGraphicData;
+        Vector2 size = body.drawSize;
+        return ToyGraphics.OwesLineWeight(Mathf.Max(size.x, size.y))
+            && !ToyGraphics.HasToyShader((body.shaderType ?? ShaderTypeDefOf.Cutout).Shader);
     }
 
     public static bool Contains(PawnKindDef kind)
@@ -98,7 +131,8 @@ public static class ToyPool
     }
 
     // A fresh toy's look: uniform over the enabled kinds, then a variant roll. With every
-    // category switched off the whole pool is used, so a toy is never left blank by a setting.
+    // category switched off the whole pool is used, unstyled kinds included, so a toy is never
+    // left blank by a setting.
     // Invalid only when the game has no eligible kind at all.
     public static ToyLook RandomLook()
     {

@@ -1,13 +1,12 @@
 # TODOs
 
-- Mod settings option (default enabled) that skips modded animals with custom shaders since they won't get our outline
 - Animal picker gizmo should render the current animal as its icon, drop the placeholder texture
 - Move the rename and animal picker gizmo off the pawn and onto the plush so it can be used on the ground or when selected and doesn't clutter a pawn's gizmo bar
 - The mod settings UI should have similar layout and polish as our warcasket family mods' settings UIs
 - Could we have a fixed tint color (maybe always the player faction color but configurable in mod settings?) in the mechanoid faction tint slot since the faction tint no longer passes through in our custom shader? we probably can't pass it through as we'd like to or do it without a third shader variant right?
 - should/could icons and statues also get our outline-enhancing shader? (assuming they don't already? if they don't, would it be worth it? are there tradeoffs/costs?)
 - in the `PLT_probe_sizes.png` screenshot, some animals have disproportionate sizing compared to others, e.g. thrumbo and deer look a bit smaller; centipede, cat, guinea pig look a bit larger than they ought to be. Is there a pattern that connects these which we could use to normalize the scales a bit better, e.g. leveraging animal body size, or the animal's body's fit within their texture bounds etc? is this dynamically achievable without too much code? what are our options here?
-- currently earliest life stages is used per-animal iirc? could we have them as variant textures since we made the picker dialog?
+- currently earliest life stages is used per-animal iirc? could we have them as variant textures since we made the picker dialog? (the grown pig is `CutoutSkin` at 1.6 cells, so it needs a toy shader for `CutoutSkin` first or the faint-outline setting drops it, Design.md 4.6)
 - resolve anti-idiomaticity issues in the animal picker dialog: layout, spacing, and the occlusion of the main grid when the variant subpicker is active etc.
 - hide plush toy render node while pawn is carrying something? weapon while drafted, hauling things, or carrying babies etc.
 

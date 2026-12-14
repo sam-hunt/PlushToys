@@ -63,6 +63,8 @@ What the design deliberately left out is in `TODOs.md`.
   views.
 - **A toy is always drawn from the animal's side** (section 4.3, Changed). The first cut had a
   "Toy pose" setting with a Front option.
+- **A setting skips animals the toy shader cannot restyle** (sections 4.6 and 12), on by
+  default. The first cut drew every animal's toy, faint or not.
 - **The unfinished toy is its own def** (section 10, Changed). The first cut borrowed Core's
   unfinished mask, which looks the same but is named a mask in the stockpile filter.
 

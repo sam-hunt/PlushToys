@@ -107,6 +107,13 @@ public enum ToyFaceKind
 //
 // WorldMat is mat itself when no line weight is owed and when the toy shader is not usable.
 //
+// The "anything else" row is art the toy shaders cannot restyle: a vanilla shader with no toy
+// counterpart (CutoutSkin, Transparent, the mote shaders) or one a mod ships. Where such art
+// is also owed line weight the toy is drawn as a faint miniature of its animal, and
+// ToyPool.DrawsUnstyled keeps the kind out of new toys while the "Skip animals with faint
+// outlines" setting is on. OwesLineWeight and HasToyShader are the two halves of that test,
+// shared with ToyMaterialFor so the pool and the materials cannot disagree.
+//
 // FOOTGUN: on that fallback a Plain mechanoid's own CutoutWithOverlay material is drawn in the
 // hand with its overlay in the holder's faction colour (the base PawnRenderNodeWorker sets it
 // on any material whose shader is CutoutWithOverlay itself) and on the ground without one (no
@@ -167,6 +174,14 @@ public static class ToyGraphics
         new Dictionary<(ToyLook look, ToyFaceKind kind), Graphic_ToyFace>();
 
     public static int Version { get; private set; }
+
+    // True for art authored larger than a toy is drawn: the shrink takes line weight from it.
+    public static bool OwesLineWeight(float authoredSize) => authoredSize > GroundSize;
+
+    // True for a shader a toy shader stands in for (the matrix in the header).
+    public static bool HasToyShader(Shader shader) =>
+        shader == ShaderDatabase.Cutout || shader == ShaderDatabase.CutoutComplex
+        || shader == ShaderDatabase.CutoutWithOverlay;
 
     public static void Invalidate()
     {
@@ -260,11 +275,9 @@ public static class ToyGraphics
     // shader has no toy counterpart, or the toy shader is not usable.
     private static Material ToyMaterialFor(Material mat, float authoredSize, Vector2 size)
     {
-        if (authoredSize <= GroundSize)
+        if (!OwesLineWeight(authoredSize) || !HasToyShader(mat.shader))
             return null;
         bool masked = mat.shader == ShaderDatabase.CutoutComplex;
-        if (!masked && mat.shader != ShaderDatabase.Cutout && mat.shader != ShaderDatabase.CutoutWithOverlay)
-            return null;
         Shader shader = ShaderDatabase.LoadShader(masked ? "PLT_ToyCutoutComplex" : "PLT_ToyCutout");
         if (shader == null || !shader.isSupported)
             return null;
