@@ -38,7 +38,7 @@ public partial class PlushToysSettings
         mechanoids = false;
         drones = false;
         entities = false;
-        skipFaintAnimals = true;
+        skipUnsupportedAnimals = true;
     }
 
     public void DoWindowContents(Rect inRect)
@@ -59,13 +59,7 @@ public partial class PlushToysSettings
         listing.Gap(SectionGap);
         PercentSliderRow(listing, "PLT_ChildToyChance", "PLT_ChildToyChanceDesc", ref childToyChance);
 
-        listing.Gap(SectionGap);
-        Text.Font = GameFont.Medium;
-        Rect header = listing.GetRect(Text.LineHeight);
-        Widgets.Label(header, "PLT_Creatures".Translate());
-        TooltipHandler.TipRegion(header, "PLT_CreaturesDesc".Translate());
-        Text.Font = GameFont.Small;
-        listing.Gap(4f);
+        SectionHeader(listing, "PLT_Creatures".Translate(), "PLT_CreaturesDesc".Translate());
 
         ToggleRow(listing, "PLT_CreatureAnimals".Translate(), "PLT_CreatureAnimalsDesc".Translate(), ref animals);
         GatedToggleRow(listing, "PLT_CreatureDryads", "PLT_CreatureDryadsDesc", ref dryads,
@@ -77,18 +71,32 @@ public partial class PlushToysSettings
         GatedToggleRow(listing, "PLT_CreatureEntities", "PLT_CreatureEntitiesDesc", ref entities,
             ModContentPack.AnomalyModPackageId, AnomalyColor);
 
-        // The count is of the whole pool, whatever the rows above say, so the player can tell
-        // whether the row does anything with their mods before weighing it.
-        listing.Gap(SectionGap);
-        ToggleRow(listing, "PLT_SkipFaintAnimals".Translate(),
-            "PLT_SkipFaintAnimalsDesc".Translate(ToyPool.UnstyledKinds.Count, ToyPool.AllKinds.Count),
-            ref skipFaintAnimals);
+        // Options that do nothing without other mods sit apart, so a player on the game
+        // alone can pass over them. The tooltip's count is of the whole pool, whatever the
+        // creature rows say, and tells the player whether the row does anything for them.
+        SectionHeader(listing, "PLT_Compatibility".Translate());
+        ToggleRow(listing, "PLT_SkipUnsupportedAnimals".Translate(),
+            "PLT_SkipUnsupportedAnimalsDesc".Translate(ToyPool.UnstyledKinds.Count, ToyPool.AllKinds.Count),
+            ref skipUnsupportedAnimals);
 
         listing.End();
 
         if (Widgets.ButtonText(new Rect(inRect.x, inRect.yMax - buttonHeight, buttonWidth, buttonHeight),
                 "RestoreToDefaultSettings".Translate()))
             ResetToDefaults();
+    }
+
+    // A section's title in the larger font, with a gap above it.
+    private static void SectionHeader(Listing_Standard listing, string label, string tooltip = null)
+    {
+        listing.Gap(SectionGap);
+        Text.Font = GameFont.Medium;
+        Rect header = listing.GetRect(Text.LineHeight);
+        Widgets.Label(header, label);
+        if (tooltip != null)
+            TooltipHandler.TipRegion(header, tooltip);
+        Text.Font = GameFont.Small;
+        listing.Gap(4f);
     }
 
     // forced: null for a live row, false for one a missing mod or DLC locks. The stored field is

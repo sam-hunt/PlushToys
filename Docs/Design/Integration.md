@@ -38,12 +38,13 @@ coloured DLC names).
 | Mechanoids | toggle | off |
 | Drones (Odyssey) | toggle | off |
 | Anomaly entities (Anomaly) | toggle | off |
-| Skip animals with faint outlines (section 4.6) | toggle | on |
+| Compatibility: Skip unsupported modded animals (section 4.6) | toggle | on |
 
 Display changes must dirty the render tree of every pawn holding a toy and the toy graphic
-caches. Category changes and the faint-outline toggle re-filter the pool; existing toys keep
-their animal. The window also
-has the family's "Restore to default settings" button.
+caches. Category changes and the unsupported-animals toggle re-filter the pool; existing toys
+keep their animal. The window also has the family's "Restore to default settings" button.
+Options that do nothing without other mods go under the Compatibility heading, below the
+creature rows.
 
 ## 13. Art and text needed
 

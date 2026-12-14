@@ -21,7 +21,7 @@ namespace PlushToys;
 // by a living pawn, and on the ground; seen in the lineup shots too, and the corpses checked
 // again for a redraw after a settings change), the first-load allowance, generated children,
 // trader stock, a holder losing both hands, the fetch-then-play job queue, the setting that
-// skips faint animals (Probe_FaintAnimals.cs, which places nothing), and an unfinished
+// skips unsupported animals (Probe_UnsupportedAnimals.cs, which places nothing), and an unfinished
 // toy on the ground right of the shelf (seen in the lineup shots too). South of the
 // lineup and beds,
 // outside every close-up frame, it sets up more: a caravan holder losing both hands, a relic
@@ -417,7 +417,7 @@ public class VisualProbe : GameComponent
         Check("quality stats", () => Probe_QualityAndLog.CheckQualityStats(map));
         Check("show-off log", () => Probe_QualityAndLog.CheckShowOffLog(map));
         Check("unfinished toy", () => CheckUnfinishedToy(map));
-        Check("faint animals", Probe_FaintAnimals.Check);
+        Check("unsupported animals", Probe_UnsupportedAnimals.Check);
     }
 
     // The unfinished thing of the toy's recipe, made as a bench makes it: our own def, no

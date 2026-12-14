@@ -135,8 +135,8 @@ reads as a pale, finely detailed miniature beside it.
   on the ground. Art under any other shader, a mod's included, keeps its own material.
 - **Art the toy shaders cannot restyle (Decided 2026-12-15: the setting. Proposed: the
   test).** Art that keeps its own material and is also authored larger than a toy makes a
-  faint toy beside the others. Such a kind stays in the pool, and the "Skip animals with faint
-  outlines" setting (section 12, on by default) keeps it out of new toys and out of the
+  faint toy beside the others. Such a kind stays in the pool, and the "Skip unsupported
+  modded animals" setting (section 12, on by default) keeps it out of new toys and out of the
   picker. Toys that already exist keep their animal, and a relic still takes a venerated
   animal's look whatever the setting says, as it does with the category toggles.
   - The test has two halves, shared with the code that builds the materials
@@ -145,7 +145,8 @@ reads as a pale, finely detailed miniature beside it.
     shader, so it is never skipped.
   - It is not a test for mod shaders. Any shader but the three is caught, the game's own
     included (`CutoutSkin`, `Transparent`, the mote shaders), and a mod's art under one of the
-    three is restyled like the game's.
+    three is restyled like the game's. The label says "modded" all the same, because the game
+    alone has no such kind and a label that left the word out read as if it had.
   - The game and its DLCs have no such kind at the youngest stage (the visual probe fails if
     one appears). The piglet and the kid are `CutoutSkin`, but at 0.6 cells, toy size. The
     grown pig is `CutoutSkin` at 1.6 cells, so offering older life stages would need a toy

@@ -8,7 +8,7 @@ using Verse;
 
 namespace PlushToys;
 
-// Probe check for the "Skip animals with faint outlines" setting (ToyPool.DrawsUnstyled).
+// Probe check for the "Skip unsupported modded animals" setting (ToyPool.DrawsUnstyled).
 // Compiled only with -p:VisualProbe=true; VisualProbe calls it once a map exists and logs the
 // verdict. It places nothing on the map.
 //
@@ -26,7 +26,7 @@ namespace PlushToys;
 // Engine facts relied on (1.7.5028 rev893, decompile-verified): DefDatabase<T>.Add is public and
 // needs only a defName; Remove is private static and reindexes. The stand-in is removed and the
 // pool rebuilt before the check returns, so nothing later in the run can roll it.
-public static class Probe_FaintAnimals
+public static class Probe_UnsupportedAnimals
 {
     private static string Verdict(bool pass, string detail) => (pass ? "PASS " : "FAIL ") + detail;
 
@@ -57,7 +57,7 @@ public static class Probe_FaintAnimals
         PawnKindDef faint = StandIn(thrumbo, "PLT_ProbeFaintThrumbo", ShaderTypeDefOf.Transparent, null);
         PawnKindDef small = StandIn(thrumbo, "PLT_ProbeSmallThrumbo", ShaderTypeDefOf.Transparent, new Vector2(0.6f, 0.6f));
         PlushToysSettings settings = PlushToysMod.Settings;
-        bool wasSkipping = settings.skipFaintAnimals;
+        bool wasSkipping = settings.skipUnsupportedAnimals;
         bool wasAnimals = settings.animals;
         bool pooled, flagged, smallFlagged, outWhenOn, inWhenOff, ownMaterial;
         string shaderName;
@@ -66,13 +66,13 @@ public static class Probe_FaintAnimals
         try
         {
             settings.animals = true;
-            settings.skipFaintAnimals = true;
+            settings.skipUnsupportedAnimals = true;
             ToyPool.Rebuild();
             pooled = ToyPool.Contains(faint) && ToyPool.Contains(small);
             flagged = ToyPool.UnstyledKinds.Contains(faint);
             smallFlagged = ToyPool.UnstyledKinds.Contains(small);
             outWhenOn = !ToyPool.EnabledKinds.Contains(faint) && ToyPool.EnabledKinds.Contains(small);
-            settings.skipFaintAnimals = false;
+            settings.skipUnsupportedAnimals = false;
             ToyPool.RefreshEnabled();
             inWhenOff = ToyPool.EnabledKinds.Contains(faint);
 
@@ -83,7 +83,7 @@ public static class Probe_FaintAnimals
         }
         finally
         {
-            settings.skipFaintAnimals = wasSkipping;
+            settings.skipUnsupportedAnimals = wasSkipping;
             settings.animals = wasAnimals;
             var remove = AccessTools.Method(typeof(DefDatabase<PawnKindDef>), "Remove");
             remove.Invoke(null, new object[] { faint });

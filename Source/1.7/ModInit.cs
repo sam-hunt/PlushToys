@@ -48,7 +48,7 @@ public static class ModInit
             IEnumerable<string> names = ToyPool.UnstyledKinds.Select(k =>
                 $"{k.defName} ({k.lifeStages[0].bodyGraphicData.shaderType?.defName})");
             Log.Message($"[Plush Toys] {ToyPool.UnstyledKinds.Count} of them have art the toy shaders cannot restyle, and are "
-                + $"left out of new toys while \"Skip animals with faint outlines\" is on: {string.Join(", ", names)}.");
+                + $"left out of new toys while \"Skip unsupported modded animals\" is on: {string.Join(", ", names)}.");
         }
     }
 }

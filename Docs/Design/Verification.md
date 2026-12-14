@@ -70,7 +70,7 @@ Proved by the probe's checks:
   tainted toy in a living hand and on the ground. After a settings change each corpse's node
   holds the toy's new graphic.
 - A selected holder offers exactly the Choose animal and Rename gizmos.
-- The faint-outline setting (4.6): the pool's verdict from def data matches the material built
+- The unsupported-animals setting (4.6): the pool's verdict from def data matches the material built
   for every one of the game's 156 kinds, none of which is unstyled, and a stand-in for a
   modded animal (a thrumbo's art under `Transparent`) is left out of new toys while the
   setting is on, let in while it is off, and drawn with its own material. The same art at toy
@@ -87,7 +87,7 @@ Still to verify:
 - A save and load of a show-off log entry.
 - Behaviour with alien race frameworks and animals using unusual graphic classes.
 - The toy shader on modded animals, and what a player sees if it fails to compile (4.6). The
-  faint-outline setting has only met a stand-in, never a real modded animal.
+  unsupported-animals setting has only met a stand-in, never a real modded animal.
 - A tainted toy in play: the label, its icon in the gear tab and in trade, the thought on an
   adult and a child and none on a baby, a child swapping it for a clean one, and a
   resurrected holder's toy coming clean (3.3).

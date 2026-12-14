@@ -41,11 +41,13 @@
   <PLT_CreatureDronesDesc>When enabled, new toys can look like drones. When disabled, they will not. Default: off.</PLT_CreatureDronesDesc>
   <PLT_CreatureEntities>Anomaly entities</PLT_CreatureEntities>
   <PLT_CreatureEntitiesDesc>When enabled, new toys can look like Anomaly entities. When disabled, they will not. Default: off.</PLT_CreatureEntitiesDesc>
-  <!-- The toggle under the creature rows. Toys of large animals are drawn with a bolder outline
-       so they read at toy size, and a few modded animals cannot take it. {0} is how many of the
-       creatures in the game that is, {1} how many creatures can be toys at all. -->
-  <PLT_SkipFaintAnimals>Skip animals with faint outlines</PLT_SkipFaintAnimals>
-  <PLT_SkipFaintAnimalsDesc>When enabled, new toys will not look like animals that cannot be drawn with a toy's bold outline, as some modded animals cannot. When disabled, they can, and those toys will look fainter than others. Default: on.\n\nThis applies to {0} of the {1} creatures in your game.</PLT_SkipFaintAnimalsDesc>
+  <!-- The section for options that only matter with other mods, and its one toggle. Toys of
+       large animals are drawn with a bolder outline so they read at toy size, and a few modded
+       animals cannot take it. {0} is how many of the creatures in the game that is, {1} how
+       many creatures can be toys at all. -->
+  <PLT_Compatibility>Compatibility</PLT_Compatibility>
+  <PLT_SkipUnsupportedAnimals>Skip unsupported modded animals</PLT_SkipUnsupportedAnimals>
+  <PLT_SkipUnsupportedAnimalsDesc>When enabled, new toys will not look like modded animals whose art cannot be drawn with a toy's bold outline. When disabled, they can, and those toys will look fainter than others. Default: on.\n\nThis applies to {0} of the {1} creatures in your game.</PLT_SkipUnsupportedAnimalsDesc>
   <!-- Appended to a locked row's label. {0} is the coloured DLC name. -->
   <PLT_RequiresSuffix> (requires {0})</PLT_RequiresSuffix>
 

@@ -110,8 +110,8 @@ public enum ToyFaceKind
 // The "anything else" row is art the toy shaders cannot restyle: a vanilla shader with no toy
 // counterpart (CutoutSkin, Transparent, the mote shaders) or one a mod ships. Where such art
 // is also owed line weight the toy is drawn as a faint miniature of its animal, and
-// ToyPool.DrawsUnstyled keeps the kind out of new toys while the "Skip animals with faint
-// outlines" setting is on. OwesLineWeight and HasToyShader are the two halves of that test,
+// ToyPool.DrawsUnstyled keeps the kind out of new toys while the "Skip unsupported modded
+// animals" setting is on. OwesLineWeight and HasToyShader are the two halves of that test,
 // shared with ToyMaterialFor so the pool and the materials cannot disagree.
 //
 // FOOTGUN: on that fallback a Plain mechanoid's own CutoutWithOverlay material is drawn in the

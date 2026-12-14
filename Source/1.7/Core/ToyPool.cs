@@ -35,7 +35,7 @@ public enum ToyCategory
 //
 // Unstyled kinds. A kind whose art is owed line weight under a shader with no toy counterpart
 // (ToyGraphics, the "anything else" row) would make a faint toy, so it stays in the pool but
-// is kept out of EnabledKinds while the skipFaintAnimals setting is on. The test is on both
+// is kept out of EnabledKinds while the skipUnsupportedAnimals setting is on. The test is on both
 // halves: art authored at toy size is drawn as it is whatever its shader, so vanilla's piglet
 // and kid (CutoutSkin, 0.6 cells) stay in. It reads the youngest stage's body data, the one
 // ToyLook draws; an alternate skin copies its body's shader (AlternateGraphic.GetGraphic,
@@ -104,7 +104,7 @@ public static class ToyPool
         }
         PlushToysSettings settings = PlushToysMod.Settings;
         enabled = all.FindAll(k => settings.CategoryEnabled(categories[k])
-            && !(settings.skipFaintAnimals && unstyled.Contains(k)));
+            && !(settings.skipUnsupportedAnimals && unstyled.Contains(k)));
     }
 
     // True when a toy of this kind is owed line weight that no toy shader can give it. Takes
