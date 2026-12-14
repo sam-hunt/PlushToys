@@ -230,6 +230,16 @@ public static class ToyGraphics
         GUI.color = old;
     }
 
+    // Draws a toy's own icon large, filling the rect as a texture icon would: for a button
+    // or a portrait. Widgets.ThingIcon shrinks an icon by the def's draw size
+    // (GenUI.IconDrawScale, 1.7.5028 rev893), which suits a list row and leaves a larger
+    // rect mostly empty, so the scale passed in divides that back out.
+    public static void DrawIcon(Rect rect, PlushToy toy, float scale = 1f, bool grayscale = false)
+    {
+        float defScale = GenUI.IconDrawScale(toy.def);
+        Widgets.ThingIcon(rect, toy, 1f, null, stackOfOne: false, scale / (defScale > 0f ? defScale : 1f), grayscale);
+    }
+
     private static Graphic_ToyFace Build(ToyLook look, ToyFaceKind faceKind)
     {
         PawnKindDef kind = look.kind;

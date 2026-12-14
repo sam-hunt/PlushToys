@@ -69,6 +69,9 @@ What the design deliberately left out is in `TODOs.md`.
 - **The toy's gizmos show on the toy alone, and Choose animal draws the toy as its icon**
   (sections 8 and 13, Changed). The first cut also put both gizmos on a selected holder's bar
   and shipped an icon texture for Choose animal.
+- **A toy is made with a nickname from its animal's namer and renamed from the inspect pane's
+  header button**, in a window modeled on vanilla's for a colony animal (sections 4.5 and 11,
+  Changed). The first cut made toys unnamed and renamed them from a gizmo.
 - **The unfinished toy is its own def** (section 10, Changed). The first cut borrowed Core's
   unfinished mask, which looks the same but is named a mask in the stockpile filter.
 

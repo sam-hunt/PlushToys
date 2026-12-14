@@ -26,7 +26,8 @@ namespace PlushToys;
 // lineup and beds,
 // outside every close-up frame, it sets up more: a caravan holder losing both hands, a relic
 // toy, a toy on an outfit stand, the mood thoughts and the show-off interaction, baby play and
-// the room boost in small walled rooms, and a child walking to its own bedroom to play. After
+// the room boost in small walled rooms, and a child walking to its own bedroom to play; the
+// nickname rules are checked there too, on toys that are never placed. After
 // the map shots it opens the animal picker, the rename dialog and the settings window one at
 // a time for a shot each, then shows the UI with a toy on the ground selected for a shot of
 // its inspect pane and gizmo bar (a selected holder offers none of the toy's gizmos, checked
@@ -45,8 +46,8 @@ namespace PlushToys;
 //   - UIRoot.screenshotMode.Active hides the UI; Window.drawInScreenshotMode is true by default,
 //     so open windows are closed instead. UIRoot_Play calls WindowStack.WindowStackOnGUI
 //     whatever the mode, and WindowStack and Window.WindowOnGUI skip only windows with
-//     drawInScreenshotMode false; neither Dialog_ModSettings, Dialog_Rename<T> nor our
-//     Dialog_ChooseAnimal sets it, so those three draw in screenshot mode.
+//     drawInScreenshotMode false; neither Dialog_ModSettings nor our Dialog_ChooseAnimal and
+//     Dialog_RenameToy sets it, so those three draw in screenshot mode.
 //   - Dialog_ModSettings(Mod) writes the mod's settings to disk in PreClose, so the probe opens
 //     a subclass whose PreClose does not. Selector.SelectorOnGUI opens the inspect tab once
 //     something is selected; MainTabsRoot.SetCurrentTab opens it at once.
@@ -278,7 +279,7 @@ public class VisualProbe : GameComponent
                 break;
             case 20:
                 CloseWindow();
-                OpenWindow(() => new Dialog_RenamePlushToy(RenameToy()));
+                OpenWindow(() => new Dialog_RenameToy(RenameToy()));
                 Advance();
                 break;
             case 21:
@@ -799,6 +800,7 @@ public class VisualProbe : GameComponent
         Check("lost hands in a caravan", () => CheckLostHandsInCaravan(map, husky));
         Check("relic", () => CheckRelic(map, husky));
         Check("toy on an outfit stand", () => CheckToyOnOutfitStand(map, husky));
+        Check("toy nicknames", CheckToyNicknames);
         Check("kindred toy", CheckKindredToy);
         Check("baby room boost", () => CheckBabyRoomBoost(map, husky));
         Check("baby play giver", () => CheckBabyPlayGiver(map, husky));
@@ -867,7 +869,7 @@ public class VisualProbe : GameComponent
 
     // A relic precept for the toy generates a Legendary relic toy named by the precept, with
     // one of the ideoligion's venerated animals, and a relic on the ground has neither toy
-    // gizmo while a plain one has both.
+    // gizmo while a plain one has Choose animal; it has no nickname either.
     private string CheckRelic(Map map, ToyLook look)
     {
         if (!ModsConfig.IdeologyActive)
@@ -914,9 +916,11 @@ public class VisualProbe : GameComponent
             Find.Selector.ClearSelection();
         }
 
-        bool pass = relic.IsRelic && legendary && named && animalOk && relicGizmos.Count == 0 && plainGizmos.Count == 2;
+        bool pass = relic.IsRelic && legendary && named && animalOk && relicGizmos.Count == 0 && plainGizmos.Count == 1
+            && relic.Nickname == null;
         return Verdict(pass, $"ideo {ideo.name} ({veneration}), venerated [{string.Join(", ", venerated.Select(r => r.defName))}], "
             + $"relic animal {relic.Kind?.defName ?? "none"}, is relic {relic.IsRelic}, quality {quality}, "
+            + $"relic nickname \"{relic.Nickname ?? "none"}\", "
             + $"precept name \"{precept.Label}\", label \"{label}\", relic gizmos [{string.Join(", ", relicGizmos)}], "
             + $"plain toy gizmos [{string.Join(", ", plainGizmos)}]");
     }
@@ -945,7 +949,7 @@ public class VisualProbe : GameComponent
     }
 
     // A toy on an outfit stand is not spawned, and selected the way ITab_ContentsOutfitStand
-    // selects it (1.7.5028 rev893) it still offers both toy gizmos.
+    // selects it (1.7.5028 rev893) it still offers the Choose animal gizmo.
     private string CheckToyOnOutfitStand(Map map, ToyLook look)
     {
         if (!ModsConfig.OdysseyActive)
@@ -982,12 +986,12 @@ public class VisualProbe : GameComponent
             PlushToysMod.Settings.animalChoice = choice;
             Find.Selector.ClearSelection();
         }
-        bool pass = !toy.Spawned && single && labels.Count == 2;
+        bool pass = !toy.Spawned && single && labels.Count == 1;
         return Verdict(pass, $"stand accepted the toy {added} (can ever store {canStore}), in the stand "
             + $"{stand.HeldItems.Contains(toy)}, spawned {toy.Spawned}, selected alone {single}, toy gizmos [{string.Join(", ", labels)}]");
     }
 
-    // The toy gizmo labels a thing offers while it alone is selected.
+    // The Choose animal label, if a thing offers it, while it alone is selected.
     private static List<string> GizmosWhenSelected(Thing thing)
     {
         Find.Selector.ClearSelection();
@@ -998,8 +1002,111 @@ public class VisualProbe : GameComponent
     private static List<string> ToyGizmoLabels(IEnumerable<Gizmo> gizmos)
     {
         string choose = "PLT_ChooseAnimal".Translate();
-        string rename = "PLT_RenameToy".Translate();
-        return gizmos.OfType<Command>().Select(c => c.defaultLabel).Where(l => l == choose || l == rename).ToList();
+        return gizmos.OfType<Command>().Select(c => c.defaultLabel).Where(l => l == choose).ToList();
+    }
+
+    // Nicknames follow the look: kept across a change that needs the same kind of name, rolled
+    // again across one that does not (unless typed or cleared by hand), absent for a kind with
+    // no namer, and the rename button in the inspect header is patched. Toys are never spawned.
+    private static string CheckToyNicknames()
+    {
+        ToyLook husky = ToyLineup.LookOf("Husky");
+        ToyLook other = default;
+        foreach (PawnKindDef kind in ToyPool.AllKinds)
+        {
+            var candidate = new ToyLook(kind);
+            if (kind.RaceProps.Animal && kind != husky.kind && !ToyPool.HasFemaleArt(kind)
+                && ToyNames.NamerFor(kind, Gender.Male) != null && !ToyNames.NamedDifferently(husky, candidate))
+            {
+                other = candidate;
+                break;
+            }
+        }
+        if (!husky.IsValid || !husky.kind.RaceProps.Animal || !other.IsValid)
+            return $"FAIL no second animal without female art and with the husky's namer (husky {husky.kind?.defName ?? "none"})";
+        if (ToyNames.NamedDifferently(husky, other))
+            return $"FAIL {other.kind.defName} is named differently from {husky.kind.defName}";
+        PawnKindDef mechKind = ToyPool.AllKinds.FirstOrDefault(k => k.RaceProps.IsMechanoid);
+        if (mechKind == null)
+            return "FAIL no mechanoid kind in the toy pool";
+        var mech = new ToyLook(mechKind);
+
+        var made = new List<PlushToy>();
+        PlushToy Make(ToyLook look)
+        {
+            var toy = (PlushToy)ThingMaker.MakeThing(PLT_DefOf.PLT_PlushToy);
+            made.Add(toy);
+            toy.SetLook(look);
+            return toy;
+        }
+        try
+        {
+            PlushToy a = Make(husky);
+            string first = a.Nickname;
+            string expected = "PLT_ToyLabelNamed".Translate(first ?? "", a.PlainLabel);
+            bool caseA = !first.NullOrEmpty() && !a.NicknameTyped && a.ToyName == expected;
+
+            a.SetLook(other);
+            bool caseB = a.Nickname == first;
+
+            a.SetLook(mech);
+            bool biotech = ModsConfig.BiotechActive;
+            bool differs = ToyNames.NamedDifferently(other, mech);
+            bool caseC = biotech
+                ? differs && !a.Nickname.NullOrEmpty() && a.Nickname != first
+                : !ToyNames.HasNamer(mech) && a.Nickname == null;
+            string branchC = biotech ? "Biotech: mechanoid namer" : "no Biotech: no mechanoid namer";
+
+            PlushToy typed = Make(husky);
+            typed.SetNickname("Biscuit", typed: true);
+            typed.SetLook(mech);
+            bool afterMech = typed.Nickname == "Biscuit";
+            typed.SetLook(husky);
+            bool caseD = afterMech && typed.Nickname == "Biscuit";
+
+            PlushToy cleared = Make(husky);
+            cleared.SetNickname(null, typed: true);
+            cleared.SetLook(mech);
+            bool afterMechCleared = cleared.Nickname == null;
+            cleared.SetLook(husky);
+            bool caseE = afterMechCleared && cleared.Nickname == null;
+
+            string detailF = "skipped (no Anomaly)";
+            bool caseF = true;
+            if (ModsConfig.AnomalyActive)
+            {
+                PawnKindDef entity = ToyPool.AllKinds.FirstOrDefault(k => k.RaceProps.IsAnomalyEntity);
+                if (entity == null)
+                {
+                    detailF = "no entity kind in the toy pool";
+                    caseF = false;
+                }
+                else
+                {
+                    var entityLook = new ToyLook(entity);
+                    PlushToy untyped = Make(husky);
+                    untyped.SetLook(entityLook);
+                    caseF = !ToyNames.HasNamer(entityLook) && untyped.Nickname == null;
+                    detailF = $"{entity.defName} has namer {ToyNames.HasNamer(entityLook)}, nickname {untyped.Nickname ?? "none"}";
+                }
+            }
+
+            System.Reflection.MethodInfo method = AccessTools.Method(typeof(RenameUIUtility), nameof(RenameUIUtility.DrawRenameButton),
+                new[] { typeof(Rect), typeof(IRenameable) });
+            HarmonyLib.Patches info = method == null ? null : Harmony.GetPatchInfo(method);
+            bool caseG = info != null && info.Prefixes.Any(p => p.owner == "shunter.plushtoys");
+
+            bool pass = caseA && caseB && caseC && caseD && caseE && caseF && caseG;
+            return Verdict(pass, $"a fresh husky toy named \"{first ?? "none"}\" untyped {!a.NicknameTyped} label ok {caseA}; "
+                + $"b husky to {other.kind.defName} keeps it {caseB}; c to {mechKind.defName} ({branchC}) {caseC}, "
+                + $"namer differs {differs}, nickname \"{a.Nickname ?? "none"}\"; d typed name survives {caseD}; "
+                + $"e cleared name stays cleared {caseE}; f {detailF} {caseF}; g header button prefix applied {caseG}");
+        }
+        finally
+        {
+            foreach (PlushToy toy in made)
+                toy.Destroy();
+        }
     }
 
     // The kindred thought is on for a holder bonded to a living animal of the toy's kind and
@@ -1446,7 +1553,7 @@ public class VisualProbe : GameComponent
         ToyLook look = ToyLineup.LookOf("Husky");
         if (look.IsValid)
             toy.SetLook(look);
-        toy.CustomName = "Biscuit";
+        toy.SetNickname("Biscuit", typed: true);
         return toy;
     }
 
@@ -1489,7 +1596,7 @@ public class VisualProbe : GameComponent
             List<Gizmo> gizmos = toy.GetGizmos().ToList();
             List<string> labels = ToyGizmoLabels(gizmos);
             bool chooseIsCommand = gizmos.OfType<Command_ChooseAnimal>().Any();
-            return Verdict(labels.Count == 2 && chooseIsCommand && Find.Selector.SingleSelectedThing == toy,
+            return Verdict(labels.Count == 1 && chooseIsCommand && Find.Selector.SingleSelectedThing == toy,
                 $"selected alone {Find.Selector.SingleSelectedThing == toy}, toy gizmos [{string.Join(", ", labels)}], "
                 + $"choose animal is a Command_ChooseAnimal {chooseIsCommand}");
         });

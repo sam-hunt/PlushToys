@@ -119,7 +119,7 @@ Saved in `ExposeData`:
 - `PawnKindDef kind` (`Scribe_Defs`, so it survives mod list changes)
 - `int lifeStageIndex` (always 0 in the first cut, stored for later)
 - `bool female`, `int altIndex` (-1 for none)
-- `string customName` (null for none)
+- `string nickname` (null for none) and `bool nicknameTyped` (section 4.5)
 
 Behaviour:
 
@@ -146,7 +146,7 @@ Behaviour:
   `IExposable`, which that dictionary's deep save requires), and a postfix on
   `InitFakePawn_HookForMods` applies it to the rebuilt toy. The fake pawn's apparel is added
   without `Wear`, so it gets no hediff and the toy has no wearer. A statue saved before this
-  existed, or whose animal's mod is gone, keeps the rolled look. The custom name is not kept.
+  existed, or whose animal's mod is gone, keeps the rolled look. The nickname is not kept.
   Drawing is in section 5.
 
 ### 3.5 Who holds it (Decided)

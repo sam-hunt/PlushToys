@@ -105,17 +105,37 @@ mirrored when the holder faces west (section 5).
   dirty every holder.
 - Ground size: fixed, about 0.6 of a cell (**Verify** by eye).
 
-### 4.5 Name (Decided: in scope)
+### 4.5 Name (Decided: in scope; Changed)
 
-- Default label: the animal's label plus "plush toy", via a Keyed string with a placeholder
-  ("deer plush toy").
-- A Rename gizmo on the toy (section 8 says when it shows) opens a `Dialog_Rename<PlushToy>`
-  subclass; `PlushToy` implements `IRenameable`. With a custom name the label reads
-  `Name (deer plush toy)`.
+- Unnamed label: the animal's label plus "plush toy", via a Keyed string with a placeholder
+  ("deer plush toy"). With a nickname the label reads `Name (deer plush toy)`, as vanilla
+  labels a persona weapon.
+- **Changed: a toy is made with a nickname.** It comes from the namer a tamed animal or a
+  colony mechanoid of its kind would be named by (the kind's name maker, then its race's
+  generator): the animal pair for animals, insectoids and dryads, `NamerMech` for mechanoids
+  and drones with Biotech. A kind with no namer (every Anomaly entity; mechanoids without
+  Biotech) makes an unnamed toy. The first cut made every toy unnamed.
+- **Changed: renamed like a colony animal.** No gizmo: the rename button vanilla draws in the
+  inspect pane's header for any `IRenameable` thing, which a Harmony prefix points at our own
+  "Rename toy" window (section 11). The window is vanilla's `Dialog_NamePawn` rebuilt for a
+  thing (that class is bound to a pawn): the toy's art, a nickname field, Randomize from the
+  toy's namer, Cancel and Accept. An empty nickname is accepted and removes the name. The
+  first cut had a Rename gizmo opening a `Dialog_Rename<PlushToy>` subclass, beside vanilla's
+  header button, which opened a second, stricter dialog.
+- **The nickname follows the animal until the player touches it.** When the animal is changed
+  and the new look calls for a different kind of name (another namer, or the female art), a
+  nickname still as the namer left it is rolled again. A change between two animals of one
+  namer keeps it, and a nickname the player typed or cleared is never touched.
+- **Rejected for now:** putting the animal grid in the rename window. Renaming is a small
+  quick window and the picker a large one; vanilla keeps the two apart the same way (the
+  xenotype editor opens its icon picker from a button). Linking them like that, with the
+  toy's art in the rename window as the button that opens the picker, belongs to the
+  picker's polish pass (`TODOs.md`).
 - Override `Label` and `LabelNoCount` (both overridable). The result must still pass through the
   base comp transform: `ThingWithComps.LabelNoCount` lets `CompStyleable` turn the label into
   the relic's "Name, Relic", which a plain override would lose.
-- Relics are not renamable; the relic precept names them.
+- Relics are not renamable and have no nickname; the relic precept names them, and the
+  header button is not drawn for one.
 
 ### 4.6 Line weight (Decided: a toy shader)
 
@@ -186,7 +206,8 @@ Setting "Animal choice": **Editable** or **Random** (gacha). Default Editable (D
   selected pawn holding the toy (`Apparel.GetWornGizmos`) and gave Choose animal a fixed icon.
   They cluttered the holder's bar, so they are the toy's alone. Vanilla has no way to select a
   worn or carried thing, so a toy in a hand is dropped to be renamed or changed (`TODOs.md`
-  holds the open question of a way in from the Gear tab).
+  holds the open question of a way in from the Gear tab). Rename has since left the gizmo
+  bar altogether (section 4.5).
 - Picker: our own `Window`. Vanilla has no reusable grid picker. Model the grid on
   `RimWorld/Dialog_SelectXenotypeIcon.cs`, the search on `QuickSearchWidget`, and the family's
   `~/dev/UniqueWeaponsUnbound/Source/1.6/UI/Dialog_WeaponCustomization.Texture.cs`. One cell per

@@ -23,10 +23,10 @@ by eye):
 - A dyed toy looks the same as an undyed one, in the hand and on the ground.
 - A statue of a holder shows the same animal in the statue's stone colour.
 - The picker opens on the toy's kind with its variant strip (a horse and its six skins), the
-  rename dialog opens on the toy's name, and the settings window lays out every row including
-  the chance slider.
-- A selected toy on the ground shows the Choose animal and Rename gizmos, and the Choose animal
-  button is drawn with the toy's animal.
+  rename window opens on the toy's nickname with its art and a Randomize button, and the
+  settings window lays out every row including the chance slider.
+- A selected toy on the ground shows the Choose animal gizmo, drawn with the toy's animal,
+  and the rename button in the inspect pane's header.
 - A tainted toy is rotten brown all over wherever it is: held by a fresh, a rotting and a
   dessicated corpse, held by a living pawn, and on the ground beside clean ones. The corpses'
   toys are redrawn after a settings change.
@@ -70,8 +70,13 @@ Proved by the probe's checks:
   mix of the art's colour, and the toy's `DrawColor` is that colour. The same holds for a
   tainted toy in a living hand and on the ground. After a settings change each corpse's node
   holds the toy's new graphic.
-- A selected toy on the ground offers exactly the Choose animal and Rename gizmos, and so does
-  a toy selected on an outfit stand, where it is not spawned. A selected holder offers neither.
+- A selected toy on the ground offers exactly one toy gizmo, Choose animal, and so does a toy
+  selected on an outfit stand, where it is not spawned. A selected holder offers none.
+- A new toy has a nickname from its animal's namer and is labelled with it. The nickname is
+  kept across a change to another animal of the same namer and rolled again on a change to a
+  mechanoid (which has its own namer with Biotech and none without); a typed or cleared
+  nickname survives any change; an Anomaly entity's toy is unnamed; a relic has no nickname;
+  the header button's patch is applied.
 - The unsupported-animals setting (4.6): the pool's verdict from def data matches the material built
   for every one of the game's 156 kinds, none of which is unstyled, and a stand-in for a
   modded animal (a thrumbo's art under `Transparent`) is left out of new toys while the

@@ -35,14 +35,23 @@ namespace PlushToys;
 // Cost. While worn the toy keeps the PLT_HoldingToy hediff on its holder (the Manipulation
 // factor; Defs/HediffDefs/HoldingToy.xml).
 //
-// Label. "deer plush toy", or "Name (deer plush toy)" once renamed. LabelNoCount rebuilds
+// Nickname. PostMake gives the toy one from its animal's namer (ToyNames), where the kind has
+// a namer, and the player can change or clear it in the rename window. A nickname the player
+// has not touched follows the animal: SetLook rolls it again when the new look calls for a
+// different kind of name, so a toy changed from a husky to a lifter is not left with a dog's
+// name, while a change between two animals of one namer keeps it. Once the player has typed
+// or cleared it, it is theirs and no change of animal touches it. A relic has none: the
+// precept names it (Precept_Relic_GenerateRelic_Patch).
+//
+// Label. "deer plush toy", or "Name (deer plush toy)" with a nickname. LabelNoCount rebuilds
 // vanilla's label around that name (GenLabel.LabelExtras adds quality and hit points) and then
 // runs the comps' TransformLabel as ThingWithComps does, which is where CompStyleable turns a
 // relic's label into the precept's name.
 public partial class PlushToy : Apparel
 {
     private ToyLook look;
-    private string customName;
+    private string nickname;
+    private bool nicknameTyped;
 
     private int graphicVersion = -1;
     private bool graphicTainted;
@@ -57,20 +66,30 @@ public partial class PlushToy : Apparel
 
     public bool IsRelic => StyleSourcePrecept is Precept_Relic;
 
-    // The player-given name, or null.
-    public string CustomName
+    // The toy's nickname, or null.
+    public string Nickname => nickname;
+
+    // True once the player has typed or cleared the nickname; false while it is as the toy's
+    // namer left it.
+    public bool NicknameTyped => nicknameTyped;
+
+    // The unnamed label, "deer plush toy".
+    public string PlainLabel => look.IsValid ? (string)"PLT_ToyLabel".Translate(look.kind.label) : def.label;
+
+    public void SetNickname(string name, bool typed)
     {
-        get => customName;
-        set
-        {
-            customName = value.NullOrEmpty() ? null : value;
-            cachedName = null;
-        }
+        name = name?.Trim();
+        nickname = name.NullOrEmpty() ? null : name;
+        nicknameTyped = typed;
+        cachedName = null;
     }
 
     public void SetLook(ToyLook newLook)
     {
+        ToyLook oldLook = look;
         look = ToyPool.Sanitized(newLook);
+        if (!nicknameTyped && ToyNames.NamedDifferently(oldLook, look))
+            nickname = ToyNames.Generate(look);
         graphicVersion = -1;
         cachedName = null;
         // Refreshes the map mesh and selection state the way a recolour does.
@@ -126,12 +145,9 @@ public partial class PlushToy : Apparel
         {
             if (cachedName == null)
             {
-                string plain = look.IsValid
-                    ? (string)"PLT_ToyLabel".Translate(look.kind.label)
-                    : def.label;
-                cachedName = customName == null
-                    ? plain
-                    : (string)"PLT_ToyLabelNamed".Translate(customName, plain);
+                cachedName = nickname == null
+                    ? PlainLabel
+                    : (string)"PLT_ToyLabelNamed".Translate(nickname, PlainLabel);
             }
             return cachedName;
         }
@@ -148,6 +164,7 @@ public partial class PlushToy : Apparel
     {
         base.PostMake();
         look = ToyPool.RandomLook();
+        nickname = ToyNames.Generate(look);
     }
 
     public override bool CanStackWith(Thing other) => false;
@@ -177,7 +194,8 @@ public partial class PlushToy : Apparel
         Scribe_Values.Look(ref look.lifeStageIndex, "toyLifeStage", 0);
         Scribe_Values.Look(ref look.female, "toyFemale", false);
         Scribe_Values.Look(ref look.altIndex, "toyAlt", -1);
-        Scribe_Values.Look(ref customName, "toyName");
+        Scribe_Values.Look(ref nickname, "toyName");
+        Scribe_Values.Look(ref nicknameTyped, "toyNameTyped", false);
         if (Scribe.mode == LoadSaveMode.PostLoadInit)
         {
             if (look.kind == null)

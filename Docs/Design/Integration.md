@@ -19,6 +19,7 @@ reference to "section N" may point into another file.
 | `PawnApparelGenerator.GenerateStartingApparelFor` | postfix | generated children may hold a toy |
 | `PlayLog.Add` | postfix | tie a show-off's log entry to the toy's animal |
 | `PlayLogEntry_Interaction.ToGameStringFromPOV_Worker` | prefix | the show-off sentence names the animal |
+| `RenameUIUtility.DrawRenameButton(Rect, IRenameable)` | prefix | the inspect pane's rename button opens the toy's rename window |
 
 Patch from `ModInit`'s static constructor, each class in its own try/catch (template pattern).
 

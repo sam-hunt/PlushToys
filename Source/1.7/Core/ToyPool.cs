@@ -182,7 +182,7 @@ public static class ToyPool
         return look;
     }
 
-    private static bool HasFemaleArt(PawnKindDef kind) =>
+    public static bool HasFemaleArt(PawnKindDef kind) =>
         kind.lifeStages[0].femaleGraphicData != null;
 
     private static void EnsureBuilt()
