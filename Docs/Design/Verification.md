@@ -29,7 +29,9 @@ by eye):
   cells, every look of an animal side by side and the selected look named between Cancel and
   Accept. In god mode it lists the mechanoids, insectoids and entities too. The rename window
   opens on the toy's nickname with its art and a Randomize button,
-  and the settings window lays out every row including the chance slider.
+  and the settings window lays out every row under its header, from the top of its list
+  and from the end, with the chance beside its slider and the count of creatures under Toy
+  animals.
 - A selected toy on the ground shows the Choose animal gizmo, drawn with the toy's animal,
   and the rename button in the inspect pane's header.
 - A tainted toy is rotten brown all over wherever it is: held by a fresh, a rotting and a

@@ -47,6 +47,13 @@ keep their animal. The window also has the family's "Restore to default settings
 Options that do nothing without other mods go under the Compatibility heading, below the
 creature rows.
 
+**Changed:** the window is laid out as the warcasket family's settings windows are. The rows
+sit under three headers (General, Toy animals, Compatibility) in a list that scrolls, each row
+names its default, the chance slider is the family's shared `Tunable` row with its value
+beside it, and a line under Toy animals counts the creatures the rows leave for new toys. The
+first cut was a plain list of rows with headers over the last two groups only, and wrote the
+chance into the slider's label.
+
 ## 13. Art and text needed
 
 - Generic plush texture (def icon and fallback). A placeholder is enough until step 3.

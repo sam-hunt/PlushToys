@@ -10,44 +10,60 @@
   <!-- The label of a toy the player has named. {0} is the name, {1} the label above. -->
   <PLT_ToyLabelNamed>{0} ({1})</PLT_ToyLabelNamed>
 
-  <!-- Settings window. Each toggle's tooltip follows "When enabled, ... When disabled, ... Default: ...". -->
+  <!-- Settings window. Each toggle's tooltip follows "When enabled, ... When disabled, ...
+       Default: {0}.", where {0} is one of the two coloured words below. A slider's tooltip
+       ends the same way, with the default as its row shows it ("25%"). -->
+  <PLT_Enabled>enabled</PLT_Enabled>
+  <PLT_Disabled>disabled</PLT_Disabled>
+  <!-- Appended to a slider's value while it is at its default, and to the default option of
+       a group of choices. -->
+  <PLT_DefaultSuffix> (default)</PLT_DefaultSuffix>
+
+  <!-- The first section: how toys are shown, changed and handed out. -->
+  <PLT_SectionGeneral>General</PLT_SectionGeneral>
   <PLT_ShowHeldToys>Show held toys</PLT_ShowHeldToys>
-  <PLT_ShowHeldToysDesc>When enabled, a pawn holding a toy will be drawn with it in one hand. When disabled, the toy will not be drawn, but it will still give its benefits and its cost. Default: on.</PLT_ShowHeldToysDesc>
+  <PLT_ShowHeldToysDesc>When enabled, a pawn holding a toy will be drawn with it in one hand. When disabled, the toy will not be drawn, but it will still give its benefits and its cost. Default: {0}.</PLT_ShowHeldToysDesc>
 
   <!-- Animal choice: whether the player can change a toy's animal after it is made. -->
   <PLT_AnimalChoice>Animal choice</PLT_AnimalChoice>
-  <PLT_AnimalChoiceDesc>Editable lets you change a toy's animal with a button on the toy. Random keeps the animal a toy was made with. Default: editable.</PLT_AnimalChoiceDesc>
+  <PLT_AnimalChoiceDesc>Editable lets you change a toy's animal with a button on the toy. Random keeps the animal a toy was made with.</PLT_AnimalChoiceDesc>
   <PLT_ChoiceEditable>Editable</PLT_ChoiceEditable>
   <PLT_ChoiceEditableDesc>A toy can be changed to look like any available animal.</PLT_ChoiceEditableDesc>
   <PLT_ChoiceRandom>Random</PLT_ChoiceRandom>
   <PLT_ChoiceRandomDesc>A toy will keep the animal it was made with.</PLT_ChoiceRandomDesc>
 
-  <!-- The slider for how often generated children and babies arrive with a toy. {0} is the current percentage. -->
-  <PLT_ChildToyChance>Children arriving with a toy: {0}</PLT_ChildToyChance>
-  <PLT_ChildToyChanceDesc>The chance that a child or baby from outside the colony will arrive holding a toy. Default: 25%.</PLT_ChildToyChanceDesc>
+  <!-- The slider for how often generated children and babies arrive with a toy. The row
+       shows the percentage beside the slider. {0} is the default. -->
+  <PLT_ChildToyChance>Children arriving with a toy</PLT_ChildToyChance>
+  <PLT_ChildToyChanceDesc>The chance that a child or baby from outside the colony will arrive holding a toy. Default: {0}.</PLT_ChildToyChanceDesc>
 
   <!-- The section of creature toggles. -->
   <PLT_Creatures>Toy animals</PLT_Creatures>
   <PLT_CreaturesDesc>The kinds of creature a toy can look like. Toys that already exist will keep their animal.</PLT_CreaturesDesc>
+  <!-- The line under the section's name. {0} is how many of the creatures in the game the
+       rows below leave for new toys, {1} how many creatures can be toys at all. -->
+  <PLT_CreaturesSummary>New toys can look like {0} of the {1} creatures in your game.</PLT_CreaturesSummary>
+  <!-- The same line when the rows leave none. {0} is how many creatures can be toys at all. -->
+  <PLT_CreaturesSummaryNone>No kind of creature is enabled, so new toys can look like any of the {0} creatures in your game.</PLT_CreaturesSummaryNone>
   <PLT_CreatureAnimals>Animals</PLT_CreatureAnimals>
-  <PLT_CreatureAnimalsDesc>When enabled, new toys can look like animals. When disabled, they will not. Default: on.</PLT_CreatureAnimalsDesc>
+  <PLT_CreatureAnimalsDesc>When enabled, new toys can look like animals. When disabled, they will not. Default: {0}.</PLT_CreatureAnimalsDesc>
   <PLT_CreatureDryads>Dryads</PLT_CreatureDryads>
-  <PLT_CreatureDryadsDesc>When enabled, new toys can look like dryads. When disabled, they will not. Default: on.</PLT_CreatureDryadsDesc>
+  <PLT_CreatureDryadsDesc>When enabled, new toys can look like dryads. When disabled, they will not. Default: {0}.</PLT_CreatureDryadsDesc>
   <PLT_CreatureInsectoids>Insectoids</PLT_CreatureInsectoids>
-  <PLT_CreatureInsectoidsDesc>When enabled, new toys can look like insectoids. When disabled, they will not. Default: off.</PLT_CreatureInsectoidsDesc>
+  <PLT_CreatureInsectoidsDesc>When enabled, new toys can look like insectoids. When disabled, they will not. Default: {0}.</PLT_CreatureInsectoidsDesc>
   <PLT_CreatureMechanoids>Mechanoids</PLT_CreatureMechanoids>
-  <PLT_CreatureMechanoidsDesc>When enabled, new toys can look like mechanoids. When disabled, they will not. Default: off.</PLT_CreatureMechanoidsDesc>
+  <PLT_CreatureMechanoidsDesc>When enabled, new toys can look like mechanoids. When disabled, they will not. Default: {0}.</PLT_CreatureMechanoidsDesc>
   <PLT_CreatureDrones>Drones</PLT_CreatureDrones>
-  <PLT_CreatureDronesDesc>When enabled, new toys can look like drones. When disabled, they will not. Default: off.</PLT_CreatureDronesDesc>
+  <PLT_CreatureDronesDesc>When enabled, new toys can look like drones. When disabled, they will not. Default: {0}.</PLT_CreatureDronesDesc>
   <PLT_CreatureEntities>Anomaly entities</PLT_CreatureEntities>
-  <PLT_CreatureEntitiesDesc>When enabled, new toys can look like Anomaly entities. When disabled, they will not. Default: off.</PLT_CreatureEntitiesDesc>
+  <PLT_CreatureEntitiesDesc>When enabled, new toys can look like Anomaly entities. When disabled, they will not. Default: {0}.</PLT_CreatureEntitiesDesc>
   <!-- The section for options that only matter with other mods, and its one toggle. Toys of
        large animals are drawn with a bolder outline so they read at toy size, and a few modded
-       animals cannot take it. {0} is how many of the creatures in the game that is, {1} how
-       many creatures can be toys at all. -->
+       animals cannot take it. {0} is the default's word, {1} how many of the creatures in
+       the game that is, {2} how many creatures can be toys at all. -->
   <PLT_Compatibility>Compatibility</PLT_Compatibility>
   <PLT_SkipUnsupportedAnimals>Skip unsupported modded animals</PLT_SkipUnsupportedAnimals>
-  <PLT_SkipUnsupportedAnimalsDesc>When enabled, new toys will not look like modded animals whose art cannot be drawn with a toy's bold outline. When disabled, they can, and those toys will look fainter than others. Default: on.\n\nThis applies to {0} of the {1} creatures in your game.</PLT_SkipUnsupportedAnimalsDesc>
+  <PLT_SkipUnsupportedAnimalsDesc>When enabled, new toys will not look like modded animals whose art cannot be drawn with a toy's bold outline. When disabled, they can, and those toys will look fainter than others. Default: {0}.\n\nThis applies to {1} of the {2} creatures in your game.</PLT_SkipUnsupportedAnimalsDesc>
   <!-- Appended to a locked row's label. {0} is the coloured DLC name. -->
   <PLT_RequiresSuffix> (requires {0})</PLT_RequiresSuffix>
 

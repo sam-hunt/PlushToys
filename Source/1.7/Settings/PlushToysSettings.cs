@@ -1,3 +1,4 @@
+using UnityEngine;
 using Verse;
 
 namespace PlushToys;
@@ -14,25 +15,51 @@ public enum AnimalChoice
 // other half of this partial class (PlushToysSettings.Window.cs).
 //
 // Defaults follow Design.md section 12: animals and dryads are in the pool, the categories a
-// colony would not sew a cuddly toy of are out.
+// colony would not sew a cuddly toy of are out. Each default is one constant here, which the
+// field, the scribe, the reset and the row's tooltip all read.
+//
+// The chance slider is the warcasket family's Tunable, which saves a value only once the
+// player has moved it off the default and resets by forgetting it, so its constant is read
+// once, as the Tunable's DefaultValue. That is set here, not read from a def as the family's
+// are. Never build a second instance of this class: each Tunable adds its label to a static
+// list the rows' shared label column is measured from.
 public partial class PlushToysSettings : ModSettings
 {
-    public bool showHeldToys = true;
-    public AnimalChoice animalChoice = AnimalChoice.Editable;
+    private const bool ShowHeldToysDefault = true;
+    private const AnimalChoice AnimalChoiceDefault = AnimalChoice.Editable;
+    private const float ChildToyChanceDefault = 25f;
+    private const bool AnimalsDefault = true;
+    private const bool DryadsDefault = true;
+    private const bool InsectoidsDefault = false;
+    private const bool MechanoidsDefault = false;
+    private const bool DronesDefault = false;
+    private const bool EntitiesDefault = false;
+    private const bool SkipUnsupportedAnimalsDefault = true;
 
-    // The chance that a generated child or baby arrives holding a toy.
-    public const float DefaultChildToyChance = 0.25f;
-    public float childToyChance = DefaultChildToyChance;
+    public bool showHeldToys = ShowHeldToysDefault;
+    public AnimalChoice animalChoice = AnimalChoiceDefault;
 
-    public bool animals = true;
-    public bool dryads = true;
-    public bool insectoids;
-    public bool mechanoids;
-    public bool drones;
-    public bool entities;
+    // The chance that a generated child or baby arrives holding a toy, stored and shown as a
+    // percentage in steps of five.
+    public readonly Tunable childToyChance = new("ChildToyChance", 0f, 100f, 5f, Percent)
+    {
+        DefaultValue = ChildToyChanceDefault,
+    };
+
+    public bool animals = AnimalsDefault;
+    public bool dryads = DryadsDefault;
+    public bool insectoids = InsectoidsDefault;
+    public bool mechanoids = MechanoidsDefault;
+    public bool drones = DronesDefault;
+    public bool entities = EntitiesDefault;
 
     // Keeps a look whose toy would be drawn faint (ToyPool.DrawsUnstyled) out of new toys.
-    public bool skipUnsupportedAnimals = true;
+    public bool skipUnsupportedAnimals = SkipUnsupportedAnimalsDefault;
+
+    // The slider's value as the chance it stands for.
+    public float ChildToyChance => childToyChance.Value / 100f;
+
+    private static string Percent(float v) => Mathf.RoundToInt(v) + "%";
 
     public bool CategoryEnabled(ToyCategory category) => category switch
     {
@@ -48,16 +75,30 @@ public partial class PlushToysSettings : ModSettings
     public override void ExposeData()
     {
         base.ExposeData();
-        Scribe_Values.Look(ref showHeldToys, "showHeldToys", true);
-        Scribe_Values.Look(ref animalChoice, "animalChoice", AnimalChoice.Editable);
-        Scribe_Values.Look(ref childToyChance, "childToyChance", DefaultChildToyChance);
-        Scribe_Values.Look(ref animals, "animals", true);
-        Scribe_Values.Look(ref dryads, "dryads", true);
-        Scribe_Values.Look(ref insectoids, "insectoids", false);
-        Scribe_Values.Look(ref mechanoids, "mechanoids", false);
-        Scribe_Values.Look(ref drones, "drones", false);
-        Scribe_Values.Look(ref entities, "entities", false);
-        Scribe_Values.Look(ref skipUnsupportedAnimals, "skipUnsupportedAnimals", true);
+        Scribe_Values.Look(ref showHeldToys, "showHeldToys", ShowHeldToysDefault);
+        Scribe_Values.Look(ref animalChoice, "animalChoice", AnimalChoiceDefault);
+        childToyChance.ExposeData();
+        Scribe_Values.Look(ref animals, "animals", AnimalsDefault);
+        Scribe_Values.Look(ref dryads, "dryads", DryadsDefault);
+        Scribe_Values.Look(ref insectoids, "insectoids", InsectoidsDefault);
+        Scribe_Values.Look(ref mechanoids, "mechanoids", MechanoidsDefault);
+        Scribe_Values.Look(ref drones, "drones", DronesDefault);
+        Scribe_Values.Look(ref entities, "entities", EntitiesDefault);
+        Scribe_Values.Look(ref skipUnsupportedAnimals, "skipUnsupportedAnimals", SkipUnsupportedAnimalsDefault);
+    }
+
+    public void ResetToDefaults()
+    {
+        showHeldToys = ShowHeldToysDefault;
+        animalChoice = AnimalChoiceDefault;
+        childToyChance.Reset();
+        animals = AnimalsDefault;
+        dryads = DryadsDefault;
+        insectoids = InsectoidsDefault;
+        mechanoids = MechanoidsDefault;
+        drones = DronesDefault;
+        entities = EntitiesDefault;
+        skipUnsupportedAnimals = SkipUnsupportedAnimalsDefault;
     }
 
     // Makes the game match the stored values after they change: the pool is re-filtered, every

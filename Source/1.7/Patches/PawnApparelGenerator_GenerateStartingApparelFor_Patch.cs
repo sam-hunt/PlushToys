@@ -32,7 +32,7 @@ public static class PawnApparelGenerator_GenerateStartingApparelFor_Patch
 {
     public static void Postfix(Pawn pawn, PawnGenerationRequest request)
     {
-        float chance = PlushToysMod.Settings.childToyChance;
+        float chance = PlushToysMod.Settings.ChildToyChance;
         if (chance <= 0f)
             return;
         if (pawn.apparel == null

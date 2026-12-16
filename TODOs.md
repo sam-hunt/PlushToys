@@ -1,6 +1,5 @@
 # TODOs
 
-- The mod settings UI should have similar layout and polish as our warcasket family mods' settings UIs
 - decide whether toys should get dropped on death or hand body parts both lost, and whether they should still get tainted
 
 - A toy in a hand has no way to its rename button and Choose animal gizmo now that nothing of the toy's is on the holder's bar: it has to be dropped first. Do we want a way in, e.g. a click on the toy's row in the Gear tab selecting the toy, as vanilla's outfit stand and bookcase tabs select their contents? It needs a Harmony patch on `ITab_Pawn_Gear.DrawThingRow`, and mods that replace the Gear tab would not get it.
