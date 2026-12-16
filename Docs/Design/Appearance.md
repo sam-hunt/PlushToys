@@ -208,14 +208,18 @@ reads as a pale, finely detailed miniature beside it.
   - The settings tooltip says how many kinds the toggle applies to (those with at least one
     such look), and the startup log names them, since nothing else shows that an animal was
     left out.
-- **Changed (2026-12-17, asked for by the maintainer): the picker's cells take it too.** The
+- **Changed (2026-12-17, asked for by the maintainer): the icons we draw take it too.** The
   first cut changed world draws alone, in the hand and on the ground, so a picker cell showed
-  a large animal with a thinner outline than the toy it stood for. A cell now draws a second
-  material under the same toy shader with the same amounts, and a soft edge in place of the
-  cutout, as the game's UI shaders differ from their world ones; the soft edge is a switch
-  in the shader (`_PLT_Ink.w`), not three more shaders. The icons the game draws for a toy
-  (Gear tab, trade, the gizmo and the rename window's art, all through `Widgets.ThingIcon`)
-  and statues use the animal's own material as before.
+  a large animal with a thinner outline than the toy it stood for. The picker's cells, the
+  rename window's art and the Choose animal gizmo now draw a second material under the same
+  toy shader with the same amounts, and a soft edge in place of the cutout, as the game's UI
+  shaders differ from their world ones; the soft edge is a switch in the shader
+  (`_PLT_Ink.w`), not three more shaders.
+  - The icons the game draws for a toy (Gear tab, trade, inspect pane, float menus, all
+    through `Widgets.ThingIcon`) and statues use the animal's own material as before.
+    Reaching those would take a Harmony patch on `Widgets.ThingIcon` (`TODOs.md`).
+  - A greyed-out Choose animal gizmo falls back to the animal's own material: the toy
+    shaders have no greyscale.
 - A toy's art can therefore be under one of several materials. The header of `ToyGraphics.cs`
   holds the two tables that say which: by draw path (icon, picker cell, ground, hand) and by
   the kind of face (plain, tainted, statue) and the animal's own shader. A new shader path or

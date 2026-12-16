@@ -67,10 +67,11 @@ public partial class PlushToy : IRenameable
     }
 }
 
-// The Choose animal button, with the toy as its icon: the animal it is now, drawn as the toy's
-// icon is everywhere else (rotten for a tainted toy, the def's own icon for a blank one). It
-// follows Verse.Command_VerbTarget.DrawIcon, which draws a weapon on its attack button through
-// Widgets.ThingIcon (1.7.5028 rev893).
+// The Choose animal button, with the toy as its icon: the animal it is now, drawn as the toy
+// is in the world (rotten for a tainted toy, the def's own icon for a blank one). It follows
+// Verse.Command_VerbTarget.DrawIcon, which draws a weapon on its attack button through
+// Widgets.ThingIcon (1.7.5028 rev893); ToyGraphics.DrawIcon stands in for that call and falls
+// back to it.
 public class Command_ChooseAnimal : Command_Action
 {
     private readonly PlushToy toy;

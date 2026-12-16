@@ -45,7 +45,8 @@ by eye):
   no error in the log.
 - The picker's cells carry the toy shader's outline (4.6): the horse, the mammoth, the snail
   and the megasloth are outlined about as boldly as the guinea pigs beside them, with soft
-  edges and their colours unchanged (on 1.7.5041 rev1065).
+  edges and their colours unchanged (on 1.7.5041 rev1065). The husky in the rename window
+  and on the Choose animal gizmo carries the same rim, at the size and place it had.
 - Older-stage looks on the ground beside their animal's first look: the darker boar (the one
   draw under the `CutoutSkin` toy shader) keeps its pink shading and carries the outline, and
   the antlered elk, the stag and the doe, the dark ostrich and the worn scyther each draw as

@@ -14,7 +14,9 @@ namespace PlushToys;
 //   the game's icons    MatAt, MatSingle   mat        Widgets.GetIconFor swaps in the UI shader
 //                                                     through MaterialPool's request, so this
 //                                                     one must be pooled
-//   the picker's cells  IconMat            IconMat    ToyGraphics.DrawIcon, which falls back
+//   our own icons       IconMat            IconMat    ToyGraphics.DrawIcon (the picker's
+//                                                     cells, the rename window's art, the
+//                                                     Choose animal gizmo), which falls back
 //                                                     to mat as the game's icons draw it
 //   ground, at a tilt   MatSingleFor       WorldMat   Graphic_RandomRotated
 //   ground, untilted    DrawWorker         WorldMat
@@ -23,7 +25,7 @@ namespace PlushToys;
 // mat is the art as ToyGraphics resolved it for this kind of face, and WorldMat the same art
 // under a toy shader where ToyGraphics made one (it restores the line weight the shrink took
 // away). IconMat is WorldMat's twin for the GUI, with a soft edge in place of the cutout, so
-// a picker cell shows the toy as it will be drawn in the world; only a Plain face has one.
+// an icon of ours shows the toy as it is drawn in the world; a Statue face has neither.
 // A face never changes what it draws by who holds it or in what state: a different
 // look is a different face (ToyFaceKind), which keeps every material choice on the main
 // thread, in ToyGraphics.Build.
@@ -129,8 +131,8 @@ public enum ToyFaceKind
 //   Statue    any                 pooled Cutout, white              none, WorldMat is mat
 //
 // WorldMat is mat itself when no line weight is owed and when the toy shader is not usable.
-// A Plain face with a toy shader WorldMat also gets an IconMat: a second material under the
-// same shader with the same amounts and the soft edge switched on (_PLT_Ink.w).
+// A face with a toy shader WorldMat also gets an IconMat: a second material under the same
+// shader with the same amounts and the soft edge switched on (_PLT_Ink.w).
 //
 // The "anything else" row is art the toy shaders cannot restyle: a vanilla shader with no toy
 // counterpart (Transparent, the mote shaders) or one a mod ships. Where such art
@@ -167,14 +169,16 @@ public enum ToyFaceKind
 // drawSize, the icons this class draws through IconScale. The icons vanilla draws for a toy
 // (a Gear tab or trade row) fit the whole texture to their rect and do not take it.
 //
-// Icons. Two paths draw a toy's art in the GUI. DrawIcon for a look (the picker's cells)
-// draws the Plain face's IconMat, so a cell carries the line weight the toy will have in the
-// world. It hands the material to Graphics.DrawTexture itself: the GUI draws any shader that
-// has a program, with the shader's own blend state and no depth test (ImGuiGuiBackend and
+// Icons. Two paths draw a toy's art in the GUI. The icons this class draws (DrawIcon: the
+// picker's cells for a look, the rename window's art and the Choose animal gizmo for a toy)
+// draw the face's IconMat, so they carry the line weight the toy has in the world. DrawStyled
+// hands the material to Graphics.DrawTexture itself: the GUI draws any shader that has a
+// program, with the shader's own blend state and no depth test (ImGuiGuiBackend and
 // ImGuiMaterialRenderer in RimWorld.dll, 1.7.5041 rev1065), and GenUI.DrawTextureWithMaterial,
 // which Widgets.DrawTextureFitted ends in, would halve the vertex colour for a shader with no
-// mask texture. Everything drawn through Widgets.ThingIcon (DrawIcon for a toy, and every
-// icon the game draws) is the animal's own material, without the added line weight.
+// mask texture. Every icon the game draws for a toy goes through Widgets.ThingIcon and is the
+// animal's own material, without the added line weight; so are ours where a face has no
+// IconMat, and a greyed-out gizmo, since the toy shaders have no greyscale.
 //
 // Line weight. Every toy is drawn at about that one size (and smaller still in the hand),
 // whatever size the art was authored for, so a hive queen's art (4 cells) is shrunk
@@ -259,16 +263,10 @@ public static class ToyGraphics
         Graphic_ToyFace face = FaceFor(look);
         if (face == null)
             return;
-        Material mat = face.MatSingle;
-        Rect texCoords = face.mirrored ? new Rect(1f, 0f, -1f, 1f) : new Rect(0f, 0f, 1f, 1f);
-        Material iconMat = face.IconMat;
-        if (iconMat != null)
-        {
-            // The material holds the art's colour, so the vertex colour is the GUI's alone.
-            if (Event.current.type == EventType.Repaint)
-                Graphics.DrawTexture(Fitted(rect, face.drawSize, face.IconScale), mat.mainTexture, texCoords, 0, 0, 0, 0, GUI.color, iconMat);
+        if (DrawStyled(rect, face, 1f))
             return;
-        }
+        Material mat = face.MatSingle;
+        Rect texCoords = TexCoords(face);
         Material uiMat = null;
         Color color = mat.color;
         if (ShaderDatabase.TryGetUIShader(mat.shader, out Shader uiShader)
@@ -283,6 +281,21 @@ public static class ToyGraphics
         Widgets.DrawTextureFitted(rect, mat.mainTexture, face.IconScale, face.drawSize, texCoords, 0f, uiMat);
         GUI.color = old;
     }
+
+    // Draws a face with its icon material, as the toy is drawn in the world, and says whether
+    // it had one. The material holds the art's colour, so the vertex colour is the GUI's alone.
+    private static bool DrawStyled(Rect rect, Graphic_ToyFace face, float scale)
+    {
+        Material iconMat = face.IconMat;
+        if (iconMat == null)
+            return false;
+        if (Event.current.type == EventType.Repaint)
+            Graphics.DrawTexture(Fitted(rect, face.drawSize, scale * face.IconScale), iconMat.mainTexture, TexCoords(face), 0, 0, 0, 0, GUI.color, iconMat);
+        return true;
+    }
+
+    private static Rect TexCoords(Graphic_ToyFace face) =>
+        face.mirrored ? new Rect(1f, 0f, -1f, 1f) : new Rect(0f, 0f, 1f, 1f);
 
     // The rect Widgets.DrawTextureFitted draws in: proportions fitted inside outer, centred,
     // then scaled about the centre.
@@ -299,9 +312,12 @@ public static class ToyGraphics
     // or a portrait. Widgets.ThingIcon shrinks an icon by the def's draw size
     // (GenUI.IconDrawScale, 1.7.5028 rev893), which suits a list row and leaves a larger
     // rect mostly empty, so the scale passed in divides that back out, and takes the toy's
-    // fit, which ThingIcon knows nothing of.
+    // fit, which ThingIcon knows nothing of. The toy's face is drawn styled where it can be,
+    // into the same rect as ThingIcon would fill.
     public static void DrawIcon(Rect rect, PlushToy toy, float scale = 1f, bool grayscale = false)
     {
+        if (!grayscale && toy.HandGraphic is Graphic_ToyFace face && DrawStyled(rect, face, scale))
+            return;
         float defScale = GenUI.IconDrawScale(toy.def);
         Widgets.ThingIcon(rect, toy, 1f, null, stackOfOne: false, scale * toy.IconScale / (defScale > 0f ? defScale : 1f), grayscale);
     }
@@ -346,7 +362,7 @@ public static class ToyGraphics
         float fit = ToyFit.For(mat.mainTexture, size);
         size *= GroundSize * fit / Mathf.Max(size.x, size.y);
         Material toyMat = faceKind == ToyFaceKind.Statue ? null : ToyMaterialFor(mat, longest, size, softEdge: false);
-        Material iconMat = faceKind == ToyFaceKind.Plain && toyMat != null ? ToyMaterialFor(mat, longest, size, softEdge: true) : null;
+        Material iconMat = toyMat != null ? ToyMaterialFor(mat, longest, size, softEdge: true) : null;
         return new Graphic_ToyFace(mat, toyMat, iconMat, source, color, size, fit, mirrored: source.EastFlipped);
     }
 
