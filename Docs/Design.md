@@ -33,7 +33,7 @@ Section numbers run across all the files and are identifiers: code and def comme
 | 1. Concept | this file |
 | 2. Naming and project setup | this file |
 | 3. The toy item (why apparel, the slot, the def, per-toy state, who holds it, weapons, world presence) | [Design/Item.md](Design/Item.md) |
-| 4. Appearance (the pool, building the graphic, pose, icons, name, the toy shader) | [Design/Appearance.md](Design/Appearance.md) |
+| 4. Appearance (the pool, building the graphic, pose, icons, name, the toy shader, size) | [Design/Appearance.md](Design/Appearance.md) |
 | 5. Drawing the toy in the hand | [Design/Rendering.md](Design/Rendering.md) |
 | 6. The cost: one hand | [Design/Effects.md](Design/Effects.md) |
 | 7. Benefits | [Design/Effects.md](Design/Effects.md) |
@@ -89,6 +89,9 @@ What the design deliberately left out is in `TODOs.md`.
   (section 8, Changed). The first cut was a small window of small cells.
 - **In god mode the Choose animal gizmo shows under the Random setting and the picker
   offers the whole pool** (section 8).
+- **Toys are sized by their animal's body, not its texture** (section 4.7, Changed). The
+  first cut drew every texture at one size, so an animal whose art is small in its texture
+  made a small toy.
 
 ## Engine facts
 

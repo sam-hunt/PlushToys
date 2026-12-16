@@ -129,6 +129,17 @@ public partial class PlushToy : Apparel
     // The toy's art for the in-hand node on a statue.
     public Graphic StatueGraphic => ToyGraphics.FaceFor(look, ToyFaceKind.Statue) ?? HandGraphic;
 
+    // The scale an icon of the toy takes to show its body at the size its fit gives it
+    // (Graphic_ToyFace.IconScale); 1 for a blank toy, which shows the def's own icon.
+    public float IconScale
+    {
+        get
+        {
+            ResolveGraphic();
+            return face?.IconScale ?? 1f;
+        }
+    }
+
     public override Vector2 DrawSize
     {
         get

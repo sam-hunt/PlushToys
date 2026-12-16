@@ -35,11 +35,14 @@ by eye):
 - A tainted toy is rotten brown all over wherever it is: held by a fresh, a rotting and a
   dessicated corpse, held by a living pawn, and on the ground beside clean ones. The corpses'
   toys are redrawn after a settings change.
-- The size ladder (chicken to hive queen, in a child's hand, an adult's hand and on the
-  ground): with the toy shader the large animals carry an outline as bold as the small ones'
-  and their interiors are not darkened. Animals authored at toy size keep their own material,
-  so the shader cannot change them. All three shaders compile and draw with no error in the
-  log.
+- The size ladder (chicken to hive queen, then the hare, the rat and the alligator, in a child's
+  hand, an adult's hand and on the ground): the bodies are about one size, where the hare, the
+  deer and the thrumbo were small and the guinea pig, the cat and the centipede large (section
+  4.7; on 1.7.5041 rev1065). The picker's cells show the same. The thrumbo sits a little high,
+  as its art does in its texture. With the toy shader the large animals carry an outline as bold
+  as the small ones' and their interiors are not darkened. Animals authored at toy size keep
+  their own material, so the shader cannot change them. All three shaders compile and draw with
+  no error in the log.
 - Older-stage looks on the ground beside their animal's first look: the darker boar (the one
   draw under the `CutoutSkin` toy shader) keeps its pink shading and carries the outline, and
   the antlered elk, the stag and the doe, the dark ostrich and the worn scyther each draw as
@@ -104,6 +107,11 @@ Proved by the probe's checks:
   modded animal (a thrumbo's art under `Transparent`) is left out of new toys while the
   setting is on, let in while it is off, and drawn with its own material. The same art at toy
   size is not skipped.
+- The fit (4.7): every one of the game's 232 looks is measured in the running game, and the
+  thrumbo, guinea pig, hare, hive queen, bison, rat and centurion come to the fits their art
+  gives when measured outside the game, to within 0.01. Measuring all 216 textures took about
+  a third of a second. With the measurements dropped first, the picker measures the art of
+  the rows in view while it draws them, and its cells come out as in the shot.
 - The toy's recipe leaves our own unfinished thing with no stuff, labelled "Unfinished plush
   toy" and untinted. In the lineup shot it is a cut piece of white cloth.
 

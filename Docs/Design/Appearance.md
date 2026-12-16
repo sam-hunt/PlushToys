@@ -123,7 +123,8 @@ mirrored when the holder faces west (section 5).
 - On a change of animal: clear the toy's cache, call `Notify_ColorChanged()`, and if worn call
   `wearer.Drawer.renderer.SetAllGraphicsDirty()`. On a settings change: bump the version and
   dirty every holder.
-- Ground size: fixed, about 0.6 of a cell (**Verify** by eye).
+- Ground size (**Changed**, section 4.7): about 0.6 of a cell for the animal's body, whatever
+  share of its texture the body fills. The first cut drew every texture at 0.6 of a cell.
 
 ### 4.5 Name (Decided: in scope; Changed)
 
@@ -223,6 +224,47 @@ reads as a pale, finely detailed miniature beside it.
   none of that.
 - **Verify:** modded animals (other shaders, art that touches its texture edge), and what the
   game does when the shader fails to compile on a player's machine.
+
+### 4.7 Size (Changed 2026-12-17, asked for by the maintainer; the rule is Proposed)
+
+The first cut drew every animal's texture at one size, and the toys came out uneven: a hare,
+a deer and a thrumbo small, a cat, a guinea pig and a centipede large. The cause is how much
+of its texture each body fills. Measured on the side views of the game and its DLCs (192
+textures), the body's longer side runs from 0.46 to 1.00 of the texture and its filled area
+from 9% to 66%. An artist makes up for a padded texture with a larger draw size, and a toy
+drops the draw size, so the padding is all that is left.
+
+- **Nothing in the defs predicts it.** Draw size and body size correlate with the fill at
+  between -0.09 and +0.25, so the art itself is measured.
+- **The rule: a blend of length and area.** Each texture's quad is scaled so that the
+  geometric mean of two sizes of the body is the same for every look: its longer side, and
+  the side of a square of its filled area. The typical animal keeps the size it had, so the
+  hand offsets stand. The body sizes that ran 2.2 times (length) and 2.7 times (area) apart
+  now run 1.5 times apart on both.
+  - **Rejected: the longer side alone.** A rat and a centipede mechanoid come out one length,
+    and the chunky one has over twice the visual mass.
+  - **Rejected: the filled area alone.** The rat and the alligator come out half as long
+    again as everything else, and the blocky mechanoids small.
+  - **Rejected: a table of factors per animal.** It would leave modded animals out.
+- A body is never drawn longer than 1.1 times the typical toy, which stops a sliver of a
+  body running long; in the game only the rat and the monitor lizard reach it.
+- **Measured in the running game**, once per texture: the texture is drawn into a small
+  render texture and read back, and the pixels the `Cutout` shaders keep are counted
+  (`ToyFit.cs`). Modded animals are measured like the game's. Art that cannot be measured
+  keeps the first cut's size.
+- It applies where the toy is drawn in the world (the ground, the hand, a statue's hand)
+  and to the icons the mod draws itself: the picker's cells, the rename window's art and
+  the Choose animal gizmo. An icon vanilla draws for a toy (a Gear tab or trade row) still
+  fits the whole texture to its rect, since vanilla's icon code has no scale per thing.
+- The line weight owed to shrunk art (4.6) follows the size really drawn, so padded art,
+  which is now shrunk less, takes less of it.
+- **Not done: centring.** A few bodies sit off the centre of their texture (the thrumbo a
+  sixth of it high), and enlarging the quad enlarges the shift. The picker could centre
+  them cheaply; the hand and the ground need more (`TODOs.md`).
+- **Cost:** about 1.5 ms a texture, once per load (measured by the visual probe's "fit"
+  check: a third of a second for all 216). The picker builds only the looks of the rows in
+  view, so its first opening pays for a screenful of cells and scrolling for a row at a
+  time.
 
 ## 8. Choosing the animal
 

@@ -97,7 +97,8 @@ mesh follows the life stage's body width (baby 0.95, child 1.125, adult 1.5), an
 `drawSize`; set `scaleOffsetByBodySize` so the offsets shrink too. The graphic's own `drawSize`
 plays no part in a node (`ScaleFor` reads it only for animation graphic states), so the hand
 uses the same graphic as the ground. The body mesh is square, so the worker's `ScaleFor`
-applies the art's own proportions for a kind whose `drawSize` is not square. **Verify** by eye.
+applies the art's own proportions for a kind whose `drawSize` is not square, and with them
+the fit that evens out how large each animal's body is drawn (section 4.7). **Verify** by eye.
 
 **Threading and caches.**
 

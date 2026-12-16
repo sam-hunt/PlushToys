@@ -39,11 +39,16 @@ public class Graphic_ToyFace : Graphic
     // texture: Graphic_Multi.EastFlipped).
     public readonly bool mirrored;
 
-    public Graphic_ToyFace(Material mat, Material toyMat, Graphic source, Color color, Vector2 drawSize, bool mirrored)
+    // How far the quad is scaled from ToyGraphics.GroundSize to bring the body to toy size
+    // (ToyFit). drawSize already holds it.
+    public readonly float fit;
+
+    public Graphic_ToyFace(Material mat, Material toyMat, Graphic source, Color color, Vector2 drawSize, float fit, bool mirrored)
     {
         this.mat = mat;
         this.toyMat = toyMat;
         this.mirrored = mirrored;
+        this.fit = fit;
         this.drawSize = drawSize;
         this.color = color;
         path = source.path;
@@ -55,6 +60,11 @@ public class Graphic_ToyFace : Graphic
     public override Material MatAt(Rot4 rot, Thing thing = null) => mat;
 
     public Material WorldMat => toyMat != null ? toyMat : mat;
+
+    // The scale that draws the art in an icon's rect with its body at the size the fit gives
+    // it. No body is longer than ToyFit.MaxLength, so none leaves the rect; the transparent
+    // rest of a padded texture does.
+    public float IconScale => fit / ToyFit.MaxLength;
 
     public override Material MatSingleFor(Thing thing) => WorldMat;
 
@@ -137,9 +147,15 @@ public enum ToyFaceKind
 // cutout on the same texture in white, since the render node's property block supplies the
 // statue colour and masks and second colours must not show through.
 //
-// Line weight. Every toy is drawn with its longer side at GroundSize (and smaller still in
-// the hand), whatever size the art was authored for, so a hive queen's art (4 cells) is shrunk
-// to 15% where a bluebird's (0.6) is not shrunk at all, and its outline goes with it. Art
+// Size. A toy's quad is GroundSize on its longer side times the fit of its art (ToyFit),
+// which evens out how much of its texture each animal's body fills, so the bodies come out
+// about one size. Every draw path takes it from the face: the ground and the hand through
+// drawSize, the icons this class draws through IconScale. The icons vanilla draws for a toy
+// (a Gear tab or trade row) fit the whole texture to their rect and do not take it.
+//
+// Line weight. Every toy is drawn at about that one size (and smaller still in the hand),
+// whatever size the art was authored for, so a hive queen's art (4 cells) is shrunk
+// to 13% where a bluebird's (0.6) is not shrunk at all, and its outline goes with it. Art
 // authored larger than a toy therefore gets a material of its own under a toy shader
 // (Defs/ShaderDefs/ToyCutout.xml, ToyCutoutComplex.xml and ToyCutoutSkin.xml,
 // Shaders/PLT_ToyInk.glsl) that adds back the share of LineWidth the shrink removed, so all
@@ -162,7 +178,7 @@ public enum ToyFaceKind
 // itself wherever it is.
 public static class ToyGraphics
 {
-    // Ground size of the longer side, in cells.
+    // Ground size of the longer side of a quad whose art has a fit of 1 (ToyFit), in cells.
     public const float GroundSize = 0.6f;
 
     // The line weight every toy is brought up to, as a share of its longer side: about what
@@ -179,6 +195,8 @@ public static class ToyGraphics
     public static int Version { get; private set; }
 
     // True for art authored larger than a toy is drawn: the shrink takes line weight from it.
+    // By the def's draw size alone, not the fit, so that the pool can ask without measuring
+    // any art (ToyPool.DrawsUnstyled).
     public static bool OwesLineWeight(float authoredSize) => authoredSize > GroundSize;
 
     // True for a shader a toy shader stands in for (the matrix in the header).
@@ -229,18 +247,19 @@ public static class ToyGraphics
         Color old = GUI.color;
         GUI.color = color;
         Rect texCoords = face.mirrored ? new Rect(1f, 0f, -1f, 1f) : new Rect(0f, 0f, 1f, 1f);
-        Widgets.DrawTextureFitted(rect, mat.mainTexture, 1f, face.drawSize, texCoords, 0f, uiMat);
+        Widgets.DrawTextureFitted(rect, mat.mainTexture, face.IconScale, face.drawSize, texCoords, 0f, uiMat);
         GUI.color = old;
     }
 
     // Draws a toy's own icon large, filling the rect as a texture icon would: for a button
     // or a portrait. Widgets.ThingIcon shrinks an icon by the def's draw size
     // (GenUI.IconDrawScale, 1.7.5028 rev893), which suits a list row and leaves a larger
-    // rect mostly empty, so the scale passed in divides that back out.
+    // rect mostly empty, so the scale passed in divides that back out, and takes the toy's
+    // fit, which ThingIcon knows nothing of.
     public static void DrawIcon(Rect rect, PlushToy toy, float scale = 1f, bool grayscale = false)
     {
         float defScale = GenUI.IconDrawScale(toy.def);
-        Widgets.ThingIcon(rect, toy, 1f, null, stackOfOne: false, scale / (defScale > 0f ? defScale : 1f), grayscale);
+        Widgets.ThingIcon(rect, toy, 1f, null, stackOfOne: false, scale * toy.IconScale / (defScale > 0f ? defScale : 1f), grayscale);
     }
 
     private static Graphic_ToyFace Build(ToyLook look, ToyFaceKind faceKind)
@@ -275,12 +294,15 @@ public static class ToyGraphics
             });
         }
 
-        // Keep the art's proportions; the longer side is GroundSize.
+        // Keep the art's proportions; the longer side is GroundSize times the art's fit.
         Vector2 size = source.drawSize;
         float longest = Mathf.Max(size.x, size.y);
-        size = longest > 0f ? size / longest * GroundSize : new Vector2(GroundSize, GroundSize);
+        if (longest <= 0f)
+            size = Vector2.one;
+        float fit = ToyFit.For(mat.mainTexture, size);
+        size *= GroundSize * fit / Mathf.Max(size.x, size.y);
         Material toyMat = faceKind == ToyFaceKind.Statue ? null : ToyMaterialFor(mat, longest, size);
-        return new Graphic_ToyFace(mat, toyMat, source, color, size, mirrored: source.EastFlipped);
+        return new Graphic_ToyFace(mat, toyMat, source, color, size, fit, mirrored: source.EastFlipped);
     }
 
     // The art of mat under the toy shader that matches its own, with the line weight owed to
@@ -298,8 +320,10 @@ public static class ToyGraphics
             return null;
 
         // Lines shrink with the art, so what is owed is the share of LineWidth lost, in UV
-        // units of each axis of the quad.
-        float lost = 1f - GroundSize / authoredSize;
+        // units of each axis of the quad. Padded art is enlarged by its fit and loses less;
+        // where the fit makes up the whole shrink nothing is owed, and the material draws
+        // as the animal's own does.
+        float lost = Mathf.Clamp01(1f - Mathf.Max(size.x, size.y) / authoredSize);
         float width = LineWidth * lost;
         var toyMat = new Material(shader)
         {

@@ -65,8 +65,9 @@ public class PawnRenderNodeWorker_HeldToy : PawnRenderNodeWorker
     }
 
     // The node's mesh is the holder's square body mesh, so art that is not square (drawSize
-    // 2 x 1, say) would be stretched over it. The toy graphic's drawSize already holds the
-    // art's proportions with the longer side at ToyGraphics.GroundSize; apply them here.
+    // 2 x 1, say) would be stretched over it, and every animal would be drawn as large as
+    // its texture. The toy graphic's drawSize holds the art's proportions and its fit, as a
+    // multiple of ToyGraphics.GroundSize on the longer side (ToyFit); apply both here.
     public override Vector3 ScaleFor(PawnRenderNode node, PawnDrawParms parms)
     {
         Vector3 scale = base.ScaleFor(node, parms);

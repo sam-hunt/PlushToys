@@ -21,7 +21,8 @@ namespace PlushToys;
 // by a living pawn, and on the ground; seen in the lineup shots too, and the corpses checked
 // again for a redraw after a settings change), the first-load allowance, generated children,
 // trader stock, a holder losing both hands, the fetch-then-play job queue, the setting that
-// skips unsupported animals (Probe_UnsupportedAnimals.cs, which places nothing), and an unfinished
+// skips unsupported animals (Probe_UnsupportedAnimals.cs, which places nothing), the fit that
+// evens out toy sizes (Probe_Fit.cs, likewise), and an unfinished
 // toy on the ground right of the shelf (seen in the lineup shots too), and full hands: the toy
 // is not drawn while the holder carries something or its weapon is drawn ("full hands" for the
 // rifle pawn and an unarmed one, "full hands carrying" for the adult carrying a baby, and the
@@ -296,7 +297,7 @@ public class VisualProbe : GameComponent
                 break;
             // The size ladder, whole and by halves.
             case 18:
-                Frame(LadderCenter(0, LadderLast), 7f);
+                Frame(LadderCenter(0, LadderLast), LadderFrameSize(0, LadderLast));
                 Advance();
                 break;
             case 19:
@@ -304,7 +305,7 @@ public class VisualProbe : GameComponent
                 Advance();
                 break;
             case 20:
-                Frame(LadderCenter(0, LadderSplit - 1), 3.5f);
+                Frame(LadderCenter(0, LadderSplit - 1), LadderFrameSize(0, LadderSplit - 1));
                 Advance();
                 break;
             case 21:
@@ -312,7 +313,7 @@ public class VisualProbe : GameComponent
                 Advance();
                 break;
             case 22:
-                Frame(LadderCenter(LadderSplit, LadderLast), 3.5f);
+                Frame(LadderCenter(LadderSplit, LadderLast), LadderFrameSize(LadderSplit, LadderLast));
                 Advance();
                 break;
             case 23:
@@ -331,8 +332,12 @@ public class VisualProbe : GameComponent
                 break;
             // A shot is captured at the end of its frame, so whatever it shows is undone one
             // stage later, never in the shot's own frame.
+            // The measurements are dropped with the graphics here, so the picker measures
+            // the art of the rows in view while it draws them, as its first opening in a
+            // game does ("fit in the picker").
             case 26:
                 PlushToysMod.Settings.showHeldToys = true;
+                ToyFit.Clear();
                 PlushToysMod.Settings.Apply();
                 OpenWindow(() => new Dialog_ChooseAnimal(PickerToy()));
                 Advance();
@@ -344,6 +349,7 @@ public class VisualProbe : GameComponent
             // The picker in god mode lists every look in the pool; god mode is switched off again
             // in the next stage, after the shot.
             case 28:
+                Check("fit in the picker", Probe_Fit.CheckAfterPicker);
                 CloseWindow();
                 GodMode(true);
                 OpenWindow(() => new Dialog_ChooseAnimal(PickerToy()));
@@ -499,6 +505,7 @@ public class VisualProbe : GameComponent
         Check("unfinished toy", () => CheckUnfinishedToy(map));
         Check("unsupported animals", Probe_UnsupportedAnimals.Check);
         Check("looks", CheckLooks);
+        Check("fit", Probe_Fit.Check);
     }
 
     // "Elk (stage 1, female, alt 2)": a look as a trace line names it.
@@ -1650,11 +1657,13 @@ public class VisualProbe : GameComponent
 
     // ----- Size ladder north of the lineup (z from c.z + 12 to c.z + 16) -----
     //
-    // Toys of animals from small to large authored art, one column per animal, 2 cells apart
-    // from x = c.x - 14: a child holding the toy facing south at z = c.z + 16, an adult facing
-    // east at c.z + 14 and the toy on the ground at c.z + 12. The close-up frames reach about
-    // 6.5 cells either side of c.z, so none shows it. The ladder keeps its own pawn list so that
-    // LineupCenter, which reads the main lineup's rows, does not move.
+    // Toys of animals from small to large authored art, then three whose bodies fill their
+    // textures least like the rest (the hare's is small in its texture, the rat's and the
+    // alligator's are slivers), one column per animal, 2 cells apart from x = c.x - 14: a
+    // child holding the toy facing south at z = c.z + 16, an adult facing east at c.z + 14
+    // and the toy on the ground at c.z + 12. The close-up frames reach about 6.5 cells either
+    // side of c.z, so none shows it. The ladder keeps its own pawn list so that LineupCenter,
+    // which reads the main lineup's rows, does not move.
     //
     // Under it, at z = c.z + 10 and in the whole-ladder shot only, a row of toys on the ground
     // in older-stage looks, each beside its animal's first look: the pig's is the one world
@@ -1663,7 +1672,7 @@ public class VisualProbe : GameComponent
     private static readonly string[] LadderKindNames =
     {
         "Chicken", "GuineaPig", "Bluebird", "Cat", "Husky", "Megaspider", "Deer", "Elephant",
-        "Thrumbo", "Mech_CentipedeBlaster", "HiveQueen",
+        "Thrumbo", "Mech_CentipedeBlaster", "HiveQueen", "Hare", "Rat", "Alligator",
     };
 
     private static readonly string[] OlderLookKindNames = { "Pig", "Elk", "Deer", "Ostrich", "Mech_Scyther" };
@@ -1674,6 +1683,11 @@ public class VisualProbe : GameComponent
 
     private Vector3 LadderCenter(int first, int last) =>
         new Vector3(mapCenter.x - 14 + first + last + 0.5f, 0f, mapCenter.z + 14.5f);
+
+    // The camera size (half the view's height in cells) that fits the columns from first to
+    // last across a 16:9 view with a little margin, and never closer than the rows need.
+    private static float LadderFrameSize(int first, int last) =>
+        Mathf.Max(3.5f, ((last - first) * 2 + 2.5f) * 9f / 32f);
 
     private void SetUpLadder(Map map)
     {

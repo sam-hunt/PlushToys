@@ -21,8 +21,9 @@ mark it **Changed** and add it to the index's "Since the first cut" list.
 
 **Status:** all eight build steps of Design.md section 14 are coded, plus the Proposed additions
 (first-load allowance, statues, world presence, toy play polish, quality-scaled stat offsets,
-the show-off log naming the animal) and the toy shader that evens out line weight (Design.md
-4.6), and boot clean with and without the DLCs.
+the show-off log naming the animal), the toy shader that evens out line weight (Design.md
+4.6) and the fit that evens out toy sizes (Design.md 4.7), and boot clean with and without
+the DLCs.
 The in-hand drawing and the new features are checked through the visual probe (Debugging);
 nothing has been played in a colony yet. Design.md section 15 lists what was seen and what is
 left. All art is placeholder (TODOs.md).
