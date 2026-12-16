@@ -28,7 +28,7 @@ void main()
     vec4 tint = uMaterial._Color * vColor;
     vec3 rgb = mix(f.rgb * ink.y, PLT_INK_COLOR, ink.x) * tint.rgb;
     float alpha = ink.z * tint.a;
-    if (alpha < 0.5)
+    if (PLT_ToyCut(alpha, 0.5, uMaterial._PLT_Ink))
         discard;
     outColor = vec4(rgb, alpha);
 }

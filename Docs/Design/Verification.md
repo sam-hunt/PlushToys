@@ -43,6 +43,9 @@ by eye):
   as the small ones' and their interiors are not darkened. Animals authored at toy size keep
   their own material, so the shader cannot change them. All three shaders compile and draw with
   no error in the log.
+- The picker's cells carry the toy shader's outline (4.6): the horse, the mammoth, the snail
+  and the megasloth are outlined about as boldly as the guinea pigs beside them, with soft
+  edges and their colours unchanged (on 1.7.5041 rev1065).
 - Older-stage looks on the ground beside their animal's first look: the darker boar (the one
   draw under the `CutoutSkin` toy shader) keeps its pink shading and carries the outline, and
   the antlered elk, the stag and the doe, the dark ostrich and the worn scyther each draw as

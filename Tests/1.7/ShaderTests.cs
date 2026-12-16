@@ -57,6 +57,27 @@ public class ShaderTests
         }
     }
 
+    // The picker draws a toy shader in the GUI with its soft edge on (_PLT_Ink.w), which only
+    // works where the shader discards through PLT_ToyCut: a bare discard would cut the icon's
+    // edge out as it does in the world. A toy shader is one that includes PLT_ToyInk.glsl.
+    [Fact]
+    public void EveryToyShader_DiscardsThroughTheSharedTest()
+    {
+        var discard = new Regex("^(.*)\\n\\s*discard;", RegexOptions.Multiline);
+        var toyShaders = Directory.EnumerateFiles(ShaderDir, "*.frag.glsl", SearchOption.AllDirectories)
+            .Select(file => (name: Path.GetFileName(file), source: File.ReadAllText(file).Replace("\r\n", "\n")))
+            .Where(shader => shader.source.Contains("#include \"PLT_ToyInk.glsl\"", StringComparison.Ordinal))
+            .ToList();
+        Assert.NotEmpty(toyShaders);
+        foreach (var (name, source) in toyShaders)
+        {
+            var guards = discard.Matches(source).Select(m => m.Groups[1].Value).ToList();
+            Assert.True(guards.Count > 0, name + " never discards");
+            foreach (string guard in guards)
+                Assert.True(guard.Contains("PLT_ToyCut(", StringComparison.Ordinal), $"{name} discards on '{guard.Trim()}', not on PLT_ToyCut");
+        }
+    }
+
     // An include of one of our own files must resolve here; any other name is the game's.
     [Fact]
     public void EveryOwnInclude_Exists()

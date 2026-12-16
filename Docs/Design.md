@@ -89,6 +89,8 @@ What the design deliberately left out is in `TODOs.md`.
   (section 8, Changed). The first cut was a small window of small cells.
 - **In god mode the Choose animal gizmo shows under the Random setting and the picker
   offers the whole pool** (section 8).
+- **The picker's cells are drawn with the toy shader** (section 4.6, Changed), so a cell
+  carries the outline its toy will have. The first cut restyled world draws alone.
 - **Toys are sized by their animal's body, not its texture** (section 4.7, Changed). The
   first cut drew every texture at one size, so an animal whose art is small in its texture
   made a small toy.

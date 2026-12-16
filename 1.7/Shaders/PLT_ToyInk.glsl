@@ -9,6 +9,8 @@
 // is shrunk):
 //   xy  the line width to add, in UV units along u and v (the quad is not always square)
 //   z   strength, 0 = leave the art alone, 1 = full
+//   w   edge, 0 = cut out at the shader's alpha threshold (world draws), 1 = keep the soft
+//       edge for the pipeline to blend (icons, as the game's own UI shaders do)
 //
 // Textures are sampled as stored (no sRGB decoding), and the engine bleeds colour into fully
 // transparent texels, so a transparent texel's rgb is fill colour, never line art.
@@ -75,4 +77,11 @@ vec3 PLT_ToyInk(sampler2D tex, vec2 uv, vec4 centre, vec4 ink)
     float rim = (1.0 - smoothstep(0.25, 0.75, minAlpha)) * ink.z;
     float darken = clamp(minLuma / max(lumaCentre, 0.001), 0.0, 1.0);
     return vec3(rim, mix(1.0, darken, ink.z * PLT_LINE_MIX), mix(centre.a, maxAlpha, ink.z));
+}
+
+// True where a fragment is to be discarded: below the mirrored shader's alpha threshold in a
+// world draw, nowhere in an icon.
+bool PLT_ToyCut(float alpha, float threshold, vec4 ink)
+{
+    return alpha < threshold * (1.0 - ink.w);
 }

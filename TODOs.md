@@ -1,12 +1,12 @@
 # TODOs
 
-- animal picker grid cells should use the actual toy shader
 - The mod settings UI should have similar layout and polish as our warcasket family mods' settings UIs
 - decide whether toys should get dropped on death or hand body parts both lost, and whether they should still get tainted
+- screenshot probe can open ancient dangers, it clears the terrain and unfogs the trigger cell that wakes the hostiles within, but doesn't destroy/despawn the hostile pawns. this can cause them to attack player-faction pawns spawned by the probe and muddy test screenshots. since only partial overlap of an ancient danger footprint is enough to trigger it, a wider exclusion zone is probably needed
 
 - A toy in a hand has no way to its rename button and Choose animal gizmo now that nothing of the toy's is on the holder's bar: it has to be dropped first. Do we want a way in, e.g. a click on the toy's row in the Gear tab selecting the toy, as vanilla's outfit stand and bookcase tabs select their contents? It needs a Harmony patch on `ITab_Pawn_Gear.DrawThingRow`, and mods that replace the Gear tab would not get it.
 - Could we have a fixed tint color (maybe always the player faction color but configurable in mod settings?) in the mechanoid faction tint slot since the faction tint no longer passes through in our custom shader? we probably can't pass it through as we'd like to or do it without a third shader variant right?
-- should/could icons and statues also get our outline-enhancing shader? (assuming they don't already? if they don't, would it be worth it? are there tradeoffs/costs?). same question for animals in the animal picker dialog so that what the player sees is what they get on confirm.
+- should/could icons and statues also get our outline-enhancing shader? (assuming they don't already? if they don't, would it be worth it? are there tradeoffs/costs?). The picker's cells have it now, so the toy's art in the rename window and on the Choose animal gizmo (both through `Widgets.ThingIcon`) is thinner-lined than the cell the player picked.
 
 - do plush toys get two names shown differently? name + nickname etc?
 - **Creepy variants:** Anomaly entity toys with their own thoughts, different for different pawns. could pawns with occultist/psychopath/volatile etc traits have a greatly increased chance of rolling anomaly entity toys on crafting completion relative to pawns without those traits? Their names belong here too: vanilla has no name generator for entities (the only ones are the animal pair on `AnimalThingBase` and Biotech's `NamerMech` on mechanoids and drones), so what should an entity toy be called, and by which namer?
