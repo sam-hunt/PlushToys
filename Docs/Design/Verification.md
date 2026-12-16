@@ -25,9 +25,11 @@ by eye):
 - "Show held toys" off hides the toy on every pawn.
 - A dyed toy looks the same as an undyed one, in the hand and on the ground.
 - A statue of a holder shows the same animal in the statue's stone colour.
-- The picker opens on the toy's kind with its variant strip (a horse and its six skins), the
-  rename window opens on the toy's nickname with its art and a Randomize button, and the
-  settings window lays out every row including the chance slider.
+- The picker opens scrolled to the toy's own look (a horse's last skin) with whole rows of
+  cells, every look of an animal side by side and the selected look named between Cancel and
+  Accept. In god mode it lists the mechanoids, insectoids and entities too. The rename window
+  opens on the toy's nickname with its art on a button's highlight and a Randomize button,
+  and the settings window lays out every row including the chance slider.
 - A selected toy on the ground shows the Choose animal gizmo, drawn with the toy's animal,
   and the rename button in the inspect pane's header.
 - A tainted toy is rotten brown all over wherever it is: held by a fresh, a rotting and a
@@ -36,7 +38,12 @@ by eye):
 - The size ladder (chicken to hive queen, in a child's hand, an adult's hand and on the
   ground): with the toy shader the large animals carry an outline as bold as the small ones'
   and their interiors are not darkened. Animals authored at toy size keep their own material,
-  so the shader cannot change them. Both shaders compile and draw with no error in the log.
+  so the shader cannot change them. All three shaders compile and draw with no error in the
+  log.
+- Older-stage looks on the ground beside their animal's first look: the darker boar (the one
+  draw under the `CutoutSkin` toy shader) keeps its pink shading and carries the outline, and
+  the antlered elk, the stag and the doe, the dark ostrich and the worn scyther each draw as
+  their own art.
 
 Proved by the probe's checks:
 
@@ -85,8 +92,15 @@ Proved by the probe's checks:
   mechanoid (which has its own namer with Biotech and none without); a typed or cleared
   nickname survives any change; an Anomaly entity's toy is unnamed; a relic has no nickname;
   the header button's patch is applied.
+- The looks (4.1): the game's 156 kinds offer 232 looks, each builds its own art and no two
+  of a kind the same; the pig has two, the elk two, the deer three, the horse seven and the
+  hermit crab three (its first shell is its body's own art and is named by it). 300 rolls of
+  an elk give both of its looks and no other. The picker's list is the enabled looks, every
+  look in god mode, and a toy's own filtered-out look put back once beside its kind.
+- With the Animal choice setting at Random a selected toy has no Choose animal button, and
+  in god mode it has one labelled "DEV: Choose animal".
 - The unsupported-animals setting (4.6): the pool's verdict from def data matches the material built
-  for every one of the game's 156 kinds, none of which is unstyled, and a stand-in for a
+  for every one of the game's 232 looks, none of which is unstyled, and a stand-in for a
   modded animal (a thrumbo's art under `Transparent`) is left out of new toys while the
   setting is on, let in while it is off, and drawn with its own material. The same art at toy
   size is not skipped.

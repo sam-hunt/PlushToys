@@ -9,8 +9,9 @@ public struct ToyLook : IEquatable<ToyLook>
 {
     public PawnKindDef kind;
 
-    // Index into kind.lifeStages. Always 0 (the youngest stage) for now; carried so a later
-    // version can offer the other stages without a save migration.
+    // Index into kind.lifeStages: the stage whose art the toy borrows. 0 is the youngest. An
+    // older stage is a look of its own only where its art differs (ToyPool.LooksOf), and then
+    // this is the youngest stage that has that art.
     public int lifeStageIndex;
 
     // Use the stage's female body texture where it has one. Ignored when altIndex is set:
@@ -20,10 +21,10 @@ public struct ToyLook : IEquatable<ToyLook>
     // Index into kind.alternateGraphics, or -1 for the normal skin.
     public int altIndex;
 
-    public ToyLook(PawnKindDef kind, bool female = false, int altIndex = -1)
+    public ToyLook(PawnKindDef kind, bool female = false, int altIndex = -1, int lifeStageIndex = 0)
     {
         this.kind = kind;
-        lifeStageIndex = 0;
+        this.lifeStageIndex = lifeStageIndex;
         this.female = female;
         this.altIndex = altIndex;
     }

@@ -31,11 +31,15 @@ namespace PlushToys;
 // outside every close-up frame, it sets up more: a caravan holder losing both hands, a relic
 // toy, a toy on an outfit stand, the mood thoughts and the show-off interaction, baby play and
 // the room boost in small walled rooms, and a child walking to its own bedroom to play; the
-// nickname rules are checked there too, on toys that are never placed. After
-// the map shots it opens the animal picker, the rename dialog and the settings window one at
-// a time for a shot each, then shows the UI with a toy on the ground selected for a shot of
-// its inspect pane and gizmo bar (a selected holder offers none of the toy's gizmos, checked
-// first).
+// nickname rules are checked there too, on toys that are never placed. The pool's looks are
+// checked beside the lineup ("looks": counts and shapes for a few vanilla kinds, a face for
+// every look, the roll, the picker's list). After the map shots it opens the animal picker (as
+// set, then in god mode with every look in the pool), the rename dialog and the settings window
+// one at a time for a shot each (PLT_probe_picker, PLT_probe_picker_all, PLT_probe_rename,
+// PLT_probe_settings), then shows the UI with a toy on the ground selected for a shot of its
+// inspect pane and gizmo bar (a selected holder offers none of the toy's gizmos, checked
+// first; with the setting at Random the toy offers the Choose animal button only in god mode,
+// labelled "DEV: ", checked as "dev gizmos").
 // North of the lineup, outside every close-up frame, a size ladder of toys from small to large
 // authored animals (a child, an adult and a toy on the ground per column) is shot whole and by
 // halves (PLT_probe_sizes*). With -pltdumptex it also writes each ladder animal's texture and
@@ -337,34 +341,47 @@ public class VisualProbe : GameComponent
                 WindowShot("PLT_probe_picker");
                 Advance();
                 break;
+            // The picker in god mode lists every look in the pool; god mode is switched off again
+            // in the next stage, after the shot.
             case 28:
                 CloseWindow();
-                OpenWindow(() => new Dialog_RenameToy(RenameToy()));
+                GodMode(true);
+                OpenWindow(() => new Dialog_ChooseAnimal(PickerToy()));
                 Advance();
                 break;
             case 29:
-                WindowShot("PLT_probe_rename");
+                WindowShot("PLT_probe_picker_all");
                 Advance();
                 break;
             case 30:
                 CloseWindow();
-                OpenWindow(() => new ProbeModSettingsDialog(LoadedModManager.GetMod<PlushToysMod>()));
+                GodMode(false);
+                OpenWindow(() => new Dialog_RenameToy(RenameToy()));
                 Advance();
                 break;
             case 31:
-                WindowShot("PLT_probe_settings");
+                WindowShot("PLT_probe_rename");
                 Advance();
                 break;
             case 32:
                 CloseWindow();
-                ShowGizmos();
+                OpenWindow(() => new ProbeModSettingsDialog(LoadedModManager.GetMod<PlushToysMod>()));
                 Advance();
                 break;
             case 33:
-                Shot("PLT_probe_gizmos");
+                WindowShot("PLT_probe_settings");
                 Advance();
                 break;
             case 34:
+                CloseWindow();
+                ShowGizmos();
+                Advance();
+                break;
+            case 35:
+                Shot("PLT_probe_gizmos");
+                Advance();
+                break;
+            case 36:
                 Find.Selector.ClearSelection();
                 Advance();
                 break;
@@ -481,6 +498,196 @@ public class VisualProbe : GameComponent
         Check("show-off log", () => Probe_QualityAndLog.CheckShowOffLog(map));
         Check("unfinished toy", () => CheckUnfinishedToy(map));
         Check("unsupported animals", Probe_UnsupportedAnimals.Check);
+        Check("looks", CheckLooks);
+    }
+
+    // "Elk (stage 1, female, alt 2)": a look as a trace line names it.
+    internal static string LookText(ToyLook look) =>
+        $"{look.kind?.defName ?? "no kind"} (stage {look.lifeStageIndex}"
+        + (look.female ? ", female" : "") + (look.altIndex >= 0 ? $", alt {look.altIndex}" : "") + ")";
+
+    // The pool's looks (ToyPool): the counts and shapes of a few vanilla kinds, that every look
+    // builds a face and no two looks of a kind build the same art, that the roll reaches every
+    // look of a kind, that a look left out as a repeat is named by the listed one (Canonical),
+    // and the picker's list (LooksToOffer). A kind that is absent or not in the
+    // pool is skipped.
+    private static string CheckLooks()
+    {
+        var problems = new List<string>();
+        var skipped = new List<string>();
+
+        void Shape(string defName, int count, Func<IReadOnlyList<ToyLook>, bool> shape = null, string shapeText = null)
+        {
+            PawnKindDef kind = DefDatabase<PawnKindDef>.GetNamedSilentFail(defName);
+            if (kind == null || !ToyPool.Contains(kind))
+            {
+                skipped.Add(defName);
+                return;
+            }
+            IReadOnlyList<ToyLook> looks = ToyPool.LooksOf(kind);
+            if (looks.Count != count)
+                problems.Add($"{defName} has {looks.Count} looks [{string.Join(", ", looks.Select(LookText))}], expected {count}");
+            else if (shape != null && !shape(looks))
+                problems.Add($"{defName} looks [{string.Join(", ", looks.Select(LookText))}] are not {shapeText}");
+        }
+
+        Shape("Pig", 2, l => l[1].lifeStageIndex == 1 && !l[1].female && l[1].altIndex < 0,
+            "the piglet's art then the darker boar's");
+        Shape("Elk", 2, l => l[1].lifeStageIndex > 0 && !l[1].female && l[1].altIndex < 0,
+            "the plain art then an older stage's male art");
+        Shape("Deer", 3);
+        Shape("Cow", 2, l => l[1].female, "the plain art then the female art");
+        Shape("Horse", 7);
+        Shape("HermitCrab", 3, l => l[1].altIndex == 1 && l[2].altIndex == 2,
+            "the body then the two shells that differ from it");
+        Shape("Mech_Scyther", 2, l => l[1].lifeStageIndex == 1, "the plain art then the second stage's");
+
+        // Every look builds a face, and a kind's looks build different art (alternates may
+        // differ in colour alone).
+        int built = 0;
+        foreach (IGrouping<PawnKindDef, ToyLook> kindLooks in ToyPool.AllLooks.GroupBy(l => l.kind))
+        {
+            var seen = new Dictionary<(Texture, Color, Shader, Texture), ToyLook>();
+            foreach (ToyLook look in kindLooks)
+            {
+                Graphic_ToyFace face = ToyGraphics.FaceFor(look);
+                if (face == null)
+                {
+                    problems.Add($"{LookText(look)} builds no face");
+                    continue;
+                }
+                built++;
+                Material mat = face.MatSingle;
+                var key = (mat.mainTexture, mat.color, mat.shader, (Texture)mat.GetMaskTexture());
+                if (seen.TryGetValue(key, out ToyLook same))
+                    problems.Add($"{LookText(look)} builds the same art as {LookText(same)}");
+                else
+                    seen[key] = look;
+            }
+        }
+
+        // The roll reaches every look of a kind that has two, and no other.
+        string roll = "skipped";
+        PawnKindDef elk = DefDatabase<PawnKindDef>.GetNamedSilentFail("Elk");
+        if (elk != null && ToyPool.Contains(elk))
+        {
+            IReadOnlyList<ToyLook> elkLooks = ToyPool.LooksOf(elk);
+            var counts = new Dictionary<ToyLook, int>();
+            int outside = 0;
+            Rand.PushState(20240601);
+            try
+            {
+                for (int i = 0; i < 300; i++)
+                {
+                    ToyLook rolled = ToyPool.RandomLookFor(elk);
+                    if (!elkLooks.Contains(rolled))
+                        outside++;
+                    counts[rolled] = counts.TryGetValue(rolled, out int n) ? n + 1 : 1;
+                }
+            }
+            finally
+            {
+                Rand.PopState();
+            }
+            roll = string.Join(", ", elkLooks.Select(l => $"{LookText(l)} x{(counts.TryGetValue(l, out int n) ? n : 0)}"));
+            foreach (ToyLook l in elkLooks)
+            {
+                if (!counts.ContainsKey(l))
+                    problems.Add($"300 Elk rolls never gave {LookText(l)}");
+            }
+            if (outside > 0)
+                problems.Add($"{outside} of 300 Elk rolls gave a look outside LooksOf(Elk)");
+        }
+
+        // A look the pool leaves out because it repeats listed art is named by the listed one.
+        PawnKindDef crab = DefDatabase<PawnKindDef>.GetNamedSilentFail("HermitCrab");
+        if (crab != null && ToyPool.Contains(crab))
+        {
+            ToyLook named = ToyPool.Canonical(new ToyLook(crab, altIndex: 0));
+            if (named != new ToyLook(crab))
+                problems.Add($"Canonical(HermitCrab alt 0) is {LookText(named)}, expected the body");
+        }
+        if (elk != null && ToyPool.Contains(elk))
+        {
+            ToyLook named = ToyPool.Canonical(new ToyLook(elk, female: true, lifeStageIndex: 1));
+            if (named != new ToyLook(elk))
+                problems.Add($"Canonical(Elk stage 1 female) is {LookText(named)}, expected the youngest stage's art");
+        }
+
+        // Named in the trace so the design's counts can be read off a run.
+        string beyond = string.Join(", ", ToyPool.AllLooks
+            .Where(l => l.altIndex < 0 && (l.lifeStageIndex > 0 || l.female)).Select(LookText));
+
+        string offer = CheckLooksToOffer(problems);
+
+        return Verdict(problems.Count == 0,
+            $"{ToyPool.AllLooks.Count} looks of {ToyPool.AllKinds.Count} kinds, {built} faces built, Elk rolls {roll}; {offer}"
+            + (skipped.Count > 0 ? $"; skipped [{string.Join(", ", skipped)}]" : "")
+            + $"; female and older-stage looks [{beyond}]"
+            + (problems.Count > 0 ? $"; problems [{string.Join("; ", problems)}]" : ""));
+    }
+
+    // ToyPool.LooksToOffer: the enabled looks, every look when asked, and a current look the
+    // settings have filtered out put back once with its kind's looks together. When nothing is
+    // filtered out, the Animals category is switched off for the third case and put back.
+    private static string CheckLooksToOffer(List<string> problems)
+    {
+        IReadOnlyList<ToyLook> all = ToyPool.AllLooks;
+        IReadOnlyList<ToyLook> enabled = ToyPool.EnabledLooks;
+        if (enabled.Count == 0)
+            return "picker lists skipped, no enabled look";
+
+        int plain = ToyPool.LooksToOffer(enabled[0], false).Count;
+        int everything = ToyPool.LooksToOffer(enabled[0], true).Count;
+        if (plain != enabled.Count)
+            problems.Add($"LooksToOffer(enabled look, false) has {plain}, enabled looks are {enabled.Count}");
+        if (everything != all.Count)
+            problems.Add($"LooksToOffer(enabled look, true) has {everything}, all looks are {all.Count}");
+
+        PlushToysSettings settings = PlushToysMod.Settings;
+        bool wasAnimals = settings.animals;
+        try
+        {
+            ToyLook hidden = all.FirstOrDefault(l => !enabled.Contains(l));
+            if (!hidden.IsValid)
+            {
+                PawnKindDef pig = DefDatabase<PawnKindDef>.GetNamedSilentFail("Pig");
+                if (pig == null || !ToyPool.Contains(pig))
+                    return $"picker lists {plain}/{everything}, filtered-out look skipped";
+                settings.animals = false;
+                ToyPool.RefreshEnabled();
+                enabled = ToyPool.EnabledLooks;
+                hidden = ToyPool.LooksOf(pig)[0];
+            }
+
+            List<ToyLook> offered = ToyPool.LooksToOffer(hidden, false);
+            int copies = offered.Count(l => l == hidden);
+            if (offered.Count != enabled.Count + 1)
+                problems.Add($"LooksToOffer({LookText(hidden)}, false) has {offered.Count}, enabled looks are {enabled.Count}");
+            if (copies != 1)
+                problems.Add($"LooksToOffer({LookText(hidden)}, false) lists it {copies} times");
+            var finished = new HashSet<PawnKindDef>();
+            PawnKindDef run = null;
+            foreach (ToyLook look in offered)
+            {
+                if (look.kind == run)
+                    continue;
+                if (run != null)
+                    finished.Add(run);
+                run = look.kind;
+                if (finished.Contains(run))
+                {
+                    problems.Add($"LooksToOffer({LookText(hidden)}, false) splits the looks of {run.defName}");
+                    break;
+                }
+            }
+            return $"picker lists {plain}/{everything}/{offered.Count} (enabled {enabled.Count}, all {all.Count}, filtered-out {LookText(hidden)})";
+        }
+        finally
+        {
+            settings.animals = wasAnimals;
+            ToyPool.RefreshEnabled();
+        }
     }
 
     // The unfinished thing of the toy's recipe, made as a bench makes it: our own def, no
@@ -1448,12 +1655,18 @@ public class VisualProbe : GameComponent
     // east at c.z + 14 and the toy on the ground at c.z + 12. The close-up frames reach about
     // 6.5 cells either side of c.z, so none shows it. The ladder keeps its own pawn list so that
     // LineupCenter, which reads the main lineup's rows, does not move.
+    //
+    // Under it, at z = c.z + 10 and in the whole-ladder shot only, a row of toys on the ground
+    // in older-stage looks, each beside its animal's first look: the pig's is the one world
+    // draw under PLT_ToyCutoutSkin, so that shader is compiled in every run.
 
     private static readonly string[] LadderKindNames =
     {
         "Chicken", "GuineaPig", "Bluebird", "Cat", "Husky", "Megaspider", "Deer", "Elephant",
         "Thrumbo", "Mech_CentipedeBlaster", "HiveQueen",
     };
+
+    private static readonly string[] OlderLookKindNames = { "Pig", "Elk", "Deer", "Ostrich", "Mech_Scyther" };
 
     private int LadderLast => ladderKinds.Count - 1;
 
@@ -1489,6 +1702,26 @@ public class VisualProbe : GameComponent
             GroundToy(map, cells[2], look, null);
             Vector2? drawSize = kind.lifeStages?.FirstOrDefault()?.bodyGraphicData?.drawSize;
             Trace($"probe: ladder col={col} x={x} kind={name} drawSize={(drawSize.HasValue ? drawSize.Value.ToString() : "unknown")}");
+        }
+
+        int olderX = c.x - 14;
+        foreach (string name in OlderLookKindNames)
+        {
+            PawnKindDef kind = DefDatabase<PawnKindDef>.GetNamedSilentFail(name);
+            if (kind == null || !ToyPool.Contains(kind))
+                continue;
+            foreach (ToyLook look in ToyPool.LooksOf(kind))
+            {
+                var cell = new IntVec3(olderX, 0, c.z + 10);
+                if (look.altIndex >= 0 || !cell.InBounds(map))
+                    continue;
+                GroundToy(map, cell, look, null);
+                Graphic_ToyFace face = ToyGraphics.FaceFor(look);
+                Trace($"probe: older looks x={olderX} {LookText(look)} world shader {face?.WorldMat.shader.name ?? "none"} "
+                    + $"(supported {face?.WorldMat.shader.isSupported})");
+                olderX++;
+            }
+            olderX++;
         }
 
         if (GenCommandLine.CommandLineArgPassed("pltdumptex"))
@@ -1589,16 +1822,16 @@ public class VisualProbe : GameComponent
         probeWindow = null;
     }
 
-    // A horse toy on its last variant, so the picker shows its variant strip.
+    // A horse toy on its last look, so the picker opens with a selection well into the grid.
     private static PlushToy PickerToy()
     {
         var toy = (PlushToy)ThingMaker.MakeThing(PLT_DefOf.PLT_PlushToy);
         PawnKindDef horse = DefDatabase<PawnKindDef>.GetNamedSilentFail("Horse");
         if (horse != null && ToyPool.Contains(horse))
         {
-            List<ToyLook> variants = ToyPool.VariantsOf(horse);
-            toy.SetLook(variants[variants.Count - 1]);
-            Trace($"probe: picker on Horse, {variants.Count} variants, selected alt {toy.Look.altIndex} female {toy.Look.female}");
+            IReadOnlyList<ToyLook> looks = ToyPool.LooksOf(horse);
+            toy.SetLook(looks[looks.Count - 1]);
+            Trace($"probe: picker on Horse, {looks.Count} looks, selected {LookText(toy.Look)}");
         }
         else
         {
@@ -1660,6 +1893,72 @@ public class VisualProbe : GameComponent
                 $"selected alone {Find.Selector.SingleSelectedThing == toy}, toy gizmos [{string.Join(", ", labels)}], "
                 + $"choose animal is a Command_ChooseAnimal {chooseIsCommand}");
         });
+        Check("dev gizmos", () => CheckDevGizmos(toy));
+    }
+
+    // With the setting at Random a toy selected alone offers no Choose animal button and
+    // CanChooseAnimal is false; in god mode it offers one labelled "DEV: " and CanChooseAnimal
+    // is true. The setting, dev mode and god mode are put back as they were.
+    private static string CheckDevGizmos(PlushToy toy)
+    {
+        PlushToysSettings settings = PlushToysMod.Settings;
+        AnimalChoice choice = settings.animalChoice;
+        bool wasDevMode = Prefs.DevMode;
+        bool wasGodMode = DebugSettings.godMode;
+        try
+        {
+            settings.animalChoice = AnimalChoice.Random;
+            DebugSettings.godMode = false;
+            bool single = Find.Selector.SingleSelectedThing == toy;
+            List<Command_ChooseAnimal> off = toy.GetGizmos().OfType<Command_ChooseAnimal>().ToList();
+            bool canOff = toy.CanChooseAnimal;
+
+            SetDevMode(true);
+            DebugSettings.godMode = true;
+            List<Command_ChooseAnimal> on = toy.GetGizmos().OfType<Command_ChooseAnimal>().ToList();
+            bool canOn = toy.CanChooseAnimal;
+            string label = on.Count == 1 ? on[0].defaultLabel : "none";
+
+            bool pass = single && off.Count == 0 && !canOff && on.Count == 1 && label.StartsWith("DEV: ") && canOn;
+            return Verdict(pass, $"selected alone {single}; god mode off: {off.Count} button(s), can choose {canOff}; "
+                + $"god mode on: {on.Count} button(s) labelled \"{label}\", can choose {canOn}");
+        }
+        finally
+        {
+            settings.animalChoice = choice;
+            SetDevMode(wasDevMode);
+            DebugSettings.godMode = wasGodMode;
+        }
+    }
+
+    private bool savedDevMode;
+    private bool savedGodMode;
+
+    // Switches dev mode and god mode on, or puts them back as the switching-on call found
+    // them.
+    private void GodMode(bool on)
+    {
+        if (on)
+        {
+            savedDevMode = Prefs.DevMode;
+            savedGodMode = DebugSettings.godMode;
+            SetDevMode(true);
+            DebugSettings.godMode = true;
+        }
+        else
+        {
+            SetDevMode(savedDevMode);
+            DebugSettings.godMode = savedGodMode;
+        }
+        Trace($"probe: dev mode {Prefs.DevMode}, god mode {DebugSettings.godMode}");
+    }
+
+    // Sets the dev mode pref in memory only: the Prefs.DevMode setter also applies the prefs
+    // and, switching dev mode off, resets other dev prefs.
+    private static void SetDevMode(bool on)
+    {
+        object data = AccessTools.Field(typeof(Prefs), "data").GetValue(null);
+        AccessTools.Field(typeof(PrefsData), "devMode").SetValue(data, on);
     }
 
     // ----- Full hands: the toy is not drawn while the holder carries something or its weapon is drawn -----

@@ -27,11 +27,31 @@ Source: every `PawnKindDef` that is not humanlike, has `lifeStages` and a non-nu
 - **Selecting by distinct baby art is not viable.** Only Deer and Penguin ship a dedicated baby
   texture. Seven more (Duck, Turkey, Goat, Elk, Ibex, Sheep, Moose) reuse the female or hornless
   texture for young stages. The other 92 animals only scale the adult texture.
-- **Decided:** use the youngest life stage (`lifeStages[0]`) of every eligible kind. This picks
-  up baby art wherever it exists. For mechanoids stage 0 is the clean, non-ancient look.
+- **Changed (2026-12-16): every distinct look of a kind, from any life stage.** A kind's
+  looks are its distinct art: each life stage's body and female art from the youngest up,
+  wherever that art is not already a younger stage's, then its alternate skins. Art is told
+  apart by what a toy draws of it (texture, mask, shader, colours), not by its draw size,
+  because every toy is drawn at one size: an animal that only scales one texture stays one
+  look. The first cut used the youngest stage alone (Decided then, to pick up baby art),
+  which left the best-known art of several animals out of reach. In the base game and DLCs
+  the older stages add 40 looks (the visual probe's "looks" check lists them):
+  - 15 on animals. New art: the antlered elk, moose and deer, the doe, the horned goat, ibex
+    and ram, the nanny goat, the drake, the tom turkey and the grown penguin. The same
+    texture in another colour: the hen and the rooster, the dark grown ostrich and the
+    darker boar;
+  - 23 on mechanoids, whose second stage is the worn art of one over a hundred years old
+    (stage 0 is the clean look);
+  - 2 on the metalhorror, its later growth stages.
+- A kind is eligible by its youngest stage, as before. An alternate skin is offered on the
+  youngest stage's body only, and one that repeats art already listed is left out (the
+  first of the hermit crab's three shells is its body's own).
 - No rarity or weighting by animal in the first cut (Decided). The roll is uniform over the
-  enabled pool. The variant roll (female or an alternate skin) follows it; alternates use their
-  own weights.
+  enabled pool. **Changed (2026-12-16):** the variant roll that follows takes an alternate
+  skin by the kind's own chance and weights, as a real pawn gets one, and otherwise rolls
+  evenly over the kind's other looks, older stages included: an elk toy is antlered half the
+  time, a deer toy a fawn, a stag or a doe a third each. The first cut rolled male or female
+  art of the youngest stage. Rolling the older looks keeps every look obtainable under the
+  Random setting, which has no picker (section 8).
 - Cache the pool per play-data load from a `StaticConstructorOnStartupUtility.CallAll` postfix
   (family pattern, `~/dev/PersonaWarcasketWeapons/Source/1.7/Startup.cs`), and re-filter when the
   category settings change.
@@ -126,11 +146,17 @@ mirrored when the holder faces west (section 5).
   and the new look calls for a different kind of name (another namer, or the female art), a
   nickname still as the namer left it is rolled again. A change between two animals of one
   namer keeps it, and a nickname the player typed or cleared is never touched.
-- **Rejected for now:** putting the animal grid in the rename window. Renaming is a small
-  quick window and the picker a large one; vanilla keeps the two apart the same way (the
-  xenotype editor opens its icon picker from a button). Linking them like that, with the
-  toy's art in the rename window as the button that opens the picker, belongs to the
-  picker's polish pass (`TODOs.md`).
+- **Rejected:** putting the animal grid in the rename window. Renaming is a small quick
+  window and the picker a large one; vanilla keeps the two apart the same way (the xenotype
+  editor opens its icon picker from a button).
+- **Changed (2026-12-16): the toy's art in the rename window opens the picker**, as the
+  xenotype editor's icon opens its icon picker, and is drawn as that icon is: on a highlight
+  that is always there, with a "Choose animal" tooltip. It is a second way in, not a
+  replacement for the Choose animal gizmo (section 8): art alone is hard to read as a
+  button, and an animal's art is shown all over the game without being one. It is a button
+  only where the gizmo would show. The picker commits to the toy while the rename window
+  stays open, so that window follows the toy: a nickname the change of animal rolled again
+  replaces the field's text unless the player has edited it.
 - Override `Label` and `LabelNoCount` (both overridable). The result must still pass through the
   base comp transform: `ThingWithComps.LabelNoCount` lets `CompStyleable` turn the label into
   the relic's "Name, Relic", which a plain override would lose.
@@ -151,29 +177,33 @@ reads as a pale, finely detailed miniature beside it.
   size or smaller is left alone, so nothing changes for small animals.
 - Detail is not reduced further: the shrink already removes it, and a stronger interior pass
   turned shading to mud on the largest animals.
-- Two shaders mirror `Cutout` and `CutoutComplex` (mask and second colour). `CutoutWithOverlay`
-  takes the `Cutout` one, so a mechanoid toy shows no faction-coloured lights in the hand or
-  on the ground. Art under any other shader, a mod's included, keeps its own material.
+- Three shaders mirror `Cutout`, `CutoutComplex` (mask and second colour) and `CutoutSkin`
+  (its warm shading). `CutoutWithOverlay` takes the `Cutout` one, so a mechanoid toy shows no
+  faction-coloured lights in the hand or on the ground. Art under any other shader, a mod's
+  included, keeps its own material. **Changed (2026-12-16):** the `CutoutSkin` one was added
+  with the older life stages (section 4.1), for the boar: the pig's art is `CutoutSkin`, and
+  where the piglet's is authored at toy size the boar's is not. It also covers modded
+  animals drawn with that shader.
 - **Art the toy shaders cannot restyle (Decided 2026-12-15: the setting. Proposed: the
   test).** Art that keeps its own material and is also authored larger than a toy makes a
-  faint toy beside the others. Such a kind stays in the pool, and the "Skip unsupported
+  faint toy beside the others. Such a look stays in the pool, and the "Skip unsupported
   modded animals" setting (section 12, on by default) keeps it out of new toys and out of the
-  picker. Toys that already exist keep their animal, and a relic still takes a venerated
-  animal's look whatever the setting says, as it does with the category toggles.
+  picker; a kind with no other look goes with it. Toys that already exist keep their animal,
+  and a relic still takes a venerated animal whatever the setting says, as it does with the
+  category toggles (one of its styled looks, where it has any).
   - The test has two halves, shared with the code that builds the materials
     (`ToyGraphics.OwesLineWeight` and `HasToyShader`): the art is owed line weight, and its
     shader has no toy counterpart. Art authored at toy size is drawn as it is under any
     shader, so it is never skipped.
-  - It is not a test for mod shaders. Any shader but the three is caught, the game's own
-    included (`CutoutSkin`, `Transparent`, the mote shaders), and a mod's art under one of the
-    three is restyled like the game's. The label says "modded" all the same, because the game
+  - It is not a test for mod shaders. Any shader but the four is caught, the game's own
+    included (`Transparent`, the mote shaders), and a mod's art under one of the four is
+    restyled like the game's. The label says "modded" all the same, because the game
     alone has no such kind and a label that left the word out read as if it had.
-  - The game and its DLCs have no such kind at the youngest stage (the visual probe fails if
-    one appears). The piglet and the kid are `CutoutSkin`, but at 0.6 cells, toy size. The
-    grown pig is `CutoutSkin` at 1.6 cells, so offering older life stages would need a toy
-    counterpart for `CutoutSkin` first, or the setting would drop a vanilla animal.
-  - The settings tooltip says how many kinds the toggle applies to, and the startup log names
-    them, since nothing else shows that an animal was left out.
+  - The test is per look, on the graphic data that look draws. The game and its DLCs have no
+    such look at any life stage (the visual probe fails if one appears).
+  - The settings tooltip says how many kinds the toggle applies to (those with at least one
+    such look), and the startup log names them, since nothing else shows that an animal was
+    left out.
 - Only world draws change: in the hand and on the ground. Icons and statues use the animal's
   own material as before.
 - A toy's art can therefore be under one of several materials. The header of `ToyGraphics.cs`
@@ -201,19 +231,39 @@ Setting "Animal choice": **Editable** or **Random** (gacha). Default Editable (D
   itself is selected: on the ground or a shelf, and inside a container whose tab selects its
   contents, as an outfit stand's does. Its icon is the toy, so the button shows the animal it
   is now. Hide under multi-selection (family pattern,
-  `~/dev/UniqueWeaponsUnbound/Source/1.6/Comps/CompCustomizeGizmo.cs`).
+  `~/dev/UniqueWeaponsUnbound/Source/1.6/Comps/CompCustomizeGizmo.cs`). The toy's art in the
+  rename window opens the same picker (section 4.5).
+- **God mode (Decided 2026-12-16).** With dev mode and god mode on
+  (`DebugSettings.ShowDevGizmos`, the switch vanilla's own dev gizmos use) the gizmo shows
+  under Random too, labelled "DEV: Choose animal", and the picker offers every look in the
+  pool whatever the category toggles say. Proposed with it: the unsupported-animals toggle
+  is passed over too, so a faint toy can be made on purpose to look at.
 - **Changed: nothing on the holder.** The first cut also showed both gizmos on the bar of a
   selected pawn holding the toy (`Apparel.GetWornGizmos`) and gave Choose animal a fixed icon.
   They cluttered the holder's bar, so they are the toy's alone. Vanilla has no way to select a
   worn or carried thing, so a toy in a hand is dropped to be renamed or changed (`TODOs.md`
   holds the open question of a way in from the Gear tab). Rename has since left the gizmo
   bar altogether (section 4.5).
-- Picker: our own `Window`. Vanilla has no reusable grid picker. Model the grid on
+- Picker: our own `Window`. Vanilla has no reusable grid picker. Model the cells on
   `RimWorld/Dialog_SelectXenotypeIcon.cs`, the search on `QuickSearchWidget`, and the family's
-  `~/dev/UniqueWeaponsUnbound/Source/1.6/UI/Dialog_WeaponCustomization.Texture.cs`. One cell per
-  kind, drawn with our own graphic, with the kind label as tooltip. When the selected kind
-  has variants (female art, alternate skins) show a variant strip below the grid. Commit on
+  `~/dev/UniqueWeaponsUnbound/Source/1.6/UI/Dialog_WeaponCustomization.Texture.cs`. Commit on
   Accept.
+- **Changed (2026-12-16): one cell per look, all in the one grid.** An animal with several
+  looks (section 4.1) takes a run of cells side by side, sorted with its animal. The first
+  cut had one cell per kind and a strip of the selected kind's variants below the grid,
+  which hid every variant behind a second click, never showed one for an animal the player
+  did not click, and cut into the grid whenever it appeared. Inline costs about a third
+  more cells with the default categories (109 animals and dryads, 35 further looks) and a
+  run of similar cells for the horse and the guinea pig. Rejected with it: a strip that is
+  always there with a "no variants" line, and a fixed panel with a large preview.
+  - A cell's tooltip names the look: the animal alone for its first look, and otherwise what
+    sets the look apart, in the game's own words for life stages and genders ("Elk (adult,
+    male)", "Cow (female)", "Horse (alternate 3)"). The search matches that whole name, and
+    the name of the selected look is shown between Cancel and Accept.
+  - The window is sized from its cells, so the grid is a whole number of columns and rows
+    with one gap all round, and it opens scrolled to the toy's own look. It pauses the game
+    and has Cancel and Accept at vanilla's button size, as vanilla's larger editing windows
+    do.
 - Relics never show the gizmo.
 - **Not on the bill (Decided).** No per-bill choice.
 

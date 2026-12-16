@@ -14,8 +14,8 @@ namespace PlushToys;
 //
 // Three things it proves:
 //   - The pool's verdict, read from def data, matches the material ToyGraphics really builds,
-//     for every kind in the pool. A toy shader that failed to compile shows here too: every
-//     kind owed line weight would then be drawn unstyled while the pool calls it styled.
+//     for every look in the pool. A toy shader that failed to compile shows here too: every
+//     look owed line weight would then be drawn unstyled while the pool calls it styled.
 //   - None of the game's own kinds is unstyled. The probe boots the game and its DLCs with no
 //     other mod, so a hit means a game update put an animal under a shader the toy shaders do
 //     not cover, and the setting's default would drop it from new toys unnoticed.
@@ -34,20 +34,21 @@ public static class Probe_UnsupportedAnimals
     {
         var disagree = new List<string>();
         int styled = 0;
-        foreach (PawnKindDef kind in ToyPool.AllKinds)
+        foreach (ToyLook look in ToyPool.AllLooks)
         {
-            Graphic_ToyFace face = ToyGraphics.FaceFor(new ToyLook(kind));
+            Graphic_ToyFace face = ToyGraphics.FaceFor(look);
             if (face == null)
                 continue;
-            bool built = BuiltUnstyled(kind, face);
+            bool built = BuiltUnstyled(look, face);
             if (face.WorldMat != face.MatSingle)
                 styled++;
-            if (ToyPool.DrawsUnstyled(kind) != built)
-                disagree.Add($"{kind.defName} (pool {ToyPool.DrawsUnstyled(kind)}, built {built}, shader {face.MatSingle.shader.name})");
+            bool pool = ToyPool.DrawsUnstyled(look);
+            if (pool != built)
+                disagree.Add($"{VisualProbe.LookText(look)} (pool {pool}, built {built}, shader {face.MatSingle.shader.name})");
         }
         string ownUnstyled = string.Join(", ", ToyPool.UnstyledKinds.Select(k => k.defName));
         bool pass = disagree.Count == 0 && ToyPool.UnstyledKinds.Count == 0 && styled > 0;
-        string detail = $"{ToyPool.AllKinds.Count} kinds, {styled} under a toy shader, "
+        string detail = $"{ToyPool.AllLooks.Count} looks of {ToyPool.AllKinds.Count} kinds, {styled} under a toy shader, "
             + $"disagreements [{string.Join("; ", disagree)}], unstyled among the game's own [{ownUnstyled}]";
 
         PawnKindDef thrumbo = DefDatabase<PawnKindDef>.GetNamedSilentFail("Thrumbo");
@@ -98,11 +99,16 @@ public static class Probe_UnsupportedAnimals
             + $"({shaderName}), removed {gone}");
     }
 
-    // What ToyGraphics did for the kind's plain face: art owed line weight, left on the
-    // animal's own material.
-    private static bool BuiltUnstyled(PawnKindDef kind, Graphic_ToyFace face)
+    // What ToyGraphics did for the look's plain face: art owed line weight, left on the
+    // animal's own material. The art is the look's stage's female art when it is asked for and
+    // present, otherwise the stage's body art, which an alternate skin copies.
+    private static bool BuiltUnstyled(ToyLook look, Graphic_ToyFace face)
     {
-        Vector2 size = kind.lifeStages[0].bodyGraphicData.drawSize;
+        PawnKindLifeStage stage = look.kind.lifeStages[look.lifeStageIndex];
+        GraphicData female = stage.femaleGraphicData;
+        bool useFemale = look.altIndex < 0 && look.female && female != null && !female.texPath.NullOrEmpty();
+        GraphicData art = useFemale ? female : stage.bodyGraphicData;
+        Vector2 size = art.drawSize;
         return ToyGraphics.OwesLineWeight(Mathf.Max(size.x, size.y)) && face.WorldMat == face.MatSingle;
     }
 

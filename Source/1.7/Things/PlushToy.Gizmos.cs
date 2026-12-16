@@ -17,8 +17,13 @@ namespace PlushToys;
 // selected pawn wearing the thing, and a holder's bar carries nothing of the toy's. Vanilla
 // offers no way to select a worn thing, so a toy in a hand is dropped to be renamed or
 // changed. The gizmo hides under a multi-selection: identical gizmos from several things merge
-// into one button that acts on an arbitrary one. It shows only while the Animal choice
-// setting is Editable, and never on a relic, whose precept fixes it.
+// into one button that acts on an arbitrary one. It shows only while the animal can be chosen
+// (CanChooseAnimal): the Animal choice setting is Editable, and the toy is not a relic, whose
+// precept fixes it. In god mode it shows under the Random setting too, labelled as vanilla
+// labels its own dev gizmos (DebugSettings.ShowDevGizmos and a "DEV: " prefix, left
+// untranslated as vanilla's are), and the picker it opens then offers the whole pool
+// (Dialog_ChooseAnimal). The toy's art in the rename window is a second way to the same
+// picker (Dialog_RenameToy).
 //
 // Rename has no gizmo. A toy is renamed as a colony animal or mechanoid is, from the button in
 // the inspect pane's header: MainTabWindow_Inspect.DoInspectPaneButtons draws one for any
@@ -41,15 +46,21 @@ public partial class PlushToy : IRenameable
     // nickname, quality and hit points.
     public string InspectLabel => LabelCap;
 
+    // True while the player may change the toy's animal: the setting allows it, or god mode
+    // does. Never for a relic.
+    public bool CanChooseAnimal =>
+        !IsRelic && (PlushToysMod.Settings.animalChoice == AnimalChoice.Editable || DebugSettings.ShowDevGizmos);
+
     public override IEnumerable<Gizmo> GetGizmos()
     {
         foreach (Gizmo gizmo in base.GetGizmos())
             yield return gizmo;
-        if (IsRelic || Find.Selector.NumSelected > 1 || PlushToysMod.Settings.animalChoice != AnimalChoice.Editable)
+        if (!CanChooseAnimal || Find.Selector.NumSelected > 1)
             yield break;
+        string label = "PLT_ChooseAnimal".Translate();
         yield return new Command_ChooseAnimal(this)
         {
-            defaultLabel = "PLT_ChooseAnimal".Translate(),
+            defaultLabel = PlushToysMod.Settings.animalChoice == AnimalChoice.Editable ? label : "DEV: " + label,
             defaultDesc = "PLT_ChooseAnimalDesc".Translate(),
             action = () => Find.WindowStack.Add(new Dialog_ChooseAnimal(this)),
         };

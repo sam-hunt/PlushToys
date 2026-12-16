@@ -5,53 +5,94 @@ using Verse;
 
 namespace PlushToys;
 
-// The animal picker for a toy: a searchable, scrollable grid with one cell per kind in
-// ToyPool.EnabledKinds (plus the toy's own kind when the settings have since filtered it out),
-// and a strip of variant looks below it when the selected kind has more than one. Accept
-// commits through PlushToy.SetLook; Cancel and the close button discard.
+// The animal picker for a toy: a searchable, scrollable grid with one cell per look, so an
+// animal with several (female art, older life stages, alternate skins) takes a run of cells
+// side by side and nothing is tucked behind a second step. Under the grid, between Cancel
+// and Accept, is the name of the look that Accept would apply. Accept commits through
+// PlushToy.SetLook; Cancel and Escape discard.
 //
-// The layout follows RimWorld.Dialog_SelectXenotypeIcon (1.7.5028 rev893): a highlighted cell
-// per entry in a scroll view, the selected one outlined. Differences: only the rows in view
-// are drawn, so a pool of several hundred kinds stays cheap (each cell builds its graphic once,
-// in ToyGraphics, then reuses it), and the filtered list is cached and rebuilt only when the
-// search text changes. Window.closeOnAccept is off because the default Enter handling would
-// close and discard; Enter accepts instead.
+// What is offered is ToyPool.LooksToOffer: the looks the settings allow, plus the toy's own
+// when the settings have since filtered it out. The toy's look is taken as ToyPool.Canonical
+// gives it, so a toy holding a look the pool lists under another (the same art) opens on
+// that one, and accepting it unchanged changes nothing. In god mode (DebugSettings.ShowDevGizmos, as
+// the gizmo that opens it there) it is every look in the pool, whatever the category rows and
+// the unsupported-animals row say.
+//
+// The cells follow RimWorld.Dialog_SelectXenotypeIcon (1.7.5028 rev893): a highlighted cell
+// per entry in a scroll view, the selected one outlined. That window is sized for a handful
+// of 35 px glyphs; this one holds a few hundred animals of every shape, so:
+//   - the cells are larger and the window is sized from them, a whole number of columns and
+//     rows with the same gap on every side, so nothing is cut off before the player scrolls;
+//   - it opens scrolled to the toy's own look;
+//   - only the rows in view are drawn (each cell builds its graphic once, in ToyGraphics,
+//     then reuses it), and the labels and the filtered list are built once and on a change
+//     of the search text, not per frame;
+//   - it has a search box, which matches the whole label, so "female" or "adult" finds every
+//     such look;
+//   - it pauses the game and takes Cancel and Accept at vanilla's button size, as vanilla's
+//     larger editing windows do (Dialog_StylingStation), where the xenotype picker commits on
+//     any close.
+// Window.closeOnAccept is off because the default Enter handling would close and discard;
+// Enter accepts instead.
 public class Dialog_ChooseAnimal : Window
 {
-    private const float Cell = 48f;
-    private const float Gap = 6f;
+    private const int Columns = 8;
+    private const int Rows = 7;
+    private const float Cell = 56f;
+    private const float Gap = 8f;
+    private const float IconInset = 4f;
+    private const float ScrollbarWidth = 16f;
+    private const float TitleHeight = 39f;
     private const float SearchHeight = QuickSearchWidget.WidgetHeight;
-    private const float ButtonHeight = 35f;
-    private const float TitleHeight = 35f;
-    private const float VariantStripHeight = Cell + Gap * 2f + 16f;
+    private const float SectionGap = 10f;
+
+    private const float GridWidth = Gap + Columns * (Cell + Gap) + ScrollbarWidth;
+    private const float GridHeight = Gap + Rows * (Cell + Gap);
 
     private static readonly Color SelectedOutline = new Color(1f, 1f, 0.7f, 1f);
     private static readonly Color UnselectedOutline = new Color(1f, 1f, 1f, 0.1f);
 
     private readonly PlushToy toy;
-    private readonly List<PawnKindDef> kinds;
+    private readonly ToyLook current;
+    private readonly List<Entry> entries = new List<Entry>();
     private readonly QuickSearchWidget search = new QuickSearchWidget();
-    private List<PawnKindDef> filtered;
-    private ToyLook selected;
-    private List<ToyLook> variants;
-    private PawnKindDef variantsKind;
-    private Vector2 gridScroll;
-    private Vector2 variantScroll;
+    private List<Entry> filtered;
+    private Entry selected;
+    private Vector2 scroll;
+    private bool scrolledToSelection;
 
-    public override Vector2 InitialSize => new Vector2(520f, 600f);
+    private readonly struct Entry
+    {
+        public readonly ToyLook look;
+        public readonly string label;
+
+        public Entry(ToyLook look)
+        {
+            this.look = look;
+            label = LabelFor(look);
+        }
+    }
+
+    // The grid decides the size. On a screen too short for it the grid gives up rows.
+    public override Vector2 InitialSize => new Vector2(
+        GridWidth + Margin * 2f,
+        Mathf.Min(TitleHeight + SearchHeight + SectionGap + GridHeight + SectionGap + CloseButSize.y + Margin * 2f,
+            UI.screenHeight));
 
     public Dialog_ChooseAnimal(PlushToy toy)
     {
         this.toy = toy;
-        selected = toy.Look;
-        kinds = new List<PawnKindDef>(ToyPool.EnabledKinds);
-        if (toy.Kind != null && !kinds.Contains(toy.Kind))
+        current = ToyPool.Canonical(toy.Look);
+        foreach (ToyLook look in ToyPool.LooksToOffer(current, DebugSettings.ShowDevGizmos))
         {
-            kinds.Add(toy.Kind);
-            kinds.SortBy(k => k.label ?? k.defName, k => k.defName);
+            var entry = new Entry(look);
+            entries.Add(entry);
+            if (look == current)
+                selected = entry;
         }
-        filtered = kinds;
-        doCloseX = true;
+        filtered = entries;
+        forcePause = true;
+        absorbInputAroundWindow = true;
         closeOnAccept = false;
         closeOnClickedOutside = false;
     }
@@ -70,81 +111,68 @@ public class Dialog_ChooseAnimal : Window
 
         float y = inRect.y + TitleHeight;
         search.OnGUI(new Rect(inRect.x, y, inRect.width, SearchHeight), RebuildFiltered);
-        y += SearchHeight + Gap;
+        y += SearchHeight + SectionGap;
 
-        float bottom = inRect.yMax - ButtonHeight - Gap;
-        PawnKindDef selectedKind = selected.kind;
-        EnsureVariants(selectedKind);
-        bool showVariants = variants.Count > 1;
-        if (showVariants)
-            bottom -= VariantStripHeight + Gap;
+        Rect buttons = new Rect(inRect.x, inRect.yMax - CloseButSize.y, inRect.width, CloseButSize.y);
+        DoGrid(new Rect(inRect.x, y, inRect.width, buttons.y - SectionGap - y));
 
-        DoGrid(new Rect(inRect.x, y, inRect.width, bottom - y));
-        if (showVariants)
-            DoVariantStrip(new Rect(inRect.x, bottom + Gap, inRect.width, VariantStripHeight));
-
-        float buttonWidth = (inRect.width - Gap) / 2f;
-        if (Widgets.ButtonText(new Rect(inRect.x, inRect.yMax - ButtonHeight, buttonWidth, ButtonHeight), "CancelButton".Translate()))
+        if (Widgets.ButtonText(new Rect(buttons.x, buttons.y, CloseButSize.x, buttons.height), "CancelButton".Translate()))
             Close();
-        if (Widgets.ButtonText(new Rect(inRect.x + buttonWidth + Gap, inRect.yMax - ButtonHeight, buttonWidth, ButtonHeight), "Accept".Translate()))
+        if (Widgets.ButtonText(new Rect(buttons.xMax - CloseButSize.x, buttons.y, CloseButSize.x, buttons.height), "Accept".Translate()))
             Accept();
+        if (selected.look.IsValid)
+        {
+            Rect name = new Rect(buttons.x + CloseButSize.x + Gap, buttons.y, buttons.width - 2f * (CloseButSize.x + Gap), buttons.height);
+            Text.Anchor = TextAnchor.MiddleCenter;
+            Widgets.Label(name, selected.label.Truncate(name.width));
+            Text.Anchor = TextAnchor.UpperLeft;
+        }
     }
 
     private void RebuildFiltered()
     {
-        filtered = kinds.FindAll(k => search.filter.Matches(k.label ?? k.defName));
+        filtered = entries.FindAll(e => search.filter.Matches(e.label));
         search.noResultsMatched = filtered.Count == 0;
-        gridScroll = Vector2.zero;
+        scroll = Vector2.zero;
     }
 
     private void DoGrid(Rect outRect)
     {
         Widgets.DrawMenuSection(outRect);
-        Rect area = outRect.ContractedBy(2f);
-        float scrollbar = 16f;
-        float width = area.width - scrollbar;
-        int columns = Mathf.Max(1, Mathf.FloorToInt((width - Gap) / (Cell + Gap)));
-        int rows = Mathf.CeilToInt(filtered.Count / (float)columns);
-        float rowHeight = Cell + Gap;
-        Rect viewRect = new Rect(0f, 0f, width, rows * rowHeight + Gap);
+        float pitch = Cell + Gap;
+        int rows = Mathf.CeilToInt(filtered.Count / (float)Columns);
+        Rect viewRect = new Rect(0f, 0f, outRect.width - ScrollbarWidth, Gap + rows * pitch);
+        if (!scrolledToSelection)
+        {
+            scrolledToSelection = true;
+            int at = filtered.FindIndex(e => e.look == selected.look);
+            if (at >= 0)
+            {
+                float centred = Gap / 2f + (at / Columns) * pitch - (outRect.height - pitch) / 2f;
+                scroll.y = Mathf.Clamp(centred, 0f, Mathf.Max(0f, viewRect.height - outRect.height));
+            }
+        }
 
-        Widgets.BeginScrollView(area, ref gridScroll, viewRect);
-        int firstRow = Mathf.Max(0, Mathf.FloorToInt((gridScroll.y - Gap) / rowHeight));
-        int lastRow = Mathf.Min(rows - 1, Mathf.FloorToInt((gridScroll.y + area.height) / rowHeight));
+        Widgets.BeginScrollView(outRect, ref scroll, viewRect);
+        int firstRow = Mathf.Max(0, Mathf.FloorToInt((scroll.y - Gap) / pitch));
+        int lastRow = Mathf.Min(rows - 1, Mathf.FloorToInt((scroll.y + outRect.height) / pitch));
         for (int row = firstRow; row <= lastRow; row++)
         {
-            for (int col = 0; col < columns; col++)
+            for (int col = 0; col < Columns; col++)
             {
-                int index = row * columns + col;
+                int index = row * Columns + col;
                 if (index >= filtered.Count)
                     break;
-                PawnKindDef kind = filtered[index];
-                Rect rect = new Rect(Gap + col * (Cell + Gap), Gap + row * rowHeight, Cell, Cell);
-                if (DoCell(rect, new ToyLook(kind), kind == selected.kind, kind.LabelCap))
-                    selected = kind == toy.Kind ? toy.Look : new ToyLook(kind);
+                Entry entry = filtered[index];
+                Rect rect = new Rect(Gap + col * pitch, Gap + row * pitch, Cell, Cell);
+                if (DoCell(rect, entry, entry.look == selected.look))
+                    selected = entry;
             }
         }
         Widgets.EndScrollView();
     }
 
-    private void DoVariantStrip(Rect rect)
-    {
-        Widgets.DrawMenuSection(rect);
-        Rect area = rect.ContractedBy(2f);
-        float rowHeight = Cell + Gap;
-        Rect viewRect = new Rect(0f, 0f, variants.Count * rowHeight + Gap, area.height - 16f);
-        Widgets.BeginScrollView(area, ref variantScroll, viewRect, showScrollbars: true);
-        for (int i = 0; i < variants.Count; i++)
-        {
-            ToyLook look = variants[i];
-            Rect cell = new Rect(Gap + i * rowHeight, Gap, Cell, Cell);
-            if (DoCell(cell, look, look == selected, VariantLabel(look)))
-                selected = look;
-        }
-        Widgets.EndScrollView();
-    }
-
-    private static bool DoCell(Rect rect, ToyLook look, bool isSelected, string tooltip)
+    private static bool DoCell(Rect rect, Entry entry, bool isSelected)
     {
         Widgets.DrawHighlight(rect);
         if (isSelected)
@@ -160,31 +188,67 @@ public class Dialog_ChooseAnimal : Window
         }
         GUI.color = Color.white;
         Widgets.DrawHighlightIfMouseover(rect);
-        ToyGraphics.DrawIcon(rect.ContractedBy(3f), look);
-        TooltipHandler.TipRegion(rect, tooltip);
+        ToyGraphics.DrawIcon(rect.ContractedBy(IconInset), entry.look);
+        TooltipHandler.TipRegion(rect, entry.label);
         return Widgets.ButtonInvisible(rect);
     }
 
-    private static string VariantLabel(ToyLook look)
+    // A look's name in the picker: the animal, and in parentheses what sets this look apart
+    // from the animal's first. The first look (the youngest stage's normal art) is the
+    // animal's name alone.
+    private static string LabelFor(ToyLook look)
     {
-        if (look.altIndex >= 0)
-            return "PLT_VariantAlternate".Translate(look.altIndex + 1);
-        return look.female ? "PLT_VariantFemale".Translate() : "PLT_VariantNormal".Translate();
+        string animal = look.kind.LabelCap;
+        string qualifier = QualifierFor(look);
+        return qualifier == null ? animal : (string)"PLT_LookQualified".Translate(animal, qualifier);
     }
 
-    private void EnsureVariants(PawnKindDef kind)
+    private static string QualifierFor(ToyLook look)
     {
-        if (variants != null && variantsKind == kind)
-            return;
-        variantsKind = kind;
-        variants = kind == null ? new List<ToyLook>() : ToyPool.VariantsOf(kind);
-        variantScroll = Vector2.zero;
+        if (look.altIndex >= 0)
+            return "PLT_LookAlternate".Translate(AlternateNumber(look));
+        string stage = look.lifeStageIndex > 0 ? StageLabel(look) : null;
+        string gender = null;
+        if (look.female)
+            gender = Gender.Female.GetLabel(animal: true);
+        else if (look.lifeStageIndex > 0 && ToyPool.HasFemaleArt(look.kind, look.lifeStageIndex))
+            gender = Gender.Male.GetLabel(animal: true);
+        if (stage != null && gender != null)
+            return "PLT_LookStageAndGender".Translate(stage, gender);
+        return stage ?? gender;
+    }
+
+    // An alternate skin's number among the ones the picker lists for its animal, from 1.
+    private static int AlternateNumber(ToyLook look)
+    {
+        int number = 1;
+        foreach (ToyLook listed in ToyPool.LooksOf(look.kind))
+        {
+            if (listed == look)
+                break;
+            if (listed.altIndex >= 0)
+                number++;
+        }
+        return number;
+    }
+
+    // The name of the oldest life stage that wears the look's art ("adult" for an elk's
+    // antlers, which the juvenile already has). A stage named as the youngest one is, such as
+    // a mechanoid's second "fully-formed", or one the race does not name, is just "older".
+    private static string StageLabel(ToyLook look)
+    {
+        List<LifeStageAge> ages = look.kind.RaceProps.lifeStageAges;
+        int oldest = ToyPool.OldestStageOf(look);
+        if (ages == null || oldest >= ages.Count)
+            return "PLT_LookOlder".Translate();
+        LifeStageDef stage = ages[oldest].def;
+        return stage == null || stage == ages[0].def || stage.label.NullOrEmpty() ? "PLT_LookOlder".Translate() : stage.label;
     }
 
     private void Accept()
     {
-        if (!toy.Destroyed && selected.IsValid && selected != toy.Look)
-            toy.SetLook(selected);
+        if (!toy.Destroyed && selected.look.IsValid && selected.look != current)
+            toy.SetLook(selected.look);
         Close();
     }
 }

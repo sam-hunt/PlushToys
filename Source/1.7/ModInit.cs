@@ -45,10 +45,9 @@ public static class ModInit
         if (ToyPool.UnstyledKinds.Count > 0)
         {
             // Named so a report of an animal missing from the picker can be read off the log.
-            IEnumerable<string> names = ToyPool.UnstyledKinds.Select(k =>
-                $"{k.defName} ({k.lifeStages[0].bodyGraphicData.shaderType?.defName})");
-            Log.Message($"[Plush Toys] {ToyPool.UnstyledKinds.Count} of them have art the toy shaders cannot restyle, and are "
-                + $"left out of new toys while \"Skip unsupported modded animals\" is on: {string.Join(", ", names)}.");
+            Log.Message($"[Plush Toys] {ToyPool.UnstyledKinds.Count} of them have art the toy shaders cannot restyle, which is "
+                + "left out of new toys while \"Skip unsupported modded animals\" is on: "
+                + $"{string.Join(", ", ToyPool.UnstyledKinds.Select(k => k.defName))}.");
         }
     }
 }

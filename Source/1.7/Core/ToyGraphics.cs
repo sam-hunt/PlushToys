@@ -101,6 +101,7 @@ public enum ToyFaceKind
 //   Plain     Cutout              the animal's own                  PLT_ToyCutout
 //   Plain     CutoutComplex       the animal's own                  PLT_ToyCutoutComplex
 //   Plain     CutoutWithOverlay   the animal's own                  PLT_ToyCutout, no overlay
+//   Plain     CutoutSkin          the animal's own                  PLT_ToyCutoutSkin
 //   Plain     anything else       the animal's own                  the animal's own
 //   Tainted   any                 pooled Cutout, rotten colour      PLT_ToyCutout
 //   Statue    any                 pooled Cutout, white              none, WorldMat is mat
@@ -108,9 +109,9 @@ public enum ToyFaceKind
 // WorldMat is mat itself when no line weight is owed and when the toy shader is not usable.
 //
 // The "anything else" row is art the toy shaders cannot restyle: a vanilla shader with no toy
-// counterpart (CutoutSkin, Transparent, the mote shaders) or one a mod ships. Where such art
+// counterpart (Transparent, the mote shaders) or one a mod ships. Where such art
 // is also owed line weight the toy is drawn as a faint miniature of its animal, and
-// ToyPool.DrawsUnstyled keeps the kind out of new toys while the "Skip unsupported modded
+// ToyPool.DrawsUnstyled keeps the look out of new toys while the "Skip unsupported modded
 // animals" setting is on. OwesLineWeight and HasToyShader are the two halves of that test,
 // shared with ToyMaterialFor so the pool and the materials cannot disagree.
 //
@@ -140,10 +141,12 @@ public enum ToyFaceKind
 // the hand), whatever size the art was authored for, so a hive queen's art (4 cells) is shrunk
 // to 15% where a bluebird's (0.6) is not shrunk at all, and its outline goes with it. Art
 // authored larger than a toy therefore gets a material of its own under a toy shader
-// (Defs/ShaderDefs/ToyCutout.xml and ToyCutoutComplex.xml, Shaders/PLT_ToyInk.glsl) that adds
-// back the share of LineWidth the shrink removed, so all toys carry about the weight of art
-// authored at toy size. The shaders mirror Cutout and CutoutComplex, and with no line weight
-// set they draw exactly as those do. The shaders are ShaderDefs, resolved by name through
+// (Defs/ShaderDefs/ToyCutout.xml, ToyCutoutComplex.xml and ToyCutoutSkin.xml,
+// Shaders/PLT_ToyInk.glsl) that adds back the share of LineWidth the shrink removed, so all
+// toys carry about the weight of art authored at toy size. The shaders mirror Cutout,
+// CutoutComplex and CutoutSkin, and with no line weight set they draw exactly as those do.
+// CutoutSkin is there for the grown pig, whose darker art is a look of its own
+// (ToyPool.LooksOf), and for the modded animals that use it. The shaders are ShaderDefs, resolved by name through
 // ShaderDatabase.LoadShader, which hands back the same late-bound Shader on every call
 // (1.7.5028 rev893).
 //
@@ -181,7 +184,7 @@ public static class ToyGraphics
     // True for a shader a toy shader stands in for (the matrix in the header).
     public static bool HasToyShader(Shader shader) =>
         shader == ShaderDatabase.Cutout || shader == ShaderDatabase.CutoutComplex
-        || shader == ShaderDatabase.CutoutWithOverlay;
+        || shader == ShaderDatabase.CutoutWithOverlay || shader == ShaderDatabase.CutoutSkin;
 
     public static void Invalidate()
     {
@@ -288,7 +291,9 @@ public static class ToyGraphics
         if (!OwesLineWeight(authoredSize) || !HasToyShader(mat.shader))
             return null;
         bool masked = mat.shader == ShaderDatabase.CutoutComplex;
-        Shader shader = ShaderDatabase.LoadShader(masked ? "PLT_ToyCutoutComplex" : "PLT_ToyCutout");
+        string toyShader = masked ? "PLT_ToyCutoutComplex"
+            : mat.shader == ShaderDatabase.CutoutSkin ? "PLT_ToyCutoutSkin" : "PLT_ToyCutout";
+        Shader shader = ShaderDatabase.LoadShader(toyShader);
         if (shader == null || !shader.isSupported)
             return null;
 

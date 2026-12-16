@@ -76,6 +76,16 @@ What the design deliberately left out is in `TODOs.md`.
   the holder's weapon (section 5, Changed). The first cut drew the toy beside both.
 - **The unfinished toy is its own def** (section 10, Changed). The first cut borrowed Core's
   unfinished mask, which looks the same but is named a mask in the stockpile filter.
+- **A kind offers every distinct look it has, from any life stage, and new toys roll them**
+  (section 4.1, Changed). The first cut used the youngest life stage alone, so an elk toy
+  never had antlers. With it came a third toy shader, for `CutoutSkin` (section 4.6), which
+  the grown pig's art needs.
+- **The picker shows one cell per look in a single grid** (section 8, Changed). The first
+  cut had one cell per kind and a strip of variants under the grid.
+- **The toy's art in the rename window opens the picker** (section 4.5, Changed). The first
+  cut kept the two windows apart and left the link for later.
+- **In god mode the Choose animal gizmo shows under the Random setting and the picker
+  offers the whole pool** (section 8).
 
 ## Engine facts
 

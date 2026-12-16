@@ -31,7 +31,7 @@ public partial class PlushToysSettings : ModSettings
     public bool drones;
     public bool entities;
 
-    // Keeps a kind whose toy would be drawn faint (ToyPool.DrawsUnstyled) out of new toys.
+    // Keeps a look whose toy would be drawn faint (ToyPool.DrawsUnstyled) out of new toys.
     public bool skipUnsupportedAnimals = true;
 
     public bool CategoryEnabled(ToyCategory category) => category switch

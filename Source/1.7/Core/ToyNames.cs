@@ -15,9 +15,9 @@ namespace PlushToys;
 // with Biotech. A kind with neither, as every Anomaly entity is, has no namer: its toys are
 // made without a nickname and the rename window offers no Randomize.
 //
-// A toy has no gender. The female art is named from the female pack, the normal art of a kind
-// that has female art from the male one, and any other look from either at random, so toys
-// are not all given male names.
+// A toy has no gender. The female art is named from the female pack, the body art of a life
+// stage that has female art from the male one (a bull, a stag), and any other look from
+// either at random, so toys are not all given male names.
 public static class ToyNames
 {
     // Vanilla's limit on a nickname (Dialog_NamePawn).
@@ -51,7 +51,7 @@ public static class ToyNames
     {
         if (look.female)
             return Gender.Female;
-        if (ToyPool.HasFemaleArt(look.kind))
+        if (ToyPool.HasFemaleArt(look.kind, look.lifeStageIndex))
             return Gender.Male;
         return Rand.Bool ? Gender.Male : Gender.Female;
     }

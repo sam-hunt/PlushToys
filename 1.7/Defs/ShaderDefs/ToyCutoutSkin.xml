@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+  <!-- The counterpart of PLT_ToyCutout for an animal whose own material uses CutoutSkin, as
+       the pig's and the goat kid's do: CutoutSkin's warm shading under the line weight of
+       Shaders/PLT_ToyInk.glsl. Pipeline state as CutoutSkin's. -->
+  <ShaderDef>
+    <defName>PLT_ToyCutoutSkin</defName>
+    <shaderProgram>
+      <fragmentShaderFileName>PLT_ToyCutoutSkin.frag.glsl</fragmentShaderFileName>
+      <transparent>true</transparent>
+      <depthWrite>true</depthWrite>
+      <renderQueue>2900</renderQueue>
+    </shaderProgram>
+  </ShaderDef>
+
+</Defs>

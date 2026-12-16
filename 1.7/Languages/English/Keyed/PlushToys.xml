@@ -51,15 +51,24 @@
   <!-- Appended to a locked row's label. {0} is the coloured DLC name. -->
   <PLT_RequiresSuffix> (requires {0})</PLT_RequiresSuffix>
 
-  <!-- The toy's gizmo. -->
+  <!-- The toy's gizmo, the title of the animal picker it opens, and the tooltip of the toy's
+       art in the rename window, which opens the same picker. -->
   <PLT_ChooseAnimal>Choose animal</PLT_ChooseAnimal>
   <PLT_ChooseAnimalDesc>Change which animal this toy looks like.</PLT_ChooseAnimalDesc>
   <!-- The rename window's title, and the tooltip of the inspect pane button that opens it. -->
   <PLT_RenameToy>Rename toy</PLT_RenameToy>
 
-  <!-- Animal picker: tooltips of the variant looks. {0} is the number of the alternate skin. -->
-  <PLT_VariantNormal>Normal</PLT_VariantNormal>
-  <PLT_VariantFemale>Female</PLT_VariantFemale>
-  <PLT_VariantAlternate>Alternate {0}</PLT_VariantAlternate>
+  <!-- Animal picker: the name of a look, in a cell's tooltip and beside the Accept button.
+       An animal's first look is its label alone ("Elk"). Any other look adds what sets it
+       apart: {0} is the animal's label and {1} one of the lowercase pieces below, the game's
+       own word for a life stage or a gender, or both ("Elk (adult, male)"). -->
+  <PLT_LookQualified>{0} ({1})</PLT_LookQualified>
+  <!-- {0} is a life stage ("adult"), {1} a gender ("male"). -->
+  <PLT_LookStageAndGender>{0}, {1}</PLT_LookStageAndGender>
+  <!-- An alternate skin, as the horse's coats. {0} is its number. -->
+  <PLT_LookAlternate>alternate {0}</PLT_LookAlternate>
+  <!-- The art of an older life stage whose name does not set it apart, as the worn look of a
+       mechanoid over a hundred years old. -->
+  <PLT_LookOlder>older</PLT_LookOlder>
 
 </LanguageData>

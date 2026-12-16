@@ -11,11 +11,21 @@ namespace PlushToys;
 // It is vanilla's window for renaming a colony animal or mechanoid, Verse.Dialog_NamePawn
 // (1.7.5028 rev893), rebuilt for a thing: that class takes a Pawn for its portrait, its Name
 // and its gender, so it cannot be opened on a toy. Layout, margins, text keys, the sixteen
-// character nickname and the way the window sizes itself to its rows all follow it. Three
+// character nickname and the way the window sizes itself to its rows all follow it. Four
 // things differ:
 //   - no gender icon, since a toy has none;
 //   - Randomize asks the toy's own namer (ToyNames) and is left out when its animal has none;
-//   - an empty nickname is accepted and removes the name, where a pawn must keep one.
+//   - an empty nickname is accepted and removes the name, where a pawn must keep one;
+//   - the art is a button that opens the animal picker, wherever the toy's gizmo would
+//     (PlushToy.CanChooseAnimal). It is drawn as vanilla's xenotype editor draws the icon
+//     that opens its icon picker (GeneCreationDialogBase.DrawIconSelector, 1.7.5028 rev893):
+//     on a highlight that is always there, since art alone does not read as a button, with
+//     a tooltip naming what the click does.
+//
+// The picker commits to the toy while this window stays open under it, so the window
+// follows the toy: each frame it compares the toy's look with the one it last showed and,
+// on a change, takes the new description and namer. A nickname the change rolled again
+// (PlushToy.SetLook) replaces the field's text only while the player has not edited it.
 //
 // Accept records whether the nickname is still the namer's work (untouched, or the last
 // Randomize result) or the player's own, which decides whether a later change of animal may
@@ -31,8 +41,9 @@ public class Dialog_RenameToy : Window
     private const string FieldName = "PLT_ToyNickname";
 
     private readonly PlushToy toy;
-    private readonly string initial;
-    private readonly bool canRandomize;
+    private ToyLook shownLook;
+    private string initial;
+    private bool canRandomize;
     private string current;
     private string lastRandomized;
 
@@ -53,6 +64,7 @@ public class Dialog_RenameToy : Window
     public Dialog_RenameToy(PlushToy toy)
     {
         this.toy = toy;
+        shownLook = toy.Look;
         initial = toy.Nickname ?? "";
         current = initial;
         canRandomize = ToyNames.HasNamer(toy.Look);
@@ -71,13 +83,26 @@ public class Dialog_RenameToy : Window
     public override void DoWindowContents(Rect inRect)
     {
         Measure();
+        FollowToy();
         var rows = new RectAggregator(new Rect(inRect.x, inRect.y, inRect.width, 0f), ContextHash, new Vector2(RowGap, 4f));
 
         float descriptionHeight = Mathf.Ceil(Text.CalcHeight(descriptionText, inRect.width - PortraitSize - RowGap));
         RectDivider head = rows.NewRow(Mathf.Max(PortraitSize, titleHeight + 4f + descriptionHeight));
         Rect portrait = head.NewCol(PortraitSize);
         portrait.height = PortraitSize;
+        bool opensPicker = toy.CanChooseAnimal;
+        if (opensPicker)
+        {
+            Widgets.DrawHighlight(portrait);
+            Widgets.DrawHighlightIfMouseover(portrait);
+        }
         ToyGraphics.DrawIcon(portrait, toy);
+        if (opensPicker)
+        {
+            TooltipHandler.TipRegionByKey(portrait, "PLT_ChooseAnimal");
+            if (Widgets.ButtonInvisible(portrait))
+                Find.WindowStack.Add(new Dialog_ChooseAnimal(toy));
+        }
         Text.Font = GameFont.Medium;
         Widgets.Label(head.NewRow(titleHeight), titleText);
         Text.Font = GameFont.Small;
@@ -118,13 +143,30 @@ public class Dialog_RenameToy : Window
         }
     }
 
+    // Catches up with an animal chosen in the picker while this window was open.
+    private void FollowToy()
+    {
+        if (toy.Look == shownLook)
+            return;
+        shownLook = toy.Look;
+        descriptionText = DescriptionOf(toy);
+        canRandomize = ToyNames.HasNamer(toy.Look);
+        string nickname = toy.Nickname ?? "";
+        if (current == initial)
+            current = nickname;
+        initial = nickname;
+    }
+
+    private static TaggedString DescriptionOf(PlushToy toy) =>
+        Find.ActiveLanguageWorker.WithIndefiniteArticlePostProcessed(toy.PlainLabel).CapitalizeFirst();
+
     private void Measure()
     {
         if (measured)
             return;
         measured = true;
         titleText = "PLT_RenameToy".Translate();
-        descriptionText = Find.ActiveLanguageWorker.WithIndefiniteArticlePostProcessed(toy.PlainLabel).CapitalizeFirst();
+        descriptionText = DescriptionOf(toy);
         nameLabel = "NickName".Translate().CapitalizeFirst() + ":";
         randomizeText = "Randomize".Translate().CapitalizeFirst();
         Text.Font = GameFont.Medium;
