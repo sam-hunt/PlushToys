@@ -193,7 +193,7 @@ Behaviour:
 ### 3.6 Weapons (Decided: not blocked)
 
 A pawn may hold a toy and a weapon together. No equip patches. The cost of the occupied hand is
-the manipulation factor in section 6.
+the manipulation factor in section 6. The toy is not drawn while the weapon is (section 5).
 
 ### 3.7 World presence (Proposed)
 

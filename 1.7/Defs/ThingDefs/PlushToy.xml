@@ -39,15 +39,15 @@
 
        The render node (Source/1.7/Rendering/) draws the toy in the hand. Its layer is absolute
        and clamped to -10..100: body apparel starts at 20, the head is 50 and a carried weapon
-       is 90. So 85 puts the toy over the clothes and under the weapon. visibleFacing leaves
-       north out, so the toy is not drawn on a holder seen from behind (the base worker's
-       CanDrawNow reads it). The mesh is the holder's body mesh (width 1.5 for an adult, less
+       or thing is 90. So 85 puts the toy over the clothes. visibleFacing leaves north out, so
+       the toy is not drawn on a holder seen from behind (the base worker's CanDrawNow reads
+       it), and the worker leaves it out while the hands are full: a weapon drawn or something
+       carried, which vanilla draws in the same place. The mesh is the holder's body mesh (width 1.5 for an adult, less
        for a child or a baby), so drawSize is a fraction of the body, and scaleOffsetByBodySize
        shrinks the offsets with the body type the same way.
 
        The offsets put the toy low and just off the torso's centre line: to the viewer's left
-       facing south, ahead of the holder side-on. (A carried weapon is drawn at x 0 facing
-       south and x +0.22 facing east, a layer above.) rotationOffset tilts it, and positive is
+       facing south, ahead of the holder side-on. rotationOffset tilts it, and positive is
        clockwise on screen. West has no offset of its own, so it takes the east one mirrored
        (DrawData.OffsetForRot); a rotation is not mirrored for it, so west names the east
        angle negated. No facing sets flip: the holder's body mesh set already holds a mirrored

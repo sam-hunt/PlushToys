@@ -13,6 +13,14 @@ namespace PlushToys;
 // adds a second through visibleFacing, which the base CanDrawNow reads: no toy on a holder
 // facing north.
 //
+// Full hands hide the toy too, outside portraits: while the holder carries something (a
+// hauled thing, a baby, another pawn) and while vanilla draws the holder's weapon
+// (ToyUtility.WeaponDrawn). The carried thing is part of the draw parms, so the tree asks
+// again when it changes, and a carrying pawn is never drawn from the atlas. The weapon is in
+// neither: PlushToy.DrawWornExtras watches for it and has the tree ask again. A portrait
+// keeps the toy whatever the hands hold, as vanilla leaves the weapon and the carried thing
+// out of it and nothing redraws a portrait when they change.
+//
 // A statue draws the toy like any holder: CompStatue rebuilds the worn apparel, the toy's look
 // comes back through ToySnapshot (the CompStatue_*_HookForMods patches), and the node's graphic
 // is the toy's StatueGraphic. The "Show held toys" setting hides the node only, and only on a
@@ -27,9 +35,10 @@ namespace PlushToys;
 //
 // Workers are shared singletons called from the parallel pre-draw: no per-pawn state, no Unity
 // asset creation, no GraphicDatabase, MaterialPool or Rand in here. CanDrawNow is only re-run
-// when the draw parms change (PawnDrawParms.ShouldRecache), and a zoomed-out pawn is drawn from
-// an atlas frame that only SetAllGraphicsDirty refreshes, so nothing here may depend on state
-// that changes without a tree rebuild.
+// when the draw parms change (PawnDrawParms.ShouldRecache) or a node requests it, and a
+// zoomed-out pawn is drawn from an atlas frame that stays as baked until it is marked dirty.
+// So anything here that depends on state outside the draw parms needs something on the main
+// thread to notice the change and call ToyUtility.RecacheHolder, as the weapon has.
 public class PawnRenderNodeWorker_HeldToy : PawnRenderNodeWorker
 {
     public override bool CanDrawNow(PawnRenderNode node, PawnDrawParms parms)
@@ -38,7 +47,11 @@ public class PawnRenderNodeWorker_HeldToy : PawnRenderNodeWorker
             return false;
         if (!parms.Statue && !PlushToysMod.Settings.showHeldToys)
             return false;
-        return parms.Portrait || !parms.flags.FlagSet(PawnRenderFlags.NoBody);
+        if (parms.Portrait)
+            return true;
+        if (parms.flags.FlagSet(PawnRenderFlags.NoBody))
+            return false;
+        return parms.carriedThing == null && !ToyUtility.WeaponDrawn(parms.pawn);
     }
 
     // The base negates the angle whenever the node flips its graphic, which suits a node that

@@ -28,9 +28,29 @@ tentacle arm (`Hediffs_BodyParts_Prosthetic.xml`: `childScale`, per-facing flip)
 - Leave `parentTagDef` unset, so the node hangs off the tree root. A node is skipped whenever
   its parent cannot draw, and the `Body` node does not draw in a bed that hides the sleeper, so
   a toy parented to `Body` would vanish in an ordinary bed.
-- `CanDrawNow` is the base check, the "Show held toys" setting, and one hide rule: outside
-  portraits, no toy under the `NoBody` flag. Only swimming sets that flag; a bed hides the body
-  through the bed def (`bed_showSleeperBody`), not the flag.
+- `CanDrawNow` is the base check, the "Show held toys" setting, and two hide rules, both
+  outside portraits only: no toy under the `NoBody` flag, and no toy in full hands (below).
+  Only swimming sets that flag; a bed hides the body through the bed def
+  (`bed_showSleeperBody`), not the flag.
+- **Full hands (Changed on 2026-12-16, asked for by the maintainer; the exact rule below is
+  Proposed. The first cut drew the toy beside a drawn weapon and a carried thing).** The toy is not drawn while the holder carries something
+  (a hauled thing, a baby, another pawn) or while vanilla draws the holder's weapon. Only the
+  drawing changes: the toy is still worn, with its benefits and its cost.
+  - The weapon test is vanilla's own, not a rule of ours: the conditions of
+    `PawnRenderNodeWorker_Carried.CanDrawNow` and
+    `PawnRenderUtility.DrawEquipmentAndApparelExtras`, so the toy goes exactly when a weapon
+    comes out (drafted, a job, duty or lord that shows the weapon, or aiming at a target) and
+    comes back when it is put away. A drafted holder with no weapon keeps the toy.
+  - The carried thing is in the draw parms (`PawnDrawParms.carriedThing`), so the tree asks
+    its nodes again when it changes, and a carrying pawn is never drawn from the atlas.
+  - The weapon is in neither. `Apparel.DrawWornExtras` is the watch: vanilla calls it for every
+    worn apparel each frame, right after it has drawn the weapon or not, on the main thread,
+    for a zoomed-out holder too. When the answer changes the toy sets `requestRecache` on the
+    tree's root (the flag the tree checks beside the parms) and marks the holder's atlas
+    frames dirty, so the toy follows the weapon a frame behind. No tree is rebuilt.
+  - A portrait keeps the toy whatever the hands hold. Vanilla leaves the weapon and the
+    carried thing out of a portrait, and nothing redraws one when they change.
+  - A baby being carried keeps its own toy; it is the carrier's that goes.
 - **On a statue (Proposed)** the node draws like any other holder's. The base worker replaces
   the material's colour with the statue's stone colour, and vanilla nodes switch to a plain
   cutout shader there, so masks and second colours do not show through. The toy does the same:
@@ -50,8 +70,8 @@ tentacle arm (`Hediffs_BodyParts_Prosthetic.xml`: `childScale`, per-facing flip)
 **Layer (Changed, by the maintainer on 2026-12-14; the first cut drew the toy facing north too,
 behind the body at layer -5).** A node's layer is absolute, not relative to its parent, and is
 clamped to -10..100. The body's apparel starts at 20, the head is 50, and the weapon node is 90
-(-10 facing north). The toy sits above body apparel and below the weapon for south, east and
-west. Facing north it is not drawn at all: `visibleFacing` lists the other three, and the base
+(-10 facing north). The toy sits above body apparel for south, east and west (and below the
+weapon's layer, though the two are never drawn together: "Full hands" above). Facing north it is not drawn at all: `visibleFacing` lists the other three, and the base
 worker's `CanDrawNow` reads it. Only a standing holder can face north: a lying humanlike is
 drawn facing south, east or west (`PawnRenderer.LayingFacing`), so sleepers, babies, the downed
 and corpses always show their toy.
@@ -61,7 +81,7 @@ the side opposite the weapon, upright, and set `flip` for west).** Per-facing of
 `drawData`, low and just off the torso's centre line: to the viewer's left facing south, ahead
 of the holder side-on. A carried weapon sits at (0, -0.22) facing south, (+0.22, -0.22) east,
 (-0.22, -0.22) west and (0, -0.11) north, scaled by the life stage's
-`equipmentDrawDistanceFactor`, so the toy overlaps it a little, a layer below.
+`equipmentDrawDistanceFactor`: the same place, which is why the toy gives way to it.
 
 - An east-only offset is mirrored for west automatically.
 - The toy is tilted by `rotationOffset`, clockwise facing south and east and by the same angle
@@ -85,11 +105,13 @@ applies the art's own proportions for a kind whose `drawSize` is not square. **V
   `ScaleFor` and `LayerFor` must not create Unity assets, call `GraphicDatabase` or
   `MaterialPool`, or use `Rand`. Workers are shared singletons, so no per-pawn state.
 - `CanDrawNow` is re-run when the draw parameters change (facing, posture, bed, carried thing,
-  swimming, dead, flags). Offsets and scale are evaluated every frame. Neither notices a setting
-  change, drafting or a weapon appearing.
-- A zoomed-out pawn is drawn from a baked atlas frame that only `SetAllGraphicsDirty()`
-  refreshes. So a settings change calls `SetAllGraphicsDirty()` on every holder, and the toy's
-  visibility must not depend on state that changes without a tree rebuild.
+  swimming, dead, flags) or a node's `requestRecache` is set. Offsets and scale are evaluated
+  every frame. Neither notices a setting change, drafting or a weapon appearing.
+- A zoomed-out pawn is drawn from a baked atlas frame, which stays as it is until it is marked
+  dirty (`SetAllGraphicsDirty()`, or `GlobalTextureAtlasManager.TryMarkPawnFrameSetDirty` for
+  the frames alone). So a settings change calls `SetAllGraphicsDirty()` on every holder, and
+  any state outside the draw parms that the toy's visibility depends on needs a watch on the
+  main thread that requests the recache and dirties the frames, as the weapon has.
 - "Every holder" includes corpses, which no `PawnsFinder` list holds while they are on a map:
   `ToyUtility.DirtyAllHolders` sweeps each map's corpses itself. A node keeps its graphic until
   its tree is dirtied, and a settings change destroys the toy shader materials (section 4.6),
@@ -114,8 +136,7 @@ applies the art's own proportions for a kind whose `drawSize` is not square. **V
     engine warms the invisible variant of the one material a node's graphic answers with,
     and a second material chosen in the parallel pre-draw would be created there.
 - Portraits show the toy (the base worker draws in portraits).
-- With a weapon drawn the toy stays visible in the other hand. **Verify** by eye. Hiding it while
-  a weapon is displayed is a poor fallback, because drafting does not refresh the atlas frame.
+- With a weapon drawn or something carried the toy is not drawn ("Full hands" above).
 - Fallback if the node path disappoints: `Apparel.DrawWornExtras()` is virtual and called every
   frame, but not in portraits and not for a carried baby.
 - Setting "Show held toys" (default on). Off hides the node only; all effects still apply.

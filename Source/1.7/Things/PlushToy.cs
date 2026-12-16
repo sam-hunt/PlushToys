@@ -32,6 +32,15 @@ namespace PlushToys;
 // changed, so ResolveGraphic compares it on every call; the holder's render tree is dirtied
 // by the death or the resurrection itself.
 //
+// Full hands. The in-hand node is not drawn while vanilla draws the holder's weapon
+// (PawnRenderNodeWorker_HeldToy), and nothing tells a render tree that a weapon came out or
+// went away. DrawWornExtras is the watch: PawnRenderUtility.DrawEquipmentAndApparelExtras
+// calls it for every worn apparel right after it has drawn the weapon or not, each frame, on
+// the main thread, for a zoomed-out holder too (1.7.5028 rev893). When the answer differs
+// from the last one seen, the holder's tree is asked again (ToyUtility.RecacheHolder), so the
+// toy follows the weapon a frame behind. The node decides from the pawn itself, not from
+// weaponDrawn, which only remembers what the watch last saw and is not saved.
+//
 // Cost. While worn the toy keeps the PLT_HoldingToy hediff on its holder (the Manipulation
 // factor; Defs/HediffDefs/HoldingToy.xml).
 //
@@ -58,6 +67,7 @@ public partial class PlushToy : Apparel
     private Graphic_ToyFace face;
     private Graphic groundGraphic;
     private string cachedName;
+    private bool weaponDrawn;
 
     public ToyLook Look => look;
 
@@ -168,6 +178,19 @@ public partial class PlushToy : Apparel
     }
 
     public override bool CanStackWith(Thing other) => false;
+
+    public override void DrawWornExtras()
+    {
+        base.DrawWornExtras();
+        Pawn holder = Wearer;
+        if (holder == null)
+            return;
+        bool drawn = ToyUtility.WeaponDrawn(holder);
+        if (drawn == weaponDrawn)
+            return;
+        weaponDrawn = drawn;
+        ToyUtility.RecacheHolder(holder);
+    }
 
     // The wear hooks (virtual on Thing; Pawn_ApparelTracker calls them for every add and every
     // removal, destruction included, and never when a save loads: the hediff is saved with the

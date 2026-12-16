@@ -13,9 +13,12 @@ takes screenshots, and logs a PASS or FAIL line for each case that cannot be see
 Seen in the screenshots, nothing wrong found (placement and size are still the maintainer's call
 by eye):
 
-- The in-hand node draws for adults, children and babies facing south, east and west, and with
-  a rifle drawn. The toy is tilted, clockwise facing south and east and anticlockwise facing
+- The in-hand node draws for adults, children and babies facing south, east and west. The toy
+  is tilted, clockwise facing south and east and anticlockwise facing
   west, and side-on the animal faces the way the holder does. Facing north no toy is drawn.
+- Full hands: the row of drafted holders with a rifle drawn shows no toy in any facing, and
+  the drafted holders with no weapon beside them keep theirs. The adult carrying a baby shows
+  no toy of her own.
 - Sleepers in a bed, a double bed and a bedroll show the toy over the blanket; so does a baby in
   a crib, and a carried baby keeps its toy.
 - Zoomed out (the atlas frame) the toys are still drawn.
@@ -70,6 +73,11 @@ Proved by the probe's checks:
   mix of the art's colour, and the toy's `DrawColor` is that colour. The same holds for a
   tainted toy in a living hand and on the ground. After a settings change each corpse's node
   holds the toy's new graphic.
+- Full hands (section 5): a drafted holder with a rifle has no draw request for the toy and
+  a drafted holder with no weapon has one; an adult carrying a baby has none while the baby's
+  own tree keeps its toy's. Undrafting the rifle holder brings the request back within a few
+  frames and drafting again removes it, close up (the tree draws) and zoomed out past the
+  atlas threshold (the frame is baked again).
 - A selected toy on the ground offers exactly one toy gizmo, Choose animal, and so does a toy
   selected on an outfit stand, where it is not spawned. A selected holder offers none.
 - A new toy has a nickname from its animal's namer and is labelled with it. The nickname is
@@ -87,8 +95,10 @@ Proved by the probe's checks:
 
 Still to verify:
 
-- Hand offsets, sizes and layering by eye, as a matter of taste, including the toy under a
-  south-facing rifle.
+- Hand offsets, sizes and layering by eye, as a matter of taste.
+- Full hands in play: the toy going and coming back as a holder hauls, picks up a baby, is
+  drafted, hunts or fires undrafted (an aiming stance shows the weapon only for the shot), and
+  whether that flicker reads well.
 - The mood thoughts, toy play, baby play and the show-off interaction over time in a colony:
   the probe proves each works when started, not how often they come up or how they feel.
 - A save and load of a show-off log entry.

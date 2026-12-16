@@ -53,7 +53,7 @@ public static class ToyLineup
             SpawnRow(map, origin, row++, entries, small, DevelopmentalStage.Child, false, "child, " + smallName);
             SpawnRow(map, origin, row++, entries, small, DevelopmentalStage.Baby, false, "baby, " + smallName);
         }
-        SpawnRow(map, origin, row++, entries, small, DevelopmentalStage.Adult, true, "adult, rifle, drafted, " + smallName);
+        SpawnRow(map, origin, row++, entries, small, DevelopmentalStage.Adult, true, "adult, rifle, drafted (toy hidden), " + smallName);
         SpawnRow(map, origin, row, entries, large, DevelopmentalStage.Adult, false,
             "adult, no weapon, " + (large.IsValid ? large.kind.defName : "random"));
         return entries;

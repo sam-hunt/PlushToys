@@ -22,7 +22,11 @@ namespace PlushToys;
 // again for a redraw after a settings change), the first-load allowance, generated children,
 // trader stock, a holder losing both hands, the fetch-then-play job queue, the setting that
 // skips unsupported animals (Probe_UnsupportedAnimals.cs, which places nothing), and an unfinished
-// toy on the ground right of the shelf (seen in the lineup shots too). South of the
+// toy on the ground right of the shelf (seen in the lineup shots too), and full hands: the toy
+// is not drawn while the holder carries something or its weapon is drawn ("full hands" for the
+// rifle pawn and an unarmed one, "full hands carrying" for the adult carrying a baby, and the
+// rifle pawn undrafted and drafted again, close up and zoomed out, as "weapon put away" and
+// "weapon drawn again"). South of the
 // lineup and beds,
 // outside every close-up frame, it sets up more: a caravan holder losing both hands, a relic
 // toy, a toy on an outfit stand, the mood thoughts and the show-off interaction, baby play and
@@ -87,6 +91,16 @@ namespace PlushToys;
 //   - CameraDriver.SetRootPosAndSize moves the camera; zoom is clamped to
 //     config.sizeRange, whose default minimum (11) is lowered to frame the lineup tightly.
 //   - A pawn is laid in a bed with a LayDown job (forceSleep) after claiming the bed.
+//   - PawnRenderTree keeps its draw requests in the private list drawRequests, rebuilt in
+//     ParallelPreDraw when the draw parms change or the root's requestRecache is set, and
+//     holding only the nodes whose worker said CanDrawNow. Each request's node is its public
+//     field. The tree draws a pawn from it up close; PawnRenderer.RenderCache runs the same
+//     pre-draw to bake an atlas frame, so the list says whether the toy is in either.
+//   - A humanlike pawn is drawn from an atlas frame once CameraDriver.ZoomRootSize is above 18
+//     (PawnRenderer.CachedPawnTextureMinCameraZoom), unless it carries something.
+//   - Pawn_DraftController.Drafted changes the job at once (EndCurrentJob finds a new one),
+//     so a paused game still shows the weapon coming out or going away, a frame later in the
+//     draw; PawnRenderUtility.CarryWeaponOpenly is true for a drafted pawn.
 //   - Root.Shutdown() ends the game.
 //   - Game textures are not CPU-readable; TextureAtlasHelper.MakeReadableTextureInstance blits
 //     one to a temporary render texture and reads it back into a new Texture2D, which
@@ -123,6 +137,15 @@ public static class VisualProbeBoot
 public class VisualProbe : GameComponent
 {
     private const int StepGapFrames = 10;
+
+    // The gap after a stage that undrafts or drafts the rifle pawn: the watch in
+    // PlushToy.DrawWornExtras reacts a frame late and a re-bake of the atlas frame follows
+    // a frame after that, so the check waits well past both.
+    private const int TransitionGapFrames = 20;
+
+    // Zoomed out beyond this camera root size a humanlike pawn is drawn from a baked atlas
+    // frame (PawnRenderer.CachedPawnTextureMinCameraZoom).
+    private const float AtlasZoomMin = 18f;
 
     private readonly bool active = GenCommandLine.CommandLineArgPassed("pltprobe");
     private int frames;
@@ -207,104 +230,141 @@ public class VisualProbe : GameComponent
                 Shot("PLT_probe_lineup");
                 Advance();
                 break;
+            // Full hands at close zoom: the pawns have been drawn for many frames by now.
             case 5:
-                Frame(BedsCenter(), 6f);
+                Check("full hands", CheckFullHands);
                 Advance();
                 break;
             case 6:
+                UndraftRifle();
+                Advance(TransitionGapFrames);
+                break;
+            case 7:
+                Check("weapon put away", () => CheckRifleToy(false, false));
+                RedraftRifle();
+                Advance(TransitionGapFrames);
+                break;
+            case 8:
+                Check("weapon drawn again", () => CheckRifleToy(true, false));
+                Advance();
+                break;
+            case 9:
+                Frame(BedsCenter(), 6f);
+                Advance();
+                break;
+            case 10:
                 Shot("PLT_probe_beds");
                 Advance();
                 break;
-            case 7:
+            // The carrying adult stands in the beds frame.
+            case 11:
+                Check("full hands carrying", CheckFullHandsCarrying);
+                Advance();
+                break;
+            case 12:
                 // What closing the settings window does.
                 PlushToysMod.Settings.Apply();
                 ReapplyFacings();
                 Frame(LineupCenter(), 30f);
                 Advance();
                 break;
-            case 8:
+            case 13:
                 Shot("PLT_probe_zoomedout");
                 Advance();
                 break;
-            case 9:
+            case 14:
                 Check("corpse holders redrawn", CheckCorpsesRedrawn);
                 Advance();
                 break;
+            // The same weapon transitions zoomed out, where the pawns are drawn from atlas frames.
+            case 15:
+                UndraftRifle();
+                Advance(TransitionGapFrames);
+                break;
+            case 16:
+                Check("weapon put away, zoomed out", () => CheckRifleToy(false, true));
+                RedraftRifle();
+                Advance(TransitionGapFrames);
+                break;
+            case 17:
+                Check("weapon drawn again, zoomed out", () => CheckRifleToy(true, true));
+                Advance();
+                break;
             // The size ladder, whole and by halves.
-            case 10:
+            case 18:
                 Frame(LadderCenter(0, LadderLast), 7f);
                 Advance();
                 break;
-            case 11:
+            case 19:
                 Shot("PLT_probe_sizes");
                 Advance();
                 break;
-            case 12:
+            case 20:
                 Frame(LadderCenter(0, LadderSplit - 1), 3.5f);
                 Advance();
                 break;
-            case 13:
+            case 21:
                 Shot("PLT_probe_sizes_left");
                 Advance();
                 break;
-            case 14:
+            case 22:
                 Frame(LadderCenter(LadderSplit, LadderLast), 3.5f);
                 Advance();
                 break;
-            case 15:
+            case 23:
                 Shot("PLT_probe_sizes_right");
                 Advance();
                 break;
-            case 16:
+            case 24:
                 PlushToysMod.Settings.showHeldToys = false;
                 PlushToysMod.Settings.Apply();
                 Frame(LineupCenter(), 6f);
                 Advance();
                 break;
-            case 17:
+            case 25:
                 Shot("PLT_probe_lineup_hidden");
                 Advance();
                 break;
             // A shot is captured at the end of its frame, so whatever it shows is undone one
             // stage later, never in the shot's own frame.
-            case 18:
+            case 26:
                 PlushToysMod.Settings.showHeldToys = true;
                 PlushToysMod.Settings.Apply();
                 OpenWindow(() => new Dialog_ChooseAnimal(PickerToy()));
                 Advance();
                 break;
-            case 19:
+            case 27:
                 WindowShot("PLT_probe_picker");
                 Advance();
                 break;
-            case 20:
+            case 28:
                 CloseWindow();
                 OpenWindow(() => new Dialog_RenameToy(RenameToy()));
                 Advance();
                 break;
-            case 21:
+            case 29:
                 WindowShot("PLT_probe_rename");
                 Advance();
                 break;
-            case 22:
+            case 30:
                 CloseWindow();
                 OpenWindow(() => new ProbeModSettingsDialog(LoadedModManager.GetMod<PlushToysMod>()));
                 Advance();
                 break;
-            case 23:
+            case 31:
                 WindowShot("PLT_probe_settings");
                 Advance();
                 break;
-            case 24:
+            case 32:
                 CloseWindow();
                 ShowGizmos();
                 Advance();
                 break;
-            case 25:
+            case 33:
                 Shot("PLT_probe_gizmos");
                 Advance();
                 break;
-            case 26:
+            case 34:
                 Find.Selector.ClearSelection();
                 Advance();
                 break;
@@ -316,10 +376,10 @@ public class VisualProbe : GameComponent
     }
 
     // Moves to the next stage after a few frames, so the previous change has been drawn.
-    private void Advance()
+    private void Advance(int gapFrames = StepGapFrames)
     {
         stage++;
-        stageFrames = -StepGapFrames;
+        stageFrames = -gapFrames;
     }
 
     private void SetUp(Map map)
@@ -1602,6 +1662,105 @@ public class VisualProbe : GameComponent
         });
     }
 
+    // ----- Full hands: the toy is not drawn while the holder carries something or its weapon is drawn -----
+
+    private static readonly System.Reflection.FieldInfo DrawRequestsField =
+        AccessTools.Field(typeof(PawnRenderTree), "drawRequests");
+
+    private Pawn carryingAdult;
+    private Pawn carriedBaby;
+
+    // True while the pawn's render tree holds a draw request for the held-toy node: the live
+    // result of the pipeline, whether the tree draws the pawn or an atlas frame bakes it.
+    private static bool HeldToyRequested(Pawn pawn)
+    {
+        PawnRenderTree tree = pawn.Drawer?.renderer?.renderTree;
+        if (tree == null || DrawRequestsField.GetValue(tree) is not List<PawnGraphicDrawRequest> requests)
+            return false;
+        foreach (PawnGraphicDrawRequest request in requests)
+        {
+            if (request.node is PawnRenderNode_HeldToy)
+                return true;
+        }
+        return false;
+    }
+
+    // The south-facing pawn of the rifle row.
+    private LineupEntry RifleEntry() =>
+        lineup?.FirstOrDefault(e => e.pawn.Spawned && e.facing == Rot4.South && e.pawn.equipment?.Primary != null);
+
+    // The south-facing pawn of row 0: drafted, no weapon.
+    private LineupEntry UnarmedEntry() =>
+        lineup?.FirstOrDefault(e => e.pawn.Spawned && e.row == 0 && e.facing == Rot4.South && e.pawn.equipment?.Primary == null);
+
+    private static string HandsText(Pawn pawn) =>
+        $"{pawn.LabelShort} drafted {pawn.Drafted}, job {pawn.CurJobDef?.defName ?? "none"}, "
+        + $"weapon drawn {ToyUtility.WeaponDrawn(pawn)}, toy requested {HeldToyRequested(pawn)}";
+
+    // A drawn weapon hides the toy, a pawn with no weapon keeps it. Run at close zoom with the
+    // lineup in frame.
+    private string CheckFullHands()
+    {
+        LineupEntry rifle = RifleEntry();
+        LineupEntry unarmed = UnarmedEntry();
+        if (rifle == null || unarmed == null)
+            return $"FAIL lineup has a south-facing rifle pawn {rifle != null}, a south-facing unarmed row-0 pawn {unarmed != null}";
+        bool pass = ToyUtility.WeaponDrawn(rifle.pawn) && !HeldToyRequested(rifle.pawn)
+            && !ToyUtility.WeaponDrawn(unarmed.pawn) && HeldToyRequested(unarmed.pawn);
+        return Verdict(pass, $"rifle pawn: {HandsText(rifle.pawn)}; unarmed pawn: {HandsText(unarmed.pawn)}");
+    }
+
+    // A carried thing hides the toy: the adult carrying a baby, run with the beds in frame. The
+    // baby is only logged. Without Biotech there is no carrying adult and nothing is checked.
+    private string CheckFullHandsCarrying()
+    {
+        if (carryingAdult == null)
+            return ModsConfig.BiotechActive ? "FAIL no carrying adult was set up" : "SKIP no Biotech, no carrying adult";
+        Thing carried = carryingAdult.carryTracker.CarriedThing;
+        bool carrying = carried != null && carried == carriedBaby;
+        bool requested = HeldToyRequested(carryingAdult);
+        return Verdict(carrying && !requested, $"adult {carryingAdult.LabelShort} carrying the baby {carrying} "
+            + $"(carried {carried?.LabelShort ?? "nothing"}), toy requested {requested}; "
+            + $"baby {carriedBaby?.LabelShort ?? "none"}: toy requested {(carriedBaby == null ? "-" : HeldToyRequested(carriedBaby).ToString())}");
+    }
+
+    // The rifle pawn's toy after it put its weapon away (weaponOut false) or drew it again.
+    // Zoomed out, the camera must also be past the atlas threshold, else the atlas path was not
+    // exercised.
+    private string CheckRifleToy(bool weaponOut, bool zoomedOut)
+    {
+        LineupEntry rifle = RifleEntry();
+        if (rifle == null)
+            return "FAIL no south-facing rifle pawn in the lineup";
+        float zoom = Find.CameraDriver.ZoomRootSize;
+        bool zoomOk = !zoomedOut || zoom > AtlasZoomMin;
+        bool pass = zoomOk && ToyUtility.WeaponDrawn(rifle.pawn) == weaponOut && HeldToyRequested(rifle.pawn) == !weaponOut;
+        return Verdict(pass, $"{HandsText(rifle.pawn)}, camera root size {zoom:0.#}"
+            + (zoomedOut ? $" (zoomed out needs more than {AtlasZoomMin:0}: {zoomOk})" : ""));
+    }
+
+    private void UndraftRifle()
+    {
+        LineupEntry rifle = RifleEntry();
+        if (rifle == null)
+        {
+            Trace("probe: no rifle pawn to undraft");
+            return;
+        }
+        rifle.pawn.drafter.Drafted = false;
+        Trace($"probe: undrafted {rifle.pawn.LabelShort}");
+    }
+
+    private void RedraftRifle()
+    {
+        LineupEntry rifle = RifleEntry();
+        if (rifle == null)
+            return;
+        rifle.pawn.drafter.Drafted = true;
+        rifle.pawn.Rotation = rifle.facing;
+        Trace($"probe: drafted {rifle.pawn.LabelShort} again, facing {rifle.pawn.Rotation}");
+    }
+
     private void SetUpBeds(Map map)
     {
         var beds = new List<(string def, bool needsBiotech)>
@@ -1653,6 +1812,8 @@ public class VisualProbe : GameComponent
             GenSpawn.Spawn(baby, cell + IntVec3.East, map);
             ToyLineup.GiveToy(baby, look);
             int carried = adult.carryTracker.TryStartCarry(baby, 1, false);
+            carryingAdult = adult;
+            carriedBaby = baby;
             Trace($"probe: carried baby cell={cell} adult={adult.LabelShort} carried={carried}");
         }
     }

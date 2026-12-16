@@ -72,6 +72,8 @@ What the design deliberately left out is in `TODOs.md`.
 - **A toy is made with a nickname from its animal's namer and renamed from the inspect pane's
   header button**, in a window modeled on vanilla's for a colony animal (sections 4.5 and 11,
   Changed). The first cut made toys unnamed and renamed them from a gizmo.
+- **The toy is not drawn in full hands**: while the holder carries something or vanilla draws
+  the holder's weapon (section 5, Changed). The first cut drew the toy beside both.
 - **The unfinished toy is its own def** (section 10, Changed). The first cut borrowed Core's
   unfinished mask, which looks the same but is named a mask in the stockpile filter.
 

@@ -42,6 +42,39 @@ public static class ToyUtility
         };
     }
 
+    // True while vanilla draws the pawn's weapon, held at the side or aimed. The toy is not
+    // drawn then (PawnRenderNodeWorker_HeldToy). This is vanilla's own test, read on
+    // 1.7.5028 rev893: PawnRenderNodeWorker_Carried.CanDrawNow (a living, spawned pawn) and
+    // PawnRenderUtility.DrawEquipmentAndApparelExtras (a primary, a job that shows weapons,
+    // and either a stance aiming at a target or CarryWeaponOpenly: drafted, or a job, duty or
+    // lord that shows the weapon). The NeverAimWeapon flag is left out: only buildings that
+    // hold a pawn pass it, and a held pawn is not spawned.
+    //
+    // Reads pawn state only, so it is safe in the parallel pre-draw.
+    public static bool WeaponDrawn(Pawn pawn)
+    {
+        if (pawn.Dead || !pawn.Spawned || pawn.equipment?.Primary == null)
+            return false;
+        if (pawn.CurJob?.def is not { neverShowWeapon: false })
+            return false;
+        if (pawn.stances?.curStance is Stance_Busy { neverAimWeapon: false } busy && busy.focusTarg.IsValid)
+            return true;
+        return PawnRenderUtility.CarryWeaponOpenly(pawn);
+    }
+
+    // Makes the holder's render tree ask every node again whether it draws, and the atlas
+    // frame a zoomed-out holder is drawn from bake again. For a change the draw parms do not
+    // carry (PawnDrawParms.ShouldRecache): the weapon appearing or going. requestRecache on
+    // the root is the flag the tree itself checks (PawnRenderTree.ParallelPreDraw) and clears
+    // once it has rebuilt its draw requests; no node is rebuilt. Main thread only.
+    public static void RecacheHolder(Pawn pawn)
+    {
+        PawnRenderNode root = pawn.Drawer?.renderer?.renderTree?.rootNode;
+        if (root != null)
+            root.requestRecache = true;
+        GlobalTextureAtlasManager.TryMarkPawnFrameSetDirty(pawn);
+    }
+
     private static readonly List<Corpse> tmpCorpses = new List<Corpse>();
 
     // Redraws every pawn that holds a toy, after a setting that changes how held toys look.
