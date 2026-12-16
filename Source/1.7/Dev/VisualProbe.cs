@@ -417,8 +417,6 @@ public class VisualProbe : GameComponent
         // pieces south of them (SetUpSouth), and up to c.z + 18 for the size ladder north of them.
         var area = new CellRect(c.x - 16, c.z - 19, 40, 38);
 
-        if (Probe_QuietMap.DangersRequested)
-            Probe_QuietMap.BuildDangers(map, area);
         Probe_QuietMap.Quiet(map);
         TerrainDef floor = DefDatabase<TerrainDef>.GetNamedSilentFail("Concrete") ?? TerrainDefOf.Soil;
         foreach (IntVec3 cell in area)
