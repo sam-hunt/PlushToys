@@ -12,6 +12,7 @@
 - **Creepy variants:** Anomaly entity toys with their own thoughts, different for different pawns. could pawns with occultist/psychopath/volatile etc traits have a greatly increased chance of rolling anomaly entity toys on crafting completion relative to pawns without those traits? Their names belong here too: vanilla has no name generator for entities (the only ones are the animal pair on `AnimalThingBase` and Biotech's `NamerMech` on mechanoids and drones), so what should an entity toy be called, and by which namer?
 - **A statue's toy name:** a statue keeps the held toy's animal but not its custom name. is that visible anywhere? an easy copy?
 - **Toys as quest rewards:** reward generation drops items worth under 15% of the reward's total, so a `thingSetMakerTags` entry would never be picked. It would need its own reward path. do we want this? A custom quest perhaps?
+- animal picker grid cells should use the actual toy shader
 
 ## Art
 

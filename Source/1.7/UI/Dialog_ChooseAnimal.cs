@@ -22,18 +22,19 @@ namespace PlushToys;
 // per entry in a scroll view, the selected one outlined. That window is sized for a handful
 // of 35 px glyphs; this one holds a few hundred animals of every shape, so:
 //   - the cells are large enough to tell one animal's looks apart, and the window is sized
-//     from them, a whole number of columns and rows, to come out about as large as vanilla's
-//     own large picker (Dialog_StylingStation, 950 by 750). The cells sit as far inside the
-//     panel's border as that window's do (its TabMargin), which is wider than the gap between
-//     two cells, so a scrolled grid shows the edge of the row above and of the row below;
+//     from them, a whole number of columns and rows with the same gap on every side, so
+//     nothing is cut off before the player scrolls. It comes out about as large as vanilla's
+//     own large picker (Dialog_StylingStation, 950 by 750), a little taller;
+//   - that many cells close together need room around them, so the window's margin is the
+//     wider one of vanilla's mods page (Page_ModsConfig) and the grid stands as far from the
+//     search box and the buttons;
 //   - it opens scrolled to the toy's own look, on whole rows;
 //   - only the rows in view are drawn (each cell builds its graphic once, in ToyGraphics,
 //     then reuses it), and the labels and the filtered list are built once and on a change
 //     of the search text, not per frame;
 //   - it has a search box, which matches the whole label, so "female" or "adult" finds every
 //     such look. The box is as wide as the cells' part of the panel, short of the scrollbar;
-//   - the title says whose animal is chosen, and that title and the name of the selected
-//     look are in the game's largest font, as the styling station's title is;
+//   - the title says whose animal is chosen;
 //   - it pauses the game and takes Cancel and Accept at vanilla's button size, as vanilla's
 //     larger editing windows do (Dialog_StylingStation), where the xenotype picker commits on
 //     any close.
@@ -46,15 +47,14 @@ public class Dialog_ChooseAnimal : Window
     private const float Cell = 88f;
     private const float Gap = 10f;
     private const float Pitch = Cell + Gap;
-    private const float GridPadding = 18f;
     private const float IconInset = 4f;
     private const float ScrollbarWidth = 16f;
     private const float TitleHeight = 39f;
     private const float SearchHeight = QuickSearchWidget.WidgetHeight;
-    private const float SectionGap = 18f;
+    private const float SectionGap = 25f;
 
-    private const float GridWidth = 2f * GridPadding + Columns * Pitch - Gap + ScrollbarWidth;
-    private const float GridHeight = 2f * GridPadding + Rows * Pitch - Gap;
+    private const float GridWidth = Gap + Columns * Pitch + ScrollbarWidth;
+    private const float GridHeight = Gap + Rows * Pitch;
 
     private static readonly Color SelectedOutline = new Color(1f, 1f, 0.7f, 1f);
     private static readonly Color UnselectedOutline = new Color(1f, 1f, 1f, 0.1f);
@@ -67,6 +67,8 @@ public class Dialog_ChooseAnimal : Window
     private Entry selected;
     private Vector2 scroll;
     private bool scrolledToSelection;
+
+    protected override float Margin => 25f;
 
     private readonly struct Entry
     {
@@ -131,11 +133,9 @@ public class Dialog_ChooseAnimal : Window
         if (selected.look.IsValid)
         {
             Rect name = new Rect(buttons.x + CloseButSize.x + Gap, buttons.y, buttons.width - 2f * (CloseButSize.x + Gap), buttons.height);
-            Text.Font = GameFont.Medium;
             Text.Anchor = TextAnchor.MiddleCenter;
             Widgets.Label(name, selected.label.Truncate(name.width));
             Text.Anchor = TextAnchor.UpperLeft;
-            Text.Font = GameFont.Small;
         }
     }
 
@@ -150,7 +150,7 @@ public class Dialog_ChooseAnimal : Window
     {
         Widgets.DrawMenuSection(outRect);
         int rows = Mathf.CeilToInt(filtered.Count / (float)Columns);
-        Rect viewRect = new Rect(0f, 0f, outRect.width - ScrollbarWidth, 2f * GridPadding + rows * Pitch - Gap);
+        Rect viewRect = new Rect(0f, 0f, outRect.width - ScrollbarWidth, Gap + rows * Pitch);
         if (!scrolledToSelection)
         {
             scrolledToSelection = true;
@@ -159,15 +159,15 @@ public class Dialog_ChooseAnimal : Window
             {
                 // A scroll of whole rows keeps whole rows in view; the selected one goes in
                 // the middle of them.
-                int inView = Mathf.Max(1, Mathf.FloorToInt((outRect.height - 2f * GridPadding + Gap) / Pitch));
+                int inView = Mathf.Max(1, Mathf.FloorToInt((outRect.height - Gap) / Pitch));
                 float middle = (at / Columns - (inView - 1) / 2) * Pitch;
                 scroll.y = Mathf.Clamp(middle, 0f, Mathf.Max(0f, viewRect.height - outRect.height));
             }
         }
 
         Widgets.BeginScrollView(outRect, ref scroll, viewRect);
-        int firstRow = Mathf.Max(0, Mathf.FloorToInt((scroll.y - GridPadding) / Pitch));
-        int lastRow = Mathf.Min(rows - 1, Mathf.FloorToInt((scroll.y + outRect.height - GridPadding) / Pitch));
+        int firstRow = Mathf.Max(0, Mathf.FloorToInt(scroll.y / Pitch));
+        int lastRow = Mathf.Min(rows - 1, Mathf.FloorToInt((scroll.y + outRect.height - Gap) / Pitch));
         for (int row = firstRow; row <= lastRow; row++)
         {
             for (int col = 0; col < Columns; col++)
@@ -176,7 +176,7 @@ public class Dialog_ChooseAnimal : Window
                 if (index >= filtered.Count)
                     break;
                 Entry entry = filtered[index];
-                Rect rect = new Rect(GridPadding + col * Pitch, GridPadding + row * Pitch, Cell, Cell);
+                Rect rect = new Rect(Gap + col * Pitch, Gap + row * Pitch, Cell, Cell);
                 if (DoCell(rect, entry, entry.look == selected.look))
                     selected = entry;
             }

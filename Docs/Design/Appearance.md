@@ -263,17 +263,21 @@ Setting "Animal choice": **Editable** or **Random** (gacha). Default Editable (D
     sets the look apart, in the game's own words for life stages and genders ("Elk (adult,
     male)", "Cow (female)", "Horse (alternate 3)"). The search matches that whole name, and
     the name of the selected look is shown between Cancel and Accept.
-  - The window is sized from its cells, so the grid is a whole number of columns and rows,
-    and it opens scrolled to the toy's own look. It pauses the game and has Cancel and
+  - The window is sized from its cells, so the grid is a whole number of columns and rows
+    with one gap all round, and it opens scrolled to the toy's own look. It pauses the game and has Cancel and
     Accept at vanilla's button size, as vanilla's larger editing windows do, and a close X
     that does as Cancel.
   - **Changed (2026-12-16): about the size of the styling station's window**
     (`Dialog_StylingStation`, 950 by 750), with cells half as large again as the first cut's
-    so the looks of one animal can be told apart, and the cells as far inside the panel's
-    border as that window's are. The title is "Choose toy animal", since the window has no
-    toy beside it to say what the animal is for, and the selected look's name is in the
-    title's font. The search box stops short of the scrollbar, so it is as wide as the
-    cells' part of the panel.
+    so the looks of one animal can be told apart. That many cells close together felt
+    cramped at the standard margin, so the window's margin is the wider one of vanilla's
+    mods page and the grid stands as far from the search box and the buttons. The title is
+    "Choose toy animal", since the window has no toy beside it to say what the animal is
+    for. The search box stops short of the scrollbar, so it is as wide as the cells' part
+    of the panel.
+  - **Rejected:** cells further inside the panel's border than they are from each other, as
+    the styling station has them (the uneven spacing looked wrong), and the selected look's
+    name in the title's font.
 - Relics never show the gizmo.
 - **Not on the bill (Decided).** No per-bill choice.
 
