@@ -217,7 +217,10 @@ reads as a pale, finely detailed miniature beside it.
   (`_PLT_Ink.w`), not three more shaders.
   - The icons the game draws for a toy (Gear tab, trade, inspect pane, float menus, all
     through `Widgets.ThingIcon`) and statues use the animal's own material as before.
-    Reaching those would take a Harmony patch on `Widgets.ThingIcon` (`TODOs.md`).
+    **Rejected (2026-12-17, by the maintainer):** restyling the game's icons too. It would
+    take a Harmony patch on `Widgets.ThingIcon`, which every icon in the game passes
+    through, and a greyscale mode for the toy shaders. Statues are an open question
+    (`TODOs.md`).
   - A greyed-out Choose animal gizmo falls back to the animal's own material: the toy
     shaders have no greyscale.
 - A toy's art can therefore be under one of several materials. The header of `ToyGraphics.cs`
