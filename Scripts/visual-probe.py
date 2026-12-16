@@ -6,10 +6,13 @@
 # lines are. Opens the game fullscreen on the desktop for a couple of minutes; the game must
 # be closed first.
 #   python3 Scripts/visual-probe.py [--mods full|core] [--timeout SECONDS] [--dump-textures]
+#                                   [--danger]
 # Screenshots and the trace (trace.txt) go to ProbeShots/<YYYY-MM-DD_HHMMSS>/ under the repo
 # root (gitignored); the 10 newest run folders are kept. --dump-textures also passes
 # -pltdumptex, so the driver writes the size ladder's source textures as PLT_probe_tex_*.png;
 # those are game art and go to a fresh temp folder outside the repo, never into ProbeShots/.
+# --danger passes -pltdanger, so the driver first builds an ancient danger across each edge of
+# the area it clears: the map it must survive (Source/1.7/Dev/Probe_QuietMap.cs).
 # The first boot spends about 3 minutes inside the Play scene load before any map exists.
 # "core" skips the DLCs: no Biotech, so no child/baby/crib rows.
 # Reuses the shared engine's boot helpers (l10n/refresh/refresh_expectations.py); the engine's
@@ -66,6 +69,8 @@ def main():
     ap.add_argument("--timeout", type=int, default=900)
     ap.add_argument("--dump-textures", action="store_true",
                     help="also write the size ladder's source textures (game art) to a temp folder")
+    ap.add_argument("--danger", action="store_true",
+                    help="first build an ancient danger across each edge of the cleared area")
     args = ap.parse_args()
 
     rw = os.environ.get("RIMWORLD_PATH")
@@ -91,6 +96,8 @@ def main():
             game_args = ["-quicktest", "-pltprobe"]
             if args.dump_textures:
                 game_args.append("-pltdumptex")
+            if args.danger:
+                game_args.append("-pltdanger")
             print(f"Launching {layout.exe} {' '.join(game_args)} ({args.mods} mods)...")
             try:
                 subprocess.run([f"./{layout.exe}", *game_args], cwd=rw,

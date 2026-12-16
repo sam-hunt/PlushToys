@@ -22,7 +22,8 @@ namespace PlushToys;
 // again for a redraw after a settings change), the first-load allowance, generated children,
 // trader stock, a holder losing both hands, the fetch-then-play job queue, the setting that
 // skips unsupported animals (Probe_UnsupportedAnimals.cs, which places nothing), the fit that
-// evens out toy sizes (Probe_Fit.cs, likewise), and an unfinished
+// evens out toy sizes (Probe_Fit.cs, likewise), a map with nothing hostile on it
+// (Probe_QuietMap.cs, which also empties the map of pawns first), and an unfinished
 // toy on the ground right of the shelf (seen in the lineup shots too), and full hands: the toy
 // is not drawn while the holder carries something or its weapon is drawn ("full hands" for the
 // rifle pawn and an unarmed one, "full hands carrying" for the adult carrying a baby, and the
@@ -213,6 +214,7 @@ public class VisualProbe : GameComponent
                 {
                     Find.TickManager.CurTimeSpeed = TimeSpeed.Paused;
                     ReapplyFacings();
+                    Check("quiet map", () => Probe_QuietMap.Check(Find.CurrentMap));
                     Check("toy play after settling", ToyPlayAfterSettling);
                     Check("baby play after settling", BabyPlayAfterSettling);
                     Check("bedroom play after settling", BedroomPlayAfterSettling);
@@ -415,8 +417,9 @@ public class VisualProbe : GameComponent
         // pieces south of them (SetUpSouth), and up to c.z + 18 for the size ladder north of them.
         var area = new CellRect(c.x - 16, c.z - 19, 40, 38);
 
-        foreach (Pawn p in new List<Pawn>(map.mapPawns.AllPawnsSpawned))
-            p.DeSpawn();
+        if (Probe_QuietMap.DangersRequested)
+            Probe_QuietMap.BuildDangers(map, area);
+        Probe_QuietMap.Quiet(map);
         TerrainDef floor = DefDatabase<TerrainDef>.GetNamedSilentFail("Concrete") ?? TerrainDefOf.Soil;
         foreach (IntVec3 cell in area)
         {

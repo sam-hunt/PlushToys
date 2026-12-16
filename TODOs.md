@@ -2,7 +2,6 @@
 
 - The mod settings UI should have similar layout and polish as our warcasket family mods' settings UIs
 - decide whether toys should get dropped on death or hand body parts both lost, and whether they should still get tainted
-- screenshot probe can open ancient dangers, it clears the terrain and unfogs the trigger cell that wakes the hostiles within, but doesn't destroy/despawn the hostile pawns. this can cause them to attack player-faction pawns spawned by the probe and muddy test screenshots. since only partial overlap of an ancient danger footprint is enough to trigger it, a wider exclusion zone is probably needed
 
 - A toy in a hand has no way to its rename button and Choose animal gizmo now that nothing of the toy's is on the holder's bar: it has to be dropped first. Do we want a way in, e.g. a click on the toy's row in the Gear tab selecting the toy, as vanilla's outfit stand and bookcase tabs select their contents? It needs a Harmony patch on `ITab_Pawn_Gear.DrawThingRow`, and mods that replace the Gear tab would not get it.
 - Could we have a fixed tint color (maybe always the player faction color but configurable in mod settings?) in the mechanoid faction tint slot since the faction tint no longer passes through in our custom shader? we probably can't pass it through as we'd like to or do it without a third shader variant right?
