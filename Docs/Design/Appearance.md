@@ -150,11 +150,14 @@ mirrored when the holder faces west (section 5).
   window and the picker a large one; vanilla keeps the two apart the same way (the xenotype
   editor opens its icon picker from a button).
 - **Changed (2026-12-16): the toy's art in the rename window opens the picker**, as the
-  xenotype editor's icon opens its icon picker, and is drawn as that icon is: on a highlight
-  that is always there, with a "Choose animal" tooltip. It is a second way in, not a
-  replacement for the Choose animal gizmo (section 8): art alone is hard to read as a
-  button, and an animal's art is shown all over the game without being one. It is a button
-  only where the gizmo would show. The picker commits to the toy while the rename window
+  xenotype editor's icon opens its icon picker, with a "Choose animal" tooltip. It is a
+  second way in, not a replacement for the Choose animal gizmo (section 8): art alone is
+  hard to read as a button, and an animal's art is shown all over the game without being
+  one. It is a button only where the gizmo would show.
+  - **Changed (2026-12-16): highlighted under the mouse only.** It was first drawn as the
+    xenotype editor draws its icon, on a highlight that is always there. The box behind the
+    toy looked heavier than the art alone, so this departs from vanilla's precedent on
+    purpose. The picker commits to the toy while the rename window
   stays open, so that window follows the toy: a nickname the change of animal rolled again
   replaces the field's text unless the player has edited it.
 - Override `Label` and `LabelNoCount` (both overridable). The result must still pass through the
@@ -260,10 +263,17 @@ Setting "Animal choice": **Editable** or **Random** (gacha). Default Editable (D
     sets the look apart, in the game's own words for life stages and genders ("Elk (adult,
     male)", "Cow (female)", "Horse (alternate 3)"). The search matches that whole name, and
     the name of the selected look is shown between Cancel and Accept.
-  - The window is sized from its cells, so the grid is a whole number of columns and rows
-    with one gap all round, and it opens scrolled to the toy's own look. It pauses the game
-    and has Cancel and Accept at vanilla's button size, as vanilla's larger editing windows
-    do.
+  - The window is sized from its cells, so the grid is a whole number of columns and rows,
+    and it opens scrolled to the toy's own look. It pauses the game and has Cancel and
+    Accept at vanilla's button size, as vanilla's larger editing windows do, and a close X
+    that does as Cancel.
+  - **Changed (2026-12-16): about the size of the styling station's window**
+    (`Dialog_StylingStation`, 950 by 750), with cells half as large again as the first cut's
+    so the looks of one animal can be told apart, and the cells as far inside the panel's
+    border as that window's are. The title is "Choose toy animal", since the window has no
+    toy beside it to say what the animal is for, and the selected look's name is in the
+    title's font. The search box stops short of the scrollbar, so it is as wide as the
+    cells' part of the panel.
 - Relics never show the gizmo.
 - **Not on the bill (Decided).** No per-bill choice.
 

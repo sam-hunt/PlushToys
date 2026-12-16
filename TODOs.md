@@ -1,18 +1,21 @@
 # TODOs
 
+## Misc
+
 - A toy in a hand has no way to its rename button and Choose animal gizmo now that nothing of the toy's is on the holder's bar: it has to be dropped first. Do we want a way in, e.g. a click on the toy's row in the Gear tab selecting the toy, as vanilla's outfit stand and bookcase tabs select their contents? It needs a Harmony patch on `ITab_Pawn_Gear.DrawThingRow`, and mods that replace the Gear tab would not get it.
 - The mod settings UI should have similar layout and polish as our warcasket family mods' settings UIs
 - Could we have a fixed tint color (maybe always the player faction color but configurable in mod settings?) in the mechanoid faction tint slot since the faction tint no longer passes through in our custom shader? we probably can't pass it through as we'd like to or do it without a third shader variant right?
-- should/could icons and statues also get our outline-enhancing shader? (assuming they don't already? if they don't, would it be worth it? are there tradeoffs/costs?)
+- should/could icons and statues also get our outline-enhancing shader? (assuming they don't already? if they don't, would it be worth it? are there tradeoffs/costs?). same question for animals in the animal picker dialog so that what the player sees is what they get on confirm.
 - in the `PLT_probe_sizes.png` screenshot, some animals have disproportionate sizing compared to others, e.g. thrumbo and deer look a bit smaller; centipede, cat, guinea pig look a bit larger than they ought to be. Is there a pattern that connects these which we could use to normalize the scales a bit better, e.g. leveraging animal body size, or the animal's body's fit within their texture bounds etc? is this dynamically achievable without too much code? what are our options here?
 
+- do plush toys get two names shown differently? name + nickname etc?
 - **Creepy variants:** Anomaly entity toys with their own thoughts, different for different pawns. could pawns with occultist/psychopath/volatile etc traits have a greatly increased chance of rolling anomaly entity toys on crafting completion relative to pawns without those traits? Their names belong here too: vanilla has no name generator for entities (the only ones are the animal pair on `AnimalThingBase` and Biotech's `NamerMech` on mechanoids and drones), so what should an entity toy be called, and by which namer?
 - **A statue's toy name:** a statue keeps the held toy's animal but not its custom name. is that visible anywhere? an easy copy?
 - **Toys as quest rewards:** reward generation drops items worth under 15% of the reward's total, so a `thingSetMakerTags` entry would never be picked. It would need its own reward path. do we want this? A custom quest perhaps?
 
 ## Art
 
-- **Toddler hero** A child in a synthread romper, carrying a thrumbo plush with a ribbon. pacifier?
+- **Child hero** A child, carrying a plush with a ribbon.
 - **Ground presentation:** commission a ribbon overlay to center over the plush, so a toy on the floor does not read as a tiny real animal.
 - **unfinished thing** commission a custom texture for unfinished plush toys' things (`PLT_UnfinishedPlushToy` borrows Core's unfinished apparel texture until then)
 - **Bake ui icons** a thrumbo with the centered ribbon overlay, for toy play icon, show-off symbol, and `ModIcon.png`?

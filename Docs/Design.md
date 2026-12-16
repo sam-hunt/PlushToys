@@ -83,7 +83,10 @@ What the design deliberately left out is in `TODOs.md`.
 - **The picker shows one cell per look in a single grid** (section 8, Changed). The first
   cut had one cell per kind and a strip of variants under the grid.
 - **The toy's art in the rename window opens the picker** (section 4.5, Changed). The first
-  cut kept the two windows apart and left the link for later.
+  cut kept the two windows apart and left the link for later. The art is highlighted under
+  the mouse only, where vanilla's own such icon keeps its highlight.
+- **The picker is about the size of the styling station's window, with larger cells**
+  (section 8, Changed). The first cut was a small window of small cells.
 - **In god mode the Choose animal gizmo shows under the Random setting and the picker
   offers the whole pool** (section 8).
 

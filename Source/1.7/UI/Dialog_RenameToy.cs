@@ -17,10 +17,11 @@ namespace PlushToys;
 //   - Randomize asks the toy's own namer (ToyNames) and is left out when its animal has none;
 //   - an empty nickname is accepted and removes the name, where a pawn must keep one;
 //   - the art is a button that opens the animal picker, wherever the toy's gizmo would
-//     (PlushToy.CanChooseAnimal). It is drawn as vanilla's xenotype editor draws the icon
-//     that opens its icon picker (GeneCreationDialogBase.DrawIconSelector, 1.7.5028 rev893):
-//     on a highlight that is always there, since art alone does not read as a button, with
-//     a tooltip naming what the click does.
+//     (PlushToy.CanChooseAnimal). It is highlighted under the mouse, with a tooltip naming
+//     what the click does. Vanilla's xenotype editor keeps a highlight under the icon that
+//     opens its icon picker at all times (GeneCreationDialogBase.DrawIconSelector, 1.7.5028
+//     rev893); here that is left out on purpose, since a box behind the toy at rest looks
+//     heavier than the art alone and the gizmo is the main way to the picker.
 //
 // The picker commits to the toy while this window stays open under it, so the window
 // follows the toy: each frame it compares the toy's look with the one it last showed and,
@@ -92,10 +93,7 @@ public class Dialog_RenameToy : Window
         portrait.height = PortraitSize;
         bool opensPicker = toy.CanChooseAnimal;
         if (opensPicker)
-        {
-            Widgets.DrawHighlight(portrait);
             Widgets.DrawHighlightIfMouseover(portrait);
-        }
         ToyGraphics.DrawIcon(portrait, toy);
         if (opensPicker)
         {

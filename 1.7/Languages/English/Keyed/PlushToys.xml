@@ -51,10 +51,12 @@
   <!-- Appended to a locked row's label. {0} is the coloured DLC name. -->
   <PLT_RequiresSuffix> (requires {0})</PLT_RequiresSuffix>
 
-  <!-- The toy's gizmo, the title of the animal picker it opens, and the tooltip of the toy's
-       art in the rename window, which opens the same picker. -->
+  <!-- The toy's gizmo, and the tooltip of the toy's art in the rename window, which opens
+       the same animal picker. -->
   <PLT_ChooseAnimal>Choose animal</PLT_ChooseAnimal>
   <PLT_ChooseAnimalDesc>Change which animal this toy looks like.</PLT_ChooseAnimalDesc>
+  <!-- The title of the animal picker, which has no toy beside it to say what the animal is for. -->
+  <PLT_ChooseToyAnimal>Choose toy animal</PLT_ChooseToyAnimal>
   <!-- The rename window's title, and the tooltip of the inspect pane button that opens it. -->
   <PLT_RenameToy>Rename toy</PLT_RenameToy>
 

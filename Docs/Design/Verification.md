@@ -28,7 +28,7 @@ by eye):
 - The picker opens scrolled to the toy's own look (a horse's last skin) with whole rows of
   cells, every look of an animal side by side and the selected look named between Cancel and
   Accept. In god mode it lists the mechanoids, insectoids and entities too. The rename window
-  opens on the toy's nickname with its art on a button's highlight and a Randomize button,
+  opens on the toy's nickname with its art and a Randomize button,
   and the settings window lays out every row including the chance slider.
 - A selected toy on the ground shows the Choose animal gizmo, drawn with the toy's animal,
   and the rename button in the inspect pane's header.
