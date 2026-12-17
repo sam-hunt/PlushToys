@@ -63,6 +63,7 @@ public static class ToyPool
 {
     private static List<PawnKindDef> all;
     private static List<PawnKindDef> enabled;
+    private static int[] offered;
     private static Dictionary<PawnKindDef, ToyCategory> categories;
     private static Dictionary<PawnKindDef, List<ToyLook>> looksByKind;
     private static List<ToyLook> allLooks;
@@ -106,6 +107,15 @@ public static class ToyPool
             EnsureBuilt();
             return unstyled;
         }
+    }
+
+    // How many kinds a category puts in the pool while it is enabled, whether or not it is: the
+    // kinds of that category the unsupported-animals setting leaves a look of. Over the enabled
+    // categories these add up to EnabledKinds.
+    public static int KindsOffered(ToyCategory category)
+    {
+        EnsureBuilt();
+        return offered[(int)category];
     }
 
     // Every look of every eligible kind, in the picker's order: by kind, then as LooksOf.
@@ -174,17 +184,24 @@ public static class ToyPool
         PlushToysSettings settings = PlushToysMod.Settings;
         enabled = new List<PawnKindDef>();
         enabledLooks = new List<ToyLook>();
+        offered = new int[(int)ToyCategory.Entity + 1];
         foreach (PawnKindDef kind in all)
         {
-            if (!settings.CategoryEnabled(categories[kind]))
-                continue;
-            int before = enabledLooks.Count;
+            ToyCategory category = categories[kind];
+            bool categoryOn = settings.CategoryEnabled(category);
+            bool anyLook = false;
             foreach (ToyLook look in looksByKind[kind])
             {
-                if (!(settings.skipUnsupportedAnimals && unstyledLooks.Contains(look)))
+                if (settings.skipUnsupportedAnimals && unstyledLooks.Contains(look))
+                    continue;
+                anyLook = true;
+                if (categoryOn)
                     enabledLooks.Add(look);
             }
-            if (enabledLooks.Count > before)
+            if (!anyLook)
+                continue;
+            offered[(int)category]++;
+            if (categoryOn)
                 enabled.Add(kind);
         }
     }

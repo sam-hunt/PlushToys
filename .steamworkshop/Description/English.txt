@@ -20,7 +20,7 @@ Toys are meant for children and for adults with no work to do. Holding one takes
 
 [hr][/hr]
 [h1]Settings[/h1]
-The mod settings let you pick which kinds of creatures can appear as toys, how held toys are shown, and how often visiting children arrive with one.
+The mod settings let you pick which types of toy can appear, how held toys are shown, and how often visiting children arrive with one.
 
 [hr][/hr]
 [h1]Adding to a saved game[/h1]

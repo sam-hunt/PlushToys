@@ -380,25 +380,16 @@ public class VisualProbe : GameComponent
                 WindowShot("PLT_probe_settings");
                 Advance();
                 break;
-            // The list is longer than the window, so its end takes a second shot.
             case 34:
-                PlushToysMod.Settings.ScrollToEnd();
-                Advance();
-                break;
-            case 35:
-                WindowShot("PLT_probe_settings_end");
-                Advance();
-                break;
-            case 36:
                 CloseWindow();
                 ShowGizmos();
                 Advance();
                 break;
-            case 37:
+            case 35:
                 Shot("PLT_probe_gizmos");
                 Advance();
                 break;
-            case 38:
+            case 36:
                 Find.Selector.ClearSelection();
                 Advance();
                 break;

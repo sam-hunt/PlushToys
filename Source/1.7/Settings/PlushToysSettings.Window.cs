@@ -10,9 +10,11 @@ namespace PlushToys;
 // window, and ToxinWarcasket for the gated rows).
 //
 // Layout. Sections are set apart by whitespace and a medium-font header, and their rows sit
-// indented under it with a gap between them, each as tall and as far in as a Tunable row
-// (Tunable's constants). The list scrolls once it outgrows the window's height, sized from the
-// previous frame's listing height; the scrollbar only takes its width once it is needed.
+// indented under it with a gap between them, each as tall as a Tunable row and SectionIndent
+// further in than the family's rows are (BeginSection moves the listing in, so the shared
+// Tunable row follows without its file changing). The list scrolls once it outgrows the
+// window's height, sized from the previous frame's listing height; the scrollbar only takes
+// its width once it is needed.
 // maxOneColumn keeps the listing growing downward: past its rect's height it would start a new
 // column off to the right, outside the window, and never report the height the scroll view
 // needs. The reset button sits below the list. The headers carry no icon, where the family's
@@ -22,10 +24,18 @@ namespace PlushToys;
 // "(default)", and the tooltip of a slider or a box says "Default:" with the value, which for
 // a box is StateWord. The radio group's own tooltip names none, since its option does.
 //
-// The three creature rows that need a DLC (Dryads: Ideology, Drones: Odyssey, Anomaly
-// entities: Anomaly) stay visible when it is missing: disabled, greyed, drawn unticked, with the
-// requirement in the label. The stored field is never written while the row is locked, so the
-// player's choice returns with the DLC. The requirement suffix shows only while unmet.
+// Toy types. The categories are a grid of cells, three to a row, each with its box before its
+// label as the cells of XenogermTraderStock's xenotype grid are (its XenotypeGridUI), and
+// like them one click-and-paint target. A cell's label ends on how many toy types its
+// category offers (ToyPool.KindsOffered), so the ticked cells add up to the summary's count.
+// An unticked cell keeps its label at full brightness, where that grid dims it: grey here
+// means locked.
+//
+// The three categories that need a DLC (Dryads: Ideology, Drones: Odyssey, Anomaly
+// entities: Anomaly) stay visible when it is missing: disabled, greyed, drawn unticked, with
+// the requirement in the label in place of the count, which outranks it. The stored field is
+// never written while the cell is locked, so the player's choice returns with the DLC. The
+// requirement suffix shows only while unmet.
 //
 // A DLC's localized name comes from its ExpansionDef, which Core ships whether or not the DLC
 // is owned; the lookup compares linkedMod case-insensitively because
@@ -39,6 +49,14 @@ public partial class PlushToysSettings
 {
     // The whitespace above every section header but the first, and below the last row.
     private const float SectionGap = 28f;
+
+    // How much further in a section's rows start than the family's, which sit one
+    // Tunable.RowIndent under their header.
+    private const float SectionIndent = 12f;
+
+    // The toy type grid: cells to a row, and the space around a cell's box.
+    private const int ToyTypeColumns = 3;
+    private const float CellPad = 4f;
 
     // Anomaly's name colour (Settings/CLAUDE.md table): the pale yellow-green of its DLC icon.
     // ColorLibrary has no such colour, so it is the hue of the DLC's own badge fill,
@@ -80,7 +98,7 @@ public partial class PlushToysSettings
         var listing = new Listing_Standard { maxOneColumn = true };
         listing.Begin(viewRect);
         DrawGeneralSection(listing);
-        DrawCreaturesSection(listing);
+        DrawToyTypesSection(listing);
         DrawCompatibilitySection(listing);
         listing.Gap(SectionGap);
         contentHeight = listing.CurHeight;
@@ -94,43 +112,58 @@ public partial class PlushToysSettings
         }
     }
 
-#if PLT_VISUAL_PROBE
-    // For the visual probe's second shot of the window: the list's end.
-    internal void ScrollToEnd() => scrollPosition.y = contentHeight;
-#endif
-
     private void DrawGeneralSection(Listing_Standard listing)
     {
-        SectionHeader(listing, "PLT_SectionGeneral", null, first: true);
+        BeginSection(listing, "PLT_SectionGeneral", null, first: true);
+        childToyChance.DoRow(listing);
         ToggleRow(listing, "PLT_ShowHeldToys".Translate(), ToggleTip("PLT_ShowHeldToysDesc", ShowHeldToysDefault), ref showHeldToys);
         DoAnimalChoiceRows(listing);
-        childToyChance.DoRow(listing);
+        EndSection(listing);
     }
 
-    private void DrawCreaturesSection(Listing_Standard listing)
+    private void DrawToyTypesSection(Listing_Standard listing)
     {
-        SectionHeader(listing, "PLT_Creatures", "PLT_CreaturesDesc");
-        SummaryRow(listing, CreaturesSummary());
-        ToggleRow(listing, "PLT_CreatureAnimals".Translate(), ToggleTip("PLT_CreatureAnimalsDesc", AnimalsDefault), ref animals);
-        GatedToggleRow(listing, "PLT_CreatureDryads", DryadsDefault, ref dryads,
+        BeginSection(listing, "PLT_ToyTypes", "PLT_ToyTypesDesc");
+        SummaryRow(listing, ToyTypesSummary());
+
+        int cells = 0;
+        Rect row = default;
+        Rect NextCell()
+        {
+            int column = cells++ % ToyTypeColumns;
+            if (column == 0)
+            {
+                row = listing.GetRect(Tunable.RowHeight);
+                row.xMin += Tunable.RowIndent;
+                row.xMax -= Tunable.RowEndPad;
+            }
+            float width = row.width / ToyTypeColumns;
+            return new Rect(row.x + column * width, row.y, width, row.height);
+        }
+
+        ToyTypeCell(NextCell(), "PLT_ToyTypeAnimals", ToyCategory.Animal, AnimalsDefault, ref animals);
+        ToyTypeCell(NextCell(), "PLT_ToyTypeDryads", ToyCategory.Dryad, DryadsDefault, ref dryads,
             ModContentPack.IdeologyModPackageId, ColorLibrary.Salmon);
-        ToggleRow(listing, "PLT_CreatureInsectoids".Translate(), ToggleTip("PLT_CreatureInsectoidsDesc", InsectoidsDefault), ref insectoids);
-        ToggleRow(listing, "PLT_CreatureMechanoids".Translate(), ToggleTip("PLT_CreatureMechanoidsDesc", MechanoidsDefault), ref mechanoids);
-        GatedToggleRow(listing, "PLT_CreatureDrones", DronesDefault, ref drones,
+        ToyTypeCell(NextCell(), "PLT_ToyTypeInsectoids", ToyCategory.Insectoid, InsectoidsDefault, ref insectoids);
+        ToyTypeCell(NextCell(), "PLT_ToyTypeMechanoids", ToyCategory.Mechanoid, MechanoidsDefault, ref mechanoids);
+        ToyTypeCell(NextCell(), "PLT_ToyTypeDrones", ToyCategory.Drone, DronesDefault, ref drones,
             ModContentPack.OdysseyModPackageId, ColorLibrary.LightPurple);
-        GatedToggleRow(listing, "PLT_CreatureEntities", EntitiesDefault, ref entities,
+        ToyTypeCell(NextCell(), "PLT_ToyTypeEntities", ToyCategory.Entity, EntitiesDefault, ref entities,
             ModContentPack.AnomalyModPackageId, AnomalyColor);
+        listing.Gap(Tunable.RowGap);
+        EndSection(listing);
     }
 
     // Options that do nothing without other mods sit apart, so a player on the game alone can
-    // pass over them. The tooltip's count is of the whole pool, whatever the creature rows say,
-    // and tells the player whether the row does anything for them.
+    // pass over them. The tooltip's count is of the whole pool, whatever the toy type cells
+    // say, and tells the player whether the row does anything for them.
     private void DrawCompatibilitySection(Listing_Standard listing)
     {
-        SectionHeader(listing, "PLT_Compatibility", null);
+        BeginSection(listing, "PLT_Compatibility", null);
         string tooltip = "PLT_SkipUnsupportedAnimalsDesc".Translate(StateWord(SkipUnsupportedAnimalsDefault),
             ToyPool.UnstyledKinds.Count, ToyPool.AllKinds.Count).Resolve();
         ToggleRow(listing, "PLT_SkipUnsupportedAnimals".Translate(), tooltip, ref skipUnsupportedAnimals);
+        EndSection(listing);
     }
 
     // Every row the pool's filter reads (ToyPool.RefreshEnabled), packed so a change shows.
@@ -138,22 +171,25 @@ public partial class PlushToysSettings
         (animals ? 1 : 0) | (dryads ? 2 : 0) | (insectoids ? 4 : 0) | (mechanoids ? 8 : 0)
         | (drones ? 16 : 0) | (entities ? 32 : 0) | (skipUnsupportedAnimals ? 64 : 0);
 
-    // What the creature rows and the unsupported-animals row amount to: how many of the game's
-    // creatures a new toy can look like. With none left the roll takes the whole pool
+    // What the toy type cells and the unsupported-animals row amount to: how many of the
+    // game's toy types a new toy can be. With none left the roll takes the whole pool
     // (ToyPool.RandomLook), and the line says that instead.
-    private static string CreaturesSummary()
+    private static string ToyTypesSummary()
     {
         int enabled = ToyPool.EnabledKinds.Count;
         int all = ToyPool.AllKinds.Count;
         return enabled > 0
-            ? "PLT_CreaturesSummary".Translate(enabled, all)
-            : "PLT_CreaturesSummaryNone".Translate(all);
+            ? "PLT_ToyTypesSummary".Translate(enabled, all)
+            : "PLT_ToyTypesSummaryNone".Translate(all);
     }
 
-    // The header's text in the medium font, as tall as the family's headers, with the gap that
-    // sets a section apart above every one but the first. The tooltip, "<tooltipKey>" under the
-    // header's name, covers the text only, not the empty width after it.
-    private static void SectionHeader(Listing_Standard listing, string key, string tooltipKey, bool first = false)
+    // Opens a section: its header's text in the medium font, as tall as the family's headers,
+    // with the gap that sets a section apart above every one but the first. The tooltip,
+    // "<tooltipKey>" under the header's name, covers the text only, not the empty width after
+    // it. The listing is then moved in by SectionIndent for the section's rows, and narrowed
+    // by as much so they still end where the header does (Listing.Indent alone moves the
+    // cursor and leaves the width), until EndSection.
+    private static void BeginSection(Listing_Standard listing, string key, string tooltipKey, bool first = false)
     {
         const float headerGap = 4f;
         const float headerHeight = 48f;
@@ -174,6 +210,14 @@ public partial class PlushToysSettings
         Text.Anchor = anchor;
         Text.Font = font;
         listing.Gap(headerGap);
+        listing.Indent(SectionIndent);
+        listing.ColumnWidth -= SectionIndent;
+    }
+
+    private static void EndSection(Listing_Standard listing)
+    {
+        listing.Outdent(SectionIndent);
+        listing.ColumnWidth += SectionIndent;
     }
 
     // A section's tooltip as vanilla opens a thing's: its name in the tip title colour over its
@@ -204,40 +248,61 @@ public partial class PlushToysSettings
 
     // A checkbox row laid out as a Tunable row is, the box at the row's end; a click anywhere
     // on the row flips it.
-    // forced: null for a live row, false for one a missing mod or DLC locks. A locked row is
-    // disabled and shows that value, never the saved one, so it cannot read as on while it is
-    // not; the stored field is never written while forced. It draws its label in the greyed
-    // box's colour too, since CheckboxLabeled only greys the box.
-    private static void ToggleRow(Listing_Standard listing, string label, string tooltip, ref bool value, bool? forced = null)
+    private static void ToggleRow(Listing_Standard listing, string label, string tooltip, ref bool value)
     {
         Rect row = listing.GetRect(Tunable.RowHeight);
         row.xMin += Tunable.RowIndent;
         row.xMax -= Tunable.RowEndPad;
         Widgets.DrawHighlightIfMouseover(row);
         TooltipHandler.TipRegion(row, tooltip);
-        if (forced is bool shown)
-        {
-            GUI.color = Widgets.InactiveColor;
-            Widgets.CheckboxLabeled(row, label, ref shown, disabled: true);
-        }
-        else
-        {
-            Widgets.CheckboxLabeled(row, label, ref value);
-        }
-        GUI.color = Color.white;
+        Widgets.CheckboxLabeled(row, label, ref value);
         listing.Gap(Tunable.RowGap);
     }
 
-    // A creature row that needs a DLC: labelled "<key>", with the requirement while it is
-    // unmet, and "<key>Desc" as its tooltip.
-    private static void GatedToggleRow(Listing_Standard listing, string key, bool defaultValue,
-        ref bool value, string packageId, Color nameColor)
+    // A toy type category's cell: its box, then "<key>" with the count of toy types the
+    // category offers, and "<key>Desc" as the tooltip. A click anywhere on the cell flips it,
+    // and a drag carries the first cell's new state over every cell it crosses (vanilla's
+    // checkbox painting).
+    // packageId: the DLC the category needs, or null. While that is missing the cell is
+    // locked: disabled, greyed label and box alike, showing unticked whatever is saved so it
+    // cannot read as on while it is not, and naming the requirement where the count would be.
+    // The stored field is never written while locked.
+    // A label wider than its cell (a long requirement, or a long translation) drops to the
+    // tiny font before it would wrap out of the row.
+    private static void ToyTypeCell(Rect rect, string key, ToyCategory category, bool defaultValue,
+        ref bool value, string packageId = null, Color nameColor = default)
     {
-        bool active = ModDetection.IsActive(packageId);
+        bool locked = packageId != null && !ModDetection.IsActive(packageId);
         string label = key.Translate().Resolve();
-        if (!active)
-            label += "PLT_RequiresSuffix".Translate(ExpansionName(packageId, nameColor)).Resolve();
-        ToggleRow(listing, label, ToggleTip(key + "Desc", defaultValue), ref value, active ? null : false);
+        label += locked
+            ? "PLT_RequiresSuffix".Translate(ExpansionName(packageId, nameColor)).Resolve()
+            : "PLT_CountSuffix".Translate(ToyPool.KindsOffered(category)).Resolve();
+
+        var boxRect = new Rect(rect.x + CellPad, rect.y + (rect.height - Widgets.CheckboxSize) / 2f,
+            Widgets.CheckboxSize, Widgets.CheckboxSize);
+        var labelRect = new Rect(boxRect.xMax + CellPad, rect.y, rect.xMax - boxRect.xMax - 2f * CellPad, rect.height);
+
+        Widgets.DrawHighlightIfMouseover(rect);
+        TooltipHandler.TipRegion(rect, ToggleTip(key + "Desc", defaultValue));
+        bool shown = !locked && value;
+        if (!locked)
+        {
+            Widgets.ToggleInvisibleDraggable(rect, ref shown, doMouseoverSound: true, paintable: true);
+            value = shown;
+        }
+        Widgets.CheckboxDraw(boxRect.x, boxRect.y, shown, locked);
+
+        GameFont font = Text.Font;
+        TextAnchor anchor = Text.Anchor;
+        Text.Anchor = TextAnchor.MiddleLeft;
+        if (Text.CalcSize(label.StripTags()).x > labelRect.width)
+            Text.Font = GameFont.Tiny;
+        if (locked)
+            GUI.color = Widgets.InactiveColor;
+        Widgets.Label(labelRect, label);
+        GUI.color = Color.white;
+        Text.Anchor = anchor;
+        Text.Font = font;
     }
 
     // The animal choice, a radio group laid out as the family's are: a label row, indented as
@@ -259,7 +324,7 @@ public partial class PlushToysSettings
 
     private void DoAnimalChoiceOption(Listing_Standard listing, AnimalChoice option, string key)
     {
-        const float optionIndent = 20f;
+        const float optionIndent = 24f;
         string label = key.Translate();
         if (option == AnimalChoiceDefault)
             label += "PLT_DefaultSuffix".Translate();

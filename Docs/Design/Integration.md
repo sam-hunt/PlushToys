@@ -30,9 +30,9 @@ coloured DLC names).
 
 | Setting | Type | Default |
 |---|---|---|
+| Children arriving with a toy | 0% to 100% in 5% steps | 25% |
 | Show held toys | toggle | on |
 | Animal choice | Editable / Random | Editable |
-| Children arriving with a toy | 0% to 100% in 5% steps | 25% |
 | Animals | toggle | on |
 | Dryads (Ideology) | toggle | on |
 | Insectoids | toggle | off |
@@ -45,14 +45,25 @@ Display changes must dirty the render tree of every pawn holding a toy and the t
 caches. Category changes and the unsupported-animals toggle re-filter the pool; existing toys
 keep their animal. The window also has the family's "Restore to default settings" button.
 Options that do nothing without other mods go under the Compatibility heading, below the
-creature rows.
+category rows.
 
 **Changed:** the window is laid out as the warcasket family's settings windows are. The rows
-sit under three headers (General, Toy animals, Compatibility) in a list that scrolls, each row
+sit under three headers (General, Toy types, Compatibility) in a list that scrolls, each row
 names its default, the chance slider is the family's shared `Tunable` row with its value
-beside it, and a line under Toy animals counts the creatures the rows leave for new toys. The
+beside it, and a line under Toy types counts the toy types the cells leave for new toys. The
 first cut was a plain list of rows with headers over the last two groups only, and wrote the
 chance into the slider's label.
+
+**Changed:** the six category toggles are a grid of cells, three to a row, each with its box
+before its label, as the xenotype grid of the sibling mod XenogermTraderStock lays out its
+cells. A click anywhere on a cell flips it and a drag paints the state across cells. Each
+label ends with a parenthesized count of the toy types the category offers to the pool (the
+kinds of it that the unsupported-animals toggle leaves a look of, so the ticked cells add up
+to the count in the line under the header), or "(requires <DLC>)" in place of the count when a
+missing DLC locks it. Player text says "toy types", not creatures, because mechanoids and
+drones are not creatures. Rows sit 24 px in from their header, and the options under Animal
+choice a further 24. The earlier layout put the categories under a "Toy animals" header, one
+full-width row each with the box at the row's end, and sat 12 px in.
 
 ## 13. Art and text needed
 

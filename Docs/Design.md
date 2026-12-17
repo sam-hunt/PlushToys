@@ -97,7 +97,9 @@ What the design deliberately left out is in `TODOs.md`.
   made a small toy.
 - **The settings window is laid out as the warcasket family's are** (section 12, Changed):
   headed sections in a scrolling list, a default named on every row, the family's slider row
-  and a line counting the creatures new toys can look like. The first cut was a plain list.
+  and a line counting the toy types new toys can be, over a three-per-row grid of
+  category cells (box before the label, a count of toy types on each). The first cut was a
+  plain list, and its categories were full-width rows under a "Toy animals" header.
 
 ## Engine facts
 
