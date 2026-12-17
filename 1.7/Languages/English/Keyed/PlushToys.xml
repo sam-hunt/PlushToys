@@ -53,16 +53,16 @@
   <PLT_CountSuffix> ({0})</PLT_CountSuffix>
   <PLT_ToyTypeAnimals>Animals</PLT_ToyTypeAnimals>
   <PLT_ToyTypeAnimalsDesc>When enabled, new toys can look like animals. When disabled, they will not. Default: {0}.</PLT_ToyTypeAnimalsDesc>
-  <PLT_ToyTypeDryads>Dryads</PLT_ToyTypeDryads>
-  <PLT_ToyTypeDryadsDesc>When enabled, new toys can look like dryads. When disabled, they will not. Default: {0}.</PLT_ToyTypeDryadsDesc>
   <PLT_ToyTypeInsectoids>Insectoids</PLT_ToyTypeInsectoids>
   <PLT_ToyTypeInsectoidsDesc>When enabled, new toys can look like insectoids. When disabled, they will not. Default: {0}.</PLT_ToyTypeInsectoidsDesc>
   <PLT_ToyTypeMechanoids>Mechanoids</PLT_ToyTypeMechanoids>
   <PLT_ToyTypeMechanoidsDesc>When enabled, new toys can look like mechanoids. When disabled, they will not. Default: {0}.</PLT_ToyTypeMechanoidsDesc>
+  <PLT_ToyTypeDryads>Dryads</PLT_ToyTypeDryads>
+  <PLT_ToyTypeDryadsDesc>When enabled, new toys can look like dryads. When disabled, they will not. Default: {0}.</PLT_ToyTypeDryadsDesc>
+  <PLT_ToyTypeEntities>Entities</PLT_ToyTypeEntities>
+  <PLT_ToyTypeEntitiesDesc>When enabled, new toys can look like Anomaly entities. When disabled, they will not. Default: {0}.</PLT_ToyTypeEntitiesDesc>
   <PLT_ToyTypeDrones>Drones</PLT_ToyTypeDrones>
   <PLT_ToyTypeDronesDesc>When enabled, new toys can look like drones. When disabled, they will not. Default: {0}.</PLT_ToyTypeDronesDesc>
-  <PLT_ToyTypeEntities>Anomaly entities</PLT_ToyTypeEntities>
-  <PLT_ToyTypeEntitiesDesc>When enabled, new toys can look like Anomaly entities. When disabled, they will not. Default: {0}.</PLT_ToyTypeEntitiesDesc>
   <!-- The section for options that only matter with other mods, and its one toggle. Toys of
        large animals are drawn with a bolder outline so they read at toy size, and a few modded
        animals cannot take it. {0} is the default's word, {1} how many of the toy types in
@@ -70,7 +70,11 @@
   <PLT_Compatibility>Compatibility</PLT_Compatibility>
   <PLT_SkipUnsupportedAnimals>Skip unsupported modded animals</PLT_SkipUnsupportedAnimals>
   <PLT_SkipUnsupportedAnimalsDesc>When enabled, new toys will not look like modded animals whose art cannot be drawn with a toy's bold outline. When disabled, they can, and those toys will look fainter than others. Default: {0}.\n\nThis applies to {1} of the {2} toy types in your game.</PLT_SkipUnsupportedAnimalsDesc>
-  <!-- Appended to a locked toggle's label. {0} is the coloured DLC name. -->
+  <!-- Appended to the label of a category that comes from a DLC. {0} is the coloured DLC
+       name. The first closes the label while the DLC is active, after the count
+       ("Entities (14) (Anomaly)"). The second replaces both while it is missing
+       ("Entities (requires Anomaly)"). -->
+  <PLT_DlcSuffix> ({0})</PLT_DlcSuffix>
   <PLT_RequiresSuffix> (requires {0})</PLT_RequiresSuffix>
 
   <!-- The toy's gizmo, and the tooltip of the toy's art in the rename window, which opens

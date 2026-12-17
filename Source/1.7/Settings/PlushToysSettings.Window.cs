@@ -29,13 +29,18 @@ namespace PlushToys;
 // like them one click-and-paint target. A cell's label ends on how many toy types its
 // category offers (ToyPool.KindsOffered), so the ticked cells add up to the summary's count.
 // An unticked cell keeps its label at full brightness, where that grid dims it: grey here
-// means locked.
+// means locked. The categories of the game alone come first, then those a DLC brings, in
+// the order the DLCs were released.
 //
-// The three categories that need a DLC (Dryads: Ideology, Drones: Odyssey, Anomaly
-// entities: Anomaly) stay visible when it is missing: disabled, greyed, drawn unticked, with
-// the requirement in the label in place of the count, which outranks it. The stored field is
-// never written while the cell is locked, so the player's choice returns with the DLC. The
-// requirement suffix shows only while unmet.
+// The three categories that need a DLC (Dryads: Ideology, Entities: Anomaly, Drones:
+// Odyssey) stay visible when it is missing: disabled, greyed, drawn unticked, with
+// "(requires <DLC>)" in the label in place of the count, which it outranks. The stored field
+// is never written while the cell is locked, so the player's choice returns with the DLC.
+// While the DLC is active the label still ends on its bare coloured name, after the count
+// ("Entities (14) (Anomaly)"). That is the maintainer's exception to Settings/CLAUDE.md's
+// rule 4, which names a DLC only while it is missing: the name says where the category comes
+// from, which "Entities" alone would not, and it is the word "requires" that shows only
+// while unmet.
 //
 // A DLC's localized name comes from its ExpansionDef, which Core ships whether or not the DLC
 // is owned; the lookup compares linkedMod case-insensitively because
@@ -142,14 +147,14 @@ public partial class PlushToysSettings
         }
 
         ToyTypeCell(NextCell(), "PLT_ToyTypeAnimals", ToyCategory.Animal, AnimalsDefault, ref animals);
-        ToyTypeCell(NextCell(), "PLT_ToyTypeDryads", ToyCategory.Dryad, DryadsDefault, ref dryads,
-            ModContentPack.IdeologyModPackageId, ColorLibrary.Salmon);
         ToyTypeCell(NextCell(), "PLT_ToyTypeInsectoids", ToyCategory.Insectoid, InsectoidsDefault, ref insectoids);
         ToyTypeCell(NextCell(), "PLT_ToyTypeMechanoids", ToyCategory.Mechanoid, MechanoidsDefault, ref mechanoids);
-        ToyTypeCell(NextCell(), "PLT_ToyTypeDrones", ToyCategory.Drone, DronesDefault, ref drones,
-            ModContentPack.OdysseyModPackageId, ColorLibrary.LightPurple);
+        ToyTypeCell(NextCell(), "PLT_ToyTypeDryads", ToyCategory.Dryad, DryadsDefault, ref dryads,
+            ModContentPack.IdeologyModPackageId, ColorLibrary.Salmon);
         ToyTypeCell(NextCell(), "PLT_ToyTypeEntities", ToyCategory.Entity, EntitiesDefault, ref entities,
             ModContentPack.AnomalyModPackageId, AnomalyColor);
+        ToyTypeCell(NextCell(), "PLT_ToyTypeDrones", ToyCategory.Drone, DronesDefault, ref drones,
+            ModContentPack.OdysseyModPackageId, ColorLibrary.LightPurple);
         listing.Gap(Tunable.RowGap);
         EndSection(listing);
     }
@@ -263,10 +268,11 @@ public partial class PlushToysSettings
     // category offers, and "<key>Desc" as the tooltip. A click anywhere on the cell flips it,
     // and a drag carries the first cell's new state over every cell it crosses (vanilla's
     // checkbox painting).
-    // packageId: the DLC the category needs, or null. While that is missing the cell is
-    // locked: disabled, greyed label and box alike, showing unticked whatever is saved so it
-    // cannot read as on while it is not, and naming the requirement where the count would be.
-    // The stored field is never written while locked.
+    // packageId: the DLC the category needs, or null. Its coloured name closes the label,
+    // bare after the count while the DLC is active. While it is missing the cell is locked:
+    // disabled, greyed label and box alike, showing unticked whatever is saved so it cannot
+    // read as on while it is not, with no count and the name as a requirement. The stored
+    // field is never written while locked.
     // A label wider than its cell (a long requirement, or a long translation) drops to the
     // tiny font before it would wrap out of the row.
     private static void ToyTypeCell(Rect rect, string key, ToyCategory category, bool defaultValue,
@@ -274,9 +280,13 @@ public partial class PlushToysSettings
     {
         bool locked = packageId != null && !ModDetection.IsActive(packageId);
         string label = key.Translate().Resolve();
-        label += locked
-            ? "PLT_RequiresSuffix".Translate(ExpansionName(packageId, nameColor)).Resolve()
-            : "PLT_CountSuffix".Translate(ToyPool.KindsOffered(category)).Resolve();
+        if (!locked)
+            label += "PLT_CountSuffix".Translate(ToyPool.KindsOffered(category)).Resolve();
+        if (packageId != null)
+        {
+            label += (locked ? "PLT_RequiresSuffix" : "PLT_DlcSuffix")
+                .Translate(ExpansionName(packageId, nameColor)).Resolve();
+        }
 
         var boxRect = new Rect(rect.x + CellPad, rect.y + (rect.height - Widgets.CheckboxSize) / 2f,
             Widgets.CheckboxSize, Widgets.CheckboxSize);

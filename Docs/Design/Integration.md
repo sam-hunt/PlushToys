@@ -34,11 +34,11 @@ coloured DLC names).
 | Show held toys | toggle | on |
 | Animal choice | Editable / Random | Editable |
 | Animals | toggle | on |
-| Dryads (Ideology) | toggle | on |
 | Insectoids | toggle | off |
 | Mechanoids | toggle | off |
+| Dryads (Ideology) | toggle | on |
+| Entities (Anomaly) | toggle | off |
 | Drones (Odyssey) | toggle | off |
-| Anomaly entities (Anomaly) | toggle | off |
 | Compatibility: Skip unsupported modded animals (section 4.6) | toggle | on |
 
 Display changes must dirty the render tree of every pawn holding a toy and the toy graphic
@@ -59,8 +59,11 @@ before its label, as the xenotype grid of the sibling mod XenogermTraderStock la
 cells. A click anywhere on a cell flips it and a drag paints the state across cells. Each
 label ends with a parenthesized count of the toy types the category offers to the pool (the
 kinds of it that the unsupported-animals toggle leaves a look of, so the ticked cells add up
-to the count in the line under the header), or "(requires <DLC>)" in place of the count when a
-missing DLC locks it. Player text says "toy types", not creatures, because mechanoids and
+to the count in the line under the header). The categories of the game alone come first,
+then those a DLC brings in the order the DLCs were released, and each of those closes its
+label on the DLC's coloured name: bare after the count while the DLC is active ("Entities
+(14) (Anomaly)"), and as "(requires Anomaly)" in place of the count while it is missing and
+the cell is locked. Player text says "toy types", not creatures, because mechanoids and
 drones are not creatures. Rows sit 24 px in from their header, and the options under Animal
 choice a further 24. The earlier layout put the categories under a "Toy animals" header, one
 full-width row each with the box at the row's end, and sat 12 px in.
