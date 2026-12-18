@@ -15,7 +15,7 @@
 // Textures are sampled as stored (no sRGB decoding), and the engine bleeds colour into fully
 // transparent texels, so a transparent texel's rgb is fill colour, never line art.
 
-const vec3 PLT_INK_COLOR = vec3(0.09, 0.08, 0.08);
+const vec3 PLT_INK_COLOR = vec3(0.0, 0.0, 0.0);
 
 // Where the added width goes. Most of the rim sits outside the silhouette, so thin parts of
 // the art (horns, tusks, legs) are not swallowed by it; the rest goes inward, over the art's
