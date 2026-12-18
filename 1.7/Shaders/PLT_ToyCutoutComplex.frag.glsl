@@ -23,7 +23,7 @@ layout(set = 2, binding = 2) uniform sampler2D _MaskTex; // @default = black
 // where it is green, with the line weight of PLT_ToyInk.glsl. The lines are read from the
 // untinted art, which carries them whatever the mask does, so the mask is sampled once.
 // The added rim takes no tint (in PLT_ToyCutout it does). With _PLT_Ink at its default the
-// result is CutoutComplex's.
+// result is CutoutComplex's but for the edge, which is blended (PLT_ToyCut).
 void main()
 {
     vec2 uv = PLT_ToyUv(vUv * uMaterial._MainTex_ST.zw + uMaterial._MainTex_ST.xy, uMaterial._PLT_Ink);
@@ -36,7 +36,7 @@ void main()
 
     vec3 rgb = mix(f.rgb * tint.rgb * ink.y, PLT_INK_COLOR, ink.x);
     float alpha = ink.z * tint.a;
-    if (PLT_ToyCut(alpha, 0.5, uMaterial._PLT_Ink))
+    if (PLT_ToyCut(alpha))
         discard;
     outColor = vec4(rgb, alpha);
 }

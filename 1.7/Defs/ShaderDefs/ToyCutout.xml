@@ -4,8 +4,9 @@
   <!-- The shader a plush toy draws with when its animal's own material uses Cutout (or
        CutoutWithOverlay, drawn without its overlay): Cutout plus the line weight of
        Shaders/PLT_ToyInk.glsl. ToyGraphics.cs builds the materials and looks the
-       shader up by this defName. The pipeline state matches Cutout's, so a toy sorts and
-       blends like any other pawn layer or item. -->
+       shader up by this defName. The pipeline state matches Cutout's, so a toy sorts
+       like any other pawn layer or item, and the blending Cutout leaves idle behind its
+       hard cut is what softens a toy's edge. -->
   <ShaderDef>
     <defName>PLT_ToyCutout</defName>
     <shaderProgram>

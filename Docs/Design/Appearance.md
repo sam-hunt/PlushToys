@@ -174,8 +174,24 @@ bluebird toy keeps its bold outline while a hive queen's art, shrunk to 13%, los
 to the texture filtering and reads as a pale, finely detailed miniature beside it.
 
 - A toy is drawn with a toy shader that adds to its outline (`ToyGraphics.cs`,
-  `1.7/Shaders/PLT_ToyInk.glsl`): a dark rim around the silhouette, mostly outside it, and a
+  `1.7/Shaders/PLT_ToyInk.glsl`): a black rim around the silhouette, mostly outside it, and a
   mild spread of interior dark lines.
+- **Changed (2026-12-18, asked for by the maintainer): the rim is black and the edge is
+  blended.** Both came of the added rim looking ragged, worst on a held toy against light
+  clothing.
+  - The first cut drew the rim in a dark grey. The outline of the game's own art is pure
+    black on all but 4 of its 192 side views, so the rim showed as a grey band outside the
+    black line. **Not done:** taking the rim's colour from each texture's measured outline,
+    which would only matter for a mod's art with a lighter or coloured outline.
+  - The first cut cut a toy out at half opacity in the world, as `Cutout` does, a hard edge.
+    That is all stair-steps on an outline as thin and as small as a toy's, so the toy
+    shaders now leave the edge for the pipeline to blend, as they already did in our icons.
+    A look that needs no ink gets the blended edge too.
+  - The shaders write depth, so a fragment is still dropped under a tenth opacity: left in,
+    the empty part of the quad hid a pawn's shadow in a square round a held toy.
+  - **Open:** the rim round thin parts (an elephant's tail and trunk) is still patchy, since
+    the rim is found by sampling round each pixel. A distance map baked per texture from
+    the readback is the candidate fix.
 - **Changed (2026-12-18, asked for by the maintainer): the amount is measured, not taken
   from the draw size.** Every toy's outline is brought up to one target, a share of the
   typical toy's length (`ToyOutline.Target`). The art's own outline is measured per texture,
@@ -242,10 +258,9 @@ to the texture filtering and reads as a pale, finely detailed miniature beside i
 - **Changed (2026-12-17, asked for by the maintainer): the icons we draw take it too.** The
   first cut changed world draws alone, in the hand and on the ground, so a picker cell showed
   a large animal with a thinner outline than the toy it stood for. The picker's cells, the
-  rename window's art and the Choose animal gizmo now draw a second material under the same
-  toy shader with the same amounts, and a soft edge in place of the cutout, as the game's UI
-  shaders differ from their world ones; the soft edge is a switch in the shader
-  (`_PLT_Ink.w`), not three more shaders.
+  rename window's art and the Choose animal gizmo now draw the toy shader's material too.
+  It was a second material with a soft edge in place of the cutout until the world draws
+  took the soft edge themselves (above); now it is the one material.
   - The icons the game draws for a toy (Gear tab, trade, inspect pane, float menus, all
     through `Widgets.ThingIcon`) and statues use the animal's own material as before.
     **Rejected (2026-12-17, by the maintainer):** restyling the game's icons too. It would

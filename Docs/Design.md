@@ -95,6 +95,9 @@ What the design deliberately left out is in `TODOs.md`.
 - **Toys are sized by their animal's body, not its texture** (section 4.7, Changed). The
   first cut drew every texture at one size, so an animal whose art is small in its texture
   made a small toy.
+- **The rim the toy shader adds is black, and a toy's edge is blended** (section 4.6,
+  Changed). The first cut drew a dark grey rim and cut the toy out at half opacity in the
+  world, which left the outline ragged.
 - **The outline a toy is given is measured from its art** (section 4.6, Changed). The first
   cut took it from the def's draw size, which left the same texture with two outlines at
   two draw sizes and small animals untouched, thin or heavy.

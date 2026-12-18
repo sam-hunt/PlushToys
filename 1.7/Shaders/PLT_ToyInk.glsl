@@ -9,8 +9,12 @@
 // outline, measured, and how large the toy draws it):
 //   xy  the line width to add, in UV units along u and v (the quad is not always square)
 //   z   strength, 0 = leave the art alone, 1 = full
-//   w   edge, 0 = cut out at the shader's alpha threshold (world draws), 1 = keep the soft
-//       edge for the pipeline to blend (icons, as the game's own UI shaders do)
+//   w   unused
+//
+// The edge. Cutout and its kin cut their art out at half opacity, a hard edge. That shows as
+// stair-steps on a toy, whose outline is thin and drawn small, so the toy shaders leave the
+// edge for the pipeline to blend, in the world and in the GUI alike, and cut only where it
+// has all but faded out (PLT_ToyCut).
 //
 // Textures are sampled as stored (no sRGB decoding), and the engine bleeds colour into fully
 // transparent texels, so a transparent texel's rgb is fill colour, never line art.
@@ -80,9 +84,15 @@ vec3 PLT_ToyInk(sampler2D tex, vec2 uv, vec4 centre, vec4 ink)
     return vec3(rim, mix(1.0, darken, ink.z * PLT_LINE_MIX), mix(centre.a, maxAlpha, ink.z));
 }
 
-// True where a fragment is to be discarded: below the mirrored shader's alpha threshold in a
-// world draw, nowhere in an icon.
-bool PLT_ToyCut(float alpha, float threshold, vec4 ink)
+// The opacity under which a fragment is dropped. The toy shaders write depth, so a fragment
+// left in at no opacity would still hide whatever draws after it and beneath it (a pawn's
+// shadow) across the whole quad. Low enough that the edge still fades out, and near the share
+// of light a shadow takes away, so the faint fringe left above the cut does not show lighter
+// than the shadow round it. CutoutSkin's own cut is as low.
+const float PLT_EDGE_CUT = 0.1;
+
+// True where a fragment is to be discarded.
+bool PLT_ToyCut(float alpha)
 {
-    return alpha < threshold * (1.0 - ink.w);
+    return alpha < PLT_EDGE_CUT;
 }

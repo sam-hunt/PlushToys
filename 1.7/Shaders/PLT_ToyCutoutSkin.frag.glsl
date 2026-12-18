@@ -24,7 +24,8 @@ const float PLT_SKIN_SHADE_MAX = 0.11;
 // shadow colour where the untinted art is mid-grey as CutoutSkin warms skin, with the line
 // weight of PLT_ToyInk.glsl. The added rim takes the tint and no shadow colour. The shadow
 // colour is left at the shader's default, as the game leaves it on every CutoutSkin material.
-// With _PLT_Ink at its default the result is CutoutSkin's, cut at the same low alpha.
+// With _PLT_Ink at its default the result is CutoutSkin's, cut at the same low alpha
+// (PLT_ToyCut).
 void main()
 {
     vec2 uv = PLT_ToyUv(vUv * uMaterial._MainTex_ST.zw + uMaterial._MainTex_ST.xy, uMaterial._PLT_Ink);
@@ -36,7 +37,7 @@ void main()
     vec3 body = f.rgb * ink.y * tint.rgb + uMaterial._ShadowColor.rgb * shade;
     vec3 rgb = mix(body, PLT_INK_COLOR * tint.rgb, ink.x);
     float alpha = ink.z * tint.a;
-    if (PLT_ToyCut(alpha, 0.1, uMaterial._PLT_Ink))
+    if (PLT_ToyCut(alpha))
         discard;
     outColor = vec4(rgb, alpha);
 }

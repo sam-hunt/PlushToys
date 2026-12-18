@@ -57,9 +57,10 @@ public class ShaderTests
         }
     }
 
-    // The picker draws a toy shader in the GUI with its soft edge on (_PLT_Ink.w), which only
-    // works where the shader discards through PLT_ToyCut: a bare discard would cut the icon's
-    // edge out as it does in the world. A toy shader is one that includes PLT_ToyInk.glsl.
+    // Every toy shader blends its edge and drops a fragment only where the shared test says
+    // so (PLT_ToyCut): a bare discard at a threshold of its own would cut that shader's edge
+    // out hard, or leave the empty part of the quad writing depth. A toy shader is one that
+    // includes PLT_ToyInk.glsl.
     [Fact]
     public void EveryToyShader_DiscardsThroughTheSharedTest()
     {
