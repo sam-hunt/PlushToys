@@ -23,8 +23,9 @@ namespace PlushToys;
 // trader stock, a holder losing both hands, the fetch-then-play job queue, the setting that
 // skips unsupported animals (Probe_UnsupportedAnimals.cs, which places nothing), the fit that
 // evens out toy sizes and the centre that places their bodies (Probe_Fit.cs, likewise), the
-// outline every toy is brought up to (Probe_Outline.cs, likewise), a map with nothing hostile on it
-// (Probe_QuietMap.cs, which also empties the map of pawns first), and an unfinished
+// outline every toy is brought up to (Probe_Outline.cs, likewise), the ribbon on every toy
+// (Probe_Ribbon.cs, which builds a holder of its own that is never placed or drawn), a map with
+// nothing hostile on it (Probe_QuietMap.cs, which also empties the map of pawns first), and an unfinished
 // toy on the ground right of the shelf (seen in the lineup shots too), and full hands: the toy
 // is not drawn while the holder carries something or its weapon is drawn ("full hands" for the
 // rifle pawn and an unarmed one, "full hands carrying" for the adult carrying a baby, and the
@@ -39,7 +40,9 @@ namespace PlushToys;
 // every look, the roll, the picker's list). After the map shots it opens the animal picker (as
 // set, then in god mode with every look in the pool), the rename dialog and the settings window
 // one at a time for a shot each (PLT_probe_picker, PLT_probe_picker_all, PLT_probe_rename,
-// PLT_probe_settings), then shows the UI with a toy on the ground selected for a shot of its
+// PLT_probe_settings), and with Ideology the styling station on its apparel colour tab, with the
+// first lineup holder's toy previewed in red (PLT_probe_styling, and the "styling station"
+// check that the dialog opened with the toy listed), then shows the UI with a toy on the ground selected for a shot of its
 // inspect pane and gizmo bar (a selected holder offers none of the toy's gizmos, checked
 // first; with the setting at Random the toy offers the Choose animal button only in god mode,
 // labelled "DEV: ", checked as "dev gizmos").
@@ -383,14 +386,24 @@ public class VisualProbe : GameComponent
                 break;
             case 34:
                 CloseWindow();
-                ShowGizmos();
+                OpenStylingStation();
                 Advance();
                 break;
             case 35:
-                Shot("PLT_probe_gizmos");
+                WindowShot("PLT_probe_styling");
+                CheckStylingStation();
                 Advance();
                 break;
             case 36:
+                CloseWindow();
+                ShowGizmos();
+                Advance();
+                break;
+            case 37:
+                Shot("PLT_probe_gizmos");
+                Advance();
+                break;
+            case 38:
                 Find.Selector.ClearSelection();
                 Advance();
                 break;
@@ -824,7 +837,7 @@ public class VisualProbe : GameComponent
         return Verdict(pass, "node graphic is the toy's current one: " + string.Join(", ", detail));
     }
 
-    private static PawnRenderNode FindHeldToyNode(PawnRenderNode node)
+    internal static PawnRenderNode FindHeldToyNode(PawnRenderNode node)
     {
         if (node == null)
             return null;
@@ -1078,6 +1091,7 @@ public class VisualProbe : GameComponent
         Check("lost hands in a caravan", () => CheckLostHandsInCaravan(map, husky));
         Check("relic", () => CheckRelic(map, husky));
         Check("toy on an outfit stand", () => CheckToyOnOutfitStand(map, husky));
+        Check("ribbon", Probe_Ribbon.Check);
         Check("toy nicknames", CheckToyNicknames);
         Check("kindred toy", CheckKindredToy);
         Check("baby room boost", () => CheckBabyRoomBoost(map, husky));
@@ -1859,6 +1873,37 @@ public class VisualProbe : GameComponent
             Trace($"probe: picker on {toy.Kind?.defName ?? "none"} (Horse not in the pool)");
         }
         return toy;
+    }
+
+    private Pawn stylingPawn;
+    private string stylingError;
+
+    // The styling station dialog for the first lineup holder, with a station spawned for it;
+    // Dialog_StylingStation is Ideology's.
+    private void OpenStylingStation()
+    {
+        if (!ModsConfig.IdeologyActive)
+        {
+            Trace("probe: check styling station: SKIP no Ideology");
+            return;
+        }
+        Map map = Find.CurrentMap;
+        stylingPawn = lineup[0].pawn;
+        Thing station = ThingMaker.MakeThing(ThingDefOf.StylingStation, GenStuff.DefaultStuffFor(ThingDefOf.StylingStation));
+        station.SetFaction(Faction.OfPlayer);
+        GenSpawn.Spawn(station, South(20, -15), map);
+        OpenWindow(() =>
+        {
+            Window dialog = Probe_Ribbon.StylingDialog(stylingPawn, station, out stylingError);
+            return dialog ?? throw new InvalidOperationException(stylingError);
+        });
+    }
+
+    private void CheckStylingStation()
+    {
+        if (!ModsConfig.IdeologyActive)
+            return;
+        Check("styling station", () => Probe_Ribbon.CheckStylingStation(probeWindow, stylingPawn, stylingError));
     }
 
     private static PlushToy RenameToy()

@@ -20,6 +20,7 @@ reference to "section N" may point into another file.
 | `PlayLog.Add` | postfix | tie a show-off's log entry to the toy's animal |
 | `PlayLogEntry_Interaction.ToGameStringFromPOV_Worker` | prefix | the show-off sentence names the animal |
 | `RenameUIUtility.DrawRenameButton(Rect, IRenameable)` | prefix | the inspect pane's rename button opens the toy's rename window |
+| `Widgets.ColorSelector` | prefix | the styling station's colour row shows the toy with its ribbon in the picked colour (Ideology) |
 
 Patch from `ModInit`'s static constructor, each class in its own try/catch (template pattern).
 
@@ -32,6 +33,8 @@ coloured DLC names).
 |---|---|---|
 | Children arriving with a toy | 0% to 100% in 5% steps | 25% |
 | Show held toys | toggle | on |
+| Ribbons on held toys (section 4.8) | toggle | on |
+| Ribbons on toys on the ground (section 4.8) | toggle | on |
 | Animal choice | Editable / Random | Editable |
 | Animals | toggle | on |
 | Insectoids | toggle | off |
@@ -71,6 +74,8 @@ full-width row each with the box at the row's end, and sat 12 px in.
 ## 13. Art and text needed
 
 - Generic plush texture (def icon and fallback). A placeholder is enough until step 3.
+- The ribbon (section 4.8): one texture, a white or grey body in a pure black outline,
+  centred on its canvas and symmetric. A placeholder is in until the commissioned one lands.
 - No gizmo icons (**Changed**): Choose animal draws the toy itself and Rename uses vanilla's
   own icon. The first cut shipped a texture for Choose animal.
 - Learning desire icon for Toy play; interaction symbol for showing off.

@@ -26,6 +26,8 @@ public enum AnimalChoice
 public partial class PlushToysSettings : ModSettings
 {
     private const bool ShowHeldToysDefault = true;
+    private const bool RibbonOnHeldToysDefault = true;
+    private const bool RibbonOnLooseToysDefault = true;
     private const AnimalChoice AnimalChoiceDefault = AnimalChoice.Editable;
     private const float ChildToyChanceDefault = 25f;
     private const bool AnimalsDefault = true;
@@ -37,6 +39,11 @@ public partial class PlushToysSettings : ModSettings
     private const bool SkipUnsupportedAnimalsDefault = true;
 
     public bool showHeldToys = ShowHeldToysDefault;
+
+    // Where a toy's ribbon is drawn (ToyRibbon): on a toy in a hand, and on a toy anywhere
+    // else, which takes the icons this mod draws with it.
+    public bool ribbonOnHeldToys = RibbonOnHeldToysDefault;
+    public bool ribbonOnLooseToys = RibbonOnLooseToysDefault;
     public AnimalChoice animalChoice = AnimalChoiceDefault;
 
     // The chance that a generated child or baby arrives holding a toy, stored and shown as a
@@ -76,6 +83,8 @@ public partial class PlushToysSettings : ModSettings
     {
         base.ExposeData();
         Scribe_Values.Look(ref showHeldToys, "showHeldToys", ShowHeldToysDefault);
+        Scribe_Values.Look(ref ribbonOnHeldToys, "ribbonOnHeldToys", RibbonOnHeldToysDefault);
+        Scribe_Values.Look(ref ribbonOnLooseToys, "ribbonOnLooseToys", RibbonOnLooseToysDefault);
         Scribe_Values.Look(ref animalChoice, "animalChoice", AnimalChoiceDefault);
         childToyChance.ExposeData();
         Scribe_Values.Look(ref animals, "animals", AnimalsDefault);
@@ -90,6 +99,8 @@ public partial class PlushToysSettings : ModSettings
     public void ResetToDefaults()
     {
         showHeldToys = ShowHeldToysDefault;
+        ribbonOnHeldToys = RibbonOnHeldToysDefault;
+        ribbonOnLooseToys = RibbonOnLooseToysDefault;
         animalChoice = AnimalChoiceDefault;
         childToyChance.Reset();
         animals = AnimalsDefault;
@@ -102,9 +113,9 @@ public partial class PlushToysSettings : ModSettings
     }
 
     // Makes the game match the stored values after they change: the pool is re-filtered, every
-    // cached toy graphic is dropped and every holder is redrawn (the "Show held toys" toggle
-    // is read by the render worker). Cheap enough to run unconditionally when the settings
-    // window closes.
+    // cached toy graphic is dropped, the ground graphic with its ribbon included, and every
+    // holder is redrawn (the "Show held toys" toggle and the held ribbon's are read by the
+    // render workers). Cheap enough to run unconditionally when the settings window closes.
     public void Apply()
     {
         ToyPool.RefreshEnabled();

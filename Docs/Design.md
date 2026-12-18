@@ -33,7 +33,7 @@ Section numbers run across all the files and are identifiers: code and def comme
 | 1. Concept | this file |
 | 2. Naming and project setup | this file |
 | 3. The toy item (why apparel, the slot, the def, per-toy state, who holds it, weapons, world presence) | [Design/Item.md](Design/Item.md) |
-| 4. Appearance (the pool, building the graphic, pose, icons, name, the toy shader, size) | [Design/Appearance.md](Design/Appearance.md) |
+| 4. Appearance (the pool, building the graphic, pose, icons, name, the toy shader, size, the ribbon) | [Design/Appearance.md](Design/Appearance.md) |
 | 5. Drawing the toy in the hand | [Design/Rendering.md](Design/Rendering.md) |
 | 6. The cost: one hand | [Design/Effects.md](Design/Effects.md) |
 | 7. Benefits | [Design/Effects.md](Design/Effects.md) |
@@ -104,6 +104,9 @@ What the design deliberately left out is in `TODOs.md`.
 - **A toy's body is centred in its quad** (section 4.7, Changed), by the toy shaders. The
   first cut drew every texture about its own middle, so a thrumbo toy sat high in the hand
   and a revenant toy low.
+- **Every toy has a ribbon in a colour of its own, and a dye colours the ribbon** (section
+  4.8). The first cut had none: a dyed toy looked unchanged, and the styling station showed
+  the def's stand-in icon for a toy.
 - **The settings window is laid out as the warcasket family's are** (section 12, Changed):
   headed sections in a scrolling list, a default named on every row, the family's slider row
   and a line counting the toy types new toys can be, over a three-per-row grid of

@@ -102,8 +102,9 @@ mirrored when the holder faces west (section 5).
   `Graphic_RandomRotated` with the def's angle, as the def's own graphic is, so a toy lies at a
   slight tilt like other apparel.
 - Override the `DrawColor` getter to return the art's tint. `Widgets.GetIconFor` colours an icon
-  with `thing.DrawColor` when the shader has no UI variant. It also makes dyeing a toy change
-  nothing visible.
+  with `thing.DrawColor` when the shader has no UI variant. It also keeps a dye off the
+  animal's art: the toy's own colour is its ribbon's (section 4.8, **Changed**; in the first
+  cut dyeing a toy changed nothing visible).
 - **Tainted toys (Changed, section 3.3).** Vanilla draws tainted apparel in
   `PawnRenderUtility.GetRottenColor` of its colour wherever it is drawn: `Apparel.DrawColor`
   returns the rotten mix while the flag is set, and the worn graphic, the ground graphic and
@@ -347,6 +348,60 @@ drops the draw size, so the padding is all that is left.
   the visual probe's "fit" check: 0.37 s for all 216). The picker builds only the looks of
   the rows in view, so its first opening pays for a screenful of cells and scrolling for a
   row at a time.
+
+### 4.8 Ribbon (Decided 2026-12-19; the size and the colours' values are Proposed)
+
+Every toy has a ribbon: a bow over the middle of its body, in a colour of its own. It is
+what tells a toy on the floor from a small animal, and it gives a dye something to colour.
+The first cut had none, so the styling station listed a toy on its apparel colour tab and a
+dyed toy looked no different.
+
+- **A second quad over the toy's, not part of the toy's material (Decided).** One texture
+  (`Textures/PlushToys/Things/Ribbon.png`), a white body in a black outline, under a shader
+  that multiplies it by the colour: the body takes the colour, the outline stays black, and
+  no mask is needed. A pooled graphic per colour (`ToyRibbon.cs`).
+  - **Rejected: compositing it in the toy shaders.** One draw and a perfect fit, but a
+    material per look and colour, made outside the pool and so once more for every colour
+    the styling station previews; no ribbon on a toy without a toy shader (a statue's, art
+    the shaders cannot restyle, a shader that failed to compile); and no way to switch it
+    per place, since the ground and the hand share one material.
+- **The colour is the toy's own apparel colour**, the `CompColorable` that `ApparelBase`
+  gives the def, so vanilla's whole path reaches it with no code of ours: the styling
+  station sets the desired colour, the recolour job spends the dye, and the station's
+  portraits preview a colour by setting the comp around the render. It is read as
+  `Apparel.DrawColor` gives it, so a tainted toy's ribbon is rotten like the toy (4.4).
+- **A new toy rolls one of five pastels** (pink, blue, yellow, green, lavender), in
+  `PostMake`. **Rejected: a `colorGenerator` on the def**, vanilla's own way to roll one:
+  `ThingDef.ResolveIcon` tints the def's icon with it, which suits a garment that takes its
+  colour all over and not an icon of the whole toy.
+- **Where it is drawn:**
+  - in the hand, by a child of the held-toy node (section 5);
+  - on the ground, a shelf or carried, by the toy's ground graphic, after the toy and at
+    the toy's tilt;
+  - in the icons the mod draws (the picker's cells, the rename window's art, the Choose
+    animal gizmo), grey on a greyed-out gizmo. A picker cell carries the ribbon of the toy
+    being changed;
+  - on the styling station's apparel colour tab, where the row's icon is the toy with its
+    ribbon in the colour being picked (section 11). Vanilla draws the def's icon there,
+    whole in that colour.
+- **Not drawn** in the icons the game draws for a toy (a Gear tab or trade row, the inspect
+  pane): `Widgets.ThingIcon` draws one material. **Deferred (2026-12-19, by the
+  maintainer).** The two ways there are a patch on `Widgets.ThingIcon` (rejected once for
+  the toy shader, 4.6) and an icon baked per toy and handed over as `UIIconOverride`, which
+  would carry the outline, the fit and the centre into the game's icons too and reverses 4.4.
+- **Two settings (Decided), both on by default** (section 12): ribbons on held toys, and
+  ribbons on toys on the ground, which takes the mod's own icons with it. The colour picker's
+  row always shows the ribbon, since the ribbon is what it colours. A statue's toy always
+  has one, in the statue's stone colour, as the held-toy setting leaves a statue alone.
+- **Size (Proposed):** one bow on every toy, a quad of 0.24 cells where a typical toy's is
+  0.6, in the hand and in an icon in the same proportion. The art is authored for that size:
+  its outline is the weight every toy's is brought up to (4.6).
+- **Place:** the middle of the toy's quad, which is the middle of the body wherever a toy
+  shader draws the toy (4.7). On a toy without one (a statue's, art the shaders cannot
+  restyle) it is the middle of the texture.
+- The bow is symmetric: a west-facing holder mirrors it with the toy. Art that wants a part
+  left untinted (a bell, a button) needs a mask and the masked shader.
+- A toy saved before the ribbon has no colour set and gets a white one.
 
 ## 8. Choosing the animal
 

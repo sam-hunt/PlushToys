@@ -67,6 +67,16 @@ tentacle arm (`Hediffs_BodyParts_Prosthetic.xml`: `childScale`, per-facing flip)
 - The base worker already handles invisibility, damage flash and facing.
 - `linkedBodyPartsGroup` is not needed: losing the last hand removes the toy itself.
 
+**The ribbon (section 4.8)** is a child of the toy's node, declared under it in the def
+(`PawnRenderNode_ToyRibbon`). A child is asked to draw only when its parent drew, and its
+matrix is the parent's offset, tilt and scale followed by its own, so the ribbon follows
+every rule above with none of its own. It names a layer, one above the toy's, and its
+worker takes the toy's size back out of the scale, since the bow is one size on every toy,
+and reads the "Ribbons on held toys" setting. Only the node an apparel declares is handed
+that apparel, so the child reads the toy from its parent. Its graphic is pooled per colour;
+a change of colour dirties the holder's tree (`Apparel.Notify_ColorChanged`), which is all
+that gives the node a new one.
+
 **Layer (Changed, by the maintainer on 2026-12-14; the first cut drew the toy facing north too,
 behind the body at layer -5).** A node's layer is absolute, not relative to its parent, and is
 clamped to -10..100. The body's apparel starts at 20, the head is 50, and the weapon node is 90

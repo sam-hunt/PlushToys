@@ -53,8 +53,9 @@ One def, `PLT_PlushToy`, `thingClass` `PlushToys.PlushToy` (a subclass of `Appar
 - Inherited values to override: `drawerType` (`MapMeshOnly`), `smeltable` (true), `Beauty` (-3),
   `MaxHitPoints` (100), `Flammability` (1.0). `DeteriorationRate` 2 and `burnableByRecipe` true
   stay: a toy left outdoors wears down and an unwanted one can be burned.
-- `CompColorable` stays (setting `Apparel.DesiredColor` logs an error without it), but our
-  graphic ignores the toy's own colour. **Verify** that a dyed toy looks unchanged.
+- `CompColorable` stays (setting `Apparel.DesiredColor` logs an error without it). The
+  animal's art ignores the toy's own colour; it is the colour of the toy's ribbon (section
+  4.8, **Changed**: the first cut had no ribbon and a dyed toy looked unchanged).
 - `thingCategories`: `ApparelMisc`. `tradeTags`: `Clothing` (section 3.7). No `apparel.tags`, no
   `defaultOutfitTags`.
 - Not made from stuff. `stackLimit` 1. `tradeNeverGenerateStacked` true. `smeltable` false.

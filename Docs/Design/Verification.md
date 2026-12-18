@@ -23,7 +23,17 @@ by eye):
   a crib, and a carried baby keeps its toy.
 - Zoomed out (the atlas frame) the toys are still drawn.
 - "Show held toys" off hides the toy on every pawn.
-- A dyed toy looks the same as an undyed one, in the hand and on the ground.
+- A dyed toy's animal looks the same as an undyed one's, in the hand and on the ground; the
+  dye shows on its ribbon alone.
+- The ribbon (section 4.8; on 1.7.5041 rev1065, with the placeholder art): a bow over the
+  middle of every toy's body, in the toy's own colour. On the ground it lies at the toy's
+  tilt. In the hand it follows the toy in every facing, on adults, children and babies, in
+  a bed and zoomed out, and goes with the toy when the hands are full. A tainted toy's is
+  rotten brown and a statue's is stone. The picker's cells carry the ribbon of the toy
+  being changed, and the rename window's art and the Choose animal gizmo the toy's own.
+- The styling station's apparel colour tab lists the toy as itself with its ribbon in the
+  colour picked for it, in place of the def's icon, and the station's portraits show the
+  held toy's ribbon in that colour.
 - A statue of a holder shows the same animal in the statue's stone colour.
 - The picker opens scrolled to the toy's own look (a horse's last skin) with whole rows of
   cells, every look of an animal side by side and the selected look named between Cancel and
@@ -135,6 +145,13 @@ Proved by the probe's checks:
   grown pig are given the same ink. No look is given more than the target; 19 of the 232
   have more of their own and are given none, and the four sightstealer looks have no
   outline to measure.
+- The ribbon (4.8): a new toy has a colour of its own, which its ribbon reads; a tainted
+  toy's is the rotten mix of it. A toy on the ground draws through the graphic that adds
+  the ribbon, and the game's icons still reach the animal's art through it. A new colour
+  drops that graphic, and on a held toy gives the ribbon's node a new one once the tree is
+  built again. The node is the held-toy node's one child. With "Ribbons on held toys" off
+  the ribbon's node does not draw and the toy's still does. The styling station opens on
+  its apparel colour tab with the toy among the colours it previews.
 - The toy's recipe leaves our own unfinished thing with no stuff, labelled "Unfinished plush
   toy" and untinted. In the lineup shot it is a cut piece of white cloth.
 
@@ -150,6 +167,9 @@ Still to verify:
 - Behaviour with alien race frameworks and animals using unusual graphic classes.
 - The toy shader on modded animals, and what a player sees if it fails to compile (4.6). The
   unsupported-animals setting has only met a stand-in, never a real modded animal.
+- The ribbon's size and place by eye, again once the commissioned art is in, and the dye
+  job in play: a pawn recolouring a held toy at a styling station (the probe sets colours
+  directly and opens the station's window; no pawn has spent dye on a toy).
 - A tainted toy in play: the label, its icon in the gear tab and in trade, the thought on an
   adult and a child and none on a baby, a child swapping it for a clean one, and a
   resurrected holder's toy coming clean (3.3).

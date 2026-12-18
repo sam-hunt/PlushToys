@@ -29,6 +29,8 @@ namespace PlushToys;
 //     wider one of vanilla's mods page (Page_ModsConfig) and the grid stands as far from the
 //     search box and the buttons;
 //   - it opens scrolled to the toy's own look, on whole rows;
+//   - every cell carries the toy's own ribbon, where loose toys show one (ToyRibbon), so a
+//     cell is the toy as it would look;
 //   - only the rows in view are drawn (each cell builds its graphic once, in ToyGraphics,
 //     then reuses it), and the labels and the filtered list are built once and on a change
 //     of the search text, not per frame;
@@ -166,6 +168,7 @@ public class Dialog_ChooseAnimal : Window
         }
 
         Widgets.BeginScrollView(outRect, ref scroll, viewRect);
+        Color? ribbon = ToyRibbon.OnLooseToys ? toy.RibbonColor : null;
         int firstRow = Mathf.Max(0, Mathf.FloorToInt(scroll.y / Pitch));
         int lastRow = Mathf.Min(rows - 1, Mathf.FloorToInt((scroll.y + outRect.height - Gap) / Pitch));
         for (int row = firstRow; row <= lastRow; row++)
@@ -177,14 +180,14 @@ public class Dialog_ChooseAnimal : Window
                     break;
                 Entry entry = filtered[index];
                 Rect rect = new Rect(Gap + col * Pitch, Gap + row * Pitch, Cell, Cell);
-                if (DoCell(rect, entry, entry.look == selected.look))
+                if (DoCell(rect, entry, entry.look == selected.look, ribbon))
                     selected = entry;
             }
         }
         Widgets.EndScrollView();
     }
 
-    private static bool DoCell(Rect rect, Entry entry, bool isSelected)
+    private static bool DoCell(Rect rect, Entry entry, bool isSelected, Color? ribbon)
     {
         Widgets.DrawHighlight(rect);
         if (isSelected)
@@ -200,7 +203,7 @@ public class Dialog_ChooseAnimal : Window
         }
         GUI.color = Color.white;
         Widgets.DrawHighlightIfMouseover(rect);
-        ToyGraphics.DrawIcon(rect.ContractedBy(IconInset), entry.look);
+        ToyGraphics.DrawIcon(rect.ContractedBy(IconInset), entry.look, ribbon);
         TooltipHandler.TipRegion(rect, entry.label);
         return Widgets.ButtonInvisible(rect);
     }

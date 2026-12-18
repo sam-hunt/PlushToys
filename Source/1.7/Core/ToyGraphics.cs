@@ -18,8 +18,9 @@ namespace PlushToys;
 //                                                     cells, the rename window's art, the
 //                                                     Choose animal gizmo), which falls back
 //                                                     to mat as the game's icons draw it
-//   ground, at a tilt   MatSingleFor       WorldMat   Graphic_RandomRotated
-//   ground, untilted    DrawWorker         WorldMat
+//   on the ground       MatSingleFor       WorldMat   Graphic_ToyOnGround, a
+//                                                     Graphic_RandomRotated
+//   drawn directly      DrawWorker         WorldMat
 //   in the hand         NodeGetMat         WorldMat
 //
 // mat is the art as ToyGraphics resolved it for this kind of face, and ToyMat the same art
@@ -31,6 +32,10 @@ namespace PlushToys;
 // A face never changes what it draws by who holds it or in what state: a different
 // look is a different face (ToyFaceKind), which keeps every material choice on the main
 // thread, in ToyGraphics.Build.
+//
+// The toy's ribbon is no part of a face: it is a second quad drawn over the face's, with a
+// pooled graphic of its own per colour, on each of the draw paths above but the game's icons
+// (ToyRibbon has the table).
 //
 // FOOTGUN: toyMat can be destroyed under a face that something still holds
 // (ToyGraphics.Invalidate; a render node keeps its graphic until its tree is next dirtied).
@@ -267,12 +272,20 @@ public static class ToyGraphics
     }
 
     // Draws a look as an icon: as a toy of that look is drawn in the world where the face has
-    // a toy material, else the way Widgets.ThingIcon would draw it.
-    public static void DrawIcon(Rect rect, ToyLook look)
+    // a toy material, else the way Widgets.ThingIcon would draw it. With a ribbon colour, the
+    // ribbon is drawn over it as on a toy.
+    public static void DrawIcon(Rect rect, ToyLook look, Color? ribbon = null)
     {
         Graphic_ToyFace face = FaceFor(look);
         if (face == null)
             return;
+        DrawFace(rect, face);
+        if (ribbon is Color color)
+            ToyRibbon.DrawIcon(rect.center, ToySide(rect, face.drawSize, face.IconScale), color);
+    }
+
+    private static void DrawFace(Rect rect, Graphic_ToyFace face)
+    {
         if (DrawStyled(rect, face, 1f))
             return;
         Material mat = face.MatSingle;
@@ -311,12 +324,20 @@ public static class ToyGraphics
     // then scaled about the centre.
     private static Rect Fitted(Rect outer, Vector2 proportions, float scale)
     {
-        float fit = proportions.x / proportions.y < outer.width / outer.height
-            ? outer.height / proportions.y
-            : outer.width / proportions.x;
-        Vector2 size = proportions * (fit * scale);
+        Vector2 size = proportions * (FitFactor(outer, proportions) * scale);
         return new Rect(outer.center.x - size.x / 2f, outer.center.y - size.y / 2f, size.x, size.y);
     }
+
+    // What one unit of proportions comes to, in pixels, when they are fitted inside outer.
+    private static float FitFactor(Rect outer, Vector2 proportions) =>
+        proportions.x / proportions.y < outer.width / outer.height
+            ? outer.height / proportions.y
+            : outer.width / proportions.x;
+
+    // The length in pixels of a quad of GroundSize in an icon that fits a quad of drawSize
+    // (in cells) to rect at scale: the measure the ribbon is sized by (ToyRibbon.DrawIcon).
+    private static float ToySide(Rect rect, Vector2 drawSize, float scale) =>
+        GroundSize * FitFactor(rect, drawSize) * scale;
 
     // Draws a toy's own icon large, filling the rect as a texture icon would: for a button
     // or a portrait. Widgets.ThingIcon shrinks an icon by the def's draw size
@@ -324,7 +345,25 @@ public static class ToyGraphics
     // rect mostly empty, so the scale passed in divides that back out, and takes the toy's
     // fit, which ThingIcon knows nothing of. The toy's face is drawn styled where it can be,
     // into the same rect as ThingIcon would fill.
-    public static void DrawIcon(Rect rect, PlushToy toy, float scale = 1f, bool grayscale = false)
+    //
+    // The toy's ribbon is drawn over it where loose toys show one (ToyRibbon.OnLooseToys),
+    // grey on a greyed-out icon. ribbon names a colour to show in place of the toy's own,
+    // whatever the setting says: the colour picker's preview (Widgets_ColorSelector_Patch).
+    public static void DrawIcon(Rect rect, PlushToy toy, float scale = 1f, bool grayscale = false, Color? ribbon = null)
+    {
+        DrawToy(rect, toy, scale, grayscale);
+        if (ribbon == null && !ToyRibbon.OnLooseToys)
+            return;
+        Color color = ribbon ?? toy.RibbonColor;
+        if (grayscale)
+        {
+            float grey = 0.299f * color.r + 0.587f * color.g + 0.114f * color.b;
+            color = new Color(grey, grey, grey, color.a);
+        }
+        ToyRibbon.DrawIcon(rect.center, ToySide(rect, toy.DrawSize, scale * toy.IconScale), color);
+    }
+
+    private static void DrawToy(Rect rect, PlushToy toy, float scale, bool grayscale)
     {
         if (!grayscale && toy.HandGraphic is Graphic_ToyFace face && DrawStyled(rect, face, scale))
             return;
@@ -385,6 +424,14 @@ public static class ToyGraphics
         return new Vector4(centre.x, 1f - centre.y, 0f, 0f);
     }
 
+    // A toy shader by its ShaderDef's name, or null when it is not usable (it failed to
+    // compile, say).
+    public static Shader ToyShader(string defName)
+    {
+        Shader shader = ShaderDatabase.LoadShader(defName);
+        return shader != null && shader.isSupported ? shader : null;
+    }
+
     // The art of mat under the toy shader that matches its own, with the ink that brings its
     // outline up to ToyOutline.Target when drawn at size (art authored authoredSize cells
     // long) and its body's centre at the middle of the quad. Null when the shader has no toy
@@ -395,10 +442,9 @@ public static class ToyGraphics
         if (!HasToyShader(mat.shader))
             return null;
         bool masked = mat.shader == ShaderDatabase.CutoutComplex;
-        string toyShader = masked ? "PLT_ToyCutoutComplex"
-            : mat.shader == ShaderDatabase.CutoutSkin ? "PLT_ToyCutoutSkin" : "PLT_ToyCutout";
-        Shader shader = ShaderDatabase.LoadShader(toyShader);
-        if (shader == null || !shader.isSupported)
+        Shader shader = ToyShader(masked ? "PLT_ToyCutoutComplex"
+            : mat.shader == ShaderDatabase.CutoutSkin ? "PLT_ToyCutoutSkin" : "PLT_ToyCutout");
+        if (shader == null)
             return null;
 
         // The art's own outline as it comes out on this toy, and the shortfall to the target

@@ -19,10 +19,17 @@ namespace PlushToys;
 // the fallback when the look cannot be resolved. UIIconOverride is deliberately left alone:
 // Widgets.GetIconFor falls through to Graphic and applies the UI shader with masks, so the gear
 // tab, trade, inspector and float menus all show the right animal. DrawColor follows the art's
-// tint for the icon paths that have no UI shader, which also means dyeing a toy changes nothing
-// visible. HandGraphic is the same art unwrapped, for the in-hand render node; StatueGraphic is
-// that art as a plain white cutout, for the node when the holder is a statue (ToySnapshot
-// carries the look into a statue's rebuilt copy of the toy).
+// tint for the icon paths that have no UI shader, so the toy's own colour never reaches the
+// animal's art. HandGraphic is the same art unwrapped, for the in-hand render node;
+// StatueGraphic is that art as a plain white cutout, for the node when the holder is a statue
+// (ToySnapshot carries the look into a statue's rebuilt copy of the toy).
+//
+// Ribbon. The toy's own colour, the one vanilla dyes (CompColorable), is its ribbon's
+// (ToyRibbon). PostMake rolls it, and RibbonColor reads it as Apparel.DrawColor gives it, so
+// a tainted toy's ribbon is rotten like the toy. The ground graphic carries the ribbon and
+// is built with the colour, so Notify_ColorChanged, which every change of the comp's colour
+// ends in, drops it; for a held toy the same call dirties the holder's render tree
+// (Apparel.Notify_ColorChanged), which is what gives the ribbon node its new graphic.
 //
 // Tainted. A toy its holder died holding (WornByCorpse) is drawn rotten wherever it is drawn,
 // as vanilla draws tainted apparel: in a hand, on the ground and as an icon, until a
@@ -159,6 +166,10 @@ public partial class PlushToy : Apparel
         set => base.DrawColor = value;
     }
 
+    // The colour of the toy's ribbon: the toy's own apparel colour as vanilla would draw it
+    // (the rotten mix on a tainted toy).
+    public Color RibbonColor => base.DrawColor;
+
     // "deer plush toy", or "Name (deer plush toy)".
     public string ToyName
     {
@@ -186,6 +197,13 @@ public partial class PlushToy : Apparel
         base.PostMake();
         look = ToyPool.RandomLook();
         nickname = ToyNames.Generate(look);
+        this.SetColor(ToyRibbon.RandomColor(), reportFailure: false);
+    }
+
+    public override void Notify_ColorChanged()
+    {
+        graphicVersion = -1;
+        base.Notify_ColorChanged();
     }
 
     public override bool CanStackWith(Thing other) => false;
@@ -251,8 +269,10 @@ public partial class PlushToy : Apparel
         graphicVersion = ToyGraphics.Version;
         graphicTainted = WornByCorpse;
         face = ToyGraphics.FaceFor(look, graphicTainted ? ToyFaceKind.Tainted : ToyFaceKind.Plain);
-        float angle = def.graphicData?.onGroundRandomRotateAngle ?? 0f;
-        groundGraphic = face == null || angle <= 0.01f ? face : new Graphic_RandomRotated(face, angle);
+        groundGraphic = face == null
+            ? null
+            : new Graphic_ToyOnGround(face, ToyRibbon.GroundGraphicFor(RibbonColor),
+                def.graphicData?.onGroundRandomRotateAngle ?? 0f);
     }
 
     private string TransformedByComps(string label)

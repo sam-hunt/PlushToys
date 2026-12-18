@@ -122,6 +122,8 @@ public partial class PlushToysSettings
         BeginSection(listing, "PLT_SectionGeneral", null, first: true);
         childToyChance.DoRow(listing);
         ToggleRow(listing, "PLT_ShowHeldToys".Translate(), ToggleTip("PLT_ShowHeldToysDesc", ShowHeldToysDefault), ref showHeldToys);
+        ToggleRow(listing, "PLT_RibbonOnHeldToys".Translate(), ToggleTip("PLT_RibbonOnHeldToysDesc", RibbonOnHeldToysDefault), ref ribbonOnHeldToys);
+        ToggleRow(listing, "PLT_RibbonOnLooseToys".Translate(), ToggleTip("PLT_RibbonOnLooseToysDesc", RibbonOnLooseToysDefault), ref ribbonOnLooseToys);
         DoAnimalChoiceRows(listing);
         EndSection(listing);
     }

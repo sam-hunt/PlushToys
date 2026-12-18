@@ -7,8 +7,10 @@
 
        Parent is ApparelBase, not the makeable base: it supplies CompQuality, CompStyleable
        (required for relicChance), CompForbiddable and CompColorable, and no recipeMaker or stuff.
-       CompColorable has to stay (Apparel.DesiredColor errors without it); the per-toy graphic
-       ignores the toy's own colour.
+       CompColorable is the colour of the toy's ribbon (ToyRibbon.cs), which is all of a toy
+       that a dye changes: the animal's art never takes the toy's own colour. There is no
+       colorGenerator, since it would tint this def's icon; each toy rolls its ribbon's colour
+       itself (PlushToy.cs).
 
        Not stuff-based: stuff colour would tint the borrowed animal texture and human leather
        would bring its thought. The unfinished thing is our own def for the same reason
@@ -57,6 +59,11 @@
        rotDrawMode lists all three modes (the default too): a corpse keeps its toy in hand
        down to the skeleton. The node has no rot rule of its own; the toy is rotten because
        it is tainted.
+
+       The child node is the toy's ribbon (PawnRenderNode_ToyRibbon.cs). A child is drawn only
+       when its parent is and takes the parent's offset, tilt and scale, so it names none of
+       its own: only its layer, one above the toy's, and the same three rot modes, which a
+       child does not inherit.
 
        equippedStatOffsets apply to worn apparel as well as equipment (StatWorker), so the
        holder rests a little faster and breaks a little later. Each is multiplied by the toy's
@@ -160,6 +167,15 @@
               <rotationOffset>-10</rotationOffset>
             </dataWest>
           </drawData>
+          <children>
+            <li>
+              <debugLabel>PLT_HeldToyRibbon</debugLabel>
+              <nodeClass>PlushToys.PawnRenderNode_ToyRibbon</nodeClass>
+              <workerClass>PlushToys.PawnRenderNodeWorker_ToyRibbon</workerClass>
+              <rotDrawMode>Fresh, Rotting, Dessicated</rotDrawMode>
+              <baseLayer>86</baseLayer>
+            </li>
+          </children>
         </li>
       </renderNodeProperties>
     </apparel>
