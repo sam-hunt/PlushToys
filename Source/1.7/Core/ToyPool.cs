@@ -51,7 +51,7 @@ public enum ToyCategory
 // AlternateGraphic keeps what it overrides private (texPath, color, colorTwo; 1.7.5028
 // rev893), so its art is told apart through field references.
 //
-// Unstyled looks. A look whose art is owed line weight under a shader with no toy counterpart
+// Unstyled looks. A look whose art is shrunk under a shader with no toy counterpart
 // (ToyGraphics, the "anything else" row) would make a faint toy, so it stays in the pool but
 // is kept out of EnabledLooks and out of the roll while the skipUnsupportedAnimals setting is
 // on, and a kind with no other look goes from EnabledKinds with it. The test is on both
@@ -206,15 +206,16 @@ public static class ToyPool
         }
     }
 
-    // True when a toy of this look is owed line weight that no toy shader can give it. Takes
-    // any look whose kind has body art, pooled or not.
+    // True when a toy of this look would be a faint miniature: its art is authored larger than
+    // a toy and no toy shader can add to its outline. Takes any look whose kind has body art,
+    // pooled or not.
     public static bool DrawsUnstyled(ToyLook look)
     {
         GraphicData art = ArtOf(look);
         if (art == null)
             return false;
         Vector2 size = art.drawSize;
-        return ToyGraphics.OwesLineWeight(Mathf.Max(size.x, size.y))
+        return ToyGraphics.IsShrunk(Mathf.Max(size.x, size.y))
             && !ToyGraphics.HasToyShader((art.shaderType ?? ShaderTypeDefOf.Cutout).Shader);
     }
 

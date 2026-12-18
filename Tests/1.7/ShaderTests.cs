@@ -78,6 +78,17 @@ public class ShaderTests
         }
     }
 
+    // ToyOutline works the ink width out for the shader's split between the rim outside the
+    // silhouette and the share drawn over the art's own outline, so the two numbers must agree.
+    [Fact]
+    public void RimOut_MirrorsTheShadersOutwardShare()
+    {
+        string source = File.ReadAllText(Path.Combine(ShaderDir, "PLT_ToyInk.glsl"));
+        Match match = Regex.Match(source, @"const\s+float\s+PLT_RIM_OUT\s*=\s*([0-9]*\.?[0-9]+)\s*;");
+        Assert.True(match.Success, "PLT_ToyInk.glsl declares no PLT_RIM_OUT");
+        Assert.Equal(ToyOutline.RimOut, float.Parse(match.Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture), 5);
+    }
+
     // An include of one of our own files must resolve here; any other name is the game's.
     [Fact]
     public void EveryOwnInclude_Exists()

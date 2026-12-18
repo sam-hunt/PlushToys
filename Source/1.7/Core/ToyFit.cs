@@ -29,8 +29,13 @@ namespace PlushToys;
 // rows in view, so it measures while it draws: a screenful when it first opens and a row at
 // a time as it scrolls.
 //
+// The one readback measures two things: the body, for the fit above, and the width of the
+// art's dark outline (ToyOutline.Measure), which ToyGraphics reads through OutlineOf to work
+// out how much ink a toy needs.
+//
 // A texture that cannot be measured (the readback failed, or the art has no opaque pixel, as
-// under a blended shader) gets a factor of 1: its quad is drawn at ToyGraphics.GroundSize.
+// under a blended shader) gets a factor of 1: its quad is drawn at ToyGraphics.GroundSize. It
+// has no measured outline either.
 public static class ToyFit
 {
     // The geometric mean of the two sizes for the median body among the 192 side views of
@@ -49,24 +54,26 @@ public static class ToyFit
     public const float MaxFactor = 2.5f;
 
     // The longer side of the copy that is read back. A body's bounds are then good to under
-    // a hundredth of the texture, and reading stays cheap for a mod's 2048 pixel art.
-    private const int SampleSize = 128;
+    // a hundredth of the texture, and an outline, which is one to four texels wide, survives
+    // the shrink: every texture of the game but its two 512 pixel ones is read at full size.
+    // Reading stays cheap for a mod's 2048 pixel art.
+    private const int SampleSize = 256;
 
-    // The alpha the Cutout shaders clip at.
-    private const byte Opaque = 128;
-
-    // What was measured of a texture, in shares of it. All zero when it could not be measured.
+    // What was measured of a texture, in shares of it (the outline of its longer side). All
+    // zero when it could not be measured.
     private readonly struct Body
     {
         public readonly float width;
         public readonly float height;
         public readonly float filled;
+        public readonly float outline;
 
-        public Body(float width, float height, float filled)
+        public Body(float width, float height, float filled, float outline)
         {
             this.width = width;
             this.height = height;
             this.filled = filled;
+            this.outline = outline;
         }
     }
 
@@ -84,12 +91,23 @@ public static class ToyFit
     {
         if (texture == null)
             return 1f;
+        Body body = BodyOf(texture);
+        return Factor(body.width, body.height, body.filled, quad.x, quad.y);
+    }
+
+    // The width of a texture's dark outline as a share of its longer side (ToyOutline.Measure),
+    // or 0 when it has none that can be told from its fill or could not be measured. Main
+    // thread only.
+    public static float OutlineOf(Texture texture) => texture == null ? 0f : BodyOf(texture).outline;
+
+    private static Body BodyOf(Texture texture)
+    {
         if (!bodies.TryGetValue(texture, out Body body))
         {
             body = Measure(texture);
             bodies[texture] = body;
         }
-        return Factor(body.width, body.height, body.filled, quad.x, quad.y);
+        return body;
     }
 
     // The factor for a body whose bounds are width by height of its texture and which fills
@@ -144,12 +162,17 @@ public static class ToyFit
     private static Body BodyIn(Color32[] pixels, int width, int height)
     {
         int minX = width, maxX = -1, minY = height, maxY = -1, count = 0;
+        var luma = new byte[width * height];
+        var alpha = new byte[width * height];
         for (int y = 0; y < height; y++)
         {
             int row = y * width;
             for (int x = 0; x < width; x++)
             {
-                if (pixels[row + x].a < Opaque)
+                Color32 pixel = pixels[row + x];
+                luma[row + x] = (byte)((2126 * pixel.r + 7152 * pixel.g + 722 * pixel.b) / 10000);
+                alpha[row + x] = pixel.a;
+                if (pixel.a < ToyOutline.Opaque)
                     continue;
                 count++;
                 if (x < minX)
@@ -164,6 +187,7 @@ public static class ToyFit
         }
         if (count == 0)
             return default;
-        return new Body((maxX - minX + 1) / (float)width, (maxY - minY + 1) / (float)height, count / (float)(width * height));
+        return new Body((maxX - minX + 1) / (float)width, (maxY - minY + 1) / (float)height, count / (float)(width * height),
+            ToyOutline.Measure(luma, alpha, width, height));
     }
 }

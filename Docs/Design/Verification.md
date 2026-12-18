@@ -42,9 +42,13 @@ by eye):
   deer and the thrumbo were small and the guinea pig, the cat and the centipede large (section
   4.7; on 1.7.5041 rev1065). The picker's cells show the same. The thrumbo sits a little high,
   as its art does in its texture. With the toy shader the large animals carry an outline as bold
-  as the small ones' and their interiors are not darkened. Animals authored at toy size keep
-  their own material, so the shader cannot change them. All three shaders compile and draw with
-  no error in the log.
+  as the small ones' and their interiors are not darkened. All three shaders compile and draw
+  with no error in the log.
+- The outlines by eye, with the amount measured from the art (4.6; on 1.7.5041 rev1065): the
+  piglet and the grown pig carry one outline, as do the two ostriches; the hare, the guinea
+  pig and the cat are outlined about as boldly as the husky and the deer; the rat is no
+  heavier than they are. The bluebird and the chicken, whose own outlines are over the
+  target, are drawn as before and stay the boldest of the ladder.
 - The picker's cells carry the toy shader's outline (4.6): the horse, the mammoth, the snail
   and the megasloth are outlined about as boldly as the guinea pigs beside them, with soft
   edges and their colours unchanged (on 1.7.5041 rev1065). The husky in the rename window
@@ -118,6 +122,12 @@ Proved by the probe's checks:
   gives when measured outside the game, to within 0.01. Measuring all 216 textures took about
   a third of a second. With the measurements dropped first, the picker measures the art of
   the rows in view while it draws them, and its cells come out as in the shot.
+- The outline (4.6): the hare, rat, bluebird, guinea pig, pig, thrumbo and elephant measure
+  in the running game what their art gives outside it, to within a hundredth of their
+  outline, and the hive queen, read at half size, to within a seventh. The piglet and the
+  grown pig are given the same ink. No look is given more than the target; 19 of the 232
+  have more of their own and are given none, and the four sightstealer looks have no
+  outline to measure.
 - The toy's recipe leaves our own unfinished thing with no stuff, labelled "Unfinished plush
   toy" and untinted. In the lineup shot it is a cut piece of white cloth.
 

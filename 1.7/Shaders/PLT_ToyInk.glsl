@@ -5,8 +5,8 @@
 // it until the texture filtering averages them into the fill. This puts the lost weight back:
 // a dark rim around the silhouette, and interior dark lines spread a little.
 //
-// The amount comes per material in _PLT_Ink (ToyGraphics.cs works it out from how far the art
-// is shrunk):
+// The amount comes per material in _PLT_Ink (ToyGraphics.cs works it out from the art's own
+// outline, measured, and how large the toy draws it):
 //   xy  the line width to add, in UV units along u and v (the quad is not always square)
 //   z   strength, 0 = leave the art alone, 1 = full
 //   w   edge, 0 = cut out at the shader's alpha threshold (world draws), 1 = keep the soft
@@ -19,8 +19,9 @@ const vec3 PLT_INK_COLOR = vec3(0.09, 0.08, 0.08);
 
 // Where the added width goes. Most of the rim sits outside the silhouette, so thin parts of
 // the art (horns, tusks, legs) are not swallowed by it; the rest goes inward, over the art's
-// own faded outline. Interior lines spread by the inward share on each side and at half
-// strength: at full strength shading turns to mud on art shrunk the most.
+// own faded outline. ToyOutline.RimOut in the C# mirrors the outward share. Interior lines
+// spread by the inward share on each side and at half strength: at full strength shading
+// turns to mud on art shrunk the most.
 const float PLT_RIM_OUT = 0.7;
 const float PLT_RIM_IN = 0.3;
 const float PLT_LINE_MIX = 0.5;

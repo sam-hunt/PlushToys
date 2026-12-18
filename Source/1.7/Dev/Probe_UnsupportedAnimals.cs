@@ -15,7 +15,7 @@ namespace PlushToys;
 // Three things it proves:
 //   - The pool's verdict, read from def data, matches the material ToyGraphics really builds,
 //     for every look in the pool. A toy shader that failed to compile shows here too: every
-//     look owed line weight would then be drawn unstyled while the pool calls it styled.
+//     shrunk look would then be drawn unstyled while the pool calls it styled.
 //   - None of the game's own kinds is unstyled. The probe boots the game and its DLCs with no
 //     other mod, so a hit means a game update put an animal under a shader the toy shaders do
 //     not cover, and the setting's default would drop it from new toys unnoticed.
@@ -99,8 +99,8 @@ public static class Probe_UnsupportedAnimals
             + $"({shaderName}), removed {gone}");
     }
 
-    // What ToyGraphics did for the look's plain face: art owed line weight, left on the
-    // animal's own material. The art is the look's stage's female art when it is asked for and
+    // What ToyGraphics did for the look's plain face: a shrunk look left on the animal's own
+    // material. The art is the look's stage's female art when it is asked for and
     // present, otherwise the stage's body art, which an alternate skin copies.
     private static bool BuiltUnstyled(ToyLook look, Graphic_ToyFace face)
     {
@@ -109,7 +109,7 @@ public static class Probe_UnsupportedAnimals
         bool useFemale = look.altIndex < 0 && look.female && female != null && !female.texPath.NullOrEmpty();
         GraphicData art = useFemale ? female : stage.bodyGraphicData;
         Vector2 size = art.drawSize;
-        return ToyGraphics.OwesLineWeight(Mathf.Max(size.x, size.y)) && face.WorldMat == face.MatSingle;
+        return ToyGraphics.IsShrunk(Mathf.Max(size.x, size.y)) && face.WorldMat == face.MatSingle;
     }
 
     // A one-stage kind of the model's race with its youngest body art under another shader,

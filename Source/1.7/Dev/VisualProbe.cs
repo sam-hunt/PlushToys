@@ -22,7 +22,8 @@ namespace PlushToys;
 // again for a redraw after a settings change), the first-load allowance, generated children,
 // trader stock, a holder losing both hands, the fetch-then-play job queue, the setting that
 // skips unsupported animals (Probe_UnsupportedAnimals.cs, which places nothing), the fit that
-// evens out toy sizes (Probe_Fit.cs, likewise), a map with nothing hostile on it
+// evens out toy sizes (Probe_Fit.cs, likewise), the outline every toy is brought up to
+// (Probe_Outline.cs, likewise), a map with nothing hostile on it
 // (Probe_QuietMap.cs, which also empties the map of pawns first), and an unfinished
 // toy on the ground right of the shelf (seen in the lineup shots too), and full hands: the toy
 // is not drawn while the holder carries something or its weapon is drawn ("full hands" for the
@@ -507,6 +508,7 @@ public class VisualProbe : GameComponent
         Check("unsupported animals", Probe_UnsupportedAnimals.Check);
         Check("looks", CheckLooks);
         Check("fit", Probe_Fit.Check);
+        Check("outline", Probe_Outline.Check);
     }
 
     // "Elk (stage 1, female, alt 2)": a look as a trace line names it.

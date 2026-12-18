@@ -23,9 +23,10 @@ namespace PlushToys;
 //   in the hand         NodeGetMat         WorldMat
 //
 // mat is the art as ToyGraphics resolved it for this kind of face, and WorldMat the same art
-// under a toy shader where ToyGraphics made one (it restores the line weight the shrink took
-// away). IconMat is WorldMat's twin for the GUI, with a soft edge in place of the cutout, so
-// an icon of ours shows the toy as it is drawn in the world; a Statue face has neither.
+// under a toy shader where ToyGraphics made one (it brings the art's outline up to the one
+// every toy carries). IconMat is WorldMat's twin for the GUI, with a soft edge in place of the
+// cutout, so an icon of ours shows the toy as it is drawn in the world; a Statue face has
+// neither.
 // A face never changes what it draws by who holds it or in what state: a different
 // look is a different face (ToyFaceKind), which keeps every material choice on the main
 // thread, in ToyGraphics.Build.
@@ -39,10 +40,11 @@ public class Graphic_ToyFace : Graphic
 {
     private readonly Material mat;
 
-    // The styled material for world draws, or null when the art is drawn as it is.
+    // The styled material for world draws, or null when the art has no toy shader to be drawn
+    // under (the matrix in ToyGraphics) or is a Statue's.
     private readonly Material toyMat;
 
-    // The styled material for our own icons, or null when the art is drawn as it is.
+    // The styled material for our own icons, or null where toyMat is.
     private readonly Material iconMat;
 
     // True when the art has to be mirrored to face east (a kind that ships only a west
@@ -121,7 +123,7 @@ public enum ToyFaceKind
 // material. This is the whole matrix; a new shader path means a new row, in Build and
 // ToyMaterialFor together:
 //
-//   kind      animal's shader     mat (the game's icons)            WorldMat, when line weight is owed
+//   kind      animal's shader     mat (the game's icons)            WorldMat
 //   Plain     Cutout              the animal's own                  PLT_ToyCutout
 //   Plain     CutoutComplex       the animal's own                  PLT_ToyCutoutComplex
 //   Plain     CutoutWithOverlay   the animal's own                  PLT_ToyCutout, no overlay
@@ -130,24 +132,26 @@ public enum ToyFaceKind
 //   Tainted   any                 pooled Cutout, rotten colour      PLT_ToyCutout
 //   Statue    any                 pooled Cutout, white              none, WorldMat is mat
 //
-// WorldMat is mat itself when no line weight is owed and when the toy shader is not usable.
-// A face with a toy shader WorldMat also gets an IconMat: a second material under the same
-// shader with the same amounts and the soft edge switched on (_PLT_Ink.w).
+// A face under one of the four shaders always gets the toy shader's WorldMat, even where it
+// adds no ink (the shader then draws as the one it mirrors does). WorldMat is mat itself only
+// when the shader has no toy counterpart, when the toy shader is not usable, and for a Statue
+// face. A face with a toy shader WorldMat also gets an IconMat: a second material under the
+// same shader with the same amounts and the soft edge switched on (_PLT_Ink.w).
 //
 // The "anything else" row is art the toy shaders cannot restyle: a vanilla shader with no toy
-// counterpart (Transparent, the mote shaders) or one a mod ships. Where such art
-// is also owed line weight the toy is drawn as a faint miniature of its animal, and
-// ToyPool.DrawsUnstyled keeps the look out of new toys while the "Skip unsupported modded
-// animals" setting is on. OwesLineWeight and HasToyShader are the two halves of that test,
-// shared with ToyMaterialFor so the pool and the materials cannot disagree.
+// counterpart (Transparent, the mote shaders) or one a mod ships. Where such art is authored
+// larger than a toy is drawn the toy is a faint miniature of its animal, and ToyPool.DrawsUnstyled
+// keeps the look out of new toys while the "Skip unsupported modded animals" setting is on. The
+// pool's test is by draw size alone (IsShrunk), so that it needs no measured art; IsShrunk and
+// HasToyShader are its two halves, and HasToyShader is shared with ToyMaterialFor so the pool
+// and the materials cannot disagree.
 //
 // FOOTGUN: on that fallback a Plain mechanoid's own CutoutWithOverlay material is drawn in the
 // hand with its overlay in the holder's faction colour (the base PawnRenderNodeWorker sets it
 // on any material whose shader is CutoutWithOverlay itself) and on the ground without one (no
 // property block there, and the shader's overlay opacity defaults to 0). Under the toy
-// shader there is no overlay in either place. Every vanilla mechanoid's art is large enough
-// to be owed line weight, so the fallback shows only for a small modded one or a toy shader
-// that failed to compile.
+// shader there is no overlay in either place. Every CutoutWithOverlay face gets the toy
+// shader, so the fallback shows only for a toy shader that failed to compile.
 //
 // Tainted. Vanilla draws tainted apparel in PawnRenderUtility.GetRottenColor of its colour,
 // wherever it is drawn: Apparel.DrawColor returns the rotten mix while WornByCorpse is set, and
@@ -180,18 +184,21 @@ public enum ToyFaceKind
 // animal's own material, without the added line weight; so are ours where a face has no
 // IconMat, and a greyed-out gizmo, since the toy shaders have no greyscale.
 //
-// Line weight. Every toy is drawn at about that one size (and smaller still in the hand),
-// whatever size the art was authored for, so a hive queen's art (4 cells) is shrunk
-// to 13% where a bluebird's (0.6) is not shrunk at all, and its outline goes with it. Art
-// authored larger than a toy therefore gets a material of its own under a toy shader
+// Line weight. Every toy is drawn at about one size (and smaller still in the hand), whatever
+// size the art was authored for, and the outline of the art goes with it: a hive queen's art
+// (4 cells) is shrunk to 13% where a bluebird's (0.6) is not shrunk at all, and the outline's
+// width in the texture runs several-fold from one animal to the next. So every toy's outline
+// is brought up to ToyOutline.Target of the typical toy's length (GroundSize). The art's own
+// outline is measured per texture (ToyFit.OutlineOf) and scaled by how large the toy draws
+// it, and only the shortfall is added, by a material of the face's own under a toy shader
 // (Defs/ShaderDefs/ToyCutout.xml, ToyCutoutComplex.xml and ToyCutoutSkin.xml,
-// Shaders/PLT_ToyInk.glsl) that adds back the share of LineWidth the shrink removed, so all
-// toys carry about the weight of art authored at toy size. The shaders mirror Cutout,
-// CutoutComplex and CutoutSkin, and with no line weight set they draw exactly as those do.
-// CutoutSkin is there for the grown pig, whose darker art is a look of its own
-// (ToyPool.LooksOf), and for the modded animals that use it. The shaders are ShaderDefs, resolved by name through
-// ShaderDatabase.LoadShader, which hands back the same late-bound Shader on every call
-// (1.7.5028 rev893).
+// Shaders/PLT_ToyInk.glsl; the arithmetic is ToyOutline's). Art whose own outline is already
+// heavier is left as it is, since the shader cannot thin it, and the material then draws
+// exactly as the shader it mirrors does. The shaders mirror Cutout, CutoutComplex and
+// CutoutSkin. CutoutSkin is there for the grown pig, whose darker art is a look of its own
+// (ToyPool.LooksOf), and for the modded animals that use it. The shaders are ShaderDefs,
+// resolved by name through ShaderDatabase.LoadShader, which hands back the same late-bound
+// Shader on every call (1.7.5028 rev893).
 //
 // FOOTGUN: the toy shader materials are ours, not MaterialPool's (a pooled request cannot
 // carry the per-animal amounts), so Invalidate destroys them and nothing may keep one past
@@ -209,10 +216,6 @@ public static class ToyGraphics
     // Ground size of the longer side of a quad whose art has a fit of 1 (ToyFit), in cells.
     public const float GroundSize = 0.6f;
 
-    // The line weight every toy is brought up to, as a share of its longer side: about what
-    // vanilla art authored at GroundSize carries.
-    private const float LineWidth = 0.045f;
-
     private static readonly int InkId = Shader.PropertyToID("_PLT_Ink");
 
     private static readonly List<Material> toyMaterials = new List<Material>();
@@ -222,10 +225,9 @@ public static class ToyGraphics
 
     public static int Version { get; private set; }
 
-    // True for art authored larger than a toy is drawn: the shrink takes line weight from it.
-    // By the def's draw size alone, not the fit, so that the pool can ask without measuring
-    // any art (ToyPool.DrawsUnstyled).
-    public static bool OwesLineWeight(float authoredSize) => authoredSize > GroundSize;
+    // True for art authored larger than a toy is drawn, by the def's draw size alone, so that
+    // the pool can ask without measuring any art (ToyPool.DrawsUnstyled).
+    public static bool IsShrunk(float authoredSize) => authoredSize > GroundSize;
 
     // True for a shader a toy shader stands in for (the matrix in the header).
     public static bool HasToyShader(Shader shader) =>
@@ -366,13 +368,14 @@ public static class ToyGraphics
         return new Graphic_ToyFace(mat, toyMat, iconMat, source, color, size, fit, mirrored: source.EastFlipped);
     }
 
-    // The art of mat under the toy shader that matches its own, with the line weight owed to
-    // art authored authoredSize cells long and drawn at size. Null when nothing is owed, the
-    // shader has no toy counterpart, or the toy shader is not usable. softEdge makes the
-    // material for the GUI, which blends the art's edge where a world draw cuts it out.
+    // The art of mat under the toy shader that matches its own, with the ink that brings its
+    // outline up to ToyOutline.Target when drawn at size (art authored authoredSize cells
+    // long). Null when the shader has no toy counterpart or the toy shader is not usable; any
+    // other face gets one, though it needs no ink. softEdge makes the material for the GUI,
+    // which blends the art's edge where a world draw cuts it out.
     private static Material ToyMaterialFor(Material mat, float authoredSize, Vector2 size, bool softEdge)
     {
-        if (!OwesLineWeight(authoredSize) || !HasToyShader(mat.shader))
+        if (!HasToyShader(mat.shader))
             return null;
         bool masked = mat.shader == ShaderDatabase.CutoutComplex;
         string toyShader = masked ? "PLT_ToyCutoutComplex"
@@ -381,12 +384,13 @@ public static class ToyGraphics
         if (shader == null || !shader.isSupported)
             return null;
 
-        // Lines shrink with the art, so what is owed is the share of LineWidth lost, in UV
-        // units of each axis of the quad. Padded art is enlarged by its fit and loses less;
-        // where the fit makes up the whole shrink nothing is owed, and the material draws
-        // as the animal's own does.
-        float lost = Mathf.Clamp01(1f - Mathf.Max(size.x, size.y) / authoredSize);
-        float width = LineWidth * lost;
+        // The art's own outline as it comes out on this toy, and the shortfall to the target
+        // as a share of GroundSize, handed over in UV units of each axis of the quad. Where
+        // the art has enough of its own the width is 0 and the material draws as the animal's
+        // own does.
+        float drawn = Mathf.Max(size.x, size.y);
+        float own = ToyOutline.OwnOnToy(ToyFit.OutlineOf(mat.mainTexture), drawn, authoredSize, GroundSize);
+        float width = ToyOutline.InkWidth(own);
         var toyMat = new Material(shader)
         {
             mainTexture = mat.mainTexture,
@@ -399,7 +403,7 @@ public static class ToyGraphics
             toyMat.SetColor(ShaderPropertyIDs.ColorTwo, mat.GetColor(ShaderPropertyIDs.ColorTwo));
         }
         toyMat.SetVector(InkId, new Vector4(width * GroundSize / size.x, width * GroundSize / size.y,
-            Mathf.Clamp01(lost * 3f), softEdge ? 1f : 0f));
+            ToyOutline.Strength(width), softEdge ? 1f : 0f));
         toyMaterials.Add(toyMat);
         return toyMat;
     }

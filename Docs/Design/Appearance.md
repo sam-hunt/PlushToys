@@ -169,16 +169,45 @@ mirrored when the holder faces west (section 5).
 
 ### 4.6 Line weight (Decided: a toy shader)
 
-Every toy is drawn at about one size, whatever size its animal's art was authored for. Vanilla
-art carries about the same line weight per cell (textures run near 100 pixels per cell: a
-bluebird is 64 px for 0.6 cells, a hive queen 512 px for 4), so a bluebird toy keeps its bold
-outline while a hive queen's art, shrunk to 15%, loses its outline to the texture filtering and
-reads as a pale, finely detailed miniature beside it.
+Every toy is drawn at about one size, whatever size its animal's art was authored for, so a
+bluebird toy keeps its bold outline while a hive queen's art, shrunk to 13%, loses its outline
+to the texture filtering and reads as a pale, finely detailed miniature beside it.
 
-- Art authored larger than the toy is drawn with a toy shader that adds back the lost share of
-  the line weight (`ToyGraphics.cs`, `1.7/Shaders/PLT_ToyInk.glsl`): a dark rim around the
-  silhouette, mostly outside it, and a mild spread of interior dark lines. Art authored at toy
-  size or smaller is left alone, so nothing changes for small animals.
+- A toy is drawn with a toy shader that adds to its outline (`ToyGraphics.cs`,
+  `1.7/Shaders/PLT_ToyInk.glsl`): a dark rim around the silhouette, mostly outside it, and a
+  mild spread of interior dark lines.
+- **Changed (2026-12-18, asked for by the maintainer): the amount is measured, not taken
+  from the draw size.** Every toy's outline is brought up to one target, a share of the
+  typical toy's length (`ToyOutline.Target`). The art's own outline is measured per texture,
+  in the readback that measures the body (4.7), and scaled by how large the toy draws it;
+  the shader adds the shortfall and no more (`ToyOutline.cs`).
+  - The first cut took the amount from the def's draw size, on the premise that vanilla art
+    carries one line weight per cell. It does not. Measured on the side views of the game
+    and its DLCs (192 textures), the outline runs from 0.9 to 6.4 texels wide, 0.7% to 5% of
+    the texture, and the textures from 40 to 427 pixels per cell of draw size. The hare's
+    outline is under one texel of a 64 pixel texture and the rat's nearly four of 128, at
+    the same draw size.
+  - One texture is also drawn at several draw sizes: the piglet and the grown pig share
+    theirs, and so came out as one toy with two outlines, since only the larger draw size
+    was owed anything. Art authored at toy size or smaller was never touched, which left
+    both the thinnest toys (a lamb, a kid, a piglet) and the heaviest (a bluebird, a
+    sparrow) as they were.
+  - With the first cut's rule the outlines of the game's toys ran 3.8 times apart, and 1.6
+    times between the tenth and the ninetieth percentile. Measured, all but the few below
+    come to the target.
+  - **The shader cannot thin an outline.** Art whose own outline is heavier than the target
+    once drawn at toy size is left as it is: 19 of the game's 232 looks (the bluebird, the
+    sparrow, the crow, the chicken, the rat, the hermit crab, a few mechanoids), at up to
+    1.5 times the target. **Not done:** eroding the silhouette's edge in the shader, a
+    higher target, or holding back the fit (4.7) for them. To be judged by eye first.
+  - Art with no dark outline to measure (a dark body, or a readback that failed) is
+    assumed to carry the target at its authored size, which is the first cut's rule. In the
+    game that is the sightstealer alone.
+  - Every look under one of the four shaders is drawn with its toy shader, where the first
+    cut left small animals on their own material; a look that needs no ink is drawn as its
+    animal is.
+  - **Rejected: the texture's resolution in place of the draw size**, with no measuring. An
+    outline's width in texels varies fourfold on its own, so it evened out little.
 - Detail is not reduced further: the shrink already removes it, and a stronger interior pass
   turned shading to mud on the largest animals.
 - Three shaders mirror `Cutout`, `CutoutComplex` (mask and second colour) and `CutoutSkin`
@@ -195,10 +224,12 @@ reads as a pale, finely detailed miniature beside it.
   picker; a kind with no other look goes with it. Toys that already exist keep their animal,
   and a relic still takes a venerated animal whatever the setting says, as it does with the
   category toggles (one of its styled looks, where it has any).
-  - The test has two halves, shared with the code that builds the materials
-    (`ToyGraphics.OwesLineWeight` and `HasToyShader`): the art is owed line weight, and its
-    shader has no toy counterpart. Art authored at toy size is drawn as it is under any
-    shader, so it is never skipped.
+  - The test has two halves (`ToyGraphics.IsShrunk` and `HasToyShader`): the art is
+    authored larger than a toy, and its shader has no toy counterpart. Art authored at toy
+    size is never skipped.
+  - It goes by the def's draw size and not by the measured outline, so that the pool can
+    answer for every look at startup without reading any art. Shrinking is what makes such
+    a toy faint, and a small animal's art under an odd shader was never restyled.
   - It is not a test for mod shaders. Any shader but the four is caught, the game's own
     included (`Transparent`, the mote shaders), and a mod's art under one of the four is
     restyled like the game's. The label says "modded" all the same, because the game
@@ -270,15 +301,15 @@ drops the draw size, so the padding is all that is left.
   and to the icons the mod draws itself: the picker's cells, the rename window's art and
   the Choose animal gizmo. An icon vanilla draws for a toy (a Gear tab or trade row) still
   fits the whole texture to its rect, since vanilla's icon code has no scale per thing.
-- The line weight owed to shrunk art (4.6) follows the size really drawn, so padded art,
-  which is now shrunk less, takes less of it.
+- The outline added to a toy (4.6) follows the size really drawn: the fit enlarges padded
+  art, its own outline with it, and less is added.
 - **Not done: centring.** A few bodies sit off the centre of their texture (the thrumbo a
   sixth of it high), and enlarging the quad enlarges the shift. The picker could centre
   them cheaply; the hand and the ground need more (`TODOs.md`).
-- **Cost:** about 1.5 ms a texture, once per load (measured by the visual probe's "fit"
-  check: a third of a second for all 216). The picker builds only the looks of the rows in
-  view, so its first opening pays for a screenful of cells and scrolling for a row at a
-  time.
+- **Cost:** under 2 ms a texture, once per load, the outline (4.6) included (measured by
+  the visual probe's "fit" check: 0.37 s for all 216). The picker builds only the looks of
+  the rows in view, so its first opening pays for a screenful of cells and scrolling for a
+  row at a time.
 
 ## 8. Choosing the animal
 

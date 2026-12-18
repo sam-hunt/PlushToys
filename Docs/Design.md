@@ -95,6 +95,9 @@ What the design deliberately left out is in `TODOs.md`.
 - **Toys are sized by their animal's body, not its texture** (section 4.7, Changed). The
   first cut drew every texture at one size, so an animal whose art is small in its texture
   made a small toy.
+- **The outline a toy is given is measured from its art** (section 4.6, Changed). The first
+  cut took it from the def's draw size, which left the same texture with two outlines at
+  two draw sizes and small animals untouched, thin or heavy.
 - **The settings window is laid out as the warcasket family's are** (section 12, Changed):
   headed sections in a scrolling list, a default named on every row, the family's slider row
   and a line counting the toy types new toys can be, over a three-per-row grid of
