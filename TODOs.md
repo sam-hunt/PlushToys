@@ -10,7 +10,6 @@
 - **Creepy variants:** Anomaly entity toys with their own thoughts, different for different pawns. could pawns with occultist/psychopath/volatile etc traits have a greatly increased chance of rolling anomaly entity toys on crafting completion relative to pawns without those traits? Their names belong here too: vanilla has no name generator for entities (the only ones are the animal pair on `AnimalThingBase` and Biotech's `NamerMech` on mechanoids and drones), so what should an entity toy be called, and by which namer?
 - **Centre the toy's body:** a few animals' bodies sit off the centre of their texture (the thrumbo a sixth of it high, the revenant and the alpaca a little less), and the size fit (Design.md 4.7) enlarges the shift along with the art, so the thrumbo toy sits a little high in the hand and on the ground. The fit already measures the body's bounds. Centring is a shifted rect in the picker; the hand needs an offset in the node worker that follows the tilt and the mirroring, and the ground needs the toy to draw its own tilt, since `Graphic_RandomRotated` takes no offset. Worth it?
 - **A statue's toy name:** a statue keeps the held toy's animal but not its custom name. is that visible anywhere? an easy copy?
-- **Toys as quest rewards:** reward generation drops items worth under 15% of the reward's total, so a `thingSetMakerTags` entry would never be picked. It would need its own reward path. do we want this? A custom quest perhaps?
 
 ## Art
 
