@@ -22,8 +22,8 @@ namespace PlushToys;
 // again for a redraw after a settings change), the first-load allowance, generated children,
 // trader stock, a holder losing both hands, the fetch-then-play job queue, the setting that
 // skips unsupported animals (Probe_UnsupportedAnimals.cs, which places nothing), the fit that
-// evens out toy sizes (Probe_Fit.cs, likewise), the outline every toy is brought up to
-// (Probe_Outline.cs, likewise), a map with nothing hostile on it
+// evens out toy sizes and the centre that places their bodies (Probe_Fit.cs, likewise), the
+// outline every toy is brought up to (Probe_Outline.cs, likewise), a map with nothing hostile on it
 // (Probe_QuietMap.cs, which also empties the map of pawns first), and an unfinished
 // toy on the ground right of the shelf (seen in the lineup shots too), and full hands: the toy
 // is not drawn while the holder carries something or its weapon is drawn ("full hands" for the
@@ -508,6 +508,7 @@ public class VisualProbe : GameComponent
         Check("unsupported animals", Probe_UnsupportedAnimals.Check);
         Check("looks", CheckLooks);
         Check("fit", Probe_Fit.Check);
+        Check("centre", Probe_Fit.CheckCentre);
         Check("outline", Probe_Outline.Check);
     }
 
@@ -1662,7 +1663,9 @@ public class VisualProbe : GameComponent
     //
     // Toys of animals from small to large authored art, then three whose bodies fill their
     // textures least like the rest (the hare's is small in its texture, the rat's and the
-    // alligator's are slivers), one column per animal, 2 cells apart from x = c.x - 14: a
+    // alligator's are slivers) and three whose bodies sit furthest off the middle of theirs
+    // (the alpaca's high like the thrumbo's, the revenant's and the goat's low), one column
+    // per animal, 2 cells apart from x = c.x - 14: a
     // child holding the toy facing south at z = c.z + 16, an adult facing east at c.z + 14
     // and the toy on the ground at c.z + 12. The close-up frames reach about 6.5 cells either
     // side of c.z, so none shows it. The ladder keeps its own pawn list so that LineupCenter,
@@ -1676,6 +1679,7 @@ public class VisualProbe : GameComponent
     {
         "Chicken", "GuineaPig", "Bluebird", "Cat", "Husky", "Megaspider", "Deer", "Elephant",
         "Thrumbo", "Mech_CentipedeBlaster", "HiveQueen", "Hare", "Rat", "Alligator",
+        "Alpaca", "Revenant", "Goat",
     };
 
     private static readonly string[] OlderLookKindNames = { "Pig", "Elk", "Deer", "Ostrich", "Mech_Scyther" };

@@ -11,6 +11,13 @@
 //   z   strength, 0 = leave the art alone, 1 = full
 //   w   unused
 //
+// _PLT_Centre.xy is the point of the texture that is drawn at the middle of the quad: the
+// middle of the animal's body, which is not always the middle of its texture (ToyFit.cs).
+// It is in the UV a fragment gets, whose v runs down the art from its top row
+// (ToyGraphics.ShaderCentre turns the measured point over). The art moves inside the quad,
+// and what moves past the quad's edge is the texture's empty margin. The default is the
+// texture's own middle.
+//
 // The edge. Cutout and its kin cut their art out at half opacity, a hard edge. That shows as
 // stair-steps on a toy, whose outline is thin and drawn small, so the toy shaders leave the
 // edge for the pipeline to blend, in the world and in the GUI alike, and cut only where it
@@ -35,10 +42,11 @@ float PLT_Luma(vec3 rgb)
     return dot(rgb, vec3(0.2126, 0.7152, 0.0722));
 }
 
-// The quad's UV, pulled in about the centre so the outer rim has room inside the quad.
-vec2 PLT_ToyUv(vec2 uv, vec4 ink)
+// The quad's UV, pulled in about the middle so the outer rim has room inside the quad, with
+// the body's centre at the middle.
+vec2 PLT_ToyUv(vec2 uv, vec4 ink, vec4 centre)
 {
-    return (uv - 0.5) * (1.0 + 2.0 * PLT_RIM_OUT * ink.xy) + 0.5;
+    return (uv - 0.5) * (1.0 + 2.0 * PLT_RIM_OUT * ink.xy) + centre.xy;
 }
 
 // A texel, transparent outside the texture.

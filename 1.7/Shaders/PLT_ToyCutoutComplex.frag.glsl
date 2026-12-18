@@ -14,6 +14,7 @@ layout(set = 2, binding = 0) uniform MaterialUniforms
     vec4 _MainTex_ST; // @default = vec4(0.0, 0.0, 1.0, 1.0)
     vec4 _ColorTwo;   // @color @default = vec4(1.0, 1.0, 1.0, 1.0)
     vec4 _PLT_Ink;    // @default = vec4(0.0, 0.0, 0.0, 0.0)
+    vec4 _PLT_Centre; // @default = vec4(0.5, 0.5, 0.0, 0.0)
 } uMaterial;
 
 layout(set = 2, binding = 1) uniform sampler2D _MainTex;
@@ -26,7 +27,7 @@ layout(set = 2, binding = 2) uniform sampler2D _MaskTex; // @default = black
 // result is CutoutComplex's but for the edge, which is blended (PLT_ToyCut).
 void main()
 {
-    vec2 uv = PLT_ToyUv(vUv * uMaterial._MainTex_ST.zw + uMaterial._MainTex_ST.xy, uMaterial._PLT_Ink);
+    vec2 uv = PLT_ToyUv(vUv * uMaterial._MainTex_ST.zw + uMaterial._MainTex_ST.xy, uMaterial._PLT_Ink, uMaterial._PLT_Centre);
     vec4 f = PLT_ToyTap(_MainTex, uv);
     vec3 ink = PLT_ToyInk(_MainTex, uv, f, uMaterial._PLT_Ink);
 

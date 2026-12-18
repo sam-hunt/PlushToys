@@ -7,11 +7,11 @@ using Verse;
 
 namespace PlushToys;
 
-// Probe check for the fit that evens out toy sizes (ToyFit). Compiled only with
-// -p:VisualProbe=true; VisualProbe calls it once a map exists and logs the verdict. It places
-// nothing on the map; the size ladder shows the result.
+// Probe checks for the fit that evens out toy sizes and the centre that places their bodies
+// (ToyFit). Compiled only with -p:VisualProbe=true; VisualProbe calls them once a map exists
+// and logs the verdicts. They place nothing on the map; the size ladder shows the result.
 //
-// Three things it proves:
+// Three things Check proves:
 //   - The readback works in the running game: every look in the pool was measured (a look
 //     that was not has a fit of exactly 1), and a few animals come to the fit their art gives
 //     when it is measured at full size outside the game. The hive queen and the bison are
@@ -23,6 +23,14 @@ namespace PlushToys;
 //     animal picker's first opening pays.
 //
 // The trace line also lists every look's fit, for comparing a run against another.
+//
+// CheckCentre proves the centre (ToyFit.CentreOf, handed to the toy shaders as _PLT_Centre) in
+// two ways. A few animals come to the centre their art gives when it is measured at full size
+// outside the game, which proves the readback's orientation and arithmetic: the thrumbo's
+// body sits high and the revenant's low, so a readback that came back upside down fails both.
+// And over every look, the centre lies near the texture's middle, and a toy material carries
+// the centre its texture measures. Which way the art then moves on screen it cannot see: the
+// ladder's last columns (VisualProbe.LadderKindNames) and the picker's cells show that.
 //
 // That check measures from the game's update. In play most art is first measured while the
 // animal picker draws its cells, inside OnGUI, so VisualProbe drops the measurements before
@@ -39,6 +47,24 @@ public static class Probe_Fit
     };
 
     private const float Tolerance = 0.04f;
+
+    // Centres (UV, v up) from the art measured at full size (1.7.5041 rev1065).
+    private static readonly (string kind, float x, float y)[] ExpectedCentres =
+    {
+        ("Thrumbo", 0.501f, 0.629f), ("Alpaca", 0.511f, 0.576f), ("Revenant", 0.511f, 0.373f),
+        ("Goat", 0.503f, 0.392f), ("SeaLion", 0.508f, 0.489f),
+    };
+
+    private const float CentreTolerance = 0.02f;
+
+    // No centre is further from the middle than the largest shift of a body that stays on its
+    // quad; one this far is a readback gone wrong.
+    private const float MostOffMiddle = 0.25f;
+
+    // A look this far off the middle is only counted, for comparing runs.
+    private const float OffMiddle = 0.05f;
+
+    private static readonly int CentreId = Shader.PropertyToID("_PLT_Centre");
 
     // The picker draws only the rows in view, so it measures the looks of those rows; the
     // count is taken before this check builds any face of its own.
@@ -118,6 +144,52 @@ public static class Probe_Fit
         if (problems.Count > 0)
             detail += "; problems: " + string.Join("; ", problems);
         return (problems.Count == 0 ? "PASS " : "FAIL ") + detail + "; all fits: " + string.Join(", ", fits);
+    }
+
+    public static string CheckCentre()
+    {
+        var problems = new List<string>();
+        var seen = new List<string>();
+        foreach ((string kindName, float wantX, float wantY) in ExpectedCentres)
+        {
+            PawnKindDef kind = DefDatabase<PawnKindDef>.GetNamedSilentFail(kindName);
+            Graphic_ToyFace face = kind == null ? null : ToyGraphics.FaceFor(new ToyLook(kind));
+            if (face == null)
+                continue;
+            Vector2 got = ToyFit.CentreOf(face.MatSingle.mainTexture);
+            seen.Add($"{kindName} ({got.x:0.000}, {got.y:0.000}) (want ({wantX:0.000}, {wantY:0.000}))");
+            if (Mathf.Abs(got.x - wantX) > CentreTolerance || Mathf.Abs(got.y - wantY) > CentreTolerance)
+                problems.Add($"{kindName} has a centre of ({got.x:0.000}, {got.y:0.000}), expected ({wantX:0.000}, {wantY:0.000})");
+        }
+        if (seen.Count == 0)
+            problems.Add("none of the expected kinds is in the pool");
+
+        int looks = 0, offMiddle = 0;
+        foreach (ToyLook look in ToyPool.AllLooks)
+        {
+            Graphic_ToyFace face = ToyGraphics.FaceFor(look);
+            if (face == null)
+                continue;
+            looks++;
+            Vector2 centre = ToyFit.CentreOf(face.MatSingle.mainTexture);
+            float off = Mathf.Max(Mathf.Abs(centre.x - 0.5f), Mathf.Abs(centre.y - 0.5f));
+            if (off > MostOffMiddle)
+                problems.Add($"{VisualProbe.LookText(look)} has a centre of ({centre.x:0.000}, {centre.y:0.000}), too far from the middle");
+            if (off > OffMiddle)
+                offMiddle++;
+            if (face.ToyMat != null)
+            {
+                Vector4 carried = face.ToyMat.GetVector(CentreId);
+                Vector4 want = ToyGraphics.ShaderCentre(face.MatSingle.mainTexture);
+                if (Mathf.Abs(carried.x - want.x) > 0.0001f || Mathf.Abs(carried.y - want.y) > 0.0001f)
+                    problems.Add($"{VisualProbe.LookText(look)} carries a centre of ({carried.x:0.000}, {carried.y:0.000}), not its texture's ({want.x:0.000}, {want.y:0.000})");
+            }
+        }
+
+        string detail = $"{looks} looks checked, {offMiddle} more than {OffMiddle:0.00} off the middle; {string.Join(", ", seen)}";
+        if (problems.Count > 0)
+            detail += "; problems: " + string.Join("; ", problems);
+        return (problems.Count == 0 ? "PASS " : "FAIL ") + detail;
     }
 }
 #endif

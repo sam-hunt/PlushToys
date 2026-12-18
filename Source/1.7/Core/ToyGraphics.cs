@@ -24,9 +24,10 @@ namespace PlushToys;
 //
 // mat is the art as ToyGraphics resolved it for this kind of face, and ToyMat the same art
 // under a toy shader where ToyGraphics made one (it brings the art's outline up to the one
-// every toy carries, and blends its edge); a Statue face has none. WorldMat is ToyMat, or mat
-// where there is none. An icon of ours draws ToyMat too, so it shows the toy as it is drawn
-// in the world: the GUI draws a material with its shader's own blend state and no depth test.
+// every toy carries, blends its edge and puts the body's centre at the middle of the quad); a
+// Statue face has none. WorldMat is ToyMat, or mat where there is none. An icon of ours draws
+// ToyMat too, so it shows the toy as it is drawn in the world: the GUI draws a material with
+// its shader's own blend state and no depth test.
 // A face never changes what it draws by who holds it or in what state: a different
 // look is a different face (ToyFaceKind), which keeps every material choice on the main
 // thread, in ToyGraphics.Build.
@@ -168,6 +169,14 @@ public enum ToyFaceKind
 // drawSize, the icons this class draws through IconScale. The icons vanilla draws for a toy
 // (a Gear tab or trade row) fit the whole texture to their rect and do not take it.
 //
+// Place. A body that sits off the middle of its texture would sit off the hand and off the
+// toy's cell, the more for a larger fit. The toy shaders draw the texture's ToyFit.CentreOf
+// at the middle of the quad instead, moving the art inside the quad, so every draw path of a
+// ToyMat follows without knowing of it: the tilt on the ground and in the hand, the mirrored
+// meshes and an icon's rect all stay as they are. A draw without a ToyMat shows the art
+// where its texture has it: a Statue face, the "anything else" row, the game's own icons and
+// a greyed-out gizmo.
+//
 // Icons. Two paths draw a toy's art in the GUI. The icons this class draws (DrawIcon: the
 // picker's cells for a look, the rename window's art and the Choose animal gizmo for a toy)
 // draw the face's ToyMat, so they carry the line weight the toy has in the world. DrawStyled
@@ -214,6 +223,8 @@ public static class ToyGraphics
     public const float GroundSize = 0.6f;
 
     private static readonly int InkId = Shader.PropertyToID("_PLT_Ink");
+
+    private static readonly int CentreId = Shader.PropertyToID("_PLT_Centre");
 
     private static readonly List<Material> toyMaterials = new List<Material>();
 
@@ -364,10 +375,21 @@ public static class ToyGraphics
         return new Graphic_ToyFace(mat, toyMat, source, color, size, fit, mirrored: source.EastFlipped);
     }
 
+    // A texture's ToyFit.CentreOf as the toy shaders take it (_PLT_Centre). A fragment
+    // shader's v runs down the art, from its top row, where ToyFit measures up from the
+    // bottom row, as a readback hands the pixels over (1.7.5041 rev1065). Taking the one for
+    // the other moves every body the wrong way, up and down only.
+    public static Vector4 ShaderCentre(Texture texture)
+    {
+        Vector2 centre = ToyFit.CentreOf(texture);
+        return new Vector4(centre.x, 1f - centre.y, 0f, 0f);
+    }
+
     // The art of mat under the toy shader that matches its own, with the ink that brings its
     // outline up to ToyOutline.Target when drawn at size (art authored authoredSize cells
-    // long). Null when the shader has no toy counterpart or the toy shader is not usable; any
-    // other face gets one, though it needs no ink.
+    // long) and its body's centre at the middle of the quad. Null when the shader has no toy
+    // counterpart or the toy shader is not usable; any other face gets one, though it needs
+    // no ink.
     private static Material ToyMaterialFor(Material mat, float authoredSize, Vector2 size)
     {
         if (!HasToyShader(mat.shader))
@@ -398,6 +420,7 @@ public static class ToyGraphics
         }
         toyMat.SetVector(InkId, new Vector4(width * GroundSize / size.x, width * GroundSize / size.y,
             ToyOutline.Strength(width), 0f));
+        toyMat.SetVector(CentreId, ShaderCentre(mat.mainTexture));
         toyMaterials.Add(toyMat);
         return toyMat;
     }

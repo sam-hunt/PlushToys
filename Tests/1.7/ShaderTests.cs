@@ -79,6 +79,26 @@ public class ShaderTests
         }
     }
 
+    // Every toy shader takes the point of the art to draw at the quad's middle from
+    // _PLT_Centre, defaulting to the texture's own middle. One that left the uniform out, or
+    // took a zero default, would still compile and would draw its art off-centre or pushed
+    // off the quad, which only shows in the running game.
+    [Fact]
+    public void EveryToyShader_TakesItsCentreFromTheMaterial()
+    {
+        var declared = new Regex(@"vec4\s+_PLT_Centre\s*;\s*//\s*@default\s*=\s*vec4\(\s*0\.5\s*,\s*0\.5\s*,\s*0(\.0)?\s*,\s*0(\.0)?\s*\)");
+        var toyShaders = Directory.EnumerateFiles(ShaderDir, "*.frag.glsl", SearchOption.AllDirectories)
+            .Select(file => (name: Path.GetFileName(file), source: File.ReadAllText(file).Replace("\r\n", "\n")))
+            .Where(shader => shader.source.Contains("#include \"PLT_ToyInk.glsl\"", StringComparison.Ordinal))
+            .ToList();
+        Assert.NotEmpty(toyShaders);
+        foreach (var (name, source) in toyShaders)
+        {
+            Assert.True(declared.IsMatch(source), name + " declares no _PLT_Centre defaulting to vec4(0.5, 0.5, 0.0, 0.0)");
+            Assert.True(Regex.IsMatch(source, @"PLT_ToyUv\([^;]*uMaterial\._PLT_Centre"), name + " does not hand uMaterial._PLT_Centre to PLT_ToyUv(");
+        }
+    }
+
     // ToyOutline works the ink width out for the shader's split between the rim outside the
     // silhouette and the share drawn over the art's own outline, so the two numbers must agree.
     [Fact]

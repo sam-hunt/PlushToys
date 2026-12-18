@@ -3,8 +3,10 @@ using Xunit;
 
 namespace PlushToys.Tests;
 
-// ToyFit.Factor is the arithmetic that evens out toy sizes, with no engine calls. The bodies
-// below are the measured shares of real textures (bounds width, bounds height, filled area).
+// ToyFit.Factor is the arithmetic that evens out toy sizes and ToyFit.Centre the arithmetic
+// that picks the point of a texture drawn at the middle of its quad, both with no engine
+// calls. The bodies below are the measured shares of real textures (bounds width, bounds
+// height, filled area; or, along one axis, the bounds' edges and the centre of mass).
 public class ToyFitTests
 {
     private const float Close = 0.005f;
@@ -67,5 +69,76 @@ public class ToyFitTests
     public void ArtThatCannotBeMeasured_IsLeftAtItsTexturesSize(float width, float height, float filled, float quadWidth, float quadHeight)
     {
         Assert.Equal(1f, ToyFit.Factor(width, height, filled, quadWidth, quadHeight));
+    }
+
+    // A body that is centred in its texture, with its mass in the middle too, is already where
+    // the quad's middle is.
+    [Fact]
+    public void ACentredBody_StaysAtTheMiddle()
+    {
+        Assert.Equal(0.5f, ToyFit.Centre(0.2f, 0.8f, 0.5f), 4);
+    }
+
+    // The point drawn at the middle is midway between the bounds' centre and the mass, for
+    // real art (UV, v up; measured at full size outside the game).
+    [Theory]
+    [InlineData(0.332f, 0.988f, 0.598f, 0.629f)] // thrumbo, vertical: sits high
+    [InlineData(0.301f, 0.918f, 0.543f, 0.576f)] // alpaca, vertical
+    [InlineData(0.005f, 0.708f, 0.389f, 0.373f)] // revenant, vertical: sits low
+    [InlineData(0.211f, 0.945f, 0.446f, 0.512f)] // gazelle, vertical: its horns pull the bounds up, the mass is low
+    public void RealArt_ComesToTheMeasuredCentre(float min, float max, float mass, float expected)
+    {
+        Assert.InRange(ToyFit.Centre(min, max, mass), expected - 0.002f, expected + 0.002f);
+    }
+
+    // A body that fills its texture's width can move only as far as the margin it has: the
+    // unclamped midpoint of the sea lion would be 0.577.
+    [Fact]
+    public void ABodyThatFillsTheFrame_IsHeldWhereItsBoundsStayInside()
+    {
+        Assert.InRange(ToyFit.Centre(0.008f, 0.992f, 0.654f), 0.508f - 0.002f, 0.508f + 0.002f);
+    }
+
+    // Whatever the mass, moving the returned point to the middle keeps the bounds inside the
+    // texture's frame.
+    [Theory]
+    [InlineData(0.008f, 0.992f, 0.654f)]
+    [InlineData(0.008f, 0.992f, 0.1f)]
+    [InlineData(0f, 1f, 0.9f)]
+    [InlineData(0.05f, 0.95f, 0.3f)]
+    [InlineData(0.6f, 1f, 0.5f)]
+    [InlineData(0f, 0.4f, 0.9f)]
+    [InlineData(0.3f, 0.5f, 0.0f)]
+    [InlineData(0.332f, 0.988f, 0.998f)]
+    public void TheBoundsStayInsideTheFrame_OnceTheCentreIsAtTheMiddle(float min, float max, float mass)
+    {
+        float shift = ToyFit.Centre(min, max, mass) - 0.5f;
+        Assert.InRange(min - shift, -0.0001f, 1.0001f);
+        Assert.InRange(max - shift, -0.0001f, 1.0001f);
+    }
+
+    // Where nothing holds it back, the point lies between the bounds' centre and the mass.
+    [Theory]
+    [InlineData(0.4f, 0.6f, 0.55f)]
+    [InlineData(0.4f, 0.6f, 0.45f)]
+    [InlineData(0.3f, 0.7f, 0.65f)]
+    [InlineData(0.3f, 0.7f, 0.35f)]
+    [InlineData(0.35f, 0.65f, 0.5f)]
+    public void TheCentre_LiesBetweenTheBoundsCentreAndTheMass(float min, float max, float mass)
+    {
+        float boundsCentre = (min + max) / 2f;
+        float centre = ToyFit.Centre(min, max, mass);
+        Assert.InRange(centre, Math.Min(boundsCentre, mass) - 0.0001f, Math.Max(boundsCentre, mass) + 0.0001f);
+    }
+
+    // Art with no body to place (nothing opaque, or a bound with no extent) is left at the
+    // middle of its texture.
+    [Theory]
+    [InlineData(0f, 0f, 0f)]
+    [InlineData(0.5f, 0.5f, 0.5f)]
+    [InlineData(0.7f, 0.3f, 0.9f)]
+    public void ArtWithNoExtent_IsLeftAtTheMiddle(float min, float max, float mass)
+    {
+        Assert.Equal(0.5f, ToyFit.Centre(min, max, mass));
     }
 }

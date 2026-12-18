@@ -40,8 +40,11 @@ by eye):
 - The size ladder (chicken to hive queen, then the hare, the rat and the alligator, in a child's
   hand, an adult's hand and on the ground): the bodies are about one size, where the hare, the
   deer and the thrumbo were small and the guinea pig, the cat and the centipede large (section
-  4.7; on 1.7.5041 rev1065). The picker's cells show the same. The thrumbo sits a little high,
-  as its art does in its texture. With the toy shader the large animals carry an outline as bold
+  4.7; on 1.7.5041 rev1065). The picker's cells show the same. The bodies sit in one place:
+  the thrumbo and the alpaca, whose art is high in its texture, and the revenant and the goat,
+  whose art is low (the ladder's last three columns), lie on one line with the rest on the
+  ground and sit at the hand like the rest, where the thrumbo sat up by the holder's chin.
+  With the toy shader the large animals carry an outline as bold
   as the small ones' and their interiors are not darkened. All three shaders compile and draw
   with no error in the log.
 - The outlines by eye, with the amount measured from the art (4.6; on 1.7.5041 rev1065): the
@@ -122,6 +125,10 @@ Proved by the probe's checks:
   gives when measured outside the game, to within 0.01. Measuring all 216 textures took about
   a third of a second. With the measurements dropped first, the picker measures the art of
   the rows in view while it draws them, and its cells come out as in the shot.
+- The centre (4.7): the thrumbo, alpaca, revenant, goat and sea lion measure in the running
+  game the centre their art gives outside it, to the third decimal, and every toy material
+  carries its texture's. Which way the art moves on screen is seen, not checked: in the
+  picker a horse that sat 8 pixels above the middle of its 126 pixel cell sits 2 above it.
 - The outline (4.6): the hare, rat, bluebird, guinea pig, pig, thrumbo and elephant measure
   in the running game what their art gives outside it, to within a hundredth of their
   outline, and the hive queen, read at half size, to within a seventh. The piglet and the

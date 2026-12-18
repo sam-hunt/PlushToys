@@ -6,7 +6,8 @@ using Verse;
 namespace PlushToys;
 
 // How far a look's texture quad is scaled so that toys of different animals come out about one
-// size (Design.md section 4.7).
+// size, and which point of the texture is drawn at the quad's middle so that their bodies sit
+// in one place (Design.md section 4.7).
 //
 // An animal's body fills anything from under half to all of its texture's width, and from a
 // tenth to two thirds of its area: the artist makes up for a padded texture with a larger draw
@@ -19,6 +20,16 @@ namespace PlushToys;
 // By length a rat and a centipede mechanoid are one size, though the one is a sliver and the
 // other a block; by area the rat comes out half as long again as anything else. The value they
 // are brought to is TypicalFill, so the typical animal's quad stays at ToyGraphics.GroundSize.
+//
+// The centre. A body is not always in the middle of its texture (a thrumbo's sits a sixth of
+// the texture high, a revenant's as far low), and the factor enlarges the shift with the art.
+// So each look names the point of its texture that belongs in the middle (Centre): midway
+// between the centre of the body's bounds and its centre of mass, the same pixels counted.
+// Either alone misleads here too. By bounds a gazelle's horns count for as much as its trunk,
+// and the trunk is pushed down to make room for them; by mass a sea lion slides tail-first
+// towards the edge. The point is held where the bounds stay inside the texture's frame, so
+// moving it to the middle never pushes art off the quad. ToyGraphics hands it to the toy
+// shaders, which shift the art inside the quad; the quad itself stays where it is drawn.
 //
 // Measuring (1.7.5041 rev1065). Game textures are not CPU-readable, so the texture is drawn
 // into a small render texture and read back from there, with the calls of vanilla's
@@ -35,7 +46,7 @@ namespace PlushToys;
 //
 // A texture that cannot be measured (the readback failed, or the art has no opaque pixel, as
 // under a blended shader) gets a factor of 1: its quad is drawn at ToyGraphics.GroundSize. It
-// has no measured outline either.
+// has no measured outline either, and its centre is the texture's own.
 public static class ToyFit
 {
     // The geometric mean of the two sizes for the median body among the 192 side views of
@@ -59,23 +70,28 @@ public static class ToyFit
     // Reading stays cheap for a mod's 2048 pixel art.
     private const int SampleSize = 256;
 
-    // What was measured of a texture, in shares of it (the outline of its longer side). All
-    // zero when it could not be measured.
+    // What was measured of a texture, in shares of it (the outline of its longer side; the
+    // centre in UV, v up). All zero when it could not be measured.
     private readonly struct Body
     {
         public readonly float width;
         public readonly float height;
         public readonly float filled;
         public readonly float outline;
+        public readonly Vector2 centre;
 
-        public Body(float width, float height, float filled, float outline)
+        public Body(float width, float height, float filled, float outline, Vector2 centre)
         {
             this.width = width;
             this.height = height;
             this.filled = filled;
             this.outline = outline;
+            this.centre = centre;
         }
     }
+
+    // The middle of a texture: the centre of art that was not measured.
+    private static readonly Vector2 Middle = new Vector2(0.5f, 0.5f);
 
     private static readonly Dictionary<Texture, Body> bodies = new Dictionary<Texture, Body>();
 
@@ -100,6 +116,16 @@ public static class ToyFit
     // thread only.
     public static float OutlineOf(Texture texture) => texture == null ? 0f : BodyOf(texture).outline;
 
+    // The point of a texture to draw at the middle of its quad, in UV (Centre on each axis),
+    // or the texture's own middle when it could not be measured. Main thread only.
+    public static Vector2 CentreOf(Texture texture)
+    {
+        if (texture == null)
+            return Middle;
+        Body body = BodyOf(texture);
+        return body.filled > 0f ? body.centre : Middle;
+    }
+
     private static Body BodyOf(Texture texture)
     {
         if (!bodies.TryGetValue(texture, out Body body))
@@ -122,6 +148,17 @@ public static class ToyFit
         float areaSide = MathF.Sqrt(filled * quadWidth * quadHeight) / longest;
         float fill = MathF.Sqrt(length * areaSide);
         return Math.Min(Math.Min(TypicalFill / fill, MaxLength / length), MaxFactor);
+    }
+
+    // The point to draw at the middle of the quad along one axis, as a share of the texture:
+    // midway between the centre of the body's bounds (min to max) and its centre of mass, held
+    // where the bounds stay inside the texture once that point is in the middle. No engine
+    // calls: the unit tests run it.
+    public static float Centre(float min, float max, float mass)
+    {
+        if (!(max > min))
+            return 0.5f;
+        return Math.Clamp(((min + max) / 2f + mass) / 2f, max - 0.5f, min + 0.5f);
     }
 
     private static Body Measure(Texture texture)
@@ -162,6 +199,7 @@ public static class ToyFit
     private static Body BodyIn(Color32[] pixels, int width, int height)
     {
         int minX = width, maxX = -1, minY = height, maxY = -1, count = 0;
+        long sumX = 0, sumY = 0;
         var luma = new byte[width * height];
         var alpha = new byte[width * height];
         for (int y = 0; y < height; y++)
@@ -175,6 +213,8 @@ public static class ToyFit
                 if (pixel.a < ToyOutline.Opaque)
                     continue;
                 count++;
+                sumX += x;
+                sumY += y;
                 if (x < minX)
                     minX = x;
                 if (x > maxX)
@@ -187,7 +227,11 @@ public static class ToyFit
         }
         if (count == 0)
             return default;
+        // A pixel's own middle is half a pixel in, and row 0 is the bottom of the texture.
+        var centre = new Vector2(
+            Centre(minX / (float)width, (maxX + 1) / (float)width, (sumX / (float)count + 0.5f) / width),
+            Centre(minY / (float)height, (maxY + 1) / (float)height, (sumY / (float)count + 0.5f) / height));
         return new Body((maxX - minX + 1) / (float)width, (maxY - minY + 1) / (float)height, count / (float)(width * height),
-            ToyOutline.Measure(luma, alpha, width, height));
+            ToyOutline.Measure(luma, alpha, width, height), centre);
     }
 }

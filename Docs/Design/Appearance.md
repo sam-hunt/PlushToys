@@ -318,9 +318,31 @@ drops the draw size, so the padding is all that is left.
   fits the whole texture to its rect, since vanilla's icon code has no scale per thing.
 - The outline added to a toy (4.6) follows the size really drawn: the fit enlarges padded
   art, its own outline with it, and less is added.
-- **Not done: centring.** A few bodies sit off the centre of their texture (the thrumbo a
-  sixth of it high), and enlarging the quad enlarges the shift. The picker could centre
-  them cheaply; the hand and the ground need more (`TODOs.md`).
+- **Changed (2026-12-18, asked for by the maintainer; the rule is Proposed): the body is
+  centred.** A few bodies sit off the centre of their texture (the thrumbo a sixth of it
+  high, the revenant as far low, the alpaca and the goat a tenth), and enlarging the quad
+  enlarges the shift, so those toys sat high or low in the hand, on the ground and in the
+  picker's cells. Each look now names the point of its texture that is drawn at the middle
+  of its quad. The first cut drew every texture about its own middle.
+  - **The rule: midway between the centre of the body's bounds and its centre of mass**,
+    from the same readback (`ToyFit.cs`). Of the 192 textures, 31 have bounds more than a
+    twentieth of the texture off the middle, top or bottom.
+  - **Rejected: the centre of the bounds alone.** A gazelle's horns and a stag's antlers
+    count for as much as the trunk, and the trunk is pushed down to make room for them.
+  - **Rejected: the centre of mass alone.** A sea lion, all its weight at one end, slides
+    tail-first to the edge.
+  - The point is held where the bounds stay inside the texture's frame, so centring never
+    pushes art off the quad. That decides 30 textures, all bodies that fill their texture
+    along one side and so cannot move along it.
+  - **Done in the toy shaders**, which move the art inside the quad (`_PLT_Centre`,
+    `PLT_ToyInk.glsl`), so the ground, the hand and our own icons follow with no geometry
+    of their own: the tilt, the mirrored meshes and an icon's rect stay as they were.
+    **Rejected: moving the quad.** It takes an offset in the hand's node worker that
+    follows the tilt and the mirroring, a ground graphic that draws its own tilt
+    (`Graphic_RandomRotated` takes no offset) and a shifted rect per icon.
+  - **Not centred:** what is drawn without a toy shader. A statue's toy (`TODOs.md` has
+    the open question of the toy shader for statues), art the toy shaders cannot restyle
+    (4.6), the icons the game draws and a greyed-out Choose animal gizmo.
 - **Cost:** under 2 ms a texture, once per load, the outline (4.6) included (measured by
   the visual probe's "fit" check: 0.37 s for all 216). The picker builds only the looks of
   the rows in view, so its first opening pays for a screenful of cells and scrolling for a

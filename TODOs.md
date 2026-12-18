@@ -1,14 +1,15 @@
 # TODOs
 
-- decide whether toys should get dropped on death or hand body parts both lost, and whether they should still get tainted
+- ideo styling station shows placeholder icon instead of plush icon
+- ideo styling station tint doesn't apply. we probably want it to tint only the ribbon once we land it. initial CompColorable could roll from the 5 main pastel colors I think
+- decide whether toys should get dropped on death (or hand body parts both lost?), and whether they should still get tainted (probably should on death). probably mod settings toggles for both here?
+- mod settings slider for tweaking draw size (current as default)
+- mod settings toggle for rendering ribbon overlays
 
-- A toy in a hand has no way to its rename button and Choose animal gizmo now that nothing of the toy's is on the holder's bar: it has to be dropped first. Do we want a way in, e.g. a click on the toy's row in the Gear tab selecting the toy, as vanilla's outfit stand and bookcase tabs select their contents? It needs a Harmony patch on `ITab_Pawn_Gear.DrawThingRow`, and mods that replace the Gear tab would not get it.
-- Could we have a fixed tint color (maybe always the player faction color but configurable in mod settings?) in the mechanoid faction tint slot since the faction tint no longer passes through in our custom shader? we probably can't pass it through as we'd like to or do it without a third shader variant right?
-- should/could statues also get our outline-enhancing shader? would it be worth it? are there tradeoffs/costs? (The icons are settled: Design.md 4.6.)
+- should/could statues also get our outline-enhancing shader? would it be worth it? are there tradeoffs/costs? (The icons are settled: Design.md 4.6.) A statue's toy would be centred with it: the toy shaders do the centring (Design.md 4.7), so a statue's toy still sits where its texture has it.
 
 - do plush toys get two names shown differently? name + nickname etc?
 - **Creepy variants:** Anomaly entity toys with their own thoughts, different for different pawns. could pawns with occultist/psychopath/volatile etc traits have a greatly increased chance of rolling anomaly entity toys on crafting completion relative to pawns without those traits? Their names belong here too: vanilla has no name generator for entities (the only ones are the animal pair on `AnimalThingBase` and Biotech's `NamerMech` on mechanoids and drones), so what should an entity toy be called, and by which namer?
-- **Centre the toy's body:** a few animals' bodies sit off the centre of their texture (the thrumbo a sixth of it high, the revenant and the alpaca a little less), and the size fit (Design.md 4.7) enlarges the shift along with the art, so the thrumbo toy sits a little high in the hand and on the ground. The fit already measures the body's bounds. Centring is a shifted rect in the picker; the hand needs an offset in the node worker that follows the tilt and the mirroring, and the ground needs the toy to draw its own tilt, since `Graphic_RandomRotated` takes no offset. Worth it?
 - **A statue's toy name:** a statue keeps the held toy's animal but not its custom name. is that visible anywhere? an easy copy?
 
 ## Art
