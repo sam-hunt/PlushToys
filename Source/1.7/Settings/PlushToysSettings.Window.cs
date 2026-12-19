@@ -20,9 +20,12 @@ namespace PlushToys;
 // needs. The reset button sits below the list. The headers carry no icon, where the family's
 // carry an ability's.
 //
-// Defaults. Every row names its default. A slider's value and the default radio option carry
-// "(default)", and the tooltip of a slider or a box says "Default:" with the value, which for
-// a box is StateWord. The radio group's own tooltip names none, since its option does.
+// Defaults. Every row names its default. A slider's value carries "(default)", and the
+// tooltip of a slider or a box says "Default:" with the value, which for a box is StateWord.
+//
+// Order. Within a section the boxes that default to enabled come before those that default
+// to disabled. Toy types sits above the downed-or-dead section, whose defaults fewer players
+// are expected to change, and the rows that need other mods come last.
 //
 // Toy types. The categories are a grid of cells, three to a row, each with its box before its
 // label as the cells of XenogermTraderStock's xenotype grid are (its XenotypeGridUI), and
@@ -103,8 +106,8 @@ public partial class PlushToysSettings
         var listing = new Listing_Standard { maxOneColumn = true };
         listing.Begin(viewRect);
         DrawGeneralSection(listing);
-        DrawDownedOrDeadSection(listing);
         DrawToyTypesSection(listing);
+        DrawDownedOrDeadSection(listing);
         DrawCompatibilitySection(listing);
         listing.Gap(SectionGap);
         contentHeight = listing.CurHeight;
@@ -125,17 +128,7 @@ public partial class PlushToysSettings
         ToggleRow(listing, "PLT_ShowHeldToys".Translate(), ToggleTip("PLT_ShowHeldToysDesc", ShowHeldToysDefault), ref showHeldToys);
         ToggleRow(listing, "PLT_RibbonOnHeldToys".Translate(), ToggleTip("PLT_RibbonOnHeldToysDesc", RibbonOnHeldToysDefault), ref ribbonOnHeldToys);
         ToggleRow(listing, "PLT_RibbonOnLooseToys".Translate(), ToggleTip("PLT_RibbonOnLooseToysDesc", RibbonOnLooseToysDefault), ref ribbonOnLooseToys);
-        DoAnimalChoiceRows(listing);
-        EndSection(listing);
-    }
-
-    // What becomes of a toy whose holder is downed or dies.
-    private void DrawDownedOrDeadSection(Listing_Standard listing)
-    {
-        BeginSection(listing, "PLT_SectionDownedOrDead", null);
-        ToggleRow(listing, "PLT_DropOnDowned".Translate(), ToggleTip("PLT_DropOnDownedDesc", DropOnDownedDefault), ref dropOnDowned);
-        ToggleRow(listing, "PLT_DropOnDeath".Translate(), ToggleTip("PLT_DropOnDeathDesc", DropOnDeathDefault), ref dropOnDeath);
-        ToggleRow(listing, "PLT_TaintOnDeath".Translate(), ToggleTip("PLT_TaintOnDeathDesc", TaintOnDeathDefault), ref taintOnDeath);
+        ToggleRow(listing, "PLT_EditableAnimals".Translate(), ToggleTip("PLT_EditableAnimalsDesc", EditableAnimalsDefault), ref editableAnimals);
         EndSection(listing);
     }
 
@@ -169,6 +162,16 @@ public partial class PlushToysSettings
         ToyTypeCell(NextCell(), "PLT_ToyTypeDrones", ToyCategory.Drone, DronesDefault, ref drones,
             ModContentPack.OdysseyModPackageId, ColorLibrary.LightPurple);
         listing.Gap(Tunable.RowGap);
+        EndSection(listing);
+    }
+
+    // What becomes of a toy whose holder is downed or dies.
+    private void DrawDownedOrDeadSection(Listing_Standard listing)
+    {
+        BeginSection(listing, "PLT_SectionDownedOrDead", null);
+        ToggleRow(listing, "PLT_TaintOnDeath".Translate(), ToggleTip("PLT_TaintOnDeathDesc", TaintOnDeathDefault), ref taintOnDeath);
+        ToggleRow(listing, "PLT_DropOnDowned".Translate(), ToggleTip("PLT_DropOnDownedDesc", DropOnDownedDefault), ref dropOnDowned);
+        ToggleRow(listing, "PLT_DropOnDeath".Translate(), ToggleTip("PLT_DropOnDeathDesc", DropOnDeathDefault), ref dropOnDeath);
         EndSection(listing);
     }
 
@@ -326,36 +329,6 @@ public partial class PlushToysSettings
         GUI.color = Color.white;
         Text.Anchor = anchor;
         Text.Font = font;
-    }
-
-    // The animal choice, a radio group laid out as the family's are: a label row, indented as
-    // a Tunable row is and carrying the group's tooltip, then one radio row per option tabbed
-    // in under it, the default one carrying the "(default)" suffix.
-    private void DoAnimalChoiceRows(Listing_Standard listing)
-    {
-        const float labelGap = 4f;
-        Rect rect = listing.GetRect(Text.LineHeight);
-        rect.xMin += Tunable.RowIndent;
-        rect.xMax -= Tunable.RowEndPad;
-        Widgets.Label(rect, "PLT_AnimalChoice".Translate());
-        TooltipHandler.TipRegion(rect, "PLT_AnimalChoiceDesc".Translate());
-        listing.Gap(labelGap);
-        DoAnimalChoiceOption(listing, AnimalChoice.Editable, "PLT_ChoiceEditable");
-        DoAnimalChoiceOption(listing, AnimalChoice.Random, "PLT_ChoiceRandom");
-        listing.Gap(Tunable.RowGap);
-    }
-
-    private void DoAnimalChoiceOption(Listing_Standard listing, AnimalChoice option, string key)
-    {
-        const float optionIndent = 24f;
-        string label = key.Translate();
-        if (option == AnimalChoiceDefault)
-            label += "PLT_DefaultSuffix".Translate();
-        if (listing.RadioButton(label, animalChoice == option, Tunable.RowIndent + optionIndent, Tunable.RowEndPad,
-                (key + "Desc").Translate(), null, false))
-        {
-            animalChoice = option;
-        }
     }
 
     // The DLC's localized name from its ExpansionDef, coloured, or the package id's last segment

@@ -50,8 +50,8 @@ Source: every `PawnKindDef` that is not humanlike, has `lifeStages` and a non-nu
   skin by the kind's own chance and weights, as a real pawn gets one, and otherwise rolls
   evenly over the kind's other looks, older stages included: an elk toy is antlered half the
   time, a deer toy a fawn, a stag or a doe a third each. The first cut rolled male or female
-  art of the youngest stage. Rolling the older looks keeps every look obtainable under the
-  Random setting, which has no picker (section 8).
+  art of the youngest stage. Rolling the older looks keeps every look obtainable with animal
+  changes switched off, which leaves no picker (section 8).
 - Cache the pool per play-data load from a `StaticConstructorOnStartupUtility.CallAll` postfix
   (family pattern, `~/dev/PersonaWarcasketWeapons/Source/1.7/Startup.cs`), and re-filter when the
   category settings change.
@@ -431,11 +431,13 @@ dyed toy looked no different.
 
 ## 8. Choosing the animal
 
-Setting "Animal choice": **Editable** or **Random** (gacha). Default Editable (Decided).
+Setting "Allow changing a toy's animal": a toggle, on by default (Decided). **Changed:** the
+first cut offered the same two behaviours as a choice of "Editable" or "Random" under an
+"Animal choice" label; with only two options a toggle row says it in one line.
 
-- Random: the roll at creation is final and the "Choose animal" gizmo is not shown. Rename
-  stays: it works whatever this setting says.
-- Editable: a "Choose animal" gizmo on the toy (`Thing.GetGizmos`), shown whenever the toy
+- Off (gacha): the roll at creation is final and the "Choose animal" gizmo is not shown.
+  Rename stays: it works whatever this setting says.
+- On: a "Choose animal" gizmo on the toy (`Thing.GetGizmos`), shown whenever the toy
   itself is selected: on the ground or a shelf, and inside a container whose tab selects its
   contents, as an outfit stand's does. Its icon is the toy, so the button shows the animal it
   is now. Hide under multi-selection (family pattern,
@@ -443,8 +445,8 @@ Setting "Animal choice": **Editable** or **Random** (gacha). Default Editable (D
   rename window opens the same picker (section 4.5).
 - **God mode (Decided 2026-12-16).** With dev mode and god mode on
   (`DebugSettings.ShowDevGizmos`, the switch vanilla's own dev gizmos use) the gizmo shows
-  under Random too, labelled "DEV: Choose animal", and the picker offers every look in the
-  pool whatever the category toggles say. Proposed with it: the unsupported-animals toggle
+  with the setting off too, labelled "DEV: Choose animal", and the picker offers every look
+  in the pool whatever the category toggles say. Proposed with it: the unsupported-animals toggle
   is passed over too, so a faint toy can be made on purpose to look at.
 - **Changed: nothing on the holder.** The first cut also showed both gizmos on the bar of a
   selected pawn holding the toy (`Apparel.GetWornGizmos`) and gave Choose animal a fixed icon.

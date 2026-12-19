@@ -123,7 +123,7 @@ Proved by the probe's checks:
   hermit crab three (its first shell is its body's own art and is named by it). 300 rolls of
   an elk give both of its looks and no other. The picker's list is the enabled looks, every
   look in god mode, and a toy's own filtered-out look put back once beside its kind.
-- With the Animal choice setting at Random a selected toy has no Choose animal button, and
+- With "Allow changing a toy's animal" off a selected toy has no Choose animal button, and
   in god mode it has one labelled "DEV: Choose animal".
 - The unsupported-animals setting (4.6): the pool's verdict from def data matches the material built
   for every one of the game's 232 looks, none of which is unstyled, and a stand-in for a

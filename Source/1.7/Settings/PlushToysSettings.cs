@@ -3,14 +3,6 @@ using Verse;
 
 namespace PlushToys;
 
-public enum AnimalChoice
-{
-    // The player may change a toy's animal with a gizmo.
-    Editable,
-    // The roll at creation is final.
-    Random,
-}
-
 // The mod's settings: the stored values and their defaults. The window that edits them is the
 // other half of this partial class (PlushToysSettings.Window.cs).
 //
@@ -28,10 +20,7 @@ public partial class PlushToysSettings : ModSettings
     private const bool ShowHeldToysDefault = true;
     private const bool RibbonOnHeldToysDefault = true;
     private const bool RibbonOnLooseToysDefault = true;
-    private const bool DropOnDownedDefault = false;
-    private const bool DropOnDeathDefault = false;
-    private const bool TaintOnDeathDefault = true;
-    private const AnimalChoice AnimalChoiceDefault = AnimalChoice.Editable;
+    private const bool EditableAnimalsDefault = true;
     private const float ChildToyChanceDefault = 25f;
     private const bool AnimalsDefault = true;
     private const bool DryadsDefault = true;
@@ -39,6 +28,9 @@ public partial class PlushToysSettings : ModSettings
     private const bool MechanoidsDefault = false;
     private const bool DronesDefault = false;
     private const bool EntitiesDefault = false;
+    private const bool TaintOnDeathDefault = true;
+    private const bool DropOnDownedDefault = false;
+    private const bool DropOnDeathDefault = false;
     private const bool SkipUnsupportedAnimalsDefault = true;
 
     public bool showHeldToys = ShowHeldToysDefault;
@@ -48,13 +40,9 @@ public partial class PlushToysSettings : ModSettings
     public bool ribbonOnHeldToys = RibbonOnHeldToysDefault;
     public bool ribbonOnLooseToys = RibbonOnLooseToysDefault;
 
-    // What becomes of a toy whose holder is downed or dies (Design.md section 3.3): dropped
-    // beside the holder (Pawn_DropAndForbidEverything_Patch), and tainted by a death as
-    // clothes are (ToyUtility.ApplyTaintSetting).
-    public bool dropOnDowned = DropOnDownedDefault;
-    public bool dropOnDeath = DropOnDeathDefault;
-    public bool taintOnDeath = TaintOnDeathDefault;
-    public AnimalChoice animalChoice = AnimalChoiceDefault;
+    // While true the player may change a toy's animal with a gizmo (Design.md section 8).
+    // While false the roll at creation is final.
+    public bool editableAnimals = EditableAnimalsDefault;
 
     // The chance that a generated child or baby arrives holding a toy, stored and shown as a
     // percentage in steps of five.
@@ -69,6 +57,13 @@ public partial class PlushToysSettings : ModSettings
     public bool mechanoids = MechanoidsDefault;
     public bool drones = DronesDefault;
     public bool entities = EntitiesDefault;
+
+    // What becomes of a toy whose holder is downed or dies (Design.md section 3.3): tainted
+    // by a death as clothes are (ToyUtility.ApplyTaintSetting), and dropped beside the holder
+    // (Pawn_DropAndForbidEverything_Patch).
+    public bool taintOnDeath = TaintOnDeathDefault;
+    public bool dropOnDowned = DropOnDownedDefault;
+    public bool dropOnDeath = DropOnDeathDefault;
 
     // Keeps a look whose toy would be drawn faint (ToyPool.DrawsUnstyled) out of new toys.
     public bool skipUnsupportedAnimals = SkipUnsupportedAnimalsDefault;
@@ -95,10 +90,7 @@ public partial class PlushToysSettings : ModSettings
         Scribe_Values.Look(ref showHeldToys, "showHeldToys", ShowHeldToysDefault);
         Scribe_Values.Look(ref ribbonOnHeldToys, "ribbonOnHeldToys", RibbonOnHeldToysDefault);
         Scribe_Values.Look(ref ribbonOnLooseToys, "ribbonOnLooseToys", RibbonOnLooseToysDefault);
-        Scribe_Values.Look(ref dropOnDowned, "dropOnDowned", DropOnDownedDefault);
-        Scribe_Values.Look(ref dropOnDeath, "dropOnDeath", DropOnDeathDefault);
-        Scribe_Values.Look(ref taintOnDeath, "taintOnDeath", TaintOnDeathDefault);
-        Scribe_Values.Look(ref animalChoice, "animalChoice", AnimalChoiceDefault);
+        Scribe_Values.Look(ref editableAnimals, "editableAnimals", EditableAnimalsDefault);
         childToyChance.ExposeData();
         Scribe_Values.Look(ref animals, "animals", AnimalsDefault);
         Scribe_Values.Look(ref dryads, "dryads", DryadsDefault);
@@ -106,6 +98,9 @@ public partial class PlushToysSettings : ModSettings
         Scribe_Values.Look(ref mechanoids, "mechanoids", MechanoidsDefault);
         Scribe_Values.Look(ref drones, "drones", DronesDefault);
         Scribe_Values.Look(ref entities, "entities", EntitiesDefault);
+        Scribe_Values.Look(ref taintOnDeath, "taintOnDeath", TaintOnDeathDefault);
+        Scribe_Values.Look(ref dropOnDowned, "dropOnDowned", DropOnDownedDefault);
+        Scribe_Values.Look(ref dropOnDeath, "dropOnDeath", DropOnDeathDefault);
         Scribe_Values.Look(ref skipUnsupportedAnimals, "skipUnsupportedAnimals", SkipUnsupportedAnimalsDefault);
     }
 
@@ -114,10 +109,7 @@ public partial class PlushToysSettings : ModSettings
         showHeldToys = ShowHeldToysDefault;
         ribbonOnHeldToys = RibbonOnHeldToysDefault;
         ribbonOnLooseToys = RibbonOnLooseToysDefault;
-        dropOnDowned = DropOnDownedDefault;
-        dropOnDeath = DropOnDeathDefault;
-        taintOnDeath = TaintOnDeathDefault;
-        animalChoice = AnimalChoiceDefault;
+        editableAnimals = EditableAnimalsDefault;
         childToyChance.Reset();
         animals = AnimalsDefault;
         dryads = DryadsDefault;
@@ -125,6 +117,9 @@ public partial class PlushToysSettings : ModSettings
         mechanoids = MechanoidsDefault;
         drones = DronesDefault;
         entities = EntitiesDefault;
+        taintOnDeath = TaintOnDeathDefault;
+        dropOnDowned = DropOnDownedDefault;
+        dropOnDeath = DropOnDeathDefault;
         skipUnsupportedAnimals = SkipUnsupportedAnimalsDefault;
     }
 

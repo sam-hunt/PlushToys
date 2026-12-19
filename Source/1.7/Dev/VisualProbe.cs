@@ -44,7 +44,7 @@ namespace PlushToys;
 // first lineup holder's toy previewed in red (PLT_probe_styling, and the "styling station"
 // check that the dialog opened with the toy listed), then shows the UI with a toy on the ground selected for a shot of its
 // inspect pane and gizmo bar (a selected holder offers none of the toy's gizmos, checked
-// first; with the setting at Random the toy offers the Choose animal button only in god mode,
+// first; with animal changes switched off the toy offers the Choose animal button only in god mode,
 // labelled "DEV: ", checked as "dev gizmos").
 // North of the lineup, outside every close-up frame, a size ladder of toys from small to large
 // authored animals (a child, an adult and a toy on the ground per column) is shot whole and by
@@ -1200,8 +1200,8 @@ public class VisualProbe : GameComponent
 
         List<string> relicGizmos;
         List<string> plainGizmos;
-        AnimalChoice choice = PlushToysMod.Settings.animalChoice;
-        PlushToysMod.Settings.animalChoice = AnimalChoice.Editable;
+        bool editable = PlushToysMod.Settings.editableAnimals;
+        PlushToysMod.Settings.editableAnimals = true;
         try
         {
             relicGizmos = GizmosWhenSelected(relic);
@@ -1209,7 +1209,7 @@ public class VisualProbe : GameComponent
         }
         finally
         {
-            PlushToysMod.Settings.animalChoice = choice;
+            PlushToysMod.Settings.editableAnimals = editable;
             Find.Selector.ClearSelection();
         }
 
@@ -1269,8 +1269,8 @@ public class VisualProbe : GameComponent
 
         List<string> labels;
         bool single;
-        AnimalChoice choice = PlushToysMod.Settings.animalChoice;
-        PlushToysMod.Settings.animalChoice = AnimalChoice.Editable;
+        bool editable = PlushToysMod.Settings.editableAnimals;
+        PlushToysMod.Settings.editableAnimals = true;
         try
         {
             Find.Selector.ClearSelection();
@@ -1280,7 +1280,7 @@ public class VisualProbe : GameComponent
         }
         finally
         {
-            PlushToysMod.Settings.animalChoice = choice;
+            PlushToysMod.Settings.editableAnimals = editable;
             Find.Selector.ClearSelection();
         }
         bool pass = !toy.Spawned && single && labels.Count == 1;
@@ -1927,7 +1927,7 @@ public class VisualProbe : GameComponent
     private void ShowGizmos()
     {
         Find.UIRoot.screenshotMode.Active = false;
-        PlushToysMod.Settings.animalChoice = AnimalChoice.Editable;
+        PlushToysMod.Settings.editableAnimals = true;
         Pawn holder = lineup.Select(e => e.pawn)
             .FirstOrDefault(p => p.Spawned && p.HeldToy() != null && p.DevelopmentalStage == DevelopmentalStage.Adult);
         if (holder == null)
@@ -1967,18 +1967,18 @@ public class VisualProbe : GameComponent
         Check("dev gizmos", () => CheckDevGizmos(toy));
     }
 
-    // With the setting at Random a toy selected alone offers no Choose animal button and
+    // With animal changes switched off a toy selected alone offers no Choose animal button and
     // CanChooseAnimal is false; in god mode it offers one labelled "DEV: " and CanChooseAnimal
     // is true. The setting, dev mode and god mode are put back as they were.
     private static string CheckDevGizmos(PlushToy toy)
     {
         PlushToysSettings settings = PlushToysMod.Settings;
-        AnimalChoice choice = settings.animalChoice;
+        bool editable = settings.editableAnimals;
         bool wasDevMode = Prefs.DevMode;
         bool wasGodMode = DebugSettings.godMode;
         try
         {
-            settings.animalChoice = AnimalChoice.Random;
+            settings.editableAnimals = false;
             DebugSettings.godMode = false;
             bool single = Find.Selector.SingleSelectedThing == toy;
             List<Command_ChooseAnimal> off = toy.GetGizmos().OfType<Command_ChooseAnimal>().ToList();
@@ -1996,7 +1996,7 @@ public class VisualProbe : GameComponent
         }
         finally
         {
-            settings.animalChoice = choice;
+            settings.editableAnimals = editable;
             SetDevMode(wasDevMode);
             DebugSettings.godMode = wasGodMode;
         }

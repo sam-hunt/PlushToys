@@ -93,8 +93,10 @@ What the design deliberately left out is in `TODOs.md`.
   the mouse only, where vanilla's own such icon keeps its highlight.
 - **The picker is about the size of the styling station's window, with larger cells**
   (section 8, Changed). The first cut was a small window of small cells.
-- **In god mode the Choose animal gizmo shows under the Random setting and the picker
-  offers the whole pool** (section 8).
+- **In god mode the Choose animal gizmo shows with animal changes switched off and the
+  picker offers the whole pool** (section 8).
+- **Whether a toy's animal can be changed is a toggle** (sections 8 and 12, Changed). The
+  first cut made it a choice of two, Editable or Random.
 - **The picker's cells, the rename window's art and the Choose animal gizmo are drawn with
   the toy shader** (section 4.6, Changed), so they carry the outline the toy has in the
   world. The first cut restyled world draws alone.

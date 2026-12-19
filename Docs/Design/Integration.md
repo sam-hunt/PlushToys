@@ -36,16 +36,16 @@ coloured DLC names).
 | Show held toys | toggle | on |
 | Ribbons on held toys (section 4.8) | toggle | on |
 | Ribbons on toys on the ground (section 4.8) | toggle | on |
-| Animal choice | Editable / Random | Editable |
-| Downed or dead holders: Drop toys when downed (section 3.3) | toggle | off |
-| Downed or dead holders: Drop toys on death (section 3.3) | toggle | off |
-| Downed or dead holders: Taint toys on death (section 3.3) | toggle | on |
+| Allow changing a toy's animal (section 8) | toggle | on |
 | Animals | toggle | on |
 | Insectoids | toggle | off |
 | Mechanoids | toggle | off |
 | Dryads (Ideology) | toggle | on |
 | Entities (Anomaly) | toggle | off |
 | Drones (Odyssey) | toggle | off |
+| Downed or dead holders: Taint toys on death (section 3.3) | toggle | on |
+| Downed or dead holders: Drop toys when downed (section 3.3) | toggle | off |
+| Downed or dead holders: Drop toys on death (section 3.3) | toggle | off |
 | Compatibility: Skip unsupported modded animals (section 4.6) | toggle | on |
 
 Display changes must dirty the render tree of every pawn holding a toy and the toy graphic

@@ -18,8 +18,8 @@ namespace PlushToys;
 // offers no way to select a worn thing, so a toy in a hand is dropped to be renamed or
 // changed. The gizmo hides under a multi-selection: identical gizmos from several things merge
 // into one button that acts on an arbitrary one. It shows only while the animal can be chosen
-// (CanChooseAnimal): the Animal choice setting is Editable, and the toy is not a relic, whose
-// precept fixes it. In god mode it shows under the Random setting too, labelled as vanilla
+// (CanChooseAnimal): the editableAnimals setting is on, and the toy is not a relic, whose
+// precept fixes it. In god mode it shows with the setting off too, labelled as vanilla
 // labels its own dev gizmos (DebugSettings.ShowDevGizmos and a "DEV: " prefix, left
 // untranslated as vanilla's are), and the picker it opens then offers the whole pool
 // (Dialog_ChooseAnimal). The toy's art in the rename window is a second way to the same
@@ -49,7 +49,7 @@ public partial class PlushToy : IRenameable
     // True while the player may change the toy's animal: the setting allows it, or god mode
     // does. Never for a relic.
     public bool CanChooseAnimal =>
-        !IsRelic && (PlushToysMod.Settings.animalChoice == AnimalChoice.Editable || DebugSettings.ShowDevGizmos);
+        !IsRelic && (PlushToysMod.Settings.editableAnimals || DebugSettings.ShowDevGizmos);
 
     public override IEnumerable<Gizmo> GetGizmos()
     {
@@ -60,7 +60,7 @@ public partial class PlushToy : IRenameable
         string label = "PLT_ChooseAnimal".Translate();
         yield return new Command_ChooseAnimal(this)
         {
-            defaultLabel = PlushToysMod.Settings.animalChoice == AnimalChoice.Editable ? label : "DEV: " + label,
+            defaultLabel = PlushToysMod.Settings.editableAnimals ? label : "DEV: " + label,
             defaultDesc = "PLT_ChooseAnimalDesc".Translate(),
             action = () => Find.WindowStack.Add(new Dialog_ChooseAnimal(this)),
         };
