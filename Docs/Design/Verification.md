@@ -154,6 +154,14 @@ Proved by the probe's checks:
   its apparel colour tab with the toy among the colours it previews.
 - The toy's recipe leaves our own unfinished thing with no stuff, labelled "Unfinished plush
   toy" and untinted. In the lineup shot it is a cut piece of white cloth.
+- A toy whose holder dies (3.3): with "Drop toys on death" off it stays worn by the dead
+  holder, and with it on it lies beside the corpse, not forbidden for a colonist. Either
+  way it is tainted with "Taint toys on death" on and clean with it off.
+- A toy whose holder is downed (3.3): with "Drop toys when downed" off the holder keeps it,
+  and with it on it lies beside the holder, clean, not forbidden, the holding hediff gone.
+  A holder downed in a bed keeps it, and so does a baby made downed.
+- A toy sharing a shelf cell with a stack of silver or with a second toy is drawn smaller
+  than a toy alone on the floor, its ribbon smaller with it (4.4; the beds shot).
 
 Still to verify:
 
@@ -170,6 +178,12 @@ Still to verify:
 - The ribbon's size and place by eye, again once the commissioned art is in, and the dye
   job in play: a pawn recolouring a held toy at a styling station (the probe sets colours
   directly and opens the station's window; no pawn has spent dye on a toy).
+- The toy in a storage mod's building (4.4): Adaptive Storage Framework has no 1.7 build
+  yet, so its scale reaching the toy and the ribbon together is read from its source, not
+  seen.
+- The three settings for a downed or dead holder in play (3.3): a raider child's toy
+  beside its body, forbidden, and a downed colonist child taking a toy up again through
+  the apparel optimiser.
 - A tainted toy in play: the label, its icon in the gear tab and in trade, the thought on an
   adult and a child and none on a baby, a child swapping it for a clean one, and a
   resurrected holder's toy coming clean (3.3).

@@ -45,6 +45,18 @@
   <PLT_ChoiceRandom>Random</PLT_ChoiceRandom>
   <PLT_ChoiceRandomDesc>A toy will keep the animal it was made with.</PLT_ChoiceRandomDesc>
 
+  <!-- The section for what becomes of a toy whose holder is downed or dies. A downed pawn
+       drops its weapon and fetches it again once it is back on its feet. The toy is only
+       dropped, which the first tooltip's closing note says. "Tainted" is the game's own word
+       for apparel taken from a corpse. -->
+  <PLT_SectionDownedOrDead>Downed or dead holders</PLT_SectionDownedOrDead>
+  <PLT_DropOnDowned>Drop toys when downed</PLT_DropOnDowned>
+  <PLT_DropOnDownedDesc>When enabled, a pawn who is downed will drop the toy they are holding, unless they are in a bed. When disabled, they will keep hold of it. Default: {0}.\n\nUnlike a weapon, a dropped toy will not be picked up again when its holder recovers.</PLT_DropOnDownedDesc>
+  <PLT_DropOnDeath>Drop toys on death</PLT_DropOnDeath>
+  <PLT_DropOnDeathDesc>When enabled, a pawn who dies will drop the toy they are holding beside their body. When disabled, the toy will stay in their hand. Default: {0}.</PLT_DropOnDeathDesc>
+  <PLT_TaintOnDeath>Taint toys on death</PLT_TaintOnDeath>
+  <PLT_TaintOnDeathDesc>When enabled, a toy held by a pawn who dies will become tainted, as clothing does. When disabled, it will stay clean. Default: {0}.</PLT_TaintOnDeathDesc>
+
   <!-- The section of toy types: a grid of toggles, one per category of thing a toy can be
        made to look like. Not every category is a creature (mechanoids, drones), so the
        section counts "toy types". -->

@@ -103,6 +103,7 @@ public partial class PlushToysSettings
         var listing = new Listing_Standard { maxOneColumn = true };
         listing.Begin(viewRect);
         DrawGeneralSection(listing);
+        DrawDownedOrDeadSection(listing);
         DrawToyTypesSection(listing);
         DrawCompatibilitySection(listing);
         listing.Gap(SectionGap);
@@ -125,6 +126,16 @@ public partial class PlushToysSettings
         ToggleRow(listing, "PLT_RibbonOnHeldToys".Translate(), ToggleTip("PLT_RibbonOnHeldToysDesc", RibbonOnHeldToysDefault), ref ribbonOnHeldToys);
         ToggleRow(listing, "PLT_RibbonOnLooseToys".Translate(), ToggleTip("PLT_RibbonOnLooseToysDesc", RibbonOnLooseToysDefault), ref ribbonOnLooseToys);
         DoAnimalChoiceRows(listing);
+        EndSection(listing);
+    }
+
+    // What becomes of a toy whose holder is downed or dies.
+    private void DrawDownedOrDeadSection(Listing_Standard listing)
+    {
+        BeginSection(listing, "PLT_SectionDownedOrDead", null);
+        ToggleRow(listing, "PLT_DropOnDowned".Translate(), ToggleTip("PLT_DropOnDownedDesc", DropOnDownedDefault), ref dropOnDowned);
+        ToggleRow(listing, "PLT_DropOnDeath".Translate(), ToggleTip("PLT_DropOnDeathDesc", DropOnDeathDefault), ref dropOnDeath);
+        ToggleRow(listing, "PLT_TaintOnDeath".Translate(), ToggleTip("PLT_TaintOnDeathDesc", TaintOnDeathDefault), ref taintOnDeath);
         EndSection(listing);
     }
 

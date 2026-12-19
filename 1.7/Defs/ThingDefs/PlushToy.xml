@@ -31,7 +31,9 @@
        renderNodeProperties entry.
 
        careIfWornByCorpse is on (the base game's default, written out because it is a choice):
-       a toy is tainted by its holder's death as clothes are. That brings the tainted mark on
+       a toy is tainted by its holder's death as clothes are. The "Taint toys on death"
+       setting writes this field on the loaded def (ToyUtility.ApplyTaintSetting), so the
+       value here is only what the def holds before the settings are read. That brings the tainted mark on
        the label, the tainted apparel thought for a child or adult who holds it next, a tenth
        of the market value, no sale to traders, and the tainted filter in stockpiles, apparel
        policies and bills. No child fetches a tainted toy on its own: the optimiser scores it
@@ -90,7 +92,7 @@
     <graphicData>
       <texPath>PlushToys/Things/PlushToy</texPath>
       <graphicClass>Graphic_Single</graphicClass>
-      <drawSize>(0.8, 0.8)</drawSize>
+      <drawSize>(1, 1)</drawSize>
     </graphicData>
     <statBases>
       <MaxHitPoints>60</MaxHitPoints>

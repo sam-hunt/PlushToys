@@ -42,6 +42,18 @@ public static class ToyUtility
         };
     }
 
+    // Tells the toy def whether a holder's death taints the toy, from the "Taint toys on
+    // death" setting. ApparelProperties.careIfWornByCorpse is vanilla's own switch for it,
+    // and both places that taint read it per death (1.7.5041 rev1065: Apparel.Notify_PawnKilled
+    // and, for a holder rising as a corpse-like mutant, Pawn_MutantTracker.HandleEquipment),
+    // so no patch is needed and a change takes hold at the next death. A toy already tainted
+    // stays so: the flag is the toy's own, and everything that acts on a tainted toy reads
+    // that. With the switch off the def drops out of what vanilla offers for tainted
+    // apparel only (the bill window's tainted option, a filter's list of defs it can match).
+    // Run on every play-data load, which replaces the def, and whenever the settings change.
+    public static void ApplyTaintSetting() =>
+        PLT_DefOf.PLT_PlushToy.apparel.careIfWornByCorpse = PlushToysMod.Settings.taintOnDeath;
+
     // True while vanilla draws the pawn's weapon, held at the side or aimed. The toy is not
     // drawn then (PawnRenderNodeWorker_HeldToy). This is vanilla's own test, read on
     // 1.7.5028 rev893: PawnRenderNodeWorker_Carried.CanDrawNow (a living, spawned pawn) and

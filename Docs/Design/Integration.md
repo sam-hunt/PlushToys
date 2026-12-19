@@ -10,6 +10,7 @@ reference to "section N" may point into another file.
 |---|---|---|
 | `JobGiver_OptimizeApparel.ApparelScoreGain` | postfix | only children auto-pickup |
 | `Pawn_ApparelTracker.Notify_LostBodyPart` | prefix | drop the toy when the last hand is lost |
+| `Pawn.DropAndForbidEverything` | postfix | drop the toy when its holder dies or is downed, each under its setting (section 3.3) |
 | `Pawn.Notify_AddBedThoughts` | postfix | "slept with plush toy" memory |
 | `BabyPlayUtility.GetRoomPlayGainFactors` | postfix | toy near a baby boosts play (Biotech) |
 | `Precept_Relic.GenerateRelic` | postfix | venerated animal for relics (Ideology) |
@@ -36,6 +37,9 @@ coloured DLC names).
 | Ribbons on held toys (section 4.8) | toggle | on |
 | Ribbons on toys on the ground (section 4.8) | toggle | on |
 | Animal choice | Editable / Random | Editable |
+| Downed or dead holders: Drop toys when downed (section 3.3) | toggle | off |
+| Downed or dead holders: Drop toys on death (section 3.3) | toggle | off |
+| Downed or dead holders: Taint toys on death (section 3.3) | toggle | on |
 | Animals | toggle | on |
 | Insectoids | toggle | off |
 | Mechanoids | toggle | off |

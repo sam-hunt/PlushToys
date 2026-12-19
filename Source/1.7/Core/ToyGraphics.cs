@@ -225,7 +225,7 @@ public enum ToyFaceKind
 public static class ToyGraphics
 {
     // Ground size of the longer side of a quad whose art has a fit of 1 (ToyFit), in cells.
-    public const float GroundSize = 0.8f;
+    public const float GroundSize = 1f;
 
     private static readonly int InkId = Shader.PropertyToID("_PLT_Ink");
 
@@ -238,9 +238,14 @@ public static class ToyGraphics
 
     public static int Version { get; private set; }
 
-    // True for art authored larger than a toy is drawn, by the def's draw size alone, so that
-    // the pool can ask without measuring any art (ToyPool.DrawsUnstyled).
-    public static bool IsShrunk(float authoredSize) => authoredSize > GroundSize;
+    // The longest art, in cells, that a toy still shows at about the size it was authored
+    // for: a little over what a typical toy's quad comes to in an adult's hand (the def's
+    // node size of the 1.5 cell body mesh), where a toy is drawn smallest.
+    private const float ShrunkAbove = 0.6f;
+
+    // True for art authored larger than a toy is drawn in the hand, by the def's draw size
+    // alone, so that the pool can ask without measuring any art (ToyPool.DrawsUnstyled).
+    public static bool IsShrunk(float authoredSize) => authoredSize > ShrunkAbove;
 
     // True for a shader a toy shader stands in for (the matrix in the header).
     public static bool HasToyShader(Shader shader) =>

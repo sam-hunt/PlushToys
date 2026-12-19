@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+using RimWorld;
 using UnityEngine;
 using Verse;
 
@@ -33,7 +35,7 @@ namespace PlushToys;
 //
 // Each of the three draws applies Share and Drop itself, in its own units: the node's worker
 // in the parent node's space (PawnRenderNodeWorker_ToyRibbon), the ground in cells
-// (GroundMesh) and an icon in pixels (DrawIcon).
+// (GroundMesh, at whatever scale the toy under it is drawn) and an icon in pixels (DrawIcon).
 //
 // The icons the game draws for a toy (a Gear tab or trade row, the inspect pane) show no
 // ribbon: Widgets.ThingIcon draws one material. A statue's toy has one, in the statue's
@@ -77,7 +79,8 @@ public static class ToyRibbon
 
     private static Texture2D texture;
 
-    private static Mesh groundMesh;
+    // GroundMesh's planes by scale, in hundredths.
+    private static readonly Dictionary<int, Mesh> groundMeshes = new Dictionary<int, Mesh>();
 
     // Re-resolved after a play-data reload, which kills mod-shipped textures: the test is
     // Unity's overloaded one, true for a destroyed texture.
@@ -117,36 +120,37 @@ public static class ToyRibbon
 
     // The ribbon's quad on the ground: a plane of Size whose middle is Drop under the point
     // it is drawn at. Whoever draws it turns it about that point, the toy's middle, so the
-    // drop turns with the toy and nothing has to know the angle. Laid out as
-    // MeshMakerPlanes.NewPlaneMesh lays out a plane (1.7.5041 rev1065), and ours to keep: it
-    // is not in MeshPool, so it has no metadata there and MeshPool.GridPlaneFlip cannot take
-    // it. Main thread only.
-    public static Mesh GroundMesh
+    // drop turns with the toy and nothing has to know the angle. scale is how large the toy
+    // under it is drawn against its own size (Graphic_ToyOnGround), and the plane and its
+    // drop take it; it is kept to the hundredth, so the planes are few. Laid out as
+    // MeshMakerPlanes.NewPlaneMesh lays out a plane (1.7.5041 rev1065), and ours to keep:
+    // they are not in MeshPool, so they have no metadata there and MeshPool.GridPlaneFlip
+    // cannot take one. Main thread only.
+    public static Mesh GroundMesh(float scale)
     {
-        get
+        int hundredths = Mathf.Max(1, Mathf.RoundToInt(scale * 100f));
+        if (!groundMeshes.TryGetValue(hundredths, out Mesh mesh) || mesh == null)
         {
-            if (groundMesh == null)
+            float half = hundredths / 100f * Size / 2f;
+            float mid = -hundredths / 100f * Drop * ToyGraphics.GroundSize;
+            mesh = new Mesh
             {
-                float half = Size / 2f;
-                float mid = -Drop * ToyGraphics.GroundSize;
-                groundMesh = new Mesh
+                name = "PLT_RibbonOnGround",
+                vertices = new[]
                 {
-                    name = "PLT_RibbonOnGround",
-                    vertices = new[]
-                    {
-                        new Vector3(-half, 0f, mid - half),
-                        new Vector3(-half, 0f, mid + half),
-                        new Vector3(half, 0f, mid + half),
-                        new Vector3(half, 0f, mid - half),
-                    },
-                    uv = new[] { new Vector2(0f, 0f), new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(1f, 0f) },
-                };
-                groundMesh.SetTriangles(new[] { 0, 1, 2, 0, 2, 3 }, 0);
-                groundMesh.RecalculateNormals();
-                groundMesh.RecalculateBounds();
-            }
-            return groundMesh;
+                    new Vector3(-half, 0f, mid - half),
+                    new Vector3(-half, 0f, mid + half),
+                    new Vector3(half, 0f, mid + half),
+                    new Vector3(half, 0f, mid - half),
+                },
+                uv = new[] { new Vector2(0f, 0f), new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(1f, 0f) },
+            };
+            mesh.SetTriangles(new[] { 0, 1, 2, 0, 2, 3 }, 0);
+            mesh.RecalculateNormals();
+            mesh.RecalculateBounds();
+            groundMeshes[hundredths] = mesh;
         }
+        return mesh;
     }
 
     // Draws the ribbon over an icon of a toy, whose middle is centre. toySide is the length
@@ -173,6 +177,25 @@ public static class ToyRibbon
 // draws ToyRibbon.GroundMesh at the toy's own place, which is what hangs the ribbon under
 // the toy's middle at any tilt.
 //
+// A toy that shares its cell, on a shelf say, is drawn at SharedCellScale with its ribbon.
+// Vanilla shrinks any item so, but in Graphic.Print (1.7.5041 rev1065), which writes an
+// item into the map mesh; a toy is drawn every frame (drawerType RealtimeOnly) and never
+// printed, so the rule is repeated here with vanilla's own test and factor. Where the toy
+// is put in its cell is vanilla's already, through Thing.DrawPos (GenThing.ItemCenterAt).
+// Graphic_RandomRotated.DrawWorker draws whatever MeshAt hands it and MeshAt is not told
+// the thing, so DrawWorker leaves word for it in a field. Main thread only, as all drawing
+// here is.
+//
+// Storage mods. The toy's size is read from drawSize at every draw, and the ribbon is sized
+// by how far drawSize is from the face's own, so whatever scales this graphic for a draw
+// scales the two together. Adaptive Storage Framework draws a stored item that way (read in
+// its 1.6 source, PrintDatas/UnsupportedGraphicPrintData.cs): a graphic that overrides
+// DrawWorker is drawn by multiplying its drawSize around a call to DrawWorker, at the place
+// and extra rotation the storage building gives the item. It also divides vanilla's
+// shared-cell factor back out before applying its own, so the factor has to be applied
+// here for a toy to come out at the size it means. A storage that hides its contents takes
+// the toy out of the draw manager, and nothing is drawn.
+//
 // Everything else is Graphic_RandomRotated's, which hands a caller on to the face: the
 // game's icons reach the face's pooled material through it (the table on Graphic_ToyFace).
 public class Graphic_ToyOnGround : Graphic_RandomRotated
@@ -181,7 +204,13 @@ public class Graphic_ToyOnGround : Graphic_RandomRotated
     // for a limit of 0, so a def that asks for no tilt gets this one, too small to see.
     public const float MinAngle = 0.01f;
 
-    private readonly Graphic_RandomRotated ribbon;
+    // How large an item is drawn while two or more share its cell: Graphic.Print's factor.
+    public const float SharedCellScale = 0.8f;
+
+    private readonly Graphic_RibbonOnGround ribbon;
+
+    // True only while DrawWorker draws a toy that shares its cell.
+    private bool shrunk;
 
     // ribbon is null for a toy drawn without one.
     public Graphic_ToyOnGround(Graphic_ToyFace face, Graphic ribbon, float maxAngle)
@@ -192,19 +221,39 @@ public class Graphic_ToyOnGround : Graphic_RandomRotated
 
     public override void DrawWorker(Vector3 loc, Rot4 rot, ThingDef thingDef, Thing thing, float extraRotation)
     {
-        base.DrawWorker(loc, rot, thingDef, thing, extraRotation);
-        ribbon?.DrawWorker(ToyRibbon.Lifted(loc), rot, thingDef, thing, extraRotation);
+        shrunk = thing != null && thing.MultipleItemsPerCellDrawn();
+        try
+        {
+            base.DrawWorker(loc, rot, thingDef, thing, extraRotation);
+            if (ribbon != null)
+            {
+                float own = SubGraphic.drawSize.x;
+                ribbon.scale = (shrunk ? SharedCellScale : 1f) * (own > 0f ? drawSize.x / own : 1f);
+                ribbon.DrawWorker(ToyRibbon.Lifted(loc), rot, thingDef, thing, extraRotation);
+            }
+        }
+        finally
+        {
+            shrunk = false;
+        }
     }
+
+    public override Mesh MeshAt(Rot4 rot) =>
+        shrunk ? MeshPool.GridPlane(drawSize * SharedCellScale) : base.MeshAt(rot);
 }
 
 // The ribbon of a toy lying at its tilt. Graphic_RandomRotated.DrawWorker draws whatever
 // MeshAt hands it, turned about the place it is given (1.7.5041 rev1065).
 public class Graphic_RibbonOnGround : Graphic_RandomRotated
 {
+    // Set by Graphic_ToyOnGround before each draw: how large the toy is drawn against its
+    // own size.
+    public float scale = 1f;
+
     public Graphic_RibbonOnGround(Graphic ribbon, float maxAngle)
         : base(ribbon, maxAngle)
     {
     }
 
-    public override Mesh MeshAt(Rot4 rot) => ToyRibbon.GroundMesh;
+    public override Mesh MeshAt(Rot4 rot) => ToyRibbon.GroundMesh(scale);
 }

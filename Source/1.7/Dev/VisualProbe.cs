@@ -226,6 +226,7 @@ public class VisualProbe : GameComponent
                     Check("slept with toy", CheckSleptWithToy);
                     Check("show off", () => CheckShowOff(Find.CurrentMap));
                     Check("tainted toys", CheckTaintedToys);
+                    Check("drop on downed", () => Probe_DownedAndDead.CheckDropOnDowned(Find.CurrentMap, Probe_DownedAndDead.Testbed(mapCenter)));
                     Find.UIRoot.screenshotMode.Active = true;
                     foreach (Window w in new List<Window>(Find.WindowStack.Windows))
                         w.Close(false);
@@ -511,6 +512,7 @@ public class VisualProbe : GameComponent
 
         Check("statue", () => CheckStatue(map));
         Check("lost hands", () => CheckLostHands(map, husky));
+        Check("drop on death", () => Probe_DownedAndDead.CheckDropOnDeath(map, Probe_DownedAndDead.Testbed(mapCenter)));
         Check("first-load allowance", () => CheckAllowance(map));
         Check("generated children", CheckGeneratedChildren);
         Check("trader stock", () => CheckTraderStock(map));
@@ -523,6 +525,9 @@ public class VisualProbe : GameComponent
         Check("fit", Probe_Fit.Check);
         Check("centre", Probe_Fit.CheckCentre);
         Check("outline", Probe_Outline.Check);
+        // After the checks that look for a toy to fetch: the shelf's toys are not for them.
+        Probe_DownedAndDead.SetUpBed(map, mapCenter);
+        Check("shared cell scale", () => Probe_DownedAndDead.CheckSharedCell(map, Extra(16, -4), Extra(20, -4)));
     }
 
     // "Elk (stage 1, female, alt 2)": a look as a trace line names it.
@@ -855,7 +860,7 @@ public class VisualProbe : GameComponent
         return null;
     }
 
-    private static PlushToy GroundToy(Map map, IntVec3 cell, ToyLook look, Color? dye)
+    internal static PlushToy GroundToy(Map map, IntVec3 cell, ToyLook look, Color? dye)
     {
         var toy = (PlushToy)ThingMaker.MakeThing(PLT_DefOf.PLT_PlushToy);
         if (look.IsValid)

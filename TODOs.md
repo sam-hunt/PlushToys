@@ -1,6 +1,5 @@
 # TODOs
 
-- decide whether toys should get dropped on death (or hand body parts both lost?), and whether they should still get tainted (probably should on death). probably mod settings toggles for both here?
 - mod settings slider for tweaking draw size (current as default)
 - revenant doesn't render its head. any other animals likely to cause similar issues?
 

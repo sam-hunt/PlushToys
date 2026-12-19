@@ -2,7 +2,8 @@ namespace PlushToys;
 
 // Everything this mod derives from the loaded defs at startup: the pool of animals a toy can be
 // modeled on, the cache of graphics borrowed from them with what was measured of their textures
-// (ToyFit), and the quality part on each stat the toy offsets (StatPart_ToyQuality).
+// (ToyFit), the quality part on each stat the toy offsets (StatPart_ToyQuality), and the toy
+// def's tainted switch, which a setting holds (ToyUtility.ApplyTaintSetting).
 // Idempotent, and run on every play-data load, not only the first: ModInit's static constructor
 // runs it once per process, and the postfix on StaticConstructorOnStartupUtility.CallAll
 // (Patches/StaticConstructorOnStartupUtility_CallAll_Patch.cs) again after every in-process
@@ -17,5 +18,6 @@ public static class Startup
         ToyFit.Clear();
         ToyGraphics.Invalidate();
         StatPart_ToyQuality.Install(PLT_DefOf.PLT_PlushToy);
+        ToyUtility.ApplyTaintSetting();
     }
 }

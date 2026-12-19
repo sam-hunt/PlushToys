@@ -136,7 +136,8 @@ the fit that evens out how large each animal's body is drawn (section 4.7). **Ve
 - **Corpses and tainted toys (Changed, by the maintainer on 2026-12-14; the first cut listed
   `Fresh, Rotting` and drew no toy on a dessicated corpse, and a later cut tinted the toy by
   the holder's rot stage).** `rotDrawMode` lists all three modes, so a corpse keeps its toy in
-  hand down to the skeleton. The node has no rot rule of its own. The toy follows vanilla's
+  hand down to the skeleton, unless the "Drop toys on death" setting has dropped it beside
+  the body (section 3.3). The node has no rot rule of its own. The toy follows vanilla's
   idiom for apparel, which is the tainted flag and not the rot stage: a tainted toy is drawn
   rotten on any holder, from the moment of death, and stays so in a living hand (sections 3.3
   and 4.4).

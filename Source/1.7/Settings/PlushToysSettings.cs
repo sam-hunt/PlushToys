@@ -28,6 +28,9 @@ public partial class PlushToysSettings : ModSettings
     private const bool ShowHeldToysDefault = true;
     private const bool RibbonOnHeldToysDefault = true;
     private const bool RibbonOnLooseToysDefault = true;
+    private const bool DropOnDownedDefault = false;
+    private const bool DropOnDeathDefault = false;
+    private const bool TaintOnDeathDefault = true;
     private const AnimalChoice AnimalChoiceDefault = AnimalChoice.Editable;
     private const float ChildToyChanceDefault = 25f;
     private const bool AnimalsDefault = true;
@@ -44,6 +47,13 @@ public partial class PlushToysSettings : ModSettings
     // else, which takes the icons this mod draws with it.
     public bool ribbonOnHeldToys = RibbonOnHeldToysDefault;
     public bool ribbonOnLooseToys = RibbonOnLooseToysDefault;
+
+    // What becomes of a toy whose holder is downed or dies (Design.md section 3.3): dropped
+    // beside the holder (Pawn_DropAndForbidEverything_Patch), and tainted by a death as
+    // clothes are (ToyUtility.ApplyTaintSetting).
+    public bool dropOnDowned = DropOnDownedDefault;
+    public bool dropOnDeath = DropOnDeathDefault;
+    public bool taintOnDeath = TaintOnDeathDefault;
     public AnimalChoice animalChoice = AnimalChoiceDefault;
 
     // The chance that a generated child or baby arrives holding a toy, stored and shown as a
@@ -85,6 +95,9 @@ public partial class PlushToysSettings : ModSettings
         Scribe_Values.Look(ref showHeldToys, "showHeldToys", ShowHeldToysDefault);
         Scribe_Values.Look(ref ribbonOnHeldToys, "ribbonOnHeldToys", RibbonOnHeldToysDefault);
         Scribe_Values.Look(ref ribbonOnLooseToys, "ribbonOnLooseToys", RibbonOnLooseToysDefault);
+        Scribe_Values.Look(ref dropOnDowned, "dropOnDowned", DropOnDownedDefault);
+        Scribe_Values.Look(ref dropOnDeath, "dropOnDeath", DropOnDeathDefault);
+        Scribe_Values.Look(ref taintOnDeath, "taintOnDeath", TaintOnDeathDefault);
         Scribe_Values.Look(ref animalChoice, "animalChoice", AnimalChoiceDefault);
         childToyChance.ExposeData();
         Scribe_Values.Look(ref animals, "animals", AnimalsDefault);
@@ -101,6 +114,9 @@ public partial class PlushToysSettings : ModSettings
         showHeldToys = ShowHeldToysDefault;
         ribbonOnHeldToys = RibbonOnHeldToysDefault;
         ribbonOnLooseToys = RibbonOnLooseToysDefault;
+        dropOnDowned = DropOnDownedDefault;
+        dropOnDeath = DropOnDeathDefault;
+        taintOnDeath = TaintOnDeathDefault;
         animalChoice = AnimalChoiceDefault;
         childToyChance.Reset();
         animals = AnimalsDefault;
@@ -113,11 +129,13 @@ public partial class PlushToysSettings : ModSettings
     }
 
     // Makes the game match the stored values after they change: the pool is re-filtered, every
-    // cached toy graphic is dropped, the ground graphic with its ribbon included, and every
+    // cached toy graphic is dropped, the ground graphic with its ribbon included, every
     // holder is redrawn (the "Show held toys" toggle and the held ribbon's are read by the
-    // render workers). Cheap enough to run unconditionally when the settings window closes.
+    // render workers), and the toy def is told whether a death taints. Cheap enough to run
+    // unconditionally when the settings window closes.
     public void Apply()
     {
+        ToyUtility.ApplyTaintSetting();
         ToyPool.RefreshEnabled();
         ToyGraphics.Invalidate();
         ToyUtility.DirtyAllHolders();

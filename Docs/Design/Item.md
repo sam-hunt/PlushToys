@@ -87,7 +87,10 @@ they do nothing here; the node properties carry both.
 
 **Tainted toys (Changed, by the maintainer on 2026-12-14; the first cut set
 `careIfWornByCorpse` false so that a toy was never tainted).** `Apparel.Notify_PawnKilled` sets
-the tainted flag on a held toy, and so does a holder rising as a corpse-like mutant. What the
+the tainted flag on a held toy, and so does a holder rising as a corpse-like mutant. Both
+read `careIfWornByCorpse` at each death, so the "Taint toys on death" setting (Decided
+2026-12-19, on by default) is that field written on the loaded def and needs no patch.
+Switched off, a death leaves the toy clean; a toy already tainted stays tainted. What the
 flag brings, all of it vanilla:
 
 - The tainted mark on the label and in the inspect text, a tenth of the market value
@@ -105,6 +108,24 @@ flag brings, all of it vanilla:
 - A tainted toy is drawn rotten wherever it is drawn, as vanilla draws tainted apparel: in a
   hand (a corpse's at any rot stage, or a living holder's), on the ground and as an icon,
   from the death until a resurrection clears the flag. Sections 4.4 and 5 have the how.
+
+**Dropping the toy (Decided 2026-12-19, by the maintainer; two settings, both off by
+default).** Vanilla drops a dead or downed pawn's weapon, inventory and carried thing
+(`Pawn.DropAndForbidEverything`) and leaves its apparel on it, so by default a corpse or a
+downed pawn keeps the toy in its hand. A postfix there drops the toy beside the holder,
+forbidden unless the holder is the player's:
+
+- "Drop toys on death": after the corpse is placed. The toy is tainted or clean as the
+  setting above has it, since the tainted flag is set earlier in the death.
+- "Drop toys when downed": not for a holder in a bed, whom vanilla lets keep the weapon
+  too, and not for a baby, which is always downed.
+- Only on a map, as for a weapon: a holder who dies or is downed in a caravan or a
+  container keeps the toy. A captured or traded pawn keeps it as well, with its clothes.
+- **Rejected: fetching the toy again on recovery.** Vanilla remembers a downed pawn's
+  weapon and has the pawn pick it up once it is up. The same for a toy needs a reference
+  saved per pawn and a node in the think tree, several times the rest of this for one
+  setting that is off by default. A child takes a toy up again as it would any toy, through
+  the apparel optimiser, and the setting's tooltip says the toy is not picked up again.
 
 `generateCommonality` and `generateAllowChance` (fields of the ThingDef itself, not of the
 `apparel` block) are 0, so vanilla's apparel generator never picks one. The only way a generated

@@ -124,12 +124,27 @@ mirrored when the holder faces west (section 5).
 - On a change of animal: clear the toy's cache, call `Notify_ColorChanged()`, and if worn call
   `wearer.Drawer.renderer.SetAllGraphicsDirty()`. On a settings change: bump the version and
   dirty every holder.
-- Ground size (**Changed**, section 4.7): a quad of about 0.8 of a cell for a typical
-  animal, whose body fills about 0.55 of a cell of it, whatever share of its texture the
-  body fills. That is the size vanilla draws small things at on the ground (child apparel
-  at 0.7, most small gear at 0.7 to 0.9, with art that comes to 0.45 to 0.9 of a cell), and
-  about half as large again as the toy is in an adult's hand. The first cut drew every
-  texture at 0.6 of a cell.
+- Ground size (**Changed**, section 4.7; the value by the maintainer on 2026-12-19): a quad
+  of one cell for a typical animal, whose body fills about 0.7 of a cell of it, whatever
+  share of its texture the body fills. That is vanilla's default quad for an item, the one
+  its weapons and many of its resources lie on, and about twice the toy's size in an adult's
+  hand. A toy on the ground is something the player clicks, so it must be found and told
+  apart without zooming in; the ribbon (4.8) is what tells it from a small animal at that
+  size. A toy in a hand is never clicked and is weighed against the holder's clothes and
+  gear, so it stays small (section 5). The first cut drew every texture at 0.6 of a cell.
+- A toy that shares its cell with another item, on a shelf say, is drawn at 0.8 of that
+  with its ribbon. It is vanilla's rule for any item, which vanilla applies where it writes
+  an item into the map mesh (`Graphic.Print`); a toy is drawn every frame and never
+  printed, so its ground graphic repeats the rule with vanilla's own test
+  (`MultipleItemsPerCellDrawn`) and factor.
+- Storage mods. Adaptive Storage Framework draws a stored item whose graphic has its own
+  `DrawWorker` by scaling that graphic's `drawSize` around a call to it, at the building's
+  own place and rotation for the item (read in its 1.6 source; it has no 1.7 build, so
+  **Verify** in game once it has). The toy's ground graphic reads `drawSize` at every draw
+  and sizes the ribbon by the same factor, so the two scale together, and the shared-cell
+  factor above is the one that framework expects an item to have applied. LWM's Deep
+  Storage leaves a shown item to vanilla's drawing. Either hides a toy with the rest of a
+  closed container's contents.
 
 ### 4.5 Name (Decided: in scope; Changed)
 
@@ -399,7 +414,7 @@ dyed toy looked no different.
   row always shows the ribbon, since the ribbon is what it colours. A statue's toy always
   has one, in the statue's stone colour, as the held-toy setting leaves a statue alone.
 - **Size (Proposed):** one bow on every toy, a quad 0.367 of a typical toy's on a side
-  (`ToyRibbon.Share`): 0.29 cells on the ground, where a typical toy's is 0.8, and the same
+  (`ToyRibbon.Share`): 0.37 cells on the ground, where a typical toy's is one, and the same
   proportion in the hand and in an icon. The art is authored for that size: its outline is
   the weight every toy's is brought up to (4.6).
 - **Place (the drop is Proposed):** just under the middle of the toy's quad, by 0.03 of a
