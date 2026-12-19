@@ -92,7 +92,7 @@
     <graphicData>
       <texPath>PlushToys/Things/PlushToy</texPath>
       <graphicClass>Graphic_Single</graphicClass>
-      <drawSize>(1, 1)</drawSize>
+      <drawSize>(0.9, 0.9)</drawSize>
     </graphicData>
     <statBases>
       <MaxHitPoints>60</MaxHitPoints>

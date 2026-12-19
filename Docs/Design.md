@@ -58,9 +58,9 @@ What the design deliberately left out is in `TODOs.md`.
 - **Three settings say what becomes of a toy whose holder is downed or dies** (section 3.3):
   dropped when downed, dropped on death, both off by default, and tainted by a death, on by
   default. The first cut had no such choice.
-- **A toy on the ground is drawn on a quad of one cell, about twice its size in a hand, and
-  at 0.8 of that where it shares its cell** (section 4.4, Changed). The first cut drew it
-  at 0.6 of a cell everywhere, about the size it has in a hand.
+- **A toy on the ground is drawn on a quad of 0.9 of a cell, about 1.7 times its size in a
+  hand, and at 0.8 of that where it shares its cell** (section 4.4, Changed). The first cut
+  drew it at 0.6 of a cell everywhere, about the size it has in a hand.
 - **The toy shader** that evens out line weight (section 4.6) was added. The first cut drew
   every toy with its animal's own material.
 - **The toy is held closer to the body, tilted, and not drawn facing north**, and facing west

@@ -225,7 +225,7 @@ public enum ToyFaceKind
 public static class ToyGraphics
 {
     // Ground size of the longer side of a quad whose art has a fit of 1 (ToyFit), in cells.
-    public const float GroundSize = 1f;
+    public const float GroundSize = 0.9f;
 
     private static readonly int InkId = Shader.PropertyToID("_PLT_Ink");
 
