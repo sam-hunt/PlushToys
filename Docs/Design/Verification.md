@@ -25,8 +25,8 @@ by eye):
 - "Show held toys" off hides the toy on every pawn.
 - A dyed toy's animal looks the same as an undyed one's, in the hand and on the ground; the
   dye shows on its ribbon alone.
-- The ribbon (section 4.8; on 1.7.5041 rev1065, with the placeholder art): a bow over the
-  middle of every toy's body, in the toy's own colour. On the ground it lies at the toy's
+- The ribbon (section 4.8; on 1.7.5041 rev1065, with the placeholder art): a bow just under
+  the middle of every toy's body, in the toy's own colour. On the ground it lies at the toy's
   tilt. In the hand it follows the toy in every facing, on adults, children and babies, in
   a bed and zoomed out, and goes with the toy when the hands are full. A tainted toy's is
   rotten brown and a statue's is stone. The picker's cells carry the ribbon of the toy

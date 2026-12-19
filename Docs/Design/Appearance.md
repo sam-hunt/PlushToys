@@ -124,7 +124,7 @@ mirrored when the holder faces west (section 5).
 - On a change of animal: clear the toy's cache, call `Notify_ColorChanged()`, and if worn call
   `wearer.Drawer.renderer.SetAllGraphicsDirty()`. On a settings change: bump the version and
   dirty every holder.
-- Ground size (**Changed**, section 4.7): about 0.6 of a cell for the animal's body, whatever
+- Ground size (**Changed**, section 4.7): about 0.66 of a cell for the animal's body, whatever
   share of its texture the body fills. The first cut drew every texture at 0.6 of a cell.
 
 ### 4.5 Name (Decided: in scope; Changed)
@@ -351,8 +351,9 @@ drops the draw size, so the padding is all that is left.
 
 ### 4.8 Ribbon (Decided 2026-12-19; the size and the colours' values are Proposed)
 
-Every toy has a ribbon: a bow over the middle of its body, in a colour of its own. It is
-what tells a toy on the floor from a small animal, and it gives a dye something to colour.
+Every toy has a ribbon: a bow over its body, just under the middle, in a colour of its own.
+It is what tells a toy on the floor from a small animal, and it gives a dye something to
+colour.
 The first cut had none, so the styling station listed a toy on its apparel colour tab and a
 dyed toy looked no different.
 
@@ -393,12 +394,15 @@ dyed toy looked no different.
   ribbons on toys on the ground, which takes the mod's own icons with it. The colour picker's
   row always shows the ribbon, since the ribbon is what it colours. A statue's toy always
   has one, in the statue's stone colour, as the held-toy setting leaves a statue alone.
-- **Size (Proposed):** one bow on every toy, a quad of 0.24 cells where a typical toy's is
-  0.6, in the hand and in an icon in the same proportion. The art is authored for that size:
-  its outline is the weight every toy's is brought up to (4.6).
-- **Place:** the middle of the toy's quad, which is the middle of the body wherever a toy
-  shader draws the toy (4.7). On a toy without one (a statue's, art the shaders cannot
-  restyle) it is the middle of the texture.
+- **Size (Proposed):** one bow on every toy, a quad 0.367 of a typical toy's on a side
+  (`ToyRibbon.Share`): 0.24 cells on the ground, where a typical toy's is 0.66, and the same
+  proportion in the hand and in an icon. The art is authored for that size: its outline is
+  the weight every toy's is brought up to (4.6).
+- **Place (the drop is Proposed):** just under the middle of the toy's quad, by 0.03 of a
+  typical toy's quad (`ToyRibbon.Drop`), measured down the toy and so tilted with it. The
+  middle of the quad is the middle of the body wherever a toy shader draws the toy (4.7);
+  on a toy without one (a statue's, art the shaders cannot restyle) it is the middle of
+  the texture.
 - The bow is symmetric: a west-facing holder mirrors it with the toy. Art that wants a part
   left untinted (a bell, a button) needs a mask and the masked shader.
 - A toy saved before the ribbon has no colour set and gets a white one.

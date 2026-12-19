@@ -72,7 +72,7 @@ tentacle arm (`Hediffs_BodyParts_Prosthetic.xml`: `childScale`, per-facing flip)
 matrix is the parent's offset, tilt and scale followed by its own, so the ribbon follows
 every rule above with none of its own. It names a layer, one above the toy's, and its
 worker takes the toy's size back out of the scale, since the bow is one size on every toy,
-and reads the "Ribbons on held toys" setting. Only the node an apparel declares is handed
+lowers it by the ribbon's drop, and reads the "Ribbons on held toys" setting. Only the node an apparel declares is handed
 that apparel, so the child reads the toy from its parent. Its graphic is pooled per colour;
 a change of colour dirties the holder's tree (`Apparel.Notify_ColorChanged`), which is all
 that gives the node a new one.

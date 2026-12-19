@@ -79,7 +79,9 @@ public static class Probe_Outline
                     problems.Add("a Pig stage is not under a toy shader");
                 else if (young.MatSingle.mainTexture != older.MatSingle.mainTexture)
                     problems.Add("Pig stages 0 and 1 are not one texture");
-                else if (inkYoung != inkOlder)
+                // The two reach the same ink through different draw sizes, so they may differ
+                // in the last bit of a float; the stub Vector4 compares exactly.
+                else if ((inkYoung - inkOlder).magnitude > 1e-6f)
                     problems.Add($"one Pig texture at one size has two inks: {pigs}");
             }
         }

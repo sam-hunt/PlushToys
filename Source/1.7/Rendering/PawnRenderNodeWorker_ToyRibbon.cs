@@ -3,7 +3,7 @@ using Verse;
 
 namespace PlushToys;
 
-// Decides when the ribbon node (PawnRenderNode_ToyRibbon) draws, and how large.
+// Decides when the ribbon node (PawnRenderNode_ToyRibbon) draws, how large and where.
 //
 // When. The node is only asked while its parent, the held toy, is drawn, so the one rule
 // here is the "Show ribbons on held toys" setting. Like "Show held toys" it does not apply
@@ -15,25 +15,45 @@ namespace PlushToys;
 // Size. The parent's scale reaches the child, and for a toy that is the art's proportions
 // and its fit (PawnRenderNodeWorker_HeldToy.ScaleFor): the face's drawSize over
 // ToyGraphics.GroundSize. The ribbon is the same bow on every toy, so its own scale is its
-// size over the face's drawSize, which leaves ToyRibbon.Size over GroundSize of the def's
-// node size, the proportion the ribbon has to a toy on the ground. A blank toy's node has no
-// face and no such scale.
+// size over the face's drawSize, which leaves ToyRibbon.Share of the def's node size, the
+// proportion the ribbon has to a toy on the ground. A blank toy's node has no face and no
+// such scale.
+//
+// Place. The node's offset is applied inside the parent's matrix, after its tilt and its
+// scale (PawnRenderTree.ComputeMatrix, 1.7.5041 rev1065), so an offset down z is down the
+// toy as it is tilted, in units the parent's scale has stretched. A typical toy's quad is
+// the node's mesh at the def's node size, and the mesh is as wide as the holder's body
+// (PawnRenderNode.MeshSetFor with no overrideMeshSize, as PawnRenderNode_HeldToy leaves it),
+// so ToyRibbon.Drop of a typical toy is Drop of that width with the toy's own share of the
+// scale taken back out, as for the size.
 //
 // Shared singleton called from the parallel pre-draw, as the held toy's worker is: it reads
-// a setting and a graphic's size and creates nothing.
+// a setting, a graphic's size and the holder's life stage and creates nothing.
 public class PawnRenderNodeWorker_ToyRibbon : PawnRenderNodeWorker
 {
     public override bool CanDrawNow(PawnRenderNode node, PawnDrawParms parms) =>
         base.CanDrawNow(node, parms) && (parms.Statue || ToyRibbon.OnHeldToys);
 
+    public override Vector3 OffsetFor(PawnRenderNode node, PawnDrawParms parms, out Vector3 pivot)
+    {
+        Vector3 offset = base.OffsetFor(node, parms, out pivot);
+        float typicalToy = HumanlikeMeshPoolUtility.HumanlikeBodyWidthForPawn(parms.pawn);
+        offset.z -= ToyRibbon.Drop * typicalToy * ToyGraphics.GroundSize / ToySize(node).y;
+        return offset;
+    }
+
     public override Vector3 ScaleFor(PawnRenderNode node, PawnDrawParms parms)
     {
         Vector3 scale = base.ScaleFor(node, parms);
-        Vector2 toy = node.parent?.PrimaryGraphic is Graphic_ToyFace face
-            ? face.drawSize
-            : new Vector2(ToyGraphics.GroundSize, ToyGraphics.GroundSize);
+        Vector2 toy = ToySize(node);
         scale.x *= ToyRibbon.Size / toy.x;
         scale.z *= ToyRibbon.Size / toy.y;
         return scale;
     }
+
+    // The quad of the toy the ribbon is on, as its face holds it (in cells on the ground).
+    private static Vector2 ToySize(PawnRenderNode node) =>
+        node.parent?.PrimaryGraphic is Graphic_ToyFace face
+            ? face.drawSize
+            : new Vector2(ToyGraphics.GroundSize, ToyGraphics.GroundSize);
 }

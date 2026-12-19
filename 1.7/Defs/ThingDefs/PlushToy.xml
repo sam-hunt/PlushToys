@@ -62,8 +62,8 @@
 
        The child node is the toy's ribbon (PawnRenderNode_ToyRibbon.cs). A child is drawn only
        when its parent is and takes the parent's offset, tilt and scale, so it names none of
-       its own: only its layer, one above the toy's, and the same three rot modes, which a
-       child does not inherit.
+       its own (its worker sizes and places it on the toy): only its layer, one above the
+       toy's, and the same three rot modes, which a child does not inherit.
 
        equippedStatOffsets apply to worn apparel as well as equipment (StatWorker), so the
        holder rests a little faster and breaks a little later. Each is multiplied by the toy's
@@ -90,7 +90,7 @@
     <graphicData>
       <texPath>PlushToys/Things/PlushToy</texPath>
       <graphicClass>Graphic_Single</graphicClass>
-      <drawSize>(0.6, 0.6)</drawSize>
+      <drawSize>(0.66, 0.66)</drawSize>
     </graphicData>
     <statBases>
       <MaxHitPoints>60</MaxHitPoints>
@@ -147,7 +147,7 @@
           <workerClass>PlushToys.PawnRenderNodeWorker_HeldToy</workerClass>
           <rotDrawMode>Fresh, Rotting, Dessicated</rotDrawMode>
           <baseLayer>85</baseLayer>
-          <drawSize>(0.33, 0.33)</drawSize>
+          <drawSize>(0.35, 0.35)</drawSize>
           <visibleFacing>
             <li>East</li>
             <li>South</li>

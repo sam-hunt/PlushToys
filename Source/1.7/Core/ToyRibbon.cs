@@ -3,9 +3,9 @@ using Verse;
 
 namespace PlushToys;
 
-// The ribbon tied on every toy (Design.md section 4.8): a bow drawn over the middle of the
-// toy's body, which is what tells a toy on the floor from a small animal, and the one part of
-// a toy that takes a colour.
+// The ribbon tied on every toy (Design.md section 4.8): a bow drawn over the toy's body, just
+// under its middle, which is what tells a toy on the floor from a small animal, and the one
+// part of a toy that takes a colour.
 //
 // Colour. The ribbon's colour is the toy's own apparel colour, held by the CompColorable that
 // ApparelBase gives the def, so everything vanilla does with an apparel colour reaches it with
@@ -31,13 +31,18 @@ namespace PlushToys;
 //   our own icons       DrawIcon, from ToyGraphics.DrawIcon                      OnLooseToys
 //   the colour picker   DrawIcon, from Widgets_ColorSelector_Patch               always
 //
+// Each of the three draws applies Share and Drop itself, in its own units: the node's worker
+// in the parent node's space (PawnRenderNodeWorker_ToyRibbon), the ground in cells
+// (GroundMesh) and an icon in pixels (DrawIcon).
+//
 // The icons the game draws for a toy (a Gear tab or trade row, the inspect pane) show no
 // ribbon: Widgets.ThingIcon draws one material. A statue's toy has one, in the statue's
 // stone colour like the rest of it (PawnRenderNodeWorker_ToyRibbon).
 //
-// The quad's middle is the body's middle wherever the toy is drawn with a toy shader
-// (ToyGraphics, "Place"). Without one (a statue, art the toy shaders cannot restyle) the
-// ribbon sits at the middle of the texture.
+// The toy's quad has the body's middle at its own wherever the toy is drawn with a toy shader
+// (ToyGraphics, "Place"), and the ribbon hangs Drop under that, down the toy as it is tilted.
+// Without a toy shader (a statue, art the toy shaders cannot restyle) it hangs under the
+// middle of the texture.
 //
 // The graphic is pooled by GraphicDatabase per colour and looked up on every call, never
 // held: a play-data reload empties the database and kills the texture.
@@ -45,9 +50,16 @@ public static class ToyRibbon
 {
     public const string TexPath = "PlushToys/Things/Ribbon";
 
-    // The side of the ribbon's quad on the ground, in cells. In the hand and in an icon it
-    // keeps this proportion to the toy (ToyGraphics.GroundSize is a typical toy's quad).
-    public const float Size = 0.24f;
+    // The side of the ribbon's quad as a share of a typical toy's (ToyGraphics.GroundSize on
+    // the ground), the same in the hand, on the ground and in an icon.
+    public const float Share = 0.367f;
+
+    // How far under the middle of the toy's quad the ribbon's middle is, as a share of a
+    // typical toy's quad, measured down the toy and so tilted with it.
+    public const float Drop = 0.03f;
+
+    // The side of the ribbon's quad on the ground, in cells.
+    public const float Size = Share * ToyGraphics.GroundSize;
 
     // How far over the toy the ribbon is drawn on the ground. Far less than the step between
     // two altitude layers, and about what three pawn render layers come to.
@@ -64,6 +76,8 @@ public static class ToyRibbon
     };
 
     private static Texture2D texture;
+
+    private static Mesh groundMesh;
 
     // Re-resolved after a play-data reload, which kills mod-shipped textures: the test is
     // Unity's overloaded one, true for a destroyed texture.
@@ -101,17 +115,53 @@ public static class ToyRibbon
 
     public static Vector3 Lifted(Vector3 loc) => new Vector3(loc.x, loc.y + GroundLift, loc.z);
 
-    // Draws the ribbon over an icon of a toy. toySide is the length in pixels a quad of
-    // ToyGraphics.GroundSize has in that icon, which is how ToyGraphics.DrawIcon sizes a toy.
+    // The ribbon's quad on the ground: a plane of Size whose middle is Drop under the point
+    // it is drawn at. Whoever draws it turns it about that point, the toy's middle, so the
+    // drop turns with the toy and nothing has to know the angle. Laid out as
+    // MeshMakerPlanes.NewPlaneMesh lays out a plane (1.7.5041 rev1065), and ours to keep: it
+    // is not in MeshPool, so it has no metadata there and MeshPool.GridPlaneFlip cannot take
+    // it. Main thread only.
+    public static Mesh GroundMesh
+    {
+        get
+        {
+            if (groundMesh == null)
+            {
+                float half = Size / 2f;
+                float mid = -Drop * ToyGraphics.GroundSize;
+                groundMesh = new Mesh
+                {
+                    name = "PLT_RibbonOnGround",
+                    vertices = new[]
+                    {
+                        new Vector3(-half, 0f, mid - half),
+                        new Vector3(-half, 0f, mid + half),
+                        new Vector3(half, 0f, mid + half),
+                        new Vector3(half, 0f, mid - half),
+                    },
+                    uv = new[] { new Vector2(0f, 0f), new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(1f, 0f) },
+                };
+                groundMesh.SetTriangles(new[] { 0, 1, 2, 0, 2, 3 }, 0);
+                groundMesh.RecalculateNormals();
+                groundMesh.RecalculateBounds();
+            }
+            return groundMesh;
+        }
+    }
+
+    // Draws the ribbon over an icon of a toy, whose middle is centre. toySide is the length
+    // in pixels a quad of ToyGraphics.GroundSize has in that icon, which is how
+    // ToyGraphics.DrawIcon sizes a toy. An icon's toy is upright, so the drop is straight down.
     public static void DrawIcon(Vector2 centre, float toySide, Color color)
     {
         Texture2D tex = Texture;
         if (tex == null || Event.current.type != EventType.Repaint)
             return;
-        float side = toySide * Size / ToyGraphics.GroundSize;
+        float side = toySide * Share;
+        float middle = centre.y + toySide * Drop;
         Color old = GUI.color;
         GUI.color = new Color(color.r, color.g, color.b, color.a * old.a);
-        GUI.DrawTexture(new Rect(centre.x - side / 2f, centre.y - side / 2f, side, side), tex);
+        GUI.DrawTexture(new Rect(centre.x - side / 2f, middle - side / 2f, side, side), tex);
         GUI.color = old;
     }
 }
@@ -119,7 +169,9 @@ public static class ToyRibbon
 // A toy lying at its tilt with its ribbon over it: the toy's graphic wherever the toy itself
 // is drawn in the world (on the ground, on a shelf, carried). Graphic_RandomRotated draws the
 // toy, and a second one draws the ribbon after it. Both take the angle from the thing (its
-// id, or the rack it lies in), so the two agree with no copy of the angle here.
+// id, or the rack it lies in), so the two agree with no copy of the angle here. The second
+// draws ToyRibbon.GroundMesh at the toy's own place, which is what hangs the ribbon under
+// the toy's middle at any tilt.
 //
 // Everything else is Graphic_RandomRotated's, which hands a caller on to the face: the
 // game's icons reach the face's pooled material through it (the table on Graphic_ToyFace).
@@ -135,7 +187,7 @@ public class Graphic_ToyOnGround : Graphic_RandomRotated
     public Graphic_ToyOnGround(Graphic_ToyFace face, Graphic ribbon, float maxAngle)
         : base(face, Mathf.Max(maxAngle, MinAngle))
     {
-        this.ribbon = ribbon == null ? null : new Graphic_RandomRotated(ribbon, Mathf.Max(maxAngle, MinAngle));
+        this.ribbon = ribbon == null ? null : new Graphic_RibbonOnGround(ribbon, Mathf.Max(maxAngle, MinAngle));
     }
 
     public override void DrawWorker(Vector3 loc, Rot4 rot, ThingDef thingDef, Thing thing, float extraRotation)
@@ -143,4 +195,16 @@ public class Graphic_ToyOnGround : Graphic_RandomRotated
         base.DrawWorker(loc, rot, thingDef, thing, extraRotation);
         ribbon?.DrawWorker(ToyRibbon.Lifted(loc), rot, thingDef, thing, extraRotation);
     }
+}
+
+// The ribbon of a toy lying at its tilt. Graphic_RandomRotated.DrawWorker draws whatever
+// MeshAt hands it, turned about the place it is given (1.7.5041 rev1065).
+public class Graphic_RibbonOnGround : Graphic_RandomRotated
+{
+    public Graphic_RibbonOnGround(Graphic ribbon, float maxAngle)
+        : base(ribbon, maxAngle)
+    {
+    }
+
+    public override Mesh MeshAt(Rot4 rot) => ToyRibbon.GroundMesh;
 }
