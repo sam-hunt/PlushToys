@@ -124,8 +124,12 @@ mirrored when the holder faces west (section 5).
 - On a change of animal: clear the toy's cache, call `Notify_ColorChanged()`, and if worn call
   `wearer.Drawer.renderer.SetAllGraphicsDirty()`. On a settings change: bump the version and
   dirty every holder.
-- Ground size (**Changed**, section 4.7): about 0.66 of a cell for the animal's body, whatever
-  share of its texture the body fills. The first cut drew every texture at 0.6 of a cell.
+- Ground size (**Changed**, section 4.7): a quad of about 0.8 of a cell for a typical
+  animal, whose body fills about 0.55 of a cell of it, whatever share of its texture the
+  body fills. That is the size vanilla draws small things at on the ground (child apparel
+  at 0.7, most small gear at 0.7 to 0.9, with art that comes to 0.45 to 0.9 of a cell), and
+  about half as large again as the toy is in an adult's hand. The first cut drew every
+  texture at 0.6 of a cell.
 
 ### 4.5 Name (Decided: in scope; Changed)
 
@@ -395,7 +399,7 @@ dyed toy looked no different.
   row always shows the ribbon, since the ribbon is what it colours. A statue's toy always
   has one, in the statue's stone colour, as the held-toy setting leaves a statue alone.
 - **Size (Proposed):** one bow on every toy, a quad 0.367 of a typical toy's on a side
-  (`ToyRibbon.Share`): 0.24 cells on the ground, where a typical toy's is 0.66, and the same
+  (`ToyRibbon.Share`): 0.29 cells on the ground, where a typical toy's is 0.8, and the same
   proportion in the hand and in an icon. The art is authored for that size: its outline is
   the weight every toy's is brought up to (4.6).
 - **Place (the drop is Proposed):** just under the middle of the toy's quad, by 0.03 of a
