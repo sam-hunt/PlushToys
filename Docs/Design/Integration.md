@@ -35,8 +35,10 @@ coloured DLC names).
 | Display: Allow changing a toy's animal (section 8) | toggle | on |
 | Display: Show held toys | toggle | on |
 | Display: Ribbons on held toys, under Show held toys (section 4.8) | toggle | on |
-| Display: Size of held toys, under Show held toys (section 5) | 50% to 150% in 5% steps | 100% |
-| Display: Size of toys not being held (section 4.4) | 50% to 150% in 5% steps | 100% |
+| Display: Size of toys held by adults, under Show held toys (section 5) | 20% to 80% in 5% steps | 40% |
+| Display: Size of toys held by children, under Show held toys (section 5) | 20% to 80% in 5% steps | 50% |
+| Display: Size of toys held by babies, under Show held toys (section 5) | 20% to 80% in 5% steps | 45% |
+| Display: Size of toys not being held (section 4.4) | 0.5 to 1.5 cells in 0.05 steps | 0.9 cells |
 | Display: Ribbons on toys not being held (section 4.8) | toggle | on |
 | Animals | toggle | on |
 | Insectoids | toggle | off |
@@ -56,24 +58,32 @@ keep their animal. The window also has the family's "Restore to default settings
 Options that do nothing without other mods go under the Compatibility heading, below the
 category rows.
 
-**Size settings (Decided 2026-12-20; the range is Proposed).** Two sliders scale a toy
-against the size the mod gives it, one for a toy in a hand (section 5) and one for a toy
-anywhere else in the world (section 4.4). Neither touches the toy's face, so the fit, the
-outline and every icon are the same at any setting, and neither moves the other's size. The
-outline is a share of the toy, so a toy set larger has a heavier line. "Size of held toys"
-does nothing while "Show held toys" is off, so it is a child row of that toggle: it sits
-under it, further in, and while the toggle is off it is greyed and takes no input, its stored
-value shown and kept. Vanilla greys a slider under its toggle the same way (the fixed wealth
-mode's in `StorytellerUI`), and so do BetterTradersGuild and OverlordWarcasket. "Size of toys
-not being held" is a plain row, since a toy on the ground is drawn whatever that toggle says.
-"Ribbons on held toys" (section 4.8) is a child row of the same toggle for the same reason,
-above the size: a toggle's child boxes come before its child sliders. A box cannot show its
+**Size settings (Decided 2026-12-20; the ranges and the 5% and 0.05 steps are Proposed).**
+Four sliders size a toy, three for a toy in a hand (section 5), one per age of holder, and
+one for a toy anywhere else in the world (section 4.4). **Changed** the same day: they were
+first built as one held slider and one ground slider, each a scale from 50% to 150% of the
+size the mod gave the toy. Now each is in the unit its size is drawn in. A held row is the share of the
+holder's body mesh that the typical toy's longer side takes, 20% to 80%: adults 40%,
+children 50%, babies 45% by default (the first cut pinned 35% for every age). The holder's
+developmental stage picks the row, a teenager counting as an adult and a preteen as a
+child, as the body mesh widths split (section 5). The ground row is the quad's side in
+cells, 0.5 to 1.5, 0.9 by default, the size every toy face is built at. The rows are in the
+order adults, children, babies. None touches the toy's face, so the fit, the outline and
+every icon are the same at any setting, and none moves another's size. The outline is a
+share of the toy, so a toy set larger has a heavier line. The held rows do nothing while
+"Show held toys" is off, so each is a child row of that toggle: it sits under it, further
+in, and while the toggle is off it is greyed and takes no input, its stored value shown and
+kept. Vanilla greys a slider under its toggle the same way (the fixed wealth mode's in
+`StorytellerUI`), and so do BetterTradersGuild and OverlordWarcasket. "Size of toys not being
+held" is a plain row, since a toy on the ground is drawn whatever that toggle says. "Ribbons
+on held toys" (section 4.8) is a child row of the same toggle for the same reason, above the
+sizes: a toggle's child boxes come before its child sliders. A box cannot show its
 stored value greyed without reading as a ribbon still drawn, so while the toggle is off it
 shows unticked, as the family's locked boxes do, and the stored value comes back with the
 toggle.
-A statue's toy keeps the mod's size, as it keeps its toy and its ribbon whatever the display
-toggles say. The pool's test for an unsupported animal (section 4.6) stays at the mod's own
-sizes, so a size setting never changes which animals new toys can be.
+A statue's toy keeps each held row's default share, as it keeps its toy and its ribbon
+whatever the display toggles say. The pool's test for an unsupported animal (section 4.6)
+stays at the mod's own sizes, so a size setting never changes which animals new toys can be.
 
 **Changed:** the window is laid out as the warcasket family's settings windows are. The rows
 sit under five headers (Display, Toy types, Downed or dead holders, Compatibility, Misc) in a

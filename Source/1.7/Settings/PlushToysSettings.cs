@@ -22,7 +22,9 @@ public partial class PlushToysSettings : ModSettings
     private const bool RibbonOnLooseToysDefault = true;
     private const bool EditableAnimalsDefault = true;
     private const float ChildToyChanceDefault = 25f;
-    private const float ToySizeDefault = 100f;
+    private const float HeldToySizeAdultDefault = 40f;
+    private const float HeldToySizeChildDefault = 50f;
+    private const float HeldToySizeBabyDefault = 45f;
     private const bool AnimalsDefault = true;
     private const bool DryadsDefault = true;
     private const bool InsectoidsDefault = false;
@@ -36,24 +38,40 @@ public partial class PlushToysSettings : ModSettings
 
     public bool showHeldToys = ShowHeldToysDefault;
 
-    // How large a toy is drawn against the size the mod gives it (Design.md sections 4.4 and
-    // 5), each stored and shown as a percentage in steps of five: in a hand
-    // (PawnRenderNodeWorker_HeldToy.ScaleFor), and anywhere else in the world
-    // (Graphic_ToyOnGround). The first sits under "Show held toys" in the window, further in
-    // by ChildIndent, and does nothing while that is off.
-    public readonly Tunable heldToySize = new("HeldToySize", 50f, 150f, 5f, Percent)
+    // How large a toy is drawn in a hand (Design.md section 5), one slider for each of the
+    // holder's developmental stages: the typical toy's longer side as a percentage of the
+    // holder's body mesh, stored and shown in steps of five. The mesh is a square the width
+    // of the life stage (PawnRenderNode_HeldToy), wider than the body drawn on it, and
+    // narrower for a child and a baby, so a child's default is the largest share and still a
+    // smaller toy than an adult's. The three sit under "Show held toys" in the window,
+    // further in by ChildIndent, and do nothing while that is off.
+    public readonly Tunable heldToySizeAdult = new("HeldToySizeAdult", 20f, 80f, 5f, Percent)
     {
-        DefaultValue = ToySizeDefault,
+        DefaultValue = HeldToySizeAdultDefault,
         Indent = ChildIndent,
     };
-    public readonly Tunable groundToySize = new("GroundToySize", 50f, 150f, 5f, Percent)
+    public readonly Tunable heldToySizeChild = new("HeldToySizeChild", 20f, 80f, 5f, Percent)
     {
-        DefaultValue = ToySizeDefault,
+        DefaultValue = HeldToySizeChildDefault,
+        Indent = ChildIndent,
+    };
+    public readonly Tunable heldToySizeBaby = new("HeldToySizeBaby", 20f, 80f, 5f, Percent)
+    {
+        DefaultValue = HeldToySizeBabyDefault,
+        Indent = ChildIndent,
+    };
+
+    // How large a toy is drawn anywhere else in the world (Design.md section 4.4,
+    // Graphic_ToyOnGround): the typical toy's longer side in cells, in steps of a twentieth.
+    // The default is ToyGraphics.GroundSize itself, the size every face is built at.
+    public readonly Tunable groundToySize = new("GroundToySize", 0.5f, 1.5f, 0.05f, Cells)
+    {
+        DefaultValue = ToyGraphics.GroundSize,
     };
 
     // Where a toy's ribbon is drawn (ToyRibbon): on a toy in a hand, and on a toy anywhere
     // else, which takes the icons this mod draws with it. The first sits under "Show held
-    // toys" in the window, as the held size does, and does nothing while that is off.
+    // toys" in the window, as the held sizes do, and does nothing while that is off.
     public bool ribbonOnHeldToys = RibbonOnHeldToysDefault;
     public bool ribbonOnLooseToys = RibbonOnLooseToysDefault;
 
@@ -88,12 +106,29 @@ public partial class PlushToysSettings : ModSettings
     // The slider's value as the chance it stands for.
     public float ChildToyChance => childToyChance.Value / 100f;
 
-    // The size sliders' values as the factors they stand for. HeldToyScale is read from the
-    // parallel pre-draw (PawnRenderNodeWorker_HeldToy): a Tunable's Value only reads.
-    public float HeldToyScale => heldToySize.Value / 100f;
-    public float GroundToyScale => groundToySize.Value / 100f;
+    // The share of the holder's body mesh a held toy is drawn at: the slider of the holder's
+    // developmental stage, or that slider's default for a statue, which no setting resizes.
+    // A teenager is an adult here and a preteen a child, as their meshes are. Read from the
+    // parallel pre-draw (PawnRenderNodeWorker_HeldToy): the stage is a cached life stage's
+    // field, and a Tunable's Value and DefaultValue only read.
+    public float HeldToyShare(Pawn holder, bool statue)
+    {
+        DevelopmentalStage stage = holder.DevelopmentalStage;
+        Tunable size = stage.Child() ? heldToySizeChild
+            : stage.Baby() || stage.Newborn() ? heldToySizeBaby
+            : heldToySizeAdult;
+        return (statue ? size.DefaultValue : size.Value) / 100f;
+    }
+
+    // The ground slider's value as the factor on a face's own size, which is built for
+    // ToyGraphics.GroundSize.
+    public float GroundToyScale => groundToySize.Value / ToyGraphics.GroundSize;
 
     private static string Percent(float v) => Mathf.RoundToInt(v) + "%";
+
+    // A size in cells, to the hundredth the slider steps by, with the game's own short form
+    // of the unit (a move speed reads "c/s").
+    private static string Cells(float v) => "PLT_CellsValue".Translate(v.ToString("0.##"));
 
     public bool CategoryEnabled(ToyCategory category) => category switch
     {
@@ -110,7 +145,9 @@ public partial class PlushToysSettings : ModSettings
     {
         base.ExposeData();
         Scribe_Values.Look(ref showHeldToys, "showHeldToys", ShowHeldToysDefault);
-        heldToySize.ExposeData();
+        heldToySizeAdult.ExposeData();
+        heldToySizeChild.ExposeData();
+        heldToySizeBaby.ExposeData();
         groundToySize.ExposeData();
         Scribe_Values.Look(ref ribbonOnHeldToys, "ribbonOnHeldToys", RibbonOnHeldToysDefault);
         Scribe_Values.Look(ref ribbonOnLooseToys, "ribbonOnLooseToys", RibbonOnLooseToysDefault);
@@ -131,7 +168,9 @@ public partial class PlushToysSettings : ModSettings
     public void ResetToDefaults()
     {
         showHeldToys = ShowHeldToysDefault;
-        heldToySize.Reset();
+        heldToySizeAdult.Reset();
+        heldToySizeChild.Reset();
+        heldToySizeBaby.Reset();
         groundToySize.Reset();
         ribbonOnHeldToys = RibbonOnHeldToysDefault;
         ribbonOnLooseToys = RibbonOnLooseToysDefault;
@@ -152,7 +191,7 @@ public partial class PlushToysSettings : ModSettings
     // Makes the game match the stored values after they change: the pool is re-filtered, every
     // cached toy graphic is dropped, the ground graphic with its size and its ribbon
     // included, every holder is redrawn (the "Show held toys" toggle, the held ribbon's and
-    // the held size are read by the render workers), and the toy def is told whether a death
+    // the held sizes are read by the render workers), and the toy def is told whether a death
     // taints. Cheap enough to run
     // unconditionally when the settings window closes.
     public void Apply()

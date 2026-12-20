@@ -162,18 +162,21 @@ Proved by the probe's checks:
   A holder downed in a bed keeps it, and so does a baby made downed.
 - A toy sharing a shelf cell with a stack of silver or with a second toy is drawn smaller
   than a toy alone on the floor, its ribbon smaller with it (4.4; the beds shot).
-- The two size settings (12): at 50% and at 150% the ground setting scales the ground
-  graphic and leaves the face and the held scale alone, and the held setting scales the
-  held node on a pawn and leaves a statue's draw and the ground graphic alone. With "Show
-  held toys" off the two rows under it are greyed, the held ribbon's box unticked and the
-  held size showing its stored value (the second settings shot).
+- The size settings (12): at the defaults an adult, a child and a baby each hold the toy at
+  their row's default share. At 0.5 and at 1.5 cells the ground setting scales the ground
+  graphic and leaves the face and the held scales alone, and each held row at 20% and at 80%
+  sets the share for a holder of its own age only and never for a statue's draw, and leaves
+  the ground graphic alone. With "Show held toys" off the rows under it are greyed, the held
+  ribbon's box unticked and the held sizes showing their stored values (the second settings
+  shot).
 
 Still to verify:
 
 - Hand offsets, sizes and layering by eye, as a matter of taste.
-- The size settings in play (12): the two sliders moved in a colony, the greyed row
+- The size settings in play (12): the sliders moved in a colony, the greyed rows
   refusing a drag, and how toys read at the ends of the range, on a shelf and in a baby's
-  hand most of all. Both at 150% were seen once in the size ladder, ribbons in place.
+  hand most of all. A ground toy of 1.35 cells and a held one at 52.5% of an adult's body
+  were seen once in the size ladder, ribbons in place.
 - Full hands in play: the toy going and coming back as a holder hauls, picks up a baby, is
   drafted, hunts or fires undrafted (an aiming stance shows the weapon only for the shot), and
   whether that flicker reads well.

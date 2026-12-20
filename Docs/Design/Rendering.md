@@ -102,16 +102,22 @@ of the holder side-on. A carried weapon sits at (0, -0.22) facing south, (+0.22,
   The base worker negates the tilt whenever the node flips, so the toy's worker undoes that:
   mirrored art is tilted like any other.
 
-**Scale.** Nothing scales a node by age except its mesh. Leave `overrideMeshSize` unset, so the
-mesh follows the life stage's body width (baby 0.95, child 1.125, adult 1.5), and shrink it with
-`drawSize`; set `scaleOffsetByBodySize` so the offsets shrink too. The graphic's own `drawSize`
+**Scale** (**Changed**: the def pinned the node's `drawSize` at 0.35 for every age, and one
+"Size of held toys" setting scaled that). Nothing scales a node by age except its mesh. Leave
+`overrideMeshSize` unset, so the mesh follows the life stage's body width (baby 0.95, child
+1.125, adult 1.5), and leave the node's `drawSize` unset too: the worker's `ScaleFor` applies
+the share of that body the typical toy's longer side takes, read from the "Size of toys held
+by adults, children and babies" settings (section 12). A teenager counts as an adult and a
+preteen as a child, the split the body widths follow. At the defaults (40%, 50% and 45%) that
+side is 0.6 of a cell in an adult's hand, about 0.56 in a child's and about 0.43 in a baby's.
+Set `scaleOffsetByBodySize` so the offsets shrink with the body. The graphic's own `drawSize`
 plays no part in a node (`ScaleFor` reads it only for animation graphic states), so the hand
-uses the same graphic as the ground. The body mesh is square, so the worker's `ScaleFor`
-applies the art's own proportions for a kind whose `drawSize` is not square, and with them
-the fit that evens out how large each animal's body is drawn (section 4.7). **Verify** by eye.
-The "Size of held toys" setting (section 12) is one more factor there, on a pawn and not on a
-statue. The toy grows and shrinks about the node's own place, so the hand offsets stand at
-any setting, and the ribbon follows because a child node is drawn inside its parent's scale.
+uses the same graphic as the ground. The body mesh is square, so `ScaleFor` also applies the
+art's own proportions for a kind whose `drawSize` is not square, and with them the fit that
+evens out how large each animal's body is drawn (section 4.7). **Verify** by eye. The share is
+the player's setting on a pawn; a statue takes the row's default, never the setting. The toy
+grows and shrinks about the node's own place, so the hand offsets stand at any setting, and
+the ribbon follows because a child node is drawn inside its parent's scale.
 
 **Threading and caches.**
 

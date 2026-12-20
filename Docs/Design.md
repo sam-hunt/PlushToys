@@ -58,9 +58,9 @@ What the design deliberately left out is in `TODOs.md`.
 - **Three settings say what becomes of a toy whose holder is downed or dies** (section 3.3):
   dropped when downed, dropped on death, both off by default, and tainted by a death, on by
   default. The first cut had no such choice.
-- **A toy on the ground is drawn on a quad of 0.9 of a cell, about 1.7 times its size in a
-  hand, and at 0.8 of that where it shares its cell** (section 4.4, Changed). The first cut
-  drew it at 0.6 of a cell everywhere, about the size it has in a hand.
+- **A toy on the ground is drawn on a quad of 0.9 of a cell, 1.5 times its size in an
+  adult's hand, and at 0.8 of that where it shares its cell** (section 4.4, Changed). The first
+  cut drew it at 0.6 of a cell everywhere, about the size it has in a hand.
 - **The toy shader** that evens out line weight (section 4.6) was added. The first cut drew
   every toy with its animal's own material.
 - **The toy is held closer to the body, tilted, and not drawn facing north**, and facing west
@@ -115,9 +115,11 @@ What the design deliberately left out is in `TODOs.md`.
 - **Every toy has a ribbon in a colour of its own, and a dye colours the ribbon** (section
   4.8). The first cut had none: a dyed toy looked unchanged, and the styling station showed
   the def's stand-in icon for a toy.
-- **Two settings scale a toy, in a hand and on the ground** (sections 4.4, 5 and 12), each
-  from 50% to 150% of the size the mod gives it. The first cut had one size for each and no
-  setting.
+- **Settings size a toy, in a hand by the age of its holder and on the ground** (sections
+  4.4, 5 and 12, Changed). Three sliders (adults, children, babies) set the share of the
+  holder's body that a toy's longer side takes, 40%, 50% and 45% by default, and a fourth
+  the size on the ground in cells, 0.9 by default. The first cut had no size setting and
+  held every toy at 35% of its holder's body, whatever the holder's age.
 - **The settings window is laid out as the warcasket family's are** (section 12, Changed):
   headed sections in a scrolling list, a default named on every row, the family's slider row
   and a line counting the toy types new toys can be, over a three-per-row grid of

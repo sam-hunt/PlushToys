@@ -21,7 +21,7 @@ mark it **Changed** and add it to the index's "Since the first cut" list.
 
 **Status:** all eight build steps of Design.md section 14 are coded, plus the Proposed additions
 (first-load allowance, statues, world presence, toy play polish, quality-scaled stat offsets,
-the show-off log naming the animal), the two size settings (Design.md 12), the toy shader
+the show-off log naming the animal), the size settings (Design.md 12), the toy shader
 that evens out line weight (Design.md 4.6), the fit that evens out toy sizes (Design.md 4.7)
 and the ribbon a dye colours (Design.md 4.8), and boot clean with and without the DLCs.
 The in-hand drawing and the new features are checked through the visual probe (Debugging);

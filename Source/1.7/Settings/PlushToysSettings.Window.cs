@@ -144,7 +144,8 @@ public partial class PlushToysSettings
     }
 
     // How toys are drawn, and whether their animal can be changed. The held ribbon and the
-    // held size are children of "Show held toys": a hidden toy has neither. The ground size
+    // held sizes, one for each age of holder from the oldest down, are children of "Show
+    // held toys": a hidden toy has neither. The ground size
     // and the ribbon off the hand are not, since a toy on the ground is drawn whatever that
     // toggle says.
     private void DrawDisplaySection(Listing_Standard listing)
@@ -154,7 +155,9 @@ public partial class PlushToysSettings
         ToggleRow(listing, "PLT_ShowHeldToys".Translate(), ToggleTip("PLT_ShowHeldToysDesc", ShowHeldToysDefault), ref showHeldToys);
         ChildToggleRow(listing, "PLT_RibbonOnHeldToys".Translate(), ToggleTip("PLT_RibbonOnHeldToysDesc", RibbonOnHeldToysDefault),
             ref ribbonOnHeldToys, showHeldToys);
-        ChildSliderRow(listing, heldToySize, showHeldToys);
+        ChildSliderRow(listing, heldToySizeAdult, showHeldToys);
+        ChildSliderRow(listing, heldToySizeChild, showHeldToys);
+        ChildSliderRow(listing, heldToySizeBaby, showHeldToys);
         groundToySize.DoRow(listing);
         ToggleRow(listing, "PLT_RibbonOnLooseToys".Translate(), ToggleTip("PLT_RibbonOnLooseToysDesc", RibbonOnLooseToysDefault), ref ribbonOnLooseToys);
         EndSection(listing);

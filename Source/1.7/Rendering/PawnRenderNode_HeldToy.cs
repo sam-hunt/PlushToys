@@ -14,8 +14,10 @@ namespace PlushToys;
 //
 // MeshSetFor is left alone on purpose: with no overrideMeshSize the mesh is the holder's
 // humanlike body set, whose width follows the life stage, so the toy shrinks with a child or a
-// baby and the props' drawSize scales it down from there. The graphic's own drawSize plays no
-// part (PawnRenderNodeWorker.ScaleFor reads it only for animation graphic states).
+// baby and the worker scales it down from there, to the share the settings give the holder's
+// age (PawnRenderNodeWorker_HeldToy.ScaleFor). Neither the props' drawSize, which the def
+// leaves unset, nor the graphic's own plays a part (PawnRenderNodeWorker.ScaleFor reads the
+// graphic's only for animation graphic states).
 //
 // On a statue (the holder's renderer has a StatueColor) the graphic is the toy's StatueGraphic:
 // the base worker's property block replaces the material colour with the statue's, so the art

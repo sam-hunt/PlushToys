@@ -32,18 +32,29 @@
   <!-- Every toy has a ribbon tied on it, a bow in the toy's own colour. Two toggles say
        where it is drawn: this one on a toy in a pawn's hand, and the one further down on a
        toy anywhere else. This one sits indented under "Show held toys", above the held
-       size, and is greyed out while that is disabled. -->
+       sizes, and is greyed out while that is disabled. -->
   <PLT_RibbonOnHeldToys>Ribbons on held toys</PLT_RibbonOnHeldToys>
   <PLT_RibbonOnHeldToysDesc>When enabled, a toy in a pawn's hand will be drawn with its ribbon. When disabled, it will be drawn without one. Default: {0}.</PLT_RibbonOnHeldToysDesc>
 
-  <!-- The two size sliders. Each row shows a percentage beside its slider, where 100% is
-       the size the mod draws a toy at. {0} is the default. The first sits indented under
-       "Show held toys" and is greyed out while that is disabled. The second covers a toy
-       anywhere else in the world, a storage building included. -->
-  <PLT_HeldToySize>Size of held toys</PLT_HeldToySize>
-  <PLT_HeldToySizeDesc>How large a toy will be drawn in a pawn's hand. Default: {0}.</PLT_HeldToySizeDesc>
+  <!-- The size sliders of a toy in a hand, one for each age of holder. Each row shows a
+       percentage beside its slider: how large the toy is against the pawn holding it. {0}
+       is the default ("40%"). The three sit indented under "Show held toys" and are greyed
+       out while that is disabled. A teenager counts as an adult. -->
+  <PLT_HeldToySizeAdult>Size of toys held by adults</PLT_HeldToySizeAdult>
+  <PLT_HeldToySizeAdultDesc>How large a toy will be drawn in an adult's hand, relative to the adult's body. Default: {0}.</PLT_HeldToySizeAdultDesc>
+  <PLT_HeldToySizeChild>Size of toys held by children</PLT_HeldToySizeChild>
+  <PLT_HeldToySizeChildDesc>How large a toy will be drawn in a child's hand, relative to the child's body. Default: {0}.</PLT_HeldToySizeChildDesc>
+  <PLT_HeldToySizeBaby>Size of toys held by babies</PLT_HeldToySizeBaby>
+  <PLT_HeldToySizeBabyDesc>How large a toy will be drawn in a baby's hand, relative to the baby's body. Default: {0}.</PLT_HeldToySizeBabyDesc>
+
+  <!-- The size slider of a toy anywhere else in the world, a storage building included.
+       Its row shows the toy's length in map cells beside the slider, and {0} is the
+       default as the row shows it ("0.9c"). -->
   <PLT_GroundToySize>Size of toys not being held</PLT_GroundToySize>
-  <PLT_GroundToySizeDesc>How large a toy will be drawn on the ground or in storage. Default: {0}.</PLT_GroundToySizeDesc>
+  <PLT_GroundToySizeDesc>How large a toy will be drawn on the ground or in storage, in cells. Default: {0}.</PLT_GroundToySizeDesc>
+  <!-- A length in map cells as that row shows it. {0} is the number ("0.9"), and "c" is
+       the short form of "cells" the game uses in a move speed ("4.6 c/s"). -->
+  <PLT_CellsValue>{0}c</PLT_CellsValue>
 
   <!-- The ribbon on a toy that is not in a pawn's hand: on the ground, in a storage
        building, carried, and in the animal picker's icons. The label says "not being held"

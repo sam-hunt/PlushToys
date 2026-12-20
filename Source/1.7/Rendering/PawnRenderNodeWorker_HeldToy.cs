@@ -69,12 +69,15 @@ public class PawnRenderNodeWorker_HeldToy : PawnRenderNodeWorker
     // its texture. The toy graphic's drawSize holds the art's proportions and its fit, as a
     // multiple of ToyGraphics.GroundSize on the longer side (ToyFit); apply both here.
     //
-    // The "Size of held toys" setting is one more factor, on a pawn only, as "Show held
-    // toys" is. The toy grows and shrinks about the node's own place, so the def's hand
-    // offsets stand, and the ribbon follows with no code of its own: a child node is drawn
-    // inside its parent's scale, size and drop alike (PawnRenderNodeWorker_ToyRibbon). The
-    // scale is read on every draw, so only the atlas frame of a zoomed-out holder waits for
-    // the settings window to close (PlushToysSettings.Apply).
+    // The share of that mesh the toy takes is the worker's too: the def sets no drawSize,
+    // and the "Size of toys held by ..." setting of the holder's age gives the share
+    // (PlushToysSettings.HeldToyShare). A statue takes the setting's default, as "Show held
+    // toys" leaves a statue alone. The toy grows and shrinks about the node's own place, so
+    // the def's hand offsets stand, and the ribbon follows with no code of its own: a child
+    // node is drawn inside its parent's scale, size and drop alike
+    // (PawnRenderNodeWorker_ToyRibbon). The scale is read on every draw, so only the atlas
+    // frame of a zoomed-out holder waits for the settings window to close
+    // (PlushToysSettings.Apply).
     public override Vector3 ScaleFor(PawnRenderNode node, PawnDrawParms parms)
     {
         Vector3 scale = base.ScaleFor(node, parms);
@@ -83,12 +86,9 @@ public class PawnRenderNodeWorker_HeldToy : PawnRenderNodeWorker
             scale.x *= face.drawSize.x / ToyGraphics.GroundSize;
             scale.z *= face.drawSize.y / ToyGraphics.GroundSize;
         }
-        if (!parms.Statue)
-        {
-            float setting = PlushToysMod.Settings.HeldToyScale;
-            scale.x *= setting;
-            scale.z *= setting;
-        }
+        float share = PlushToysMod.Settings.HeldToyShare(parms.pawn, parms.Statue);
+        scale.x *= share;
+        scale.z *= share;
         return scale;
     }
 }

@@ -128,18 +128,19 @@ mirrored when the holder faces west (section 5).
   of 0.9 of a cell for a typical animal, whose body fills about 0.6 of a cell of it,
   whatever share of its texture the body fills. That is the quad vanilla's cowboy hat,
   bowler hat and parka lie on, a little under its default of one cell for an item, and
-  about 1.7 times the toy's size in an adult's hand. A toy on the ground is something the
+  1.5 times the toy's size in an adult's hand. A toy on the ground is something the
   player clicks, so it must be found and told apart without zooming in; the ribbon (4.8)
   is what tells it from a small animal at that size. It stops short of one cell because
   the outline every toy is brought up to (4.6) is a share of the toy's size, and at one
   cell it is as heavy as a pawn's or a corpse's and draws the eye as much as they do. A
   toy in a hand is never clicked and is weighed against the holder's clothes and gear, so
   it stays small (section 5). The first cut drew every texture at 0.6 of a cell.
-- The "Size of toys not being held" setting (section 12) scales that quad, from half to one
-  and a half times: it is one more factor on the ground graphic's own draw size, so the
-  shared-cell rule, the ribbon and a storage mod's scaling all work from the scaled quad.
-  Set above 100% a toy reaches past its cell and its outline is heavier than the one this
-  size was picked for; that is the player's choice to make.
+- The "Size of toys not being held" setting (section 12) sets that quad's side, from 0.5 to
+  1.5 cells, 0.9 by default (**Changed**: it was a scale from 50% to 150% of the 0.9): it is
+  one more factor on the ground graphic's own draw size, so the shared-cell rule, the ribbon
+  and a storage mod's scaling all work from the scaled quad. Set above 0.9 a toy's outline
+  is heavier than the one this size was picked for, and above one cell the toy reaches past
+  its cell; that is the player's choice to make.
 - A toy that shares its cell with another item, on a shelf say, is drawn at 0.8 of that
   with its ribbon. It is vanilla's rule for any item, which vanilla applies where it writes
   an item into the map mesh (`Graphic.Print`); a toy is drawn every frame and never

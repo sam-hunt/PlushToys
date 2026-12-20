@@ -47,8 +47,10 @@
        the toy is not drawn on a holder seen from behind (the base worker's CanDrawNow reads
        it), and the worker leaves it out while the hands are full: a weapon drawn or something
        carried, which vanilla draws in the same place. The mesh is the holder's body mesh (width 1.5 for an adult, less
-       for a child or a baby), so drawSize is a fraction of the body, and scaleOffsetByBodySize
-       shrinks the offsets with the body type the same way.
+       for a child or a baby). The node sets no drawSize: the worker scales the toy to a
+       share of that mesh, which the settings give for each age of holder
+       (PlushToysSettings.HeldToyShare). scaleOffsetByBodySize shrinks the offsets with the
+       body type.
 
        The offsets put the toy low and just off the torso's centre line: to the viewer's left
        facing south, ahead of the holder side-on. rotationOffset tilts it, and positive is
@@ -149,7 +151,6 @@
           <workerClass>PlushToys.PawnRenderNodeWorker_HeldToy</workerClass>
           <rotDrawMode>Fresh, Rotting, Dessicated</rotDrawMode>
           <baseLayer>85</baseLayer>
-          <drawSize>(0.35, 0.35)</drawSize>
           <visibleFacing>
             <li>East</li>
             <li>South</li>
