@@ -40,7 +40,8 @@ namespace PlushToys;
 // every look, the roll, the picker's list). After the map shots it opens the animal picker (as
 // set, then in god mode with every look in the pool), the rename dialog and the settings window
 // one at a time for a shot each (PLT_probe_picker, PLT_probe_picker_all, PLT_probe_rename,
-// PLT_probe_settings), and with Ideology the styling station on its apparel colour tab, with the
+// PLT_probe_settings, and PLT_probe_settings_held_off with "Show held toys" off, which greys
+// the row under it), and with Ideology the styling station on its apparel colour tab, with the
 // first lineup holder's toy previewed in red (PLT_probe_styling, and the "styling station"
 // check that the dialog opened with the toy listed), then shows the UI with a toy on the ground selected for a shot of its
 // inspect pane and gizmo bar (a selected holder offers none of the toy's gizmos, checked
@@ -386,25 +387,36 @@ public class VisualProbe : GameComponent
                 Advance();
                 break;
             case 34:
+                // The child row under "Show held toys" greys out with it. In memory only,
+                // and put back before the window closes.
+                PlushToysMod.Settings.showHeldToys = false;
+                Advance();
+                break;
+            case 35:
+                WindowShot("PLT_probe_settings_held_off");
+                Advance();
+                break;
+            case 36:
+                PlushToysMod.Settings.showHeldToys = true;
                 CloseWindow();
                 OpenStylingStation();
                 Advance();
                 break;
-            case 35:
+            case 37:
                 WindowShot("PLT_probe_styling");
                 CheckStylingStation();
                 Advance();
                 break;
-            case 36:
+            case 38:
                 CloseWindow();
                 ShowGizmos();
                 Advance();
                 break;
-            case 37:
+            case 39:
                 Shot("PLT_probe_gizmos");
                 Advance();
                 break;
-            case 38:
+            case 40:
                 Find.Selector.ClearSelection();
                 Advance();
                 break;
@@ -1097,6 +1109,7 @@ public class VisualProbe : GameComponent
         Check("relic", () => CheckRelic(map, husky));
         Check("toy on an outfit stand", () => CheckToyOnOutfitStand(map, husky));
         Check("ribbon", Probe_Ribbon.Check);
+        Check("size settings", Probe_Size.Check);
         Check("toy nicknames", CheckToyNicknames);
         Check("kindred toy", CheckKindredToy);
         Check("baby room boost", () => CheckBabyRoomBoost(map, husky));

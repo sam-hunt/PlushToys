@@ -24,9 +24,16 @@ namespace PlushToys;
 // tooltip of a slider or a box says "Default:" with the value, which for a box is StateWord.
 //
 // Order. Within a section the boxes that default to enabled come before those that default
-// to disabled. Display and Misc lead: how toys are drawn, then the rows no other section
-// takes. Toy types sits above the downed-or-dead section, whose defaults fewer players are
-// expected to change, and the rows that need other mods come last.
+// to disabled. Display leads, with how toys are drawn and whether their animal can be
+// changed. Toy types sits above the downed-or-dead section, whose defaults fewer players are
+// expected to change, then the rows that need other mods, and Misc, the rows no other
+// section takes, comes last.
+//
+// Child rows. A row that does nothing while the toggle above it is off sits under that
+// toggle, ChildIndent further in, and is greyed and dead to the mouse while it is off
+// (ChildSliderRow), with its stored value shown and kept. Vanilla greys a slider under its
+// toggle the same way (the fixed wealth mode's in StorytellerUI, 1.7.5041 rev1065), and
+// BetterTradersGuild and OverlordWarcasket do in the family.
 //
 // Toy types. The categories are a grid of cells, three to a row, each with its box before its
 // label as the cells of XenogermTraderStock's xenotype grid are (its XenotypeGridUI), and
@@ -62,6 +69,14 @@ public partial class PlushToysSettings
     // How much further in a section's rows start than the family's, which sit one
     // Tunable.RowIndent under their header.
     private const float SectionIndent = 12f;
+
+    // How much further in than its section's rows a child row starts, as the grouped rows
+    // of HemophageWarcasket's window do.
+    private const float ChildIndent = 2f * Listing.DefaultIndent;
+
+    // How far a child row is faded towards the window's fill while its toggle is off, which
+    // leaves its text about as bright as Widgets.InactiveColor leaves a locked label.
+    private const float ChildFade = 0.6f;
 
     // The toy type grid: cells to a row, and the space around a cell's box.
     private const int ToyTypeColumns = 3;
@@ -107,10 +122,10 @@ public partial class PlushToysSettings
         var listing = new Listing_Standard { maxOneColumn = true };
         listing.Begin(viewRect);
         DrawDisplaySection(listing);
-        DrawMiscSection(listing);
         DrawToyTypesSection(listing);
         DrawDownedOrDeadSection(listing);
         DrawCompatibilitySection(listing);
+        DrawMiscSection(listing);
         listing.Gap(SectionGap);
         contentHeight = listing.CurHeight;
         listing.End();
@@ -123,22 +138,18 @@ public partial class PlushToysSettings
         }
     }
 
-    // How toys are drawn.
+    // How toys are drawn, and whether their animal can be changed. The held size is a child
+    // of "Show held toys": a hidden toy has no size. The ground size is not, since a toy on
+    // the ground is drawn whatever that toggle says.
     private void DrawDisplaySection(Listing_Standard listing)
     {
         BeginSection(listing, "PLT_SectionDisplay", null, first: true);
+        ToggleRow(listing, "PLT_EditableAnimals".Translate(), ToggleTip("PLT_EditableAnimalsDesc", EditableAnimalsDefault), ref editableAnimals);
         ToggleRow(listing, "PLT_ShowHeldToys".Translate(), ToggleTip("PLT_ShowHeldToysDesc", ShowHeldToysDefault), ref showHeldToys);
+        ChildSliderRow(listing, heldToySize, showHeldToys);
+        groundToySize.DoRow(listing);
         ToggleRow(listing, "PLT_RibbonOnHeldToys".Translate(), ToggleTip("PLT_RibbonOnHeldToysDesc", RibbonOnHeldToysDefault), ref ribbonOnHeldToys);
         ToggleRow(listing, "PLT_RibbonOnLooseToys".Translate(), ToggleTip("PLT_RibbonOnLooseToysDesc", RibbonOnLooseToysDefault), ref ribbonOnLooseToys);
-        EndSection(listing);
-    }
-
-    // The rows no other section takes: how toys are handed out and changed.
-    private void DrawMiscSection(Listing_Standard listing)
-    {
-        BeginSection(listing, "PLT_SectionMisc", null);
-        childToyChance.DoRow(listing);
-        ToggleRow(listing, "PLT_EditableAnimals".Translate(), ToggleTip("PLT_EditableAnimalsDesc", EditableAnimalsDefault), ref editableAnimals);
         EndSection(listing);
     }
 
@@ -194,6 +205,14 @@ public partial class PlushToysSettings
         string tooltip = "PLT_SkipUnsupportedAnimalsDesc".Translate(StateWord(SkipUnsupportedAnimalsDefault),
             ToyPool.UnstyledKinds.Count, ToyPool.AllKinds.Count).Resolve();
         ToggleRow(listing, "PLT_SkipUnsupportedAnimals".Translate(), tooltip, ref skipUnsupportedAnimals);
+        EndSection(listing);
+    }
+
+    // The rows no other section takes: how toys are handed out.
+    private void DrawMiscSection(Listing_Standard listing)
+    {
+        BeginSection(listing, "PLT_SectionMisc", null);
+        childToyChance.DoRow(listing);
         EndSection(listing);
     }
 
@@ -288,6 +307,33 @@ public partial class PlushToysSettings
         TooltipHandler.TipRegion(row, tooltip);
         Widgets.CheckboxLabeled(row, label, ref value);
         listing.Gap(Tunable.RowGap);
+    }
+
+    // A slider row under the toggle that decides whether it does anything (live). Its
+    // Tunable carries the indent (Tunable.Indent, ChildIndent). While the toggle is off the
+    // row is drawn as it stands, stored value and tooltip included, and then faded towards
+    // the window's fill, and a press on it is used up before the slider sees it: a slider
+    // only starts a drag on a press of its own (Widgets.HorizontalSlider, 1.7.5041
+    // rev1065), so the stored value cannot move and comes back as it was with the toggle.
+    // The fade is drawn over the row because nothing set before it reaches the slider:
+    // HorizontalSlider puts GUI.color back to white for its handle, and on 1.7 GUI.enabled
+    // dims text alone (GUI.Dimmed in UnityStubs). Tunable.cs is the family's shared file and
+    // has no disabled row of its own.
+    private static void ChildSliderRow(Listing_Standard listing, Tunable slider, bool live)
+    {
+        // Where DoRow is about to lay the row out: GetRect of no height reads the cursor.
+        Rect row = listing.GetRect(0f);
+        row.height = Tunable.RowHeight;
+        row.xMin += Tunable.RowIndent;
+        row.xMax -= Tunable.RowEndPad;
+        if (!live && Event.current.type == EventType.MouseDown && Mouse.IsOver(row))
+            Event.current.Use();
+        slider.DoRow(listing);
+        if (!live && Event.current.type == EventType.Repaint)
+        {
+            Color fill = Widgets.WindowBGFillColor;
+            Widgets.DrawBoxSolid(row, new Color(fill.r, fill.g, fill.b, ChildFade));
+        }
     }
 
     // A toy type category's cell: its box, then "<key>" with the count of toy types the

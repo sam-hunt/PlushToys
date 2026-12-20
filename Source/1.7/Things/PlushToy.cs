@@ -147,12 +147,15 @@ public partial class PlushToy : Apparel
         }
     }
 
+    // The quad the toy is drawn on in the world, the "Size of toys on the ground" setting
+    // included: vanilla culls a thing off screen by it (GenAdj.OccupiedDrawRect, 1.7.5041
+    // rev1065) and takes an icon's proportions from it.
     public override Vector2 DrawSize
     {
         get
         {
             ResolveGraphic();
-            return face?.drawSize ?? base.DrawSize;
+            return groundGraphic?.drawSize ?? base.DrawSize;
         }
     }
 
@@ -272,7 +275,7 @@ public partial class PlushToy : Apparel
         groundGraphic = face == null
             ? null
             : new Graphic_ToyOnGround(face, ToyRibbon.GroundGraphicFor(RibbonColor),
-                def.graphicData?.onGroundRandomRotateAngle ?? 0f);
+                def.graphicData?.onGroundRandomRotateAngle ?? 0f, PlushToysMod.Settings.GroundToyScale);
     }
 
     private string TransformedByComps(string label)

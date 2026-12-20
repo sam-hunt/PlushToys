@@ -32,11 +32,12 @@ coloured DLC names).
 
 | Setting | Type | Default |
 |---|---|---|
+| Display: Allow changing a toy's animal (section 8) | toggle | on |
 | Display: Show held toys | toggle | on |
+| Display: Size of held toys, under Show held toys (section 5) | 50% to 150% in 5% steps | 100% |
+| Display: Size of toys on the ground (section 4.4) | 50% to 150% in 5% steps | 100% |
 | Display: Ribbons on held toys (section 4.8) | toggle | on |
 | Display: Ribbons on toys on the ground (section 4.8) | toggle | on |
-| Misc: Children arriving with a toy | 0% to 100% in 5% steps | 25% |
-| Misc: Allow changing a toy's animal (section 8) | toggle | on |
 | Animals | toggle | on |
 | Insectoids | toggle | off |
 | Mechanoids | toggle | off |
@@ -47,6 +48,7 @@ coloured DLC names).
 | Downed or dead holders: Drop toys when downed (section 3.3) | toggle | off |
 | Downed or dead holders: Drop toys on death (section 3.3) | toggle | off |
 | Compatibility: Skip unsupported modded animals (section 4.6) | toggle | on |
+| Misc: Children arriving with a toy | 0% to 100% in 5% steps | 25% |
 
 Display changes must dirty the render tree of every pawn holding a toy and the toy graphic
 caches. Category changes and the unsupported-animals toggle re-filter the pool; existing toys
@@ -54,8 +56,22 @@ keep their animal. The window also has the family's "Restore to default settings
 Options that do nothing without other mods go under the Compatibility heading, below the
 category rows.
 
+**Size settings (Decided 2026-12-20; the range is Proposed).** Two sliders scale a toy
+against the size the mod gives it, one for a toy in a hand (section 5) and one for a toy
+anywhere else in the world (section 4.4). Neither touches the toy's face, so the fit, the
+outline and every icon are the same at any setting, and neither moves the other's size. The
+outline is a share of the toy, so a toy set larger has a heavier line. "Size of held toys"
+does nothing while "Show held toys" is off, so it is a child row of that toggle: it sits
+under it, further in, and while the toggle is off it is greyed and takes no input, its stored
+value shown and kept. Vanilla greys a slider under its toggle the same way (the fixed wealth
+mode's in `StorytellerUI`), and so do BetterTradersGuild and OverlordWarcasket. "Size of toys
+on the ground" is a plain row, since a toy on the ground is drawn whatever that toggle says.
+A statue's toy keeps the mod's size, as it keeps its toy and its ribbon whatever the display
+toggles say. The pool's test for an unsupported animal (section 4.6) stays at the mod's own
+sizes, so a size setting never changes which animals new toys can be.
+
 **Changed:** the window is laid out as the warcasket family's settings windows are. The rows
-sit under five headers (Display, Misc, Toy types, Downed or dead holders, Compatibility) in a
+sit under five headers (Display, Toy types, Downed or dead holders, Compatibility, Misc) in a
 list that scrolls, each row names its default, the chance slider is the family's shared
 `Tunable` row with its value beside it, and a line under Toy types counts the toy types the
 cells leave for new toys. The first cut was a plain list of rows with headers over the last

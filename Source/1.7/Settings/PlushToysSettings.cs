@@ -10,8 +10,8 @@ namespace PlushToys;
 // colony would not sew a cuddly toy of are out. Each default is one constant here, which the
 // field, the scribe, the reset and the row's tooltip all read.
 //
-// The chance slider is the warcasket family's Tunable, which saves a value only once the
-// player has moved it off the default and resets by forgetting it, so its constant is read
+// The sliders are the warcasket family's Tunable, which saves a value only once the player
+// has moved it off the default and resets by forgetting it, so each one's constant is read
 // once, as the Tunable's DefaultValue. That is set here, not read from a def as the family's
 // are. Never build a second instance of this class: each Tunable adds its label to a static
 // list the rows' shared label column is measured from.
@@ -22,6 +22,7 @@ public partial class PlushToysSettings : ModSettings
     private const bool RibbonOnLooseToysDefault = true;
     private const bool EditableAnimalsDefault = true;
     private const float ChildToyChanceDefault = 25f;
+    private const float ToySizeDefault = 100f;
     private const bool AnimalsDefault = true;
     private const bool DryadsDefault = true;
     private const bool InsectoidsDefault = false;
@@ -34,6 +35,21 @@ public partial class PlushToysSettings : ModSettings
     private const bool SkipUnsupportedAnimalsDefault = true;
 
     public bool showHeldToys = ShowHeldToysDefault;
+
+    // How large a toy is drawn against the size the mod gives it (Design.md sections 4.4 and
+    // 5), each stored and shown as a percentage in steps of five: in a hand
+    // (PawnRenderNodeWorker_HeldToy.ScaleFor), and anywhere else in the world
+    // (Graphic_ToyOnGround). The first sits under "Show held toys" in the window, further in
+    // by ChildIndent, and does nothing while that is off.
+    public readonly Tunable heldToySize = new("HeldToySize", 50f, 150f, 5f, Percent)
+    {
+        DefaultValue = ToySizeDefault,
+        Indent = ChildIndent,
+    };
+    public readonly Tunable groundToySize = new("GroundToySize", 50f, 150f, 5f, Percent)
+    {
+        DefaultValue = ToySizeDefault,
+    };
 
     // Where a toy's ribbon is drawn (ToyRibbon): on a toy in a hand, and on a toy anywhere
     // else, which takes the icons this mod draws with it.
@@ -71,6 +87,11 @@ public partial class PlushToysSettings : ModSettings
     // The slider's value as the chance it stands for.
     public float ChildToyChance => childToyChance.Value / 100f;
 
+    // The size sliders' values as the factors they stand for. HeldToyScale is read from the
+    // parallel pre-draw (PawnRenderNodeWorker_HeldToy): a Tunable's Value only reads.
+    public float HeldToyScale => heldToySize.Value / 100f;
+    public float GroundToyScale => groundToySize.Value / 100f;
+
     private static string Percent(float v) => Mathf.RoundToInt(v) + "%";
 
     public bool CategoryEnabled(ToyCategory category) => category switch
@@ -88,6 +109,8 @@ public partial class PlushToysSettings : ModSettings
     {
         base.ExposeData();
         Scribe_Values.Look(ref showHeldToys, "showHeldToys", ShowHeldToysDefault);
+        heldToySize.ExposeData();
+        groundToySize.ExposeData();
         Scribe_Values.Look(ref ribbonOnHeldToys, "ribbonOnHeldToys", RibbonOnHeldToysDefault);
         Scribe_Values.Look(ref ribbonOnLooseToys, "ribbonOnLooseToys", RibbonOnLooseToysDefault);
         Scribe_Values.Look(ref editableAnimals, "editableAnimals", EditableAnimalsDefault);
@@ -107,6 +130,8 @@ public partial class PlushToysSettings : ModSettings
     public void ResetToDefaults()
     {
         showHeldToys = ShowHeldToysDefault;
+        heldToySize.Reset();
+        groundToySize.Reset();
         ribbonOnHeldToys = RibbonOnHeldToysDefault;
         ribbonOnLooseToys = RibbonOnLooseToysDefault;
         editableAnimals = EditableAnimalsDefault;
@@ -124,9 +149,10 @@ public partial class PlushToysSettings : ModSettings
     }
 
     // Makes the game match the stored values after they change: the pool is re-filtered, every
-    // cached toy graphic is dropped, the ground graphic with its ribbon included, every
-    // holder is redrawn (the "Show held toys" toggle and the held ribbon's are read by the
-    // render workers), and the toy def is told whether a death taints. Cheap enough to run
+    // cached toy graphic is dropped, the ground graphic with its size and its ribbon
+    // included, every holder is redrawn (the "Show held toys" toggle, the held ribbon's and
+    // the held size are read by the render workers), and the toy def is told whether a death
+    // taints. Cheap enough to run
     // unconditionally when the settings window closes.
     public void Apply()
     {

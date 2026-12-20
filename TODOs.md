@@ -1,6 +1,5 @@
 # TODOs
 
-- mod settings slider for tweaking draw size (current as default)
 - revenant doesn't render its head. any other animals likely to cause similar issues?
 
 - should/could statues also get our outline-enhancing shader? would it be worth it? are there tradeoffs/costs? (The icons are settled: Design.md 4.6.) A statue's toy would be centred with it: the toy shaders do the centring (Design.md 4.7), so a statue's toy still sits where its texture has it.

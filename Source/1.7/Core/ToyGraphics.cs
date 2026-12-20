@@ -173,6 +173,10 @@ public enum ToyFaceKind
 // about one size. Every draw path takes it from the face: the ground and the hand through
 // drawSize, the icons this class draws through IconScale. The icons vanilla draws for a toy
 // (a Gear tab or trade row) fit the whole texture to their rect and do not take it.
+// The two size settings are applied on top, each by the path it is for and never to the
+// face (Graphic_ToyOnGround's own drawSize, PawnRenderNodeWorker_HeldToy.ScaleFor), so a
+// face, its outline and the icons are the same at any setting. The outline is a share of
+// the quad, so it is drawn heavier on a toy set larger and finer on one set smaller.
 //
 // Place. A body that sits off the middle of its texture would sit off the hand and off the
 // toy's cell, the more for a larger fit. The toy shaders draw the texture's ToyFit.CentreOf
@@ -365,7 +369,8 @@ public static class ToyGraphics
             float grey = 0.299f * color.r + 0.587f * color.g + 0.114f * color.b;
             color = new Color(grey, grey, grey, color.a);
         }
-        ToyRibbon.DrawIcon(rect.center, ToySide(rect, toy.DrawSize, scale * toy.IconScale), color);
+        // The face's quad, not the toy's DrawSize, which carries the ground size setting.
+        ToyRibbon.DrawIcon(rect.center, ToySide(rect, toy.HandGraphic.drawSize, scale * toy.IconScale), color);
     }
 
     private static void DrawToy(Rect rect, PlushToy toy, float scale, bool grayscale)

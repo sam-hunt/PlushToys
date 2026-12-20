@@ -135,6 +135,11 @@ mirrored when the holder faces west (section 5).
   cell it is as heavy as a pawn's or a corpse's and draws the eye as much as they do. A
   toy in a hand is never clicked and is weighed against the holder's clothes and gear, so
   it stays small (section 5). The first cut drew every texture at 0.6 of a cell.
+- The "Size of toys on the ground" setting (section 12) scales that quad, from half to one
+  and a half times: it is one more factor on the ground graphic's own draw size, so the
+  shared-cell rule, the ribbon and a storage mod's scaling all work from the scaled quad.
+  Set above 100% a toy reaches past its cell and its outline is heavier than the one this
+  size was picked for; that is the player's choice to make.
 - A toy that shares its cell with another item, on a shelf say, is drawn at 0.8 of that
   with its ribbon. It is vanilla's rule for any item, which vanilla applies where it writes
   an item into the map mesh (`Graphic.Print`); a toy is drawn every frame and never

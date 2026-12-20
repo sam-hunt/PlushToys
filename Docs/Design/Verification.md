@@ -162,10 +162,17 @@ Proved by the probe's checks:
   A holder downed in a bed keeps it, and so does a baby made downed.
 - A toy sharing a shelf cell with a stack of silver or with a second toy is drawn smaller
   than a toy alone on the floor, its ribbon smaller with it (4.4; the beds shot).
+- The two size settings (12): at 50% and at 150% the ground setting scales the ground
+  graphic and leaves the face and the held scale alone, and the held setting scales the
+  held node on a pawn and leaves a statue's draw and the ground graphic alone. With "Show
+  held toys" off the held size row is greyed (the second settings shot).
 
 Still to verify:
 
 - Hand offsets, sizes and layering by eye, as a matter of taste.
+- The size settings in play (12): the two sliders moved in a colony, the greyed row
+  refusing a drag, and how toys read at the ends of the range, on a shelf and in a baby's
+  hand most of all. Both at 150% were seen once in the size ladder, ribbons in place.
 - Full hands in play: the toy going and coming back as a holder hauls, picks up a baby, is
   drafted, hunts or fires undrafted (an aiming stance shows the weapon only for the shot), and
   whether that flicker reads well.

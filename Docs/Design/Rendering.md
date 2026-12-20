@@ -109,6 +109,9 @@ plays no part in a node (`ScaleFor` reads it only for animation graphic states),
 uses the same graphic as the ground. The body mesh is square, so the worker's `ScaleFor`
 applies the art's own proportions for a kind whose `drawSize` is not square, and with them
 the fit that evens out how large each animal's body is drawn (section 4.7). **Verify** by eye.
+The "Size of held toys" setting (section 12) is one more factor there, on a pawn and not on a
+statue. The toy grows and shrinks about the node's own place, so the hand offsets stand at
+any setting, and the ribbon follows because a child node is drawn inside its parent's scale.
 
 **Threading and caches.**
 

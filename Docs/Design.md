@@ -115,6 +115,9 @@ What the design deliberately left out is in `TODOs.md`.
 - **Every toy has a ribbon in a colour of its own, and a dye colours the ribbon** (section
   4.8). The first cut had none: a dyed toy looked unchanged, and the styling station showed
   the def's stand-in icon for a toy.
+- **Two settings scale a toy, in a hand and on the ground** (sections 4.4, 5 and 12), each
+  from 50% to 150% of the size the mod gives it. The first cut had one size for each and no
+  setting.
 - **The settings window is laid out as the warcasket family's are** (section 12, Changed):
   headed sections in a scrolling list, a default named on every row, the family's slider row
   and a line counting the toy types new toys can be, over a three-per-row grid of
