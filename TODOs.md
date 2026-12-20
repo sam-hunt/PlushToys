@@ -1,6 +1,6 @@
 # TODOs
 
-- should dropped toys be destroyed if a pawn wearing them lose their hands? is there a vanilla precedent either way?
+- **Two replaced arms cannot hold a toy:** a bionic, archotech or prosthetic arm goes on the shoulder and the game counts the hand and fingers under it as missing, so a pawn with both arms replaced fails `HasPartsToWear` for the `Hands` group and drops the toy when the second arm goes in.
 - should dropped toys be forbidden, are dropped weapons? is behavior different depending on the faction?
 - Test compat with toddlers mod `https://steamcommunity.com/sharedfiles/filedetails/?id=2903359152`
 - Test compat with Simple Baby Carry mod

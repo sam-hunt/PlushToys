@@ -9,11 +9,12 @@ namespace PlushToys.Patches;
 //
 // Vanilla's Notify_LostBodyPart (1.7.5028 rev893) calls Remove on every worn apparel that no
 // longer passes ApparelUtility.HasPartsToWear, and Remove only takes the item out of the worn
-// list: it is left unspawned, unowned and undestroyed. That is harmless for vanilla apparel in
-// practice only because nothing vanilla sits on a body part group a pawn can lose entirely
-// and survive. A toy sits on Hands. This prefix moves each such toy out first, to the ground
+// list: it is left unspawned, unowned and undestroyed. In vanilla that reaches only apparel
+// whose every body part group a pawn can lose and live: pants (both legs) and the face mask
+// (the jaw). A toy sits on Hands. This prefix moves each such toy out first, to the ground
 // when the pawn is on a map and into the inventory otherwise (a caravan), so vanilla's loop
-// finds nothing of ours left to remove.
+// finds nothing of ours left to remove. The toy is dropped and not destroyed, as vanilla
+// drops the weapon of a pawn that loses Manipulation (Pawn_HealthTracker.CheckForStateChange).
 //
 // It cannot be done from PlushToy.Notify_Unequipped: an ordinary drop and a move to inventory
 // look the same at that moment (no owner, not yet spawned), and placing the toy there would

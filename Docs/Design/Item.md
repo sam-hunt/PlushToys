@@ -161,6 +161,14 @@ Behaviour:
   passes `HasPartsToWear`: `TryDrop` at the pawn when it is on a map (forbidden unless the
   pawn is the player's), else `TryMoveToInventory`. Vanilla's loop then finds nothing of ours
   to remove.
+  - **Rejected (2026-12-21): destroying the toy, as a rule or as a setting.** Vanilla's
+    designed case is the weapon of a pawn that loses Manipulation, which is dropped at its
+    feet (into the inventory in a caravan) and destroyed only where there is nowhere to put
+    it. Clothes a child outgrows are dropped too. The vanishing above reaches only pants and
+    the face mask and destroys nothing, so it is no precedent. The blow that takes a hand
+    already wears the toy (section 3.2). Destroying it would also fire the relic-lost
+    consequences for a relic toy and lose a named toy to an event the player cannot answer,
+    and the hook fires for surgery as it does for a wound.
 - **Statues (Odyssey; Proposed).** `CompStatue` stores only the def of each worn apparel and
   rebuilds it with `MakeThing`, so the statue's copy of the toy rolls a fresh animal. Its two
   empty `_HookForMods` methods are the way in: a postfix on `CreateSnapshotOfPawn_HookForMods`
