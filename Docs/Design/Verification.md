@@ -205,7 +205,9 @@ Still to verify:
 - Behaviour with alien race frameworks and animals using unusual graphic classes.
 - The toy shader on modded animals, and what a player sees if it fails to compile (4.6). The
   unsupported-animals setting has only met stand-ins, never a real modded animal, and no
-  modded kind drawn in parts has been tried.
+  modded kind drawn in parts has been tried. The test for a part a mod draws in code (4.1)
+  was read against the installed mods' defs and art and has not been run with any of them:
+  New Anomaly Threats' rusted soldiers are the ones to try.
 - The ribbon's size and place by eye, again once the commissioned art is in, and the dye
   job in play: a pawn recolouring a held toy at a styling station (the probe sets colours
   directly and opens the station's window; no pawn has spent dye on a toy).

@@ -39,13 +39,31 @@ Source: every `PawnKindDef` that is not humanlike, has `lifeStages` and a non-nu
   - A kind is told as drawn in parts from def data: some node of its race's render tree
     names a texture (`ToyPool.DrawnInParts`). The standard trees name none, and a
     mechanoid's turret comes from a comp, not the tree.
+  - **Changed (2026-12-21): a part a mod's node class draws counts too.** On a mod's own
+    tree, a graphic node other than the body whose node class is a mod's makes the kind
+    drawn in parts, though the node names no texture: the class picks the art in code. New
+    Anomaly Threats' four rusted soldiers are built so (a head chosen per pawn; each race
+    ships the picture, so their toys borrow it), as is the Vanilla Expanded Framework's
+    monster tree (head, tail and wings from a pawn's traits). The body is the node tagged
+    `Body`, as the game finds it. The first cut of the test read texture names alone, so a
+    rusted soldier toy was a headless torso.
+    - Only on a mod's tree. A node a mod patches onto one of the game's own trees is an
+      addition to animals that are whole without it, and counting it would take every
+      animal that shares the tree.
+    - A mod's node class on the body node alone changes nothing. Read in the installed
+      mods, such a class swaps the whole body for another state of the animal: armour lost
+      to damage (VFE Insectoids 2's durapod, ironclad, silverfish and tankroach), blades
+      grown in the cold (Cryptoforge's ice crawler and megamidge), art by terrain or by
+      ideology style (the Vanilla Expanded Framework's two trees) and a tint (Vanilla
+      Psycasts Expanded's rock construct). The def's body art is the animal as it is
+      normally seen, which is the toy to make.
   - **Rejected: composing the parts.** A spike or tentacle is placed and moved by its node's
     worker and the nociosphere's shell is laid out in code, so a toy would have to run a
     render tree without a pawn to get a still picture the game already ships.
   - A kind drawn in parts whose race has no such picture (a mod's) keeps its body art and
     counts as unsupported (4.6).
-  - Not told from def data, and so borrowed as before: a kind whose body node picks its art
-    in code, and parts whose nodes name no texture (`TODOs.md`).
+  - Not told from def data, and so borrowed as before: parts a comp, hediff or gene adds
+    to a pawn's tree at run time.
 - **Selecting by distinct baby art is not viable.** Only Deer and Penguin ship a dedicated baby
   texture. Seven more (Duck, Turkey, Goat, Elk, Ibex, Sheep, Moose) reuse the female or hornless
   texture for young stages. The other 92 animals only scale the adult texture.

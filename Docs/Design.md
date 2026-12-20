@@ -134,6 +134,8 @@ What the design deliberately left out is in `TODOs.md`.
   Changed). Seven Anomaly kinds draw a head, spikes, tentacles or a shell on render nodes of
   their own, and their toys borrow the race's icon, as the game's own icons do. A modded kind
   drawn in parts with no such icon falls under the setting that skips unsupported animals.
+  A modded kind is also told as drawn in parts by a part its mod draws in code, on a node
+  that names no texture.
   The first cut borrowed the body art of every kind, so a revenant toy had no head.
 
 ## Engine facts

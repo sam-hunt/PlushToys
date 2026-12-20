@@ -54,10 +54,22 @@ public enum ToyCategory
 // Kinds drawn in parts. A kind's body art is the whole animal only while its race's render
 // tree draws nothing else. Some trees name art of their own on further nodes (the revenant's
 // head, a fleshbeast's spikes and tentacles, the nociosphere's shell), and the body art alone
-// is then the animal with those parts missing. DrawnInParts tells such a kind by its tree: any
-// node that names a texture. The trees of the game's other kinds name none: their wound,
-// firefoam, pack and carried nodes take their art from code, and a mechanoid's turret node
-// comes from a comp, not the tree (1.7.5041 rev1065).
+// is then the animal with those parts missing. DrawnInParts tells such a kind by its tree, in
+// two ways.
+//   - Any node that names a texture. The trees of the game's other kinds name none: their
+//     wound, firefoam, pack and carried nodes take their art from code, and a mechanoid's
+//     turret node comes from a comp, not the tree (1.7.5041 rev1065).
+//   - On a mod's tree, any graphic node other than the body whose node class is a mod's own:
+//     a part whose art that class picks in code, so the tree names no texture for it (a head
+//     chosen per pawn, a tail and wings assembled from a pawn's traits). The body is the node
+//     tagged Body, as PawnRenderTree.BodyGraphic finds it (1.7.5041 rev1065). Only on a mod's
+//     tree: a node a mod patches onto one of the game's own trees is an addition to animals
+//     that are whole without it, and counting it would take every animal sharing that tree.
+//
+// A mod's node class on the body node alone does not make a kind drawn in parts. Such a class
+// swaps the whole body for another state of the animal (armour lost to damage, blades grown
+// in the cold, a hiding pose in water, an ideology's style, a tint), and the def's body art
+// is then the animal as it is normally seen, which is the toy to make.
 //
 // For a kind drawn in parts the game ships one picture of the whole animal, the race's
 // uiIconPath, and draws its own icons from it where it is set, from the body art's east side
@@ -227,8 +239,9 @@ public static class ToyPool
         }
     }
 
-    // True when the kind's race draws art beyond the body: its render tree names a texture
-    // on some node (the header has what that leaves out). Reads def data alone.
+    // True when the kind's race draws art beyond the body: some node of its render tree names
+    // a texture, or is a part a mod's node class draws (the header has both tests and what
+    // they leave out). Reads def data alone.
     public static bool DrawnInParts(PawnKindDef kind)
     {
         PawnRenderTreeDef tree = kind?.race?.race?.renderTree;
@@ -236,7 +249,7 @@ public static class ToyPool
             return false;
         if (!treesWithParts.TryGetValue(tree, out bool parts))
         {
-            parts = NamesArt(tree.root);
+            parts = DrawsParts(tree.root, tree.modContentPack is { IsOfficialMod: false });
             treesWithParts[tree] = parts;
         }
         return parts;
@@ -441,20 +454,28 @@ public static class ToyPool
         return false;
     }
 
-    // True when a render tree node, or one under it, names a texture of its own.
-    private static bool NamesArt(PawnRenderNodeProperties node)
+    // True when a render tree node, or one under it, draws a part of the animal: it names a
+    // texture of its own, or, on a mod's tree, it is not the body and its node class is a
+    // mod's.
+    private static bool DrawsParts(PawnRenderNodeProperties node, bool modTree)
     {
         if (node == null)
             return false;
-        if (node.useGraphic && (!node.texPath.NullOrEmpty() || !node.texPaths.NullOrEmpty()
-            || !node.texPathFemale.NullOrEmpty() || !node.texPathsFemale.NullOrEmpty()
-            || !node.bodyTypeGraphicPaths.NullOrEmpty()))
-            return true;
+        if (node.useGraphic)
+        {
+            if (!node.texPath.NullOrEmpty() || !node.texPaths.NullOrEmpty()
+                || !node.texPathFemale.NullOrEmpty() || !node.texPathsFemale.NullOrEmpty()
+                || !node.bodyTypeGraphicPaths.NullOrEmpty())
+                return true;
+            if (modTree && node.tagDef != PawnRenderNodeTagDefOf.Body && node.nodeClass != null
+                && node.nodeClass.Assembly != typeof(PawnRenderNode).Assembly)
+                return true;
+        }
         if (node.children != null)
         {
             foreach (PawnRenderNodeProperties child in node.children)
             {
-                if (NamesArt(child))
+                if (DrawsParts(child, modTree))
                     return true;
             }
         }
