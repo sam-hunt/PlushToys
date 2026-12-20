@@ -77,9 +77,11 @@ public partial class PlushToysSettings
     // of HemophageWarcasket's window do.
     private const float ChildIndent = 2f * Listing.DefaultIndent;
 
-    // How far a child row is faded towards the window's fill while its toggle is off, which
-    // leaves its text about as bright as Widgets.InactiveColor leaves a locked label.
-    private const float ChildFade = 0.6f;
+    // How far a child slider row is faded towards the window's fill while its toggle is off.
+    // A quarter of white over the fill is what Widgets.InactiveColor (grey 0.37 at 0.8
+    // alpha) leaves of a locked label over the same fill, so the row's label matches a
+    // locked child box's beside it (ChildToggleRow).
+    private const float ChildFade = 0.75f;
 
     // The toy type grid: cells to a row, and the space around a cell's box.
     private const int ToyTypeColumns = 3;
