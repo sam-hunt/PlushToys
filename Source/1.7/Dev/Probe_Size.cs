@@ -7,7 +7,7 @@ using Verse;
 
 namespace PlushToys;
 
-// Probe check for the two size settings ("Size of held toys", "Size of toys on the ground").
+// Probe check for the two size settings ("Size of held toys", "Size of toys not being held").
 // Compiled only with -p:VisualProbe=true; VisualProbe calls it and logs the verdict. It places
 // nothing on the map: the toy and the holder are its own and never drawn, as Probe_Ribbon's are.
 //

@@ -212,7 +212,7 @@ public class Graphic_ToyOnGround : Graphic_RandomRotated
     // True only while DrawWorker draws a toy that shares its cell.
     private bool shrunk;
 
-    // ribbon is null for a toy drawn without one. scale is the "Size of toys on the ground"
+    // ribbon is null for a toy drawn without one. scale is the "Size of toys not being held"
     // setting: it goes into this graphic's drawSize and leaves the face's alone, so the
     // toy's mesh, the shared-cell shrink and the ribbon all take it as they take a storage
     // mod's scaling, and the hand and the icons, which read the face, do not.

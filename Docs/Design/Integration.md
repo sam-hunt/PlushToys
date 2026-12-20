@@ -36,8 +36,8 @@ coloured DLC names).
 | Display: Show held toys | toggle | on |
 | Display: Ribbons on held toys, under Show held toys (section 4.8) | toggle | on |
 | Display: Size of held toys, under Show held toys (section 5) | 50% to 150% in 5% steps | 100% |
-| Display: Size of toys on the ground (section 4.4) | 50% to 150% in 5% steps | 100% |
-| Display: Ribbons on toys on the ground (section 4.8) | toggle | on |
+| Display: Size of toys not being held (section 4.4) | 50% to 150% in 5% steps | 100% |
+| Display: Ribbons on toys not being held (section 4.8) | toggle | on |
 | Animals | toggle | on |
 | Insectoids | toggle | off |
 | Mechanoids | toggle | off |
@@ -65,7 +65,7 @@ does nothing while "Show held toys" is off, so it is a child row of that toggle:
 under it, further in, and while the toggle is off it is greyed and takes no input, its stored
 value shown and kept. Vanilla greys a slider under its toggle the same way (the fixed wealth
 mode's in `StorytellerUI`), and so do BetterTradersGuild and OverlordWarcasket. "Size of toys
-on the ground" is a plain row, since a toy on the ground is drawn whatever that toggle says.
+not being held" is a plain row, since a toy on the ground is drawn whatever that toggle says.
 "Ribbons on held toys" (section 4.8) is a child row of the same toggle for the same reason,
 above the size: a toggle's child boxes come before its child sliders. A box cannot show its
 stored value greyed without reading as a ribbon still drawn, so while the toggle is off it

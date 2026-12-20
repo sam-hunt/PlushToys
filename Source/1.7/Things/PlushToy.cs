@@ -147,7 +147,7 @@ public partial class PlushToy : Apparel
         }
     }
 
-    // The quad the toy is drawn on in the world, the "Size of toys on the ground" setting
+    // The quad the toy is drawn on in the world, the "Size of toys not being held" setting
     // included: vanilla culls a thing off screen by it (GenAdj.OccupiedDrawRect, 1.7.5041
     // rev1065) and takes an icon's proportions from it.
     public override Vector2 DrawSize

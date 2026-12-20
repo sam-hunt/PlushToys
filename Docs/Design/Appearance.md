@@ -135,7 +135,7 @@ mirrored when the holder faces west (section 5).
   cell it is as heavy as a pawn's or a corpse's and draws the eye as much as they do. A
   toy in a hand is never clicked and is weighed against the holder's clothes and gear, so
   it stays small (section 5). The first cut drew every texture at 0.6 of a cell.
-- The "Size of toys on the ground" setting (section 12) scales that quad, from half to one
+- The "Size of toys not being held" setting (section 12) scales that quad, from half to one
   and a half times: it is one more factor on the ground graphic's own draw size, so the
   shared-cell rule, the ribbon and a storage mod's scaling all work from the scaled quad.
   Set above 100% a toy reaches past its cell and its outline is heavier than the one this
@@ -419,7 +419,7 @@ dyed toy looked no different.
   would carry the outline, the fit and the centre into the game's icons too and reverses 4.4.
 - **Two settings (Decided), both on by default** (section 12): ribbons on held toys, a
   child row of "Show held toys" since a hidden toy has no ribbon, and
-  ribbons on toys on the ground, which takes the mod's own icons with it. The colour picker's
+  ribbons on toys not being held, which takes the mod's own icons with it. The colour picker's
   row always shows the ribbon, since the ribbon is what it colours. A statue's toy always
   has one, in the statue's stone colour, as the held-toy setting leaves a statue alone.
 - **Size (Proposed):** one bow on every toy, a quad 0.367 of a typical toy's on a side
