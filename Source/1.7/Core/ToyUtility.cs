@@ -22,6 +22,22 @@ public static class ToyUtility
         return null;
     }
 
+    // True for a child in a later child life stage of its race than the first: a human
+    // preteen, whose body is drawn as a younger child's is with the head set higher on it
+    // (LifeStageDef.bodySizeFactor, through PawnRenderer.BaseHeadOffsetAt; 1.7.5041
+    // rev1065), so a held toy has more body to sit on and its own size setting
+    // (PlushToysSettings.HeldToyShare). Told by the stage before it being a child's too,
+    // which holds for any race that splits childhood. Reads cached life stage data only,
+    // so it is safe in the parallel pre-draw.
+    public static bool IsOlderChild(this Pawn pawn)
+    {
+        int index = pawn.ageTracker.CurLifeStageIndex;
+        List<LifeStageAge> ages = pawn.RaceProps.lifeStageAges;
+        return index > 0 && index < ages.Count
+            && ages[index].def.developmentalStage.Child()
+            && ages[index - 1].def.developmentalStage.Child();
+    }
+
     // How much a toy's quality scales its mood thought, its baby play bonus and its stat offsets
     // (StatPart_ToyQuality). Normal is 1; the spread is kept narrow so a legendary toy is a
     // treat and an awful one still a toy.

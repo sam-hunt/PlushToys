@@ -162,21 +162,21 @@ Proved by the probe's checks:
   A holder downed in a bed keeps it, and so does a baby made downed.
 - A toy sharing a shelf cell with a stack of silver or with a second toy is drawn smaller
   than a toy alone on the floor, its ribbon smaller with it (4.4; the beds shot).
-- The size settings (12): at the defaults an adult, a child and a baby each hold the toy at
-  their row's default share. At 0.5 and at 1.5 cells the ground setting scales the ground
-  graphic and leaves the face and the held scales alone, and each held row at 20% and at 80%
+- The size settings (12): at the defaults an adult, a preteen, a child and a baby each hold
+  the toy at their row's default share. At 0.5 and at 1.5 cells the ground setting scales the
+  ground graphic and leaves the face and the held scales alone, and each held row at 20% and at 80%
   sets the share for a holder of its own age only and never for a statue's draw, and leaves
   the ground graphic alone. With "Show held toys" off the rows under it are greyed, the held
   ribbon's box unticked and the held sizes showing their stored values (the second settings
   shot).
 - The held toy previews (12; on 1.7.5041 rev1065): with Biotech the settings window builds a
-  child, an old adult and a baby, in that order, none of them spawned or in a faction, each
-  holding a husky toy with the lavender ribbon and each with a rendered texture. Each
+  baby, a child, a preteen and an old adult, in that order, none of them spawned or in a
+  faction, each holding a husky toy with the lavender ribbon and each with a rendered texture. Each
   held-toy node draws the toy's face under its toy shader material (`PLT_ToyCutoutComplex`
   with the husky's ink), as a holder on the map does. Every
   holder's tree draws the toy at the defaults and at the largest sizes, and none does with
   "Show held toys" off, so a tile follows the rows above it. In the three settings shots
-  the tiles sit on the window's centre line over the Close button, the baby lies in a
+  the row of tiles is centred on the window, the baby lies in a
   wooden crib with the green sheets a crib has on the map, the toys are gone in the second
   shot and at 80% in the third they still fit their tiles.
 

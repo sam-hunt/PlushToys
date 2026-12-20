@@ -23,6 +23,7 @@ public partial class PlushToysSettings : ModSettings
     private const bool EditableAnimalsDefault = true;
     private const float ChildToyChanceDefault = 25f;
     private const float HeldToySizeAdultDefault = 40f;
+    private const float HeldToySizePreteenDefault = 50f;
     private const float HeldToySizeChildDefault = 50f;
     private const float HeldToySizeBabyDefault = 45f;
     private const bool AnimalsDefault = true;
@@ -38,16 +39,24 @@ public partial class PlushToysSettings : ModSettings
 
     public bool showHeldToys = ShowHeldToysDefault;
 
-    // How large a toy is drawn in a hand (Design.md section 5), one slider for each of the
-    // holder's developmental stages: the typical toy's longer side as a percentage of the
-    // holder's body mesh, stored and shown in steps of five. The mesh is a square the width
-    // of the life stage (PawnRenderNode_HeldToy), wider than the body drawn on it, and
-    // narrower for a child and a baby, so a child's default is the largest share and still a
-    // smaller toy than an adult's. The three sit under "Show held toys" in the window,
-    // further in by ChildIndent, and do nothing while that is off.
+    // How large a toy is drawn in a hand (Design.md section 5), one slider for each age of
+    // holder that is drawn differently: an adult, a preteen, a younger child and a baby.
+    // Each is the typical toy's longer side as a percentage of the holder's body mesh,
+    // stored and shown in steps of five. The mesh is a square the width of the life stage
+    // (PawnRenderNode_HeldToy), wider than the body drawn on it, and narrower for a child
+    // and a baby, so a child's default is the largest share and still a smaller toy than an
+    // adult's. A preteen has a child's mesh and body with the head set higher
+    // (ToyUtility.IsOlderChild), so the same share is the same toy on more visible body.
+    // The four sit under "Show held toys" in the window, further in by ChildIndent, and do
+    // nothing while that is off.
     public readonly Tunable heldToySizeAdult = new("HeldToySizeAdult", 20f, 80f, 5f, Percent)
     {
         DefaultValue = HeldToySizeAdultDefault,
+        Indent = ChildIndent,
+    };
+    public readonly Tunable heldToySizePreteen = new("HeldToySizePreteen", 20f, 80f, 5f, Percent)
+    {
+        DefaultValue = HeldToySizePreteenDefault,
         Indent = ChildIndent,
     };
     public readonly Tunable heldToySizeChild = new("HeldToySizeChild", 20f, 80f, 5f, Percent)
@@ -107,14 +116,14 @@ public partial class PlushToysSettings : ModSettings
     public float ChildToyChance => childToyChance.Value / 100f;
 
     // The share of the holder's body mesh a held toy is drawn at: the slider of the holder's
-    // developmental stage, or that slider's default for a statue, which no setting resizes.
-    // A teenager is an adult here and a preteen a child, as their meshes are. Read from the
-    // parallel pre-draw (PawnRenderNodeWorker_HeldToy): the stage is a cached life stage's
-    // field, and a Tunable's Value and DefaultValue only read.
+    // age, or that slider's default for a statue, which no setting resizes. A teenager is
+    // an adult here, as its mesh is, and a child past its race's first child stage is a
+    // preteen. Read from the parallel pre-draw (PawnRenderNodeWorker_HeldToy): the stage is
+    // a cached life stage's field, and a Tunable's Value and DefaultValue only read.
     public float HeldToyShare(Pawn holder, bool statue)
     {
         DevelopmentalStage stage = holder.DevelopmentalStage;
-        Tunable size = stage.Child() ? heldToySizeChild
+        Tunable size = stage.Child() ? (holder.IsOlderChild() ? heldToySizePreteen : heldToySizeChild)
             : stage.Baby() || stage.Newborn() ? heldToySizeBaby
             : heldToySizeAdult;
         return (statue ? size.DefaultValue : size.Value) / 100f;
@@ -146,6 +155,7 @@ public partial class PlushToysSettings : ModSettings
         base.ExposeData();
         Scribe_Values.Look(ref showHeldToys, "showHeldToys", ShowHeldToysDefault);
         heldToySizeAdult.ExposeData();
+        heldToySizePreteen.ExposeData();
         heldToySizeChild.ExposeData();
         heldToySizeBaby.ExposeData();
         groundToySize.ExposeData();
@@ -169,6 +179,7 @@ public partial class PlushToysSettings : ModSettings
     {
         showHeldToys = ShowHeldToysDefault;
         heldToySizeAdult.Reset();
+        heldToySizePreteen.Reset();
         heldToySizeChild.Reset();
         heldToySizeBaby.Reset();
         groundToySize.Reset();

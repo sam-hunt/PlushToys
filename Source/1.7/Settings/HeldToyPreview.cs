@@ -7,10 +7,10 @@ using Verse;
 namespace PlushToys;
 
 // The previews at the foot of the settings window's Display section (Design.md section 12):
-// a child, an old adult and a baby in a crib, each holding a husky toy with a lavender
-// ribbon and drawn as the map draws a pawn, so the rows under "Show held toys" can be judged
-// as they are changed. The old adult is always the middle tile; the child and the baby need
-// Biotech and stand either side of it.
+// a baby in a crib, a child, a preteen and an old adult, from the youngest on the left,
+// one for each held size row, each holding a husky toy with a lavender ribbon and drawn as
+// the map draws a pawn, so the rows under "Show held toys" can be judged as they are
+// changed. The three young ones need Biotech; without it the old adult is the only tile.
 //
 // The holders. Each is a pawn of its own that is never spawned, saved or given a faction,
 // built the way CompStatue.InitFakePawn builds a statue's (1.7.5041 rev1065): a bare Human
@@ -48,7 +48,7 @@ namespace PlushToys;
 // setting on every draw, so a moved slider only needs the tile rendered again. "Show held
 // toys" and the held ribbon's toggle are answers a tree keeps (CanDrawNow), so a change of
 // either also has the tree ask again (ToyUtility.RecacheHolder). The tiles are rendered
-// when one of those five values has changed since the last render, never per frame.
+// when one of those six values has changed since the last render, never per frame.
 //
 // A colony only. With no game loaded there is no tick manager, and
 // PawnRenderer.GetDrawParms reads one through the damage flasher's colour, as
@@ -80,6 +80,7 @@ public static class HeldToyPreview
     private static readonly Color Skin = new Color(1f, 0.94f, 0.82f);
     private static readonly Color GreyHair = new Color(0.78f, 0.78f, 0.78f);
     private static readonly Color BrownHair = new Color(0.36f, 0.24f, 0.15f);
+    private static readonly Color BlondHair = new Color(0.85f, 0.68f, 0.38f);
 
     private sealed class Tile
     {
@@ -100,7 +101,7 @@ public static class HeldToyPreview
     private static Game builtFor;
     private static bool failed;
     private static bool rendered;
-    private static (bool held, bool ribbon, float adult, float child, float baby) drawn;
+    private static (bool held, bool ribbon, float adult, float preteen, float child, float baby) drawn;
 
     // True while pawns can be built and drawn at all: in a loaded game.
     public static bool InColony => Current.ProgramState == ProgramState.Playing && Current.Game != null;
@@ -206,7 +207,7 @@ public static class HeldToyPreview
     {
         PlushToysSettings settings = PlushToysMod.Settings;
         var now = (settings.showHeldToys, settings.ribbonOnHeldToys, settings.heldToySizeAdult.Value,
-            settings.heldToySizeChild.Value, settings.heldToySizeBaby.Value);
+            settings.heldToySizePreteen.Value, settings.heldToySizeChild.Value, settings.heldToySizeBaby.Value);
         bool stale = !rendered || now != drawn;
         int pixels = Mathf.CeilToInt(TileSize * Prefs.UIScale * Supersample);
         foreach (Tile tile in tiles)
@@ -241,40 +242,17 @@ public static class HeldToyPreview
         rendered = true;
     }
 
-    // The tiles from left to right: the child and the baby only with Biotech, the old adult
-    // between them either way.
+    // The tiles from left to right, youngest first: the baby, the child and the preteen
+    // only with Biotech, then the old adult.
     private static List<Tile> Build()
     {
         var built = new List<Tile>();
         var standing = new Vector3(0f, 0f, StandingLift);
         ThingDef synthread = DefDatabase<ThingDef>.GetNamedSilentFail("Synthread");
-        bool biotech = ModsConfig.BiotechActive;
 
-        if (biotech)
+        if (ModsConfig.BiotechActive)
         {
-            Pawn child = MakeHolder(DevelopmentalStage.Child, 8f, Gender.Female, BodyTypeDefOf.Child,
-                "Female_AverageNormal", "Pigtails", BrownHair);
-            if (child != null)
-            {
-                Wear(child, MakeApparel("Apparel_KidRomper", synthread));
-                Wear(child, MakeToy());
-                built.Add(new Tile { pawn = child, cameraOffset = standing });
-            }
-        }
-
-        Pawn elder = MakeHolder(DevelopmentalStage.Adult, 72f, Gender.Male, BodyTypeDefOf.Thin,
-            "Male_AverageNormal", "Elder", GreyHair);
-        if (elder != null)
-        {
-            Wear(elder, MakeApparel("Apparel_Pants", synthread));
-            Wear(elder, MakeApparel("Apparel_CollarShirt", synthread));
-            Wear(elder, MakeToy());
-            built.Add(new Tile { pawn = elder, cameraOffset = standing });
-        }
-
-        if (biotech)
-        {
-            Pawn baby = MakeHolder(DevelopmentalStage.Baby, 0.5f, Gender.Male, BodyTypeDefOf.Baby,
+            Pawn baby = MakeHolder(DevelopmentalStage.Baby, false, 0.5f, Gender.Male, BodyTypeDefOf.Baby,
                 "Male_AverageNormal", null, BrownHair);
             if (baby != null)
             {
@@ -283,16 +261,45 @@ public static class HeldToyPreview
                 PutInCrib(tile);
                 built.Add(tile);
             }
+
+            Pawn child = MakeHolder(DevelopmentalStage.Child, false, 6f, Gender.Female, BodyTypeDefOf.Child,
+                "Female_AverageNormal", "Pigtails", BrownHair);
+            if (child != null)
+            {
+                Wear(child, MakeApparel("Apparel_KidRomper", synthread));
+                Wear(child, MakeToy());
+                built.Add(new Tile { pawn = child, cameraOffset = standing });
+            }
+
+            Pawn preteen = MakeHolder(DevelopmentalStage.Child, true, 11f, Gender.Male, BodyTypeDefOf.Child,
+                "Male_AverageNormal", "Mop", BlondHair);
+            if (preteen != null)
+            {
+                Wear(preteen, MakeApparel("Apparel_KidRomper", synthread));
+                Wear(preteen, MakeToy());
+                built.Add(new Tile { pawn = preteen, cameraOffset = standing });
+            }
+        }
+
+        Pawn elder = MakeHolder(DevelopmentalStage.Adult, false, 72f, Gender.Male, BodyTypeDefOf.Thin,
+            "Male_AverageNormal", "Elder", GreyHair);
+        if (elder != null)
+        {
+            Wear(elder, MakeApparel("Apparel_Pants", synthread));
+            Wear(elder, MakeApparel("Apparel_CollarShirt", synthread));
+            Wear(elder, MakeToy());
+            built.Add(new Tile { pawn = elder, cameraOffset = standing });
         }
         return built;
     }
 
     // A human of a life stage with the given looks, or null where the race has no such
-    // stage. Bald where the hair is not named or not loaded.
-    private static Pawn MakeHolder(DevelopmentalStage stage, float ageYears, Gender gender, BodyTypeDef bodyType,
-        string headType, string hair, Color hairColor)
+    // stage. older asks for the child stage after the first, a preteen's
+    // (ToyUtility.IsOlderChild). Bald where the hair is not named or not loaded.
+    private static Pawn MakeHolder(DevelopmentalStage stage, bool older, float ageYears, Gender gender,
+        BodyTypeDef bodyType, string headType, string hair, Color hairColor)
     {
-        int index = StageIndex(stage);
+        int index = StageIndex(stage, older);
         if (index < 0 || bodyType == null)
             return null;
         var pawn = (Pawn)ThingMaker.MakeThing(ThingDefOf.Human);
@@ -313,17 +320,21 @@ public static class HeldToyPreview
         return pawn;
     }
 
-    // The human life stage a holder is locked to: the youngest baby or child stage, or the
-    // oldest stage of all for an adult (a teenager counts as one). -1 where there is none.
-    private static int StageIndex(DevelopmentalStage stage)
+    // The human life stage a holder is locked to: the youngest baby or child stage, the
+    // child stage after that one for an older child, or the oldest stage of all for an
+    // adult (a teenager counts as one). -1 where there is none.
+    private static int StageIndex(DevelopmentalStage stage, bool older)
     {
         List<LifeStageAge> ages = ThingDefOf.Human.race.lifeStageAges;
         if (stage == DevelopmentalStage.Adult)
             return ages.Count - 1;
         for (int i = 0; i < ages.Count; i++)
         {
-            if (ages[i].def.developmentalStage == stage)
+            if (ages[i].def.developmentalStage != stage)
+                continue;
+            if (!older)
                 return i;
+            return i + 1 < ages.Count && ages[i + 1].def.developmentalStage == stage ? i + 1 : -1;
         }
         return -1;
     }

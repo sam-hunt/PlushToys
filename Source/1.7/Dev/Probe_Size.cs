@@ -7,7 +7,7 @@ using Verse;
 
 namespace PlushToys;
 
-// Probe check for the size settings (the three "Size of toys held by ..." rows, "Size of toys
+// Probe check for the size settings (the four "Size of toys held by ..." rows, "Size of toys
 // not being held"). Compiled only with -p:VisualProbe=true; VisualProbe calls it and logs the
 // verdict. It places nothing on the map: the toys and the holders are its own and never
 // drawn, as Probe_Ribbon's are.
@@ -15,7 +15,7 @@ namespace PlushToys;
 // What Check proves:
 //   - At the defaults the ground graphic is the face's size, and the held-toy node's worker
 //     answers ScaleFor with the face's proportions at the share its holder's row defaults
-//     to, for an adult, a child and a baby alike.
+//     to, for an adult, a preteen, a child and a baby alike.
 //   - The ground setting, in cells, scales the toy's ground graphic and its DrawSize to that
 //     many cells against ToyGraphics.GroundSize, and leaves the face (the hand's graphic,
 //     which the icons and Probe_Fit also read) and every held scale as they were.
@@ -31,9 +31,16 @@ public static class Probe_Size
     private const float Unset = -1f;
     private const float Close = 0.001f;
 
-    // The held rows' ages, in the order of Rows.
-    private static readonly DevelopmentalStage[] Stages =
-        { DevelopmentalStage.Adult, DevelopmentalStage.Child, DevelopmentalStage.Baby };
+    // The held rows' ages, in the order of Rows, and the stage each row's holder is
+    // generated at. A generated child is of any age from three to twelve, so the two
+    // child rows' holders are then given an age either side of nine.
+    private static readonly string[] Stages = { "Adult", "Preteen", "Child", "Baby" };
+    private static readonly DevelopmentalStage[] Generated =
+        { DevelopmentalStage.Adult, DevelopmentalStage.Child, DevelopmentalStage.Child, DevelopmentalStage.Baby };
+    private const int PreteenRow = 1;
+    private const int ChildRow = 2;
+    private const float PreteenYears = 10.5f;
+    private const float ChildYears = 5.5f;
 
     private static readonly float[] HeldSettings = { 20f, 80f };
     private static readonly float[] GroundSettings = { 0.5f, 1.5f };
@@ -42,7 +49,7 @@ public static class Probe_Size
         AccessTools.FieldRefAccess<Tunable, float>("value");
 
     private static Tunable[] Rows(PlushToysSettings settings) =>
-        new[] { settings.heldToySizeAdult, settings.heldToySizeChild, settings.heldToySizeBaby };
+        new[] { settings.heldToySizeAdult, settings.heldToySizePreteen, settings.heldToySizeChild, settings.heldToySizeBaby };
 
     public static string Check()
     {
@@ -60,8 +67,15 @@ public static class Probe_Size
         {
             for (int i = 0; i < Stages.Length; i++)
             {
-                holders[i] = ToyLineup.MakePawn(Stages[i], false);
+                holders[i] = ToyLineup.MakePawn(Generated[i], false);
+                if (i == PreteenRow || i == ChildRow)
+                    holders[i].ageTracker.AgeBiologicalTicks = (long)((i == PreteenRow ? PreteenYears : ChildYears) * GenDate.TicksPerYear);
                 toys[i] = ToyLineup.GiveToy(holders[i], ToyLineup.LookOf("Husky"));
+            }
+            for (int i = 0; i < Stages.Length; i++)
+            {
+                if (holders[i].IsOlderChild() != (i == PreteenRow))
+                    problems.Add($"the {Stages[i]} holder is {(i == PreteenRow ? "not " : "")}an older child");
             }
             PlushToy toy = toys[0];
 

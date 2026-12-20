@@ -38,10 +38,14 @@
 
   <!-- The size sliders of a toy in a hand, one for each age of holder. Each row shows a
        percentage beside its slider: how large the toy is against the pawn holding it. {0}
-       is the default ("40%"). The three sit indented under "Show held toys" and are greyed
-       out while that is disabled. A teenager counts as an adult. -->
+       is the default ("40%"). The four sit indented under "Show held toys" and are greyed
+       out while that is disabled. A teenager counts as an adult. A preteen is a child of 9
+       to 12, the game's own name for that life stage (its label in the game's files is
+       "preteen"), and the children's row is then for a child younger than that. -->
   <PLT_HeldToySizeAdult>Size of toys held by adults</PLT_HeldToySizeAdult>
   <PLT_HeldToySizeAdultDesc>How large a toy will be drawn in an adult's hand, relative to the adult's body. Default: {0}.</PLT_HeldToySizeAdultDesc>
+  <PLT_HeldToySizePreteen>Size of toys held by preteens</PLT_HeldToySizePreteen>
+  <PLT_HeldToySizePreteenDesc>How large a toy will be drawn in a preteen's hand, relative to the preteen's body. Default: {0}.</PLT_HeldToySizePreteenDesc>
   <PLT_HeldToySizeChild>Size of toys held by children</PLT_HeldToySizeChild>
   <PLT_HeldToySizeChildDesc>How large a toy will be drawn in a child's hand, relative to the child's body. Default: {0}.</PLT_HeldToySizeChildDesc>
   <PLT_HeldToySizeBaby>Size of toys held by babies</PLT_HeldToySizeBaby>

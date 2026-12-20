@@ -15,8 +15,9 @@ namespace PlushToys;
 // PLT_probe_settings_sizes, which SetSizes frames: every held size at its largest).
 //
 // What Check proves, of the tiles the open window has drawn:
-//   - There is one for the old adult, and with Biotech one each side of it for the child
-//     and the baby, in that order, each holding a husky toy with the lavender ribbon.
+//   - There is one for the old adult, and with Biotech one each before it for the baby,
+//     the child and the preteen, youngest first, each holding a husky toy with the
+//     lavender ribbon. The preteen is the one holder past its first child stage.
 //   - Each has a texture of its own that has been rendered into.
 //   - Each holder's held-toy node draws the toy's face with its toy shader material, the
 //     one that brings the outline up to the weight every toy carries (ToyGraphics), as a
@@ -42,13 +43,13 @@ public static class Probe_Preview
         var problems = new List<string>();
         if (AccessTools.Field(typeof(HeldToyPreview), "tiles").GetValue(null) is not IList tiles)
             return "FAIL no tiles were built";
-        var stages = new List<DevelopmentalStage>();
+        var stages = new List<string>();
         var shaders = new List<string>();
         foreach (object tile in tiles)
         {
             var pawn = (Pawn)AccessTools.Field(tile.GetType(), "pawn").GetValue(tile);
             var texture = (RenderTexture)AccessTools.Field(tile.GetType(), "texture").GetValue(tile);
-            DevelopmentalStage stage = pawn.DevelopmentalStage;
+            string stage = pawn.IsOlderChild() ? "Preteen" : pawn.DevelopmentalStage.ToString();
             stages.Add(stage);
             if (texture == null || !texture.IsCreated())
                 problems.Add($"the {stage} tile has no rendered texture");
@@ -62,7 +63,7 @@ public static class Probe_Preview
                 if (toy.RibbonColor != ToyRibbon.Lavender)
                     problems.Add($"the {stage}'s ribbon is {toy.RibbonColor}");
             }
-            PawnRenderNode node = HeldToyNode(pawn.Drawer.renderer.renderTree.rootNode);
+            PawnRenderNode node = VisualProbe.FindHeldToyNode(pawn.Drawer.renderer.renderTree.rootNode);
             if (node?.PrimaryGraphic is not Graphic_ToyFace face)
                 problems.Add($"the {stage}'s held-toy node has no toy face");
             else if (face.ToyMat == null || face.NodeGetMat(default) != face.ToyMat)
@@ -74,49 +75,20 @@ public static class Probe_Preview
             if (pawn.Spawned || pawn.Faction != null)
                 problems.Add($"the {stage} is spawned or has a faction");
         }
-        DevelopmentalStage[] expected = ModsConfig.BiotechActive
-            ? new[] { DevelopmentalStage.Child, DevelopmentalStage.Adult, DevelopmentalStage.Baby }
-            : new[] { DevelopmentalStage.Adult };
-        if (!stages.SequenceEqualTo(expected))
+        string expected = ModsConfig.BiotechActive ? "Baby, Child, Preteen, Adult" : "Adult";
+        if (string.Join(", ", stages) != expected)
             problems.Add("the tiles are " + string.Join(", ", stages));
         string summary = $"{stages.Count} tile(s), toys {(shown ? "drawn" : "hidden")}; {string.Join(", ", shaders)}";
         return problems.Count == 0 ? "PASS " + summary : "FAIL " + string.Join("; ", problems);
-    }
-
-    private static PawnRenderNode HeldToyNode(PawnRenderNode node)
-    {
-        if (node == null || node is PawnRenderNode_HeldToy)
-            return node;
-        if (node.children != null)
-        {
-            foreach (PawnRenderNode child in node.children)
-            {
-                PawnRenderNode found = HeldToyNode(child);
-                if (found != null)
-                    return found;
-            }
-        }
-        return null;
     }
 
     // Sets every held size to its largest, or back to its default. In memory only.
     public static void SetSizes(bool largest)
     {
         PlushToysSettings settings = PlushToysMod.Settings;
-        foreach (Tunable row in new[] { settings.heldToySizeAdult, settings.heldToySizeChild, settings.heldToySizeBaby })
+        foreach (Tunable row in new[] { settings.heldToySizeAdult, settings.heldToySizePreteen,
+            settings.heldToySizeChild, settings.heldToySizeBaby })
             Value(row) = largest ? 80f : Unset;
-    }
-
-    private static bool SequenceEqualTo(this List<DevelopmentalStage> a, DevelopmentalStage[] b)
-    {
-        if (a.Count != b.Length)
-            return false;
-        for (int i = 0; i < b.Length; i++)
-        {
-            if (a[i] != b[i])
-                return false;
-        }
-        return true;
     }
 }
 #endif

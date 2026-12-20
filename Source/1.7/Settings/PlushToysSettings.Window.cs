@@ -161,6 +161,7 @@ public partial class PlushToysSettings
         ChildToggleRow(listing, "PLT_RibbonOnHeldToys".Translate(), ToggleTip("PLT_RibbonOnHeldToysDesc", RibbonOnHeldToysDefault),
             ref ribbonOnHeldToys, showHeldToys);
         ChildSliderRow(listing, heldToySizeAdult, showHeldToys);
+        ChildSliderRow(listing, heldToySizePreteen, showHeldToys);
         ChildSliderRow(listing, heldToySizeChild, showHeldToys);
         ChildSliderRow(listing, heldToySizeBaby, showHeldToys);
         groundToySize.DoRow(listing);
@@ -171,8 +172,8 @@ public partial class PlushToysSettings
 
     // The held toy previews (HeldToyPreview), which close the Display section: a row of
     // tiles centred in the window, not in the section's indented rows nor in what the
-    // scrollbar leaves of the list, so the middle tile sits on the window's centre line
-    // whether or not Biotech adds the two beside it. With no colony loaded there is nothing
+    // scrollbar leaves of the list, so the old adult, who is the only tile without
+    // Biotech, sits on the window's centre line. With no colony loaded there is nothing
     // to draw them with, and a muted line says so in their place. Where the tiles could
     // not be built the row is left out.
     private void PreviewRow(Listing_Standard listing)

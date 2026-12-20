@@ -36,6 +36,7 @@ coloured DLC names).
 | Display: Show held toys | toggle | on |
 | Display: Ribbons on held toys, under Show held toys (section 4.8) | toggle | on |
 | Display: Size of toys held by adults, under Show held toys (section 5) | 20% to 80% in 5% steps | 40% |
+| Display: Size of toys held by preteens, under Show held toys (section 5) | 20% to 80% in 5% steps | 50% |
 | Display: Size of toys held by children, under Show held toys (section 5) | 20% to 80% in 5% steps | 50% |
 | Display: Size of toys held by babies, under Show held toys (section 5) | 20% to 80% in 5% steps | 45% |
 | Display: Size of toys not being held (section 4.4) | 0.5 to 1.5 cells in 0.05 steps | 0.9 cells |
@@ -59,16 +60,21 @@ Options that do nothing without other mods go under the Compatibility heading, b
 category rows.
 
 **Size settings (Decided 2026-12-20; the ranges and the 5% and 0.05 steps are Proposed).**
-Four sliders size a toy, three for a toy in a hand (section 5), one per age of holder, and
+Five sliders size a toy, four for a toy in a hand (section 5), one per age of holder, and
 one for a toy anywhere else in the world (section 4.4). **Changed** the same day: they were
 first built as one held slider and one ground slider, each a scale from 50% to 150% of the
 size the mod gave the toy. Now each is in the unit its size is drawn in. A held row is the share of the
 holder's body mesh that the typical toy's longer side takes, 20% to 80%: adults 40%,
-children 50%, babies 45% by default (the first cut pinned 35% for every age). The holder's
-developmental stage picks the row, a teenager counting as an adult and a preteen as a
-child, as the body mesh widths split (section 5). The ground row is the quad's side in
+preteens 50%, children 50%, babies 45% by default (the first cut pinned 35% for every age).
+The holder's developmental stage picks the row, a teenager counting as an adult. **Changed**
+2026-12-21: a preteen, a child past its race's first child life stage (the game's preteen,
+ages 9 to 12 for a human), has a row of its own instead of counting as a child. The game
+draws a preteen with a child's body mesh, head size and body art but sets the head higher on
+the body, since the head offset scales with the square root of the life stage's body size
+factor (0.35 for a child, 0.58 for a preteen), so the same toy sits on more visible body
+(section 5). The ground row is the quad's side in
 cells, 0.5 to 1.5, 0.9 by default, the size every toy face is built at. The rows are in the
-order adults, children, babies. None touches the toy's face, so the fit, the outline and
+order adults, preteens, children, babies. None touches the toy's face, so the fit, the outline and
 every icon are the same at any setting, and none moves another's size. The outline is a
 share of the toy, so a toy set larger has a heavier line. The held rows do nothing while
 "Show held toys" is off, so each is a child row of that toggle: it sits under it, further
@@ -85,16 +91,18 @@ A statue's toy keeps each held row's default share, as it keeps its toy and its 
 whatever the display toggles say. The pool's test for an unsupported animal (section 4.6)
 stays at the mod's own sizes, so a size setting never changes which animals new toys can be.
 
-**Held toy previews (Decided 2026-12-20).** The Display section ends with a row of small
-tiles, centred in the window, that show pawns holding a husky toy with a lavender ribbon,
-drawn as the map draws pawns, so a player can see what the sliders above do to the hard
-body types. They are redrawn when the Show held toys toggle, the ribbon box or a held size
-slider changes. Left to right they are a child in a synthread kid romper, an old adult of
-the thin body type in grey hair, a synthread button-down shirt and synthread pants (a
-grandparent who might be retired and given a toy instead of a work schedule), and a baby in
-a wooden crib, all facing south. The child and the baby need Biotech, so without it only the
-old adult is shown. The old adult is the middle tile, which keeps it on the window's centre
-line whether or not Biotech is loaded. The previews exist only while a colony is loaded,
+**Held toy previews (Decided 2026-12-20; the preteen tile and the order Decided 2026-12-21).**
+The Display section ends with a row of small tiles, centred in the window and drawn straight
+onto it with no frame or background, that show pawns holding a husky toy with a lavender
+ribbon, drawn as the map draws pawns, so a player can see what the sliders above do to the
+hard body types. They are redrawn when the Show held toys toggle, the ribbon box or a held
+size slider changes. Left to right, youngest first, they are a baby in a wooden crib, a child
+in a synthread kid romper, a preteen in the same romper, and an old adult of the thin body
+type in grey hair, a synthread button-down shirt and synthread pants (a grandparent who
+might be retired and given a toy instead of a work schedule), all facing south. The baby,
+child and preteen need Biotech, so without it the old adult is the only tile and sits on the
+window's centre line. **Changed** 2026-12-21: the first cut put the child, the old adult and
+the baby in that order, with the old adult in the middle, and drew each tile in a frame. The previews exist only while a colony is loaded,
 since pawns cannot be built or drawn with no game loaded, and from the main menu a muted
 line stands in their place. Their header comment in `HeldToyPreview.cs` holds the engine
 facts.

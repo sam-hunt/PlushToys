@@ -116,9 +116,9 @@ What the design deliberately left out is in `TODOs.md`.
   4.8). The first cut had none: a dyed toy looked unchanged, and the styling station showed
   the def's stand-in icon for a toy.
 - **Settings size a toy, in a hand by the age of its holder and on the ground** (sections
-  4.4, 5 and 12, Changed). Three sliders (adults, children, babies) set the share of the
-  holder's body that a toy's longer side takes, 40%, 50% and 45% by default, and a fourth
-  the size on the ground in cells, 0.9 by default. The first cut had no size setting and
+  4.4, 5 and 12, Changed). Four sliders (adults, preteens, children, babies) set the share of
+  the holder's body that a toy's longer side takes, 40%, 50%, 50% and 45% by default, and a
+  fifth the size on the ground in cells, 0.9 by default. The first cut had no size setting and
   held every toy at 35% of its holder's body, whatever the holder's age.
 - **The settings window is laid out as the warcasket family's are** (section 12, Changed):
   headed sections in a scrolling list, a default named on every row, the family's slider row
@@ -126,7 +126,7 @@ What the design deliberately left out is in `TODOs.md`.
   category cells (box before the label, a count of toy types on each). The first cut was a
   plain list, and its categories were full-width rows under a "Toy animals" header.
 - **The settings window ends its Display section with previews of held toys** (section 12).
-  A child, an old adult and a baby are drawn as the map draws pawns, holding a toy, and follow
+  A baby, a child, a preteen and an old adult are drawn as the map draws pawns, holding a toy, and follow
   the held-toy rows above them. They need a loaded colony, and the main menu shows a note in
   their place. The first cut had no previews, so the effect of a size setting on a hard body
   type had to be tried in a colony.
