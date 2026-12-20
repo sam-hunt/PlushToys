@@ -13,13 +13,17 @@
        game gives a stuff-made unfinished thing the dominant ingredient as its stuff
        (Toils_Recipe, 1.7.5028 rev893), which would name and tint it after the cloth.
 
-       In play the label and description shown are the product's ("unfinished" plus the toy's
-       label, UnfinishedThing.LabelNoCount and DescriptionFlavor); the label here is what the
-       stockpile filter shows. -->
+       Our own thing class: it holds the animal and the ribbon colour the finished toy will
+       take and carries the Choose animal gizmo until then (Things/UnfinishedPlushToy.cs).
+
+       In play the label names the animal ("unfinished deer plush toy", the class's
+       LabelNoCount) and the description is the product's (UnfinishedThing.DescriptionFlavor);
+       the label here is what the stockpile filter shows. -->
   <ThingDef ParentName="UnfinishedBase">
     <defName>PLT_UnfinishedPlushToy</defName>
     <label>unfinished plush toy</label>
     <description>An unfinished plush toy.</description>
+    <thingClass>PlushToys.UnfinishedPlushToy</thingClass>
     <graphicData>
       <texPath>Things/Item/Unfinished/UnfinishedApparel</texPath>
       <graphicClass>Graphic_Single</graphicClass>

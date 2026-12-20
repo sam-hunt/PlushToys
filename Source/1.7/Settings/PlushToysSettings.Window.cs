@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using RimWorld;
 using UnityEngine;
 using Verse;
@@ -28,6 +29,9 @@ namespace PlushToys;
 // changed. Toy types sits above the downed-or-dead section, whose defaults fewer players are
 // expected to change, then the rows that need other mods, and Misc, the rows no other
 // section takes, comes last.
+//
+// Choice row. "Allow changing a toy's animal" picks one of three and is the one row with a
+// button (ChoiceRow). It leads the Display section, above the boxes.
 //
 // Child rows. A row that does nothing while the toggle above it is off sits under that
 // toggle, ChildIndent further in, and is greyed and dead to the mouse while it is off, its
@@ -157,7 +161,9 @@ public partial class PlushToysSettings
     private void DrawDisplaySection(Listing_Standard listing)
     {
         BeginSection(listing, "PLT_SectionDisplay", null, first: true);
-        ToggleRow(listing, "PLT_EditableAnimals".Translate(), ToggleTip("PLT_EditableAnimalsDesc", EditableAnimalsDefault), ref editableAnimals);
+        ChoiceRow(listing, "PLT_AnimalChange".Translate(),
+            "PLT_AnimalChangeDesc".Translate(AnimalChangeLabel(AnimalChangeDefault)),
+            animalChange, AnimalChangeLabel, chosen => animalChange = chosen);
         ToggleRow(listing, "PLT_ShowHeldToys".Translate(), ToggleTip("PLT_ShowHeldToysDesc", ShowHeldToysDefault), ref showHeldToys);
         ChildToggleRow(listing, "PLT_RibbonOnHeldToys".Translate(), ToggleTip("PLT_RibbonOnHeldToysDesc", RibbonOnHeldToysDefault),
             ref ribbonOnHeldToys, showHeldToys);
@@ -347,6 +353,49 @@ public partial class PlushToysSettings
         Widgets.DrawHighlightIfMouseover(row);
         TooltipHandler.TipRegion(row, tooltip);
         Widgets.CheckboxLabeled(row, label, ref value);
+        listing.Gap(Tunable.RowGap);
+    }
+
+    private static string AnimalChangeLabel(AnimalChange option) => ("PLT_AnimalChange" + option).Translate();
+
+    // A row that picks one of an enum's options, laid out as a Tunable row is: its label, and
+    // at the row's end a button naming the option in force, which opens a menu of them all,
+    // as the rows of vanilla's options window that pick from a list do
+    // (Listing_Standard.ButtonTextLabeledPct, the autosave interval's in Dialog_Options;
+    // 1.7.5041 rev1065). The button is as wide as its widest option, so it does not change
+    // size with the choice.
+    private static void ChoiceRow<T>(Listing_Standard listing, string label, string tooltip, T value,
+        Func<T, string> optionLabel, Action<T> choose) where T : struct, Enum
+    {
+        const float buttonPad = 16f;
+        const float buttonInset = 2f;
+        Rect row = listing.GetRect(Tunable.RowHeight);
+        row.xMin += Tunable.RowIndent;
+        row.xMax -= Tunable.RowEndPad;
+        Widgets.DrawHighlightIfMouseover(row);
+        TooltipHandler.TipRegion(row, tooltip);
+
+        T[] options = Enum.GetValues<T>();
+        float buttonWidth = 0f;
+        foreach (T option in options)
+            buttonWidth = Mathf.Max(buttonWidth, Text.CalcSize(optionLabel(option)).x);
+        buttonWidth += 2f * buttonPad;
+        var button = new Rect(row.xMax - buttonWidth, row.y + buttonInset, buttonWidth, row.height - 2f * buttonInset);
+
+        TextAnchor anchor = Text.Anchor;
+        Text.Anchor = TextAnchor.MiddleLeft;
+        Widgets.Label(new Rect(row.x, row.y, button.x - row.x, row.height), label);
+        Text.Anchor = anchor;
+        if (Widgets.ButtonText(button, optionLabel(value)))
+        {
+            var menu = new List<FloatMenuOption>();
+            foreach (T option in options)
+            {
+                T chosen = option;
+                menu.Add(new FloatMenuOption(optionLabel(option), () => choose(chosen)));
+            }
+            Find.WindowStack.Add(new FloatMenu(menu));
+        }
         listing.Gap(Tunable.RowGap);
     }
 

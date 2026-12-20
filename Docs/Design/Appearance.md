@@ -485,13 +485,30 @@ dyed toy looked no different.
 
 ## 8. Choosing the animal
 
-Setting "Allow changing a toy's animal": a toggle, on by default (Decided). **Changed:** the
-first cut offered the same two behaviours as a choice of "Editable" or "Random" under an
-"Animal choice" label; with only two options a toggle row says it in one line.
+Setting "Allow changing a toy's animal": a choice of three, "While unfinished" by default
+(Decided 2026-12-21). **Changed:** it was a toggle, on by default, that put the gizmo on every
+finished toy. A toy is not a part-swapping figure, so by default its design is open only
+while it is being made and settled once it comes off the bench. (The first cut had the
+toggle's two behaviours as a choice of "Editable" or "Random".)
 
-- Off (gacha): the roll at creation is final and the "Choose animal" gizmo is not shown.
-  Rename stays: it works whatever this setting says.
-- On: a "Choose animal" gizmo on the toy (`Thing.GetGizmos`), shown whenever the toy
+- **Never** (gacha): the roll is final and no "Choose animal" gizmo is shown. Rename stays: it
+  works whatever this setting says.
+- **While unfinished**: the gizmo is on the unfinished toy a crafter is working on
+  (`UnfinishedPlushToy`, the thing class of `PLT_UnfinishedPlushToy`), beside vanilla's Cancel.
+  The unfinished toy rolls its animal and its ribbon's colour when the crafter starts it,
+  names the animal in its label ("unfinished deer plush toy") and shows it as the gizmo's
+  icon, so the player sees what is coming and acts only on a roll they do not want. The
+  finished toy takes both from it (a postfix on `GenRecipe.PostProcessProduct`, section 11:
+  vanilla hands nothing of an unfinished thing to its product). A finished toy has no gizmo.
+  A toy that never had an unfinished thing (a trader's, a quest's, a visiting child's, one a
+  mod makes outside a bill job) keeps its own roll.
+  - How long the choice stays open is how long the toy takes to make, which is part of why
+    `WorkToMake` is 5000 (section 10): about two hours of a crafter's time at normal speed.
+  - Rejected: leaving the animal undecided until the toy is finished unless the player picks
+    one. It keeps the surprise, and the player who wants a say would then have to catch
+    every toy on the bench, not only the rolls they dislike.
+- **Any time**: the unfinished toy's gizmo, and the same gizmo on the finished toy
+  (`Thing.GetGizmos`), shown whenever the toy
   itself is selected: on the ground or a shelf, and inside a container whose tab selects its
   contents, as an outfit stand's does. Its icon is the toy, so the button shows the animal it
   is now. Hide under multi-selection (family pattern,
@@ -499,7 +516,7 @@ first cut offered the same two behaviours as a choice of "Editable" or "Random" 
   rename window opens the same picker (section 4.5).
 - **God mode (Decided 2026-12-16).** With dev mode and god mode on
   (`DebugSettings.ShowDevGizmos`, the switch vanilla's own dev gizmos use) the gizmo shows
-  with the setting off too, labelled "DEV: Choose animal", and the picker offers every look
+  where the setting would hide it too, labelled "DEV: Choose animal", and the picker offers every look
   in the pool whatever the category toggles say. Proposed with it: the unsupported-animals toggle
   is passed over too, so a faint toy can be made on purpose to look at.
 - **Changed: nothing on the holder.** The first cut also showed both gizmos on the bar of a

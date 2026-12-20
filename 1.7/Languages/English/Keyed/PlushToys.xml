@@ -21,10 +21,16 @@
   <!-- The first section: how toys are drawn, and whether their animal can be changed. -->
   <PLT_SectionDisplay>Display</PLT_SectionDisplay>
 
-  <!-- Whether the player can change a toy's animal after it is made. The button is the
-       toy's "Choose animal" (PLT_ChooseAnimal below). -->
-  <PLT_EditableAnimals>Allow changing a toy's animal</PLT_EditableAnimals>
-  <PLT_EditableAnimalsDesc>When enabled, a toy will have a button for changing which animal it looks like. When disabled, a toy will keep the animal it was made with. Default: {0}.</PLT_EditableAnimalsDesc>
+  <!-- When the player can change which animal a toy looks like. The row has a button that
+       shows one of the three options below and opens a list of them. A toy is unfinished
+       while a crafter is still working on it at a workbench. The button the tooltip speaks of
+       is "Choose animal" (PLT_ChooseAnimal below). {0} is the default option as the row
+       shows it ("While unfinished"). -->
+  <PLT_AnimalChange>Allow changing a toy's animal</PLT_AnimalChange>
+  <PLT_AnimalChangeDesc>Choose when a toy will have a button for changing which animal it looks like. With "Never", every toy will keep the animal it was started with. With "While unfinished", a toy that is still being made will have the button, and it will keep its animal once it is finished. With "Any time", finished toys will have the button too. Default: {0}.</PLT_AnimalChangeDesc>
+  <PLT_AnimalChangeNever>Never</PLT_AnimalChangeNever>
+  <PLT_AnimalChangeWhileUnfinished>While unfinished</PLT_AnimalChangeWhileUnfinished>
+  <PLT_AnimalChangeAnyTime>Any time</PLT_AnimalChangeAnyTime>
 
   <PLT_ShowHeldToys>Show held toys</PLT_ShowHeldToys>
   <PLT_ShowHeldToysDesc>When enabled, a pawn holding a toy will be drawn with it in one hand. When disabled, the toy will not be drawn, but it will still give its benefits and its cost. Default: {0}.</PLT_ShowHeldToysDesc>
@@ -138,8 +144,8 @@
   <PLT_ChildToyChance>Children arriving with a toy</PLT_ChildToyChance>
   <PLT_ChildToyChanceDesc>The chance that a child or baby from outside the colony will arrive holding a toy. Default: {0}.</PLT_ChildToyChanceDesc>
 
-  <!-- The toy's gizmo, and the tooltip of the toy's art in the rename window, which opens
-       the same animal picker. -->
+  <!-- The gizmo of a toy and of an unfinished toy, and the tooltip of the toy's art in the
+       rename window, which opens the same animal picker. -->
   <PLT_ChooseAnimal>Choose animal</PLT_ChooseAnimal>
   <PLT_ChooseAnimalDesc>Change which animal this toy looks like.</PLT_ChooseAnimalDesc>
   <!-- The title of the animal picker, which has no toy beside it to say what the animal is for. -->

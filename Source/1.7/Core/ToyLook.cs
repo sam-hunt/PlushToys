@@ -31,6 +31,16 @@ public struct ToyLook : IEquatable<ToyLook>
 
     public readonly bool IsValid => kind != null;
 
+    // Saves and loads a look among its owner's own fields. The kind is a def reference, so
+    // it comes back null when its mod is gone.
+    public static void Expose(ref ToyLook look)
+    {
+        Scribe_Defs.Look(ref look.kind, "toyKind");
+        Scribe_Values.Look(ref look.lifeStageIndex, "toyLifeStage", 0);
+        Scribe_Values.Look(ref look.female, "toyFemale", false);
+        Scribe_Values.Look(ref look.altIndex, "toyAlt", -1);
+    }
+
     public readonly bool Equals(ToyLook other) =>
         kind == other.kind && lifeStageIndex == other.lifeStageIndex && female == other.female
         && altIndex == other.altIndex;

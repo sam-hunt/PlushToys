@@ -78,7 +78,9 @@
        market-value pool then includes the toy at a low chance, and every such trader buys it.
        The exotic traders also stock it outright (Patches/TraderStock.xml).
 
-       Balance: 35 cloth and 2500 work sit a little above a kid romper (2000 work). Mass and
+       Balance: 35 cloth, and 5000 work, well above a kid romper (2000 work): what a toy gives
+       sits on top of anything vanilla apparel offers, and the longer make is also how long
+       the unfinished toy's animal can still be changed (Things/UnfinishedPlushToy.cs). Mass and
        hit points are a small soft object's. No Biotech stat may be named here (a cross-ref
        error without Biotech); LearningRateFactor is patched in from the Biotech compat root. -->
   <ThingDef ParentName="ApparelBase">
@@ -102,7 +104,7 @@
       <Mass>0.15</Mass>
       <Beauty>0</Beauty>
       <EquipDelay>1</EquipDelay>
-      <WorkToMake>2500</WorkToMake>
+      <WorkToMake>5000</WorkToMake>
     </statBases>
     <equippedStatOffsets>
       <RestRateMultiplier>0.05</RestRateMultiplier>

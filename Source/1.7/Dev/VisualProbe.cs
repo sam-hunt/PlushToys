@@ -56,8 +56,10 @@ namespace PlushToys;
 // first lineup holder's toy previewed in red (PLT_probe_styling, and the "styling station"
 // check that the dialog opened with the toy listed), then shows the UI with a toy on the ground selected for a shot of its
 // inspect pane and gizmo bar (a selected holder offers none of the toy's gizmos, checked
-// first; with animal changes switched off the toy offers the Choose animal button only in god mode,
-// labelled "DEV: ", checked as "dev gizmos").
+// first; with animal changes never allowed, or allowed only while a toy is unfinished (the default),
+// a finished toy offers the Choose animal button only in god mode, labelled "DEV: ", checked as
+// "dev gizmos"). Last, with the game running, a colonist crafts a toy at a bench and the
+// unfinished toy's design reaches the finished one (Probe_UnfinishedToy.cs).
 // North of the lineup, outside every close-up frame, a size ladder of toys from small to large
 // authored animals (a child, an adult and a toy on the ground per column) is shot whole and by
 // halves (PLT_probe_sizes*). With -pltdumptex it also writes each ladder animal's texture and
@@ -159,6 +161,11 @@ public static class VisualProbeBoot
 public class VisualProbe : GameComponent
 {
     private const int StepGapFrames = 10;
+
+    // How many frames a crafting stage waits for the colonist's work before it gives up: the
+    // walk to the cloth and the bench, the crafter making the unfinished toy, and the
+    // finishing, at the fast speed.
+    private const int CraftWaitFrames = 3000;
 
     // The gap after a stage that undrafts or drafts the rifle pawn: the watch in
     // PlushToy.DrawWornExtras reacts a frame late and a re-bake of the atlas frame follows
@@ -496,6 +503,42 @@ public class VisualProbe : GameComponent
                 Find.Selector.ClearSelection();
                 Advance();
                 break;
+            // The unfinished toy (Probe_UnfinishedToy.cs): its look and its gizmo, then a colonist
+            // crafts a toy at a bench with the game running, the probe changes the unfinished
+            // toy's animal once it is on the bench and completes it, and the finished toy is
+            // read. The game runs only while a crafting stage waits and is paused again after.
+            case 53:
+                Check("unfinished toy look", Probe_UnfinishedToy.CheckLook);
+                Check("unfinished toy gizmo", () => Probe_UnfinishedToy.CheckGizmo(Find.CurrentMap, mapCenter));
+                Probe_UnfinishedToy.StartCrafting(Find.CurrentMap, mapCenter);
+                Find.TickManager.CurTimeSpeed = TimeSpeed.Fast;
+                Advance();
+                break;
+            case 54:
+                if (Probe_UnfinishedToy.PollUnfinished() || stageFrames > CraftWaitFrames)
+                {
+                    Find.TickManager.CurTimeSpeed = TimeSpeed.Paused;
+                    Advance();
+                }
+                break;
+            case 55:
+                Probe_UnfinishedToy.ChangeAndComplete();
+                Find.TickManager.CurTimeSpeed = TimeSpeed.Fast;
+                Advance();
+                break;
+            case 56:
+                if (Probe_UnfinishedToy.PollProduct() || stageFrames > CraftWaitFrames)
+                {
+                    Find.TickManager.CurTimeSpeed = TimeSpeed.Paused;
+                    Advance();
+                }
+                break;
+            case 57:
+                Check("unfinished toy hand-over", Probe_UnfinishedToy.CheckHandOver);
+                Check("unfinished toy label", Probe_UnfinishedToy.CheckLabel);
+                Probe_UnfinishedToy.CleanUp();
+                Advance();
+                break;
             default:
                 Trace("probe: done");
                 Quit();
@@ -809,8 +852,8 @@ public class VisualProbe : GameComponent
         }
     }
 
-    // The unfinished thing of the toy's recipe, made as a bench makes it: our own def, no
-    // stuff (so no cloth in its name and no cloth tint), named after the toy.
+    // The unfinished thing of the toy's recipe, made as a bench makes it: our own def and class,
+    // no stuff (so no cloth in its name and no cloth tint), named after the animal it will be.
     private string CheckUnfinishedToy(Map map)
     {
         List<RecipeDef> recipes = DefDatabase<RecipeDef>.AllDefsListForReading
@@ -822,12 +865,13 @@ public class VisualProbe : GameComponent
         if (def == null)
             return $"FAIL {recipe.defName} has no unfinished thing";
 
-        var unfinished = (UnfinishedThing)ThingMaker.MakeThing(def, def.MadeFromStuff ? ThingDefOf.Cloth : null);
+        if (ThingMaker.MakeThing(def, def.MadeFromStuff ? ThingDefOf.Cloth : null) is not UnfinishedPlushToy unfinished)
+            return $"FAIL {def.defName} is not made as an UnfinishedPlushToy";
         AccessTools.Field(typeof(UnfinishedThing), "recipeInt").SetValue(unfinished, recipe);
         unfinished.workLeft = recipe.WorkAmountTotal(unfinished) / 2f;
         GenSpawn.Spawn(unfinished, Extra(12, -4), map);
 
-        string expectedLabel = "UnfinishedItem".Translate(PLT_DefOf.PLT_PlushToy.label);
+        string expectedLabel = "UnfinishedItem".Translate(PlushToy.PlainLabelFor(unfinished.Look, PLT_DefOf.PLT_PlushToy));
         bool pass = recipes.All(r => r.unfinishedThingDef == def)
             && def.defName == "PLT_UnfinishedPlushToy"
             && unfinished.Stuff == null
@@ -1296,8 +1340,8 @@ public class VisualProbe : GameComponent
 
         List<string> relicGizmos;
         List<string> plainGizmos;
-        bool editable = PlushToysMod.Settings.editableAnimals;
-        PlushToysMod.Settings.editableAnimals = true;
+        AnimalChange animalChange = PlushToysMod.Settings.animalChange;
+        PlushToysMod.Settings.animalChange = AnimalChange.AnyTime;
         try
         {
             relicGizmos = GizmosWhenSelected(relic);
@@ -1305,7 +1349,7 @@ public class VisualProbe : GameComponent
         }
         finally
         {
-            PlushToysMod.Settings.editableAnimals = editable;
+            PlushToysMod.Settings.animalChange = animalChange;
             Find.Selector.ClearSelection();
         }
 
@@ -1365,8 +1409,8 @@ public class VisualProbe : GameComponent
 
         List<string> labels;
         bool single;
-        bool editable = PlushToysMod.Settings.editableAnimals;
-        PlushToysMod.Settings.editableAnimals = true;
+        AnimalChange animalChange = PlushToysMod.Settings.animalChange;
+        PlushToysMod.Settings.animalChange = AnimalChange.AnyTime;
         try
         {
             Find.Selector.ClearSelection();
@@ -1376,7 +1420,7 @@ public class VisualProbe : GameComponent
         }
         finally
         {
-            PlushToysMod.Settings.editableAnimals = editable;
+            PlushToysMod.Settings.animalChange = animalChange;
             Find.Selector.ClearSelection();
         }
         bool pass = !toy.Spawned && single && labels.Count == 1;
@@ -2024,7 +2068,7 @@ public class VisualProbe : GameComponent
     private void ShowGizmos()
     {
         Find.UIRoot.screenshotMode.Active = false;
-        PlushToysMod.Settings.editableAnimals = true;
+        PlushToysMod.Settings.animalChange = AnimalChange.AnyTime;
         Pawn holder = lineup.Select(e => e.pawn)
             .FirstOrDefault(p => p.Spawned && p.HeldToy() != null && p.DevelopmentalStage == DevelopmentalStage.Adult);
         if (holder == null)
@@ -2064,36 +2108,43 @@ public class VisualProbe : GameComponent
         Check("dev gizmos", () => CheckDevGizmos(toy));
     }
 
-    // With animal changes switched off a toy selected alone offers no Choose animal button and
-    // CanChooseAnimal is false; in god mode it offers one labelled "DEV: " and CanChooseAnimal
+    // With animal changes never allowed, and with them allowed only while a toy is unfinished (the
+    // default, which a finished toy is not), a toy selected alone offers no Choose animal button
+    // and CanChooseAnimal is false; in god mode it offers one labelled "DEV: " and CanChooseAnimal
     // is true. The setting, dev mode and god mode are put back as they were.
     private static string CheckDevGizmos(PlushToy toy)
     {
         PlushToysSettings settings = PlushToysMod.Settings;
-        bool editable = settings.editableAnimals;
+        AnimalChange animalChange = settings.animalChange;
         bool wasDevMode = Prefs.DevMode;
         bool wasGodMode = DebugSettings.godMode;
         try
         {
-            settings.editableAnimals = false;
-            DebugSettings.godMode = false;
             bool single = Find.Selector.SingleSelectedThing == toy;
-            List<Command_ChooseAnimal> off = toy.GetGizmos().OfType<Command_ChooseAnimal>().ToList();
-            bool canOff = toy.CanChooseAnimal;
+            bool pass = single;
+            var details = new List<string> { $"selected alone {single}" };
+            foreach (AnimalChange setting in new[] { AnimalChange.Never, AnimalChange.WhileUnfinished })
+            {
+                settings.animalChange = setting;
+                DebugSettings.godMode = false;
+                List<Command_ChooseAnimal> off = toy.GetGizmos().OfType<Command_ChooseAnimal>().ToList();
+                bool canOff = toy.CanChooseAnimal;
 
-            SetDevMode(true);
-            DebugSettings.godMode = true;
-            List<Command_ChooseAnimal> on = toy.GetGizmos().OfType<Command_ChooseAnimal>().ToList();
-            bool canOn = toy.CanChooseAnimal;
-            string label = on.Count == 1 ? on[0].defaultLabel : "none";
+                SetDevMode(true);
+                DebugSettings.godMode = true;
+                List<Command_ChooseAnimal> on = toy.GetGizmos().OfType<Command_ChooseAnimal>().ToList();
+                bool canOn = toy.CanChooseAnimal;
+                string label = on.Count == 1 ? on[0].defaultLabel : "none";
 
-            bool pass = single && off.Count == 0 && !canOff && on.Count == 1 && label.StartsWith("DEV: ") && canOn;
-            return Verdict(pass, $"selected alone {single}; god mode off: {off.Count} button(s), can choose {canOff}; "
-                + $"god mode on: {on.Count} button(s) labelled \"{label}\", can choose {canOn}");
+                pass &= off.Count == 0 && !canOff && on.Count == 1 && label.StartsWith("DEV: ") && canOn;
+                details.Add($"{setting}: god mode off: {off.Count} button(s), can choose {canOff}; "
+                    + $"god mode on: {on.Count} button(s) labelled \"{label}\", can choose {canOn}");
+            }
+            return Verdict(pass, string.Join("; ", details));
         }
         finally
         {
-            settings.editableAnimals = editable;
+            settings.animalChange = animalChange;
             SetDevMode(wasDevMode);
             DebugSettings.godMode = wasGodMode;
         }
@@ -2123,7 +2174,7 @@ public class VisualProbe : GameComponent
 
     // Sets the dev mode pref in memory only: the Prefs.DevMode setter also applies the prefs
     // and, switching dev mode off, resets other dev prefs.
-    private static void SetDevMode(bool on)
+    internal static void SetDevMode(bool on)
     {
         object data = AccessTools.Field(typeof(Prefs), "data").GetValue(null);
         AccessTools.Field(typeof(PrefsData), "devMode").SetValue(data, on);

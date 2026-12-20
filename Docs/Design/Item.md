@@ -71,7 +71,8 @@ One def, `PLT_PlushToy`, `thingClass` `PlushToys.PlushToy` (a subclass of `Appar
 - `drawerType` `RealtimeOnly`, square `drawSize`, no `uiIconPath`.
 - `relicChance` 1 (section 9).
 - `statBases`: `MaxHitPoints` 60, `Flammability` 1.2, `Mass` 0.15, `Beauty` 0, `EquipDelay` 1
-  (dressing a baby waits this long), `WorkToMake` 2500. No Biotech stat here (section 2).
+  (dressing a baby waits this long), `WorkToMake` 5000 (section 10). No Biotech stat here
+  (section 2).
 
 `apparel` block, each line neutralising a vanilla system that would otherwise misfire:
 
@@ -297,11 +298,18 @@ the manipulation factor in section 6. The toy is not drawn while the weapon is (
   the crafting spot is what lets a tribal colony make a toy from the start.
 - `costList`: **35 Cloth**, fixed. Not stuff-based (stuff colour would tint the animal texture
   and enable the human leather thought).
-- `WorkToMake` 2500 (Decided; vanilla kid romper 2000, T-shirt 1600, cowboy hat 1800; Thrumbo
-  Plushie 3200). Quality from the crafter.
+- `WorkToMake` 5000 (Decided 2026-12-21, **Changed**; vanilla kid romper 2000, T-shirt 1600,
+  cowboy hat 1800; Thrumbo Plushie 3200). The first cut had 2500. What a toy gives sits on top
+  of anything vanilla apparel offers, so it costs more work than any of them, and the longer
+  make is also how long the unfinished toy's animal can still be changed (section 8). The
+  toy's market value follows the work, as it has no `MarketValue` of its own. Quality from
+  the crafter.
 - `unfinishedThingDef` `PLT_UnfinishedPlushToy` (**Changed**): our own def with no stuff and
   Core's unfinished-apparel texture, as Core has one unfinished def per product family. With no
   stuff the label reads "unfinished" plus the product's label. `UnfinishedApparel` is stuff-based
   and would name and tint itself after the cloth. The first cut borrowed Core's `UnfinishedMask`,
   which draws the same texture but is listed as "unfinished mask" in the stockpile filter.
+  Its thing class is ours too (`UnfinishedPlushToy`): it holds the animal and the ribbon colour
+  the finished toy takes, names the animal in its label and carries the "Choose animal" gizmo
+  (section 8).
 - `useIngredientsForColor` false.

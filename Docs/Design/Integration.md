@@ -23,6 +23,7 @@ reference to "section N" may point into another file.
 | `PlayLogEntry_Interaction.ToGameStringFromPOV_Worker` | prefix | the show-off sentence names the animal |
 | `RenameUIUtility.DrawRenameButton(Rect, IRenameable)` | prefix | the inspect pane's rename button opens the toy's rename window |
 | `Widgets.ColorSelector` | prefix | the styling station's colour row shows the toy with its ribbon in the picked colour (Ideology) |
+| `GenRecipe.PostProcessProduct` | postfix | a toy finished at a bench takes the animal and ribbon colour of its unfinished toy (section 8) |
 
 Patch from `ModInit`'s static constructor, each class in its own try/catch (template pattern).
 
@@ -33,7 +34,7 @@ coloured DLC names).
 
 | Setting | Type | Default |
 |---|---|---|
-| Display: Allow changing a toy's animal (section 8) | toggle | on |
+| Display: Allow changing a toy's animal (section 8) | Never, While unfinished or Any time | While unfinished |
 | Display: Show held toys | toggle | on |
 | Display: Ribbons on held toys, under Show held toys (section 4.8) | toggle | on |
 | Display: Show toys held by carried pawns, under Show held toys (section 5) | toggle | on |
@@ -60,6 +61,11 @@ caches. Category changes and the unsupported-animals toggle re-filter the pool; 
 keep their animal. The window also has the family's "Restore to default settings" button.
 Options that do nothing without other mods go under the Compatibility heading, below the
 category rows.
+
+"Allow changing a toy's animal" is the window's one row that picks from a list: its label,
+and at the row's end a button naming the option in force that opens a menu of the three, as
+vanilla's options window lays out its own such rows (the autosave interval's). Its tooltip
+says what each option does.
 
 **Size settings (Decided 2026-12-20; the ranges and the 5% and 0.05 steps are Proposed).**
 Five sliders size a toy, four for a toy in a hand (section 5), one per age of holder, and

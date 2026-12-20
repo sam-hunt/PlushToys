@@ -18,12 +18,13 @@ namespace PlushToys;
 // offers no way to select a worn thing, so a toy in a hand is dropped to be renamed or
 // changed. The gizmo hides under a multi-selection: identical gizmos from several things merge
 // into one button that acts on an arbitrary one. It shows only while the animal can be chosen
-// (CanChooseAnimal): the editableAnimals setting is on, and the toy is not a relic, whose
-// precept fixes it. In god mode it shows with the setting off too, labelled as vanilla
-// labels its own dev gizmos (DebugSettings.ShowDevGizmos and a "DEV: " prefix, left
-// untranslated as vanilla's are), and the picker it opens then offers the whole pool
-// (Dialog_ChooseAnimal). The toy's art in the rename window is a second way to the same
-// picker (Dialog_RenameToy).
+// (CanChooseAnimal): the "Allow changing a toy's animal" setting is Any time, and the toy is
+// not a relic, whose precept fixes it. At the setting's default, While unfinished, a finished
+// toy has no gizmo and the unfinished one on the bench has (UnfinishedPlushToy). In god mode
+// it shows whatever the setting says, labelled as vanilla labels its own dev gizmos
+// (DebugSettings.ShowDevGizmos and a "DEV: " prefix, left untranslated as vanilla's are), and
+// the picker it opens then offers the whole pool (Dialog_ChooseAnimal). The toy's art in the
+// rename window is a second way to the same picker (Dialog_RenameToy).
 //
 // Rename has no gizmo. A toy is renamed as a colony animal or mechanoid is, from the button in
 // the inspect pane's header: MainTabWindow_Inspect.DoInspectPaneButtons draws one for any
@@ -32,7 +33,7 @@ namespace PlushToys;
 // interface's other use here is InspectPaneUtility, which shows InspectLabel as the
 // inspector title and BaseLabel for several selected toys of one animal. RenamableLabel is
 // what vanilla's own rename window would read and write; nothing opens that window on a toy.
-public partial class PlushToy : IRenameable
+public partial class PlushToy : IRenameable, IToyDesign
 {
     public string RenamableLabel
     {
@@ -46,41 +47,57 @@ public partial class PlushToy : IRenameable
     // nickname, quality and hit points.
     public string InspectLabel => LabelCap;
 
+    // True while the settings let the player change a finished toy's animal. Never for a
+    // relic.
+    public bool AnimalChangeAllowed =>
+        !IsRelic && PlushToysMod.Settings.animalChange == AnimalChange.AnyTime;
+
     // True while the player may change the toy's animal: the setting allows it, or god mode
     // does. Never for a relic.
-    public bool CanChooseAnimal =>
-        !IsRelic && (PlushToysMod.Settings.editableAnimals || DebugSettings.ShowDevGizmos);
+    public bool CanChooseAnimal => !IsRelic && (AnimalChangeAllowed || DebugSettings.ShowDevGizmos);
+
+    public void DrawDesignIcon(Rect rect, float scale, bool grayscale) =>
+        ToyGraphics.DrawIcon(rect, this, scale, grayscale);
 
     public override IEnumerable<Gizmo> GetGizmos()
     {
         foreach (Gizmo gizmo in base.GetGizmos())
             yield return gizmo;
-        if (!CanChooseAnimal || Find.Selector.NumSelected > 1)
-            yield break;
-        string label = "PLT_ChooseAnimal".Translate();
-        yield return new Command_ChooseAnimal(this)
-        {
-            defaultLabel = PlushToysMod.Settings.editableAnimals ? label : "DEV: " + label,
-            defaultDesc = "PLT_ChooseAnimalDesc".Translate(),
-            action = () => Find.WindowStack.Add(new Dialog_ChooseAnimal(this)),
-        };
+        if (Command_ChooseAnimal.ShownFor(this))
+            yield return Command_ChooseAnimal.For(this);
     }
 }
 
-// The Choose animal button, with the toy as its icon: the animal it is now, drawn as the toy
-// is in the world (rotten for a tainted toy, the def's own icon for a blank one). It follows
-// Verse.Command_VerbTarget.DrawIcon, which draws a weapon on its attack button through
-// Widgets.ThingIcon (1.7.5028 rev893); ToyGraphics.DrawIcon stands in for that call and falls
-// back to it.
+// The Choose animal button of a toy or an unfinished toy, with the toy as its icon: the
+// animal it is now, drawn as the toy is in the world (rotten for a tainted toy, the def's own
+// icon for a blank one). It follows Verse.Command_VerbTarget.DrawIcon, which draws a weapon
+// on its attack button through Widgets.ThingIcon (1.7.5028 rev893); ToyGraphics.DrawIcon
+// stands in for that call and falls back to it.
 public class Command_ChooseAnimal : Command_Action
 {
-    private readonly PlushToy toy;
+    private readonly IToyDesign design;
 
-    public Command_ChooseAnimal(PlushToy toy)
+    private Command_ChooseAnimal(IToyDesign design)
     {
-        this.toy = toy;
+        this.design = design;
+    }
+
+    // True while the thing shows the button: its animal can be chosen and it is the only
+    // thing selected.
+    public static bool ShownFor(IToyDesign design) =>
+        design.CanChooseAnimal && Find.Selector.NumSelected <= 1;
+
+    public static Command_ChooseAnimal For(IToyDesign design)
+    {
+        string label = "PLT_ChooseAnimal".Translate();
+        return new Command_ChooseAnimal(design)
+        {
+            defaultLabel = design.AnimalChangeAllowed ? label : "DEV: " + label,
+            defaultDesc = "PLT_ChooseAnimalDesc".Translate(),
+            action = () => Find.WindowStack.Add(new Dialog_ChooseAnimal(design)),
+        };
     }
 
     public override void DrawIcon(Rect rect, Material buttonMat, GizmoRenderParms parms) =>
-        ToyGraphics.DrawIcon(rect, toy, iconDrawScale * 0.85f, parms.lowLight);
+        design.DrawDesignIcon(rect, iconDrawScale * 0.85f, parms.lowLight);
 }

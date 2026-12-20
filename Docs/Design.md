@@ -118,6 +118,12 @@ What the design deliberately left out is in `TODOs.md`.
 - **A toy's body is centred in its quad** (section 4.7, Changed), by the toy shaders. The
   first cut drew every texture about its own middle, so a thrumbo toy sat high in the hand
   and a revenant toy low.
+- **A toy's animal is chosen while the toy is unfinished** (sections 8, 10 and 12, Changed).
+  The unfinished toy rolls the animal when the crafter starts it, shows it, carries the
+  Choose animal gizmo and hands the animal to the finished toy, and the setting is a choice
+  of Never, While unfinished (the default) or Any time. The first cut rolled the animal when
+  the toy was finished and had a toggle, on by default, for a gizmo on finished toys.
+- **A toy takes 5000 work** (section 10, Changed). The first cut had 2500.
 - **Every toy has a ribbon in a colour of its own, and a dye colours the ribbon** (section
   4.8). The first cut had none: a dyed toy looked unchanged, and the styling station showed
   the def's stand-in icon for a toy.

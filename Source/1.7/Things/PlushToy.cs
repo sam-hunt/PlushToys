@@ -9,7 +9,10 @@ namespace PlushToys;
 // that looks like one animal, chosen per toy.
 //
 // Look. PostMake rolls it, and PostMake runs for every ThingMaker.MakeThing (crafting, trader
-// stock, quest rewards, debug spawn) but not when a save loads. The kind is saved as a def
+// stock, quest rewards, debug spawn) but not when a save loads. A toy finished at a bench
+// then takes the look and the ribbon colour of the unfinished toy it was made from, which
+// rolled them when the crafter started and is where the player could still change them
+// (UnfinishedPlushToy, GenRecipe_PostProcessProduct_Patch). The kind is saved as a def
 // reference, so it survives mod-list changes; if its mod is gone the toy rolls again once on
 // load. stackLimit is 1 and CanStackWith is false, so two toys never merge and a toy is never
 // split.
@@ -113,7 +116,11 @@ public partial class PlushToy : Apparel
     public bool NicknameTyped => nicknameTyped;
 
     // The unnamed label, "deer plush toy".
-    public string PlainLabel => look.IsValid ? (string)"PLT_ToyLabel".Translate(look.kind.label) : def.label;
+    public string PlainLabel => PlainLabelFor(look, def);
+
+    // The unnamed label of a toy of that look, or the toy def's own for no look.
+    public static string PlainLabelFor(ToyLook look, ThingDef toyDef) =>
+        look.IsValid ? (string)"PLT_ToyLabel".Translate(look.kind.label) : toyDef.label;
 
     public void SetNickname(string name, bool typed)
     {
@@ -267,10 +274,7 @@ public partial class PlushToy : Apparel
     public override void ExposeData()
     {
         base.ExposeData();
-        Scribe_Defs.Look(ref look.kind, "toyKind");
-        Scribe_Values.Look(ref look.lifeStageIndex, "toyLifeStage", 0);
-        Scribe_Values.Look(ref look.female, "toyFemale", false);
-        Scribe_Values.Look(ref look.altIndex, "toyAlt", -1);
+        ToyLook.Expose(ref look);
         Scribe_Values.Look(ref nickname, "toyName");
         Scribe_Values.Look(ref nicknameTyped, "toyNameTyped", false);
         if (Scribe.mode == LoadSaveMode.PostLoadInit)

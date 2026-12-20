@@ -3,6 +3,18 @@ using Verse;
 
 namespace PlushToys;
 
+// When the player may change a toy's animal with its Choose animal gizmo (Design.md section 8).
+public enum AnimalChange
+{
+    // The roll is final: no toy has the gizmo.
+    Never,
+    // The unfinished toy a crafter is still working on has it (UnfinishedPlushToy), and a
+    // finished toy keeps the animal it came off the bench with.
+    WhileUnfinished,
+    // A finished toy has it too.
+    AnyTime,
+}
+
 // The mod's settings: the stored values and their defaults. The window that edits them is the
 // other half of this partial class (PlushToysSettings.Window.cs).
 //
@@ -21,7 +33,7 @@ public partial class PlushToysSettings : ModSettings
     private const bool RibbonOnHeldToysDefault = true;
     private const bool ShowToysOfCarriedPawnsDefault = true;
     private const bool RibbonOnLooseToysDefault = true;
-    private const bool EditableAnimalsDefault = true;
+    private const AnimalChange AnimalChangeDefault = AnimalChange.WhileUnfinished;
     private const float ChildToyChanceDefault = 25f;
     private const float HeldToySizeAdultDefault = 50f;
     private const float HeldToySizePreteenDefault = 60f;
@@ -91,9 +103,8 @@ public partial class PlushToysSettings : ModSettings
     // ribbon's row, and does nothing while that is off.
     public bool showToysOfCarriedPawns = ShowToysOfCarriedPawnsDefault;
 
-    // While true the player may change a toy's animal with a gizmo (Design.md section 8).
-    // While false the roll at creation is final.
-    public bool editableAnimals = EditableAnimalsDefault;
+    // When the player may change a toy's animal with a gizmo (Design.md section 8).
+    public AnimalChange animalChange = AnimalChangeDefault;
 
     // The chance that a generated child or baby arrives holding a toy, stored and shown as a
     // percentage in steps of five.
@@ -170,7 +181,7 @@ public partial class PlushToysSettings : ModSettings
         Scribe_Values.Look(ref ribbonOnHeldToys, "ribbonOnHeldToys", RibbonOnHeldToysDefault);
         Scribe_Values.Look(ref ribbonOnLooseToys, "ribbonOnLooseToys", RibbonOnLooseToysDefault);
         Scribe_Values.Look(ref showToysOfCarriedPawns, "showToysOfCarriedPawns", ShowToysOfCarriedPawnsDefault);
-        Scribe_Values.Look(ref editableAnimals, "editableAnimals", EditableAnimalsDefault);
+        Scribe_Values.Look(ref animalChange, "animalChange", AnimalChangeDefault);
         childToyChance.ExposeData();
         Scribe_Values.Look(ref animals, "animals", AnimalsDefault);
         Scribe_Values.Look(ref dryads, "dryads", DryadsDefault);
@@ -195,7 +206,7 @@ public partial class PlushToysSettings : ModSettings
         ribbonOnHeldToys = RibbonOnHeldToysDefault;
         ribbonOnLooseToys = RibbonOnLooseToysDefault;
         showToysOfCarriedPawns = ShowToysOfCarriedPawnsDefault;
-        editableAnimals = EditableAnimalsDefault;
+        animalChange = AnimalChangeDefault;
         childToyChance.Reset();
         animals = AnimalsDefault;
         dryads = DryadsDefault;

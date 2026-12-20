@@ -291,19 +291,19 @@ public static class ToyGraphics
     // Draws a look as an icon: as a toy of that look is drawn in the world where the face has
     // a toy material, else the way Widgets.ThingIcon would draw it. With a ribbon colour, the
     // ribbon is drawn over it as on a toy.
-    public static void DrawIcon(Rect rect, ToyLook look, Color? ribbon = null)
+    public static void DrawIcon(Rect rect, ToyLook look, Color? ribbon = null, float scale = 1f)
     {
         Graphic_ToyFace face = FaceFor(look);
         if (face == null)
             return;
-        DrawFace(rect, face);
+        DrawFace(rect, face, scale);
         if (ribbon is Color color)
-            ToyRibbon.DrawIcon(rect.center, ToySide(rect, face.drawSize, face.IconScale), color);
+            ToyRibbon.DrawIcon(rect.center, ToySide(rect, face.drawSize, scale * face.IconScale), color);
     }
 
-    private static void DrawFace(Rect rect, Graphic_ToyFace face)
+    private static void DrawFace(Rect rect, Graphic_ToyFace face, float scale)
     {
-        if (DrawStyled(rect, face, 1f))
+        if (DrawStyled(rect, face, scale))
             return;
         Material mat = face.MatSingle;
         Rect texCoords = TexCoords(face);
@@ -318,7 +318,7 @@ public static class ToyGraphics
         }
         Color old = GUI.color;
         GUI.color = color;
-        Widgets.DrawTextureFitted(rect, mat.mainTexture, face.IconScale, face.drawSize, texCoords, 0f, uiMat);
+        Widgets.DrawTextureFitted(rect, mat.mainTexture, scale * face.IconScale, face.drawSize, texCoords, 0f, uiMat);
         GUI.color = old;
     }
 
