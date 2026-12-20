@@ -85,6 +85,20 @@ A statue's toy keeps each held row's default share, as it keeps its toy and its 
 whatever the display toggles say. The pool's test for an unsupported animal (section 4.6)
 stays at the mod's own sizes, so a size setting never changes which animals new toys can be.
 
+**Held toy previews (Decided 2026-12-20).** The Display section ends with a row of small
+tiles, centred in the window, that show pawns holding a husky toy with a lavender ribbon,
+drawn as the map draws pawns, so a player can see what the sliders above do to the hard
+body types. They are redrawn when the Show held toys toggle, the ribbon box or a held size
+slider changes. Left to right they are a child in a synthread kid romper, an old adult of
+the thin body type in grey hair, a synthread button-down shirt and synthread pants (a
+grandparent who might be retired and given a toy instead of a work schedule), and a baby in
+a wooden crib, all facing south. The child and the baby need Biotech, so without it only the
+old adult is shown. The old adult is the middle tile, which keeps it on the window's centre
+line whether or not Biotech is loaded. The previews exist only while a colony is loaded,
+since pawns cannot be built or drawn with no game loaded, and from the main menu a muted
+line stands in their place. Their header comment in `HeldToyPreview.cs` holds the engine
+facts.
+
 **Changed:** the window is laid out as the warcasket family's settings windows are. The rows
 sit under five headers (Display, Toy types, Downed or dead holders, Compatibility, Misc) in a
 list that scrolls, each row names its default, the chance slider is the family's shared

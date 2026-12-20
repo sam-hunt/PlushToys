@@ -40,8 +40,10 @@ namespace PlushToys;
 // every look, the roll, the picker's list). After the map shots it opens the animal picker (as
 // set, then in god mode with every look in the pool), the rename dialog and the settings window
 // one at a time for a shot each (PLT_probe_picker, PLT_probe_picker_all, PLT_probe_rename,
-// PLT_probe_settings, and PLT_probe_settings_held_off with "Show held toys" off, which greys
-// the rows under it), and with Ideology the styling station on its apparel colour tab, with the
+// PLT_probe_settings, PLT_probe_settings_held_off with "Show held toys" off, which greys
+// the rows under it, and PLT_probe_settings_sizes with every held size at its largest; the
+// window's previews of held toys are in all three and checked at each, Probe_Preview.cs),
+// and with Ideology the styling station on its apparel colour tab, with the
 // first lineup holder's toy previewed in red (PLT_probe_styling, and the "styling station"
 // check that the dialog opened with the toy listed), then shows the UI with a toy on the ground selected for a shot of its
 // inspect pane and gizmo bar (a selected holder offers none of the toy's gizmos, checked
@@ -384,39 +386,52 @@ public class VisualProbe : GameComponent
                 break;
             case 33:
                 WindowShot("PLT_probe_settings");
+                Check("held toy preview", () => Probe_Preview.Check(true, HeldToyRequested));
                 Advance();
                 break;
             case 34:
-                // The child rows under "Show held toys" grey out with it. In memory only,
-                // and put back before the window closes.
+                // The child rows under "Show held toys" grey out with it, and the previews
+                // lose their toys. In memory only, and put back before the window closes.
                 PlushToysMod.Settings.showHeldToys = false;
                 Advance();
                 break;
             case 35:
                 WindowShot("PLT_probe_settings_held_off");
+                Check("held toy preview, held off", () => Probe_Preview.Check(false, HeldToyRequested));
                 Advance();
                 break;
             case 36:
+                // The previews follow the size rows: every held size at its largest.
                 PlushToysMod.Settings.showHeldToys = true;
+                Probe_Preview.SetSizes(true);
+                Advance();
+                break;
+            case 37:
+                WindowShot("PLT_probe_settings_sizes");
+                Check("held toy preview, largest", () => Probe_Preview.Check(true, HeldToyRequested));
+                Advance();
+                break;
+            case 38:
+                Probe_Preview.SetSizes(false);
                 CloseWindow();
                 OpenStylingStation();
                 Advance();
                 break;
-            case 37:
+            case 39:
                 WindowShot("PLT_probe_styling");
                 CheckStylingStation();
                 Advance();
                 break;
-            case 38:
+            case 40:
                 CloseWindow();
                 ShowGizmos();
                 Advance();
                 break;
-            case 39:
+            case 41:
                 Shot("PLT_probe_gizmos");
                 Advance();
                 break;
-            case 40:
+            case 42:
                 Find.Selector.ClearSelection();
                 Advance();
                 break;

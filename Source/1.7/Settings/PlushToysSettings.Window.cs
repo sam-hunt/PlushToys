@@ -100,6 +100,10 @@ public partial class PlushToysSettings
     private Vector2 scrollPosition;
     private float contentHeight;
 
+    // The width of the list's own rect, scrollbar included, which is the window's: the
+    // previews are centred in it (PreviewRow).
+    private float listWidth;
+
     // The rows the pool's enabled lists were last filtered by (PoolRows), or -1 before the
     // first draw.
     private int pooledRows = -1;
@@ -121,6 +125,7 @@ public partial class PlushToysSettings
         }
 
         var outRect = new Rect(inRect.x, inRect.y, inRect.width, inRect.height - buttonHeight - Listing.DefaultGap);
+        listWidth = outRect.width;
         float viewWidth = contentHeight > outRect.height ? outRect.width - scrollbarWidth : outRect.width;
         var viewRect = new Rect(0f, 0f, viewWidth, Mathf.Max(contentHeight, outRect.height));
         Widgets.BeginScrollView(outRect, ref scrollPosition, viewRect);
@@ -147,7 +152,7 @@ public partial class PlushToysSettings
     // held sizes, one for each age of holder from the oldest down, are children of "Show
     // held toys": a hidden toy has neither. The ground size
     // and the ribbon off the hand are not, since a toy on the ground is drawn whatever that
-    // toggle says.
+    // toggle says. The previews of held toys come last, under every row they follow.
     private void DrawDisplaySection(Listing_Standard listing)
     {
         BeginSection(listing, "PLT_SectionDisplay", null, first: true);
@@ -160,7 +165,29 @@ public partial class PlushToysSettings
         ChildSliderRow(listing, heldToySizeBaby, showHeldToys);
         groundToySize.DoRow(listing);
         ToggleRow(listing, "PLT_RibbonOnLooseToys".Translate(), ToggleTip("PLT_RibbonOnLooseToysDesc", RibbonOnLooseToysDefault), ref ribbonOnLooseToys);
+        PreviewRow(listing);
         EndSection(listing);
+    }
+
+    // The held toy previews (HeldToyPreview), which close the Display section: a row of
+    // tiles centred in the window, not in the section's indented rows nor in what the
+    // scrollbar leaves of the list, so the middle tile sits on the window's centre line
+    // whether or not Biotech adds the two beside it. With no colony loaded there is nothing
+    // to draw them with, and a muted line says so in their place. Where the tiles could
+    // not be built the row is left out.
+    private void PreviewRow(Listing_Standard listing)
+    {
+        if (!HeldToyPreview.InColony)
+        {
+            SummaryRow(listing, "PLT_HeldToyPreviewNeedsColony".Translate());
+            return;
+        }
+        if (!HeldToyPreview.Prepare())
+            return;
+        listing.Gap(Tunable.RowGap);
+        Rect row = listing.GetRect(HeldToyPreview.TileSize);
+        HeldToyPreview.Draw(new Rect(0f, row.y, listWidth, row.height));
+        listing.Gap(Tunable.RowGap);
     }
 
     private void DrawToyTypesSection(Listing_Standard listing)

@@ -169,10 +169,21 @@ Proved by the probe's checks:
   the ground graphic alone. With "Show held toys" off the rows under it are greyed, the held
   ribbon's box unticked and the held sizes showing their stored values (the second settings
   shot).
+- The held toy previews (12; on 1.7.5041 rev1065): with Biotech the settings window builds a
+  child, an old adult and a baby, in that order, none of them spawned or in a faction, each
+  holding a husky toy with the lavender ribbon and each with a rendered texture. Every
+  holder's tree draws the toy at the defaults and at the largest sizes, and none does with
+  "Show held toys" off, so a tile follows the rows above it. In the three settings shots
+  the tiles sit on the window's centre line over the Close button, the baby lies in a
+  wooden crib with the green sheets a crib has on the map, the toys are gone in the second
+  shot and at 80% in the third they still fit their tiles.
 
 Still to verify:
 
 - Hand offsets, sizes and layering by eye, as a matter of taste.
+- The held toy previews outside the probe (12): the muted line that stands in their place
+  from the main menu, the old adult alone without Biotech, a slider dragged by hand, and
+  the tiles beside other mods that patch pawn rendering.
 - The size settings in play (12): the sliders moved in a colony, the greyed rows
   refusing a drag, and how toys read at the ends of the range, on a shelf and in a baby's
   hand most of all. A ground toy of 1.35 cells and a held one at 52.5% of an adult's body

@@ -125,6 +125,11 @@ What the design deliberately left out is in `TODOs.md`.
   and a line counting the toy types new toys can be, over a three-per-row grid of
   category cells (box before the label, a count of toy types on each). The first cut was a
   plain list, and its categories were full-width rows under a "Toy animals" header.
+- **The settings window ends its Display section with previews of held toys** (section 12).
+  A child, an old adult and a baby are drawn as the map draws pawns, holding a toy, and follow
+  the held-toy rows above them. They need a loaded colony, and the main menu shows a note in
+  their place. The first cut had no previews, so the effect of a size setting on a hard body
+  type had to be tried in a colony.
 
 ## Engine facts
 

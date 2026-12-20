@@ -22,10 +22,11 @@ public class PlushToysMod : Mod
 
     public override void DoSettingsWindowContents(Rect inRect) => Settings.DoWindowContents(inRect);
 
-    // Runs when the settings window closes.
+    // Runs when the settings window closes, which is also when its previews are let go.
     public override void WriteSettings()
     {
         base.WriteSettings();
+        HeldToyPreview.Release();
         Settings.Apply();
     }
 }

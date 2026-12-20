@@ -67,6 +67,10 @@ public static class ToyRibbon
     // two altitude layers, and about what three pawn render layers come to.
     private const float GroundLift = 0.001f;
 
+    // The lavender of the pastels, by name for the settings window's previews
+    // (HeldToyPreview), which show every toy with that one.
+    public static readonly Color Lavender = new Color(0.80f, 0.72f, 0.94f);
+
     // The colours a new toy's ribbon is rolled from: pink, blue, yellow, green and lavender.
     private static readonly Color[] Pastels =
     {
@@ -74,7 +78,7 @@ public static class ToyRibbon
         new Color(0.66f, 0.82f, 0.96f),
         new Color(0.99f, 0.93f, 0.62f),
         new Color(0.70f, 0.90f, 0.72f),
-        new Color(0.80f, 0.72f, 0.94f),
+        Lavender,
     };
 
     private static Texture2D texture;
