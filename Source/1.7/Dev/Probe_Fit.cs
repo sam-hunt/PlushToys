@@ -27,7 +27,7 @@ namespace PlushToys;
 // CheckCentre proves the centre (ToyFit.CentreOf, handed to the toy shaders as _PLT_Centre) in
 // two ways. A few animals come to the centre their art gives when it is measured at full size
 // outside the game, which proves the readback's orientation and arithmetic: the thrumbo's
-// body sits high and the revenant's low, so a readback that came back upside down fails both.
+// body sits high and the goat's low, so a readback that came back upside down fails both.
 // And over every look, the centre lies near the texture's middle, and a toy material carries
 // the centre its texture measures. Which way the art then moves on screen it cannot see: the
 // ladder's last columns (VisualProbe.LadderKindNames) and the picker's cells show that.
@@ -51,7 +51,7 @@ public static class Probe_Fit
     // Centres (UV, v up) from the art measured at full size (1.7.5041 rev1065).
     private static readonly (string kind, float x, float y)[] ExpectedCentres =
     {
-        ("Thrumbo", 0.501f, 0.629f), ("Alpaca", 0.511f, 0.576f), ("Revenant", 0.511f, 0.373f),
+        ("Thrumbo", 0.501f, 0.629f), ("Alpaca", 0.511f, 0.576f),
         ("Goat", 0.503f, 0.392f), ("SeaLion", 0.508f, 0.489f),
     };
 

@@ -24,6 +24,28 @@ Source: every `PawnKindDef` that is not humanlike, has `lifeStages` and a non-nu
   `IsAnomalyEntity`. Check the narrower flags before `Animal`.
 - Exclude any kind whose graphic class is `Graphic_ActivityStaged` (the fleshmass nucleus); it
   needs a live pawn's comp.
+- **Changed (2026-12-21): a kind drawn in parts borrows its race's picture of the whole
+  animal.** The body art is the whole animal only while the race's render tree draws nothing
+  else. Seven Anomaly kinds are drawn in parts, on tree nodes that name textures of their
+  own: the revenant's head, the spikes and tentacles of the bulbfreak, toughspike, trispike,
+  fingerspike and dreadmeld, and the nociosphere's shell. The first cut borrowed the body art
+  of every kind, so a revenant toy had no head and a nociosphere toy was its red core.
+  - **The picture is the race's `uiIconPath`.** The game ships one for exactly these seven
+    kinds (and the excluded nucleus), side-on and facing as the body art does, and draws its
+    own icons from it where it is set and from the body art's east side otherwise
+    (`ThingDef.ResolveIcon`). The toy follows the same rule, for a kind drawn in parts only:
+    for any other the body art is the animal, with its colours, mask and shader.
+  - Such a kind has one look, whatever stages, female art or alternate skins it has.
+  - A kind is told as drawn in parts from def data: some node of its race's render tree
+    names a texture (`ToyPool.DrawnInParts`). The standard trees name none, and a
+    mechanoid's turret comes from a comp, not the tree.
+  - **Rejected: composing the parts.** A spike or tentacle is placed and moved by its node's
+    worker and the nociosphere's shell is laid out in code, so a toy would have to run a
+    render tree without a pawn to get a still picture the game already ships.
+  - A kind drawn in parts whose race has no such picture (a mod's) keeps its body art and
+    counts as unsupported (4.6).
+  - Not told from def data, and so borrowed as before: a kind whose body node picks its art
+    in code, and parts whose nodes name no texture (`TODOs.md`).
 - **Selecting by distinct baby art is not viable.** Only Deer and Penguin ship a dedicated baby
   texture. Seven more (Duck, Turkey, Goat, Elk, Ibex, Sheep, Moose) reuse the female or hornless
   texture for young stages. The other 92 animals only scale the adult texture.
@@ -65,6 +87,9 @@ Mirror `Verse/PawnRenderNode_AnimalPart.cs` `GraphicFor`:
    precedence over gender and are always based on the body data. The returned graphic shares one
    mutable `GraphicData` per alternate, so read what is needed at once.
 3. Else if female and `stage.femaleGraphicData` exists, use that.
+   A kind drawn in parts (4.1, **Changed**) skips steps 1 to 3: its graphic is a
+   `Graphic_Single` of the race's `uiIconPath` under `Cutout`, on a quad of the picture's
+   proportions as long as the body art is authored.
 4. Take the chosen facing's material from that graphic (`MatEast` or `MatSouth`) and wrap it in
    our own `Graphic_ToyFace`, which returns that one material for every rotation. The material
    already carries shader, colour, second colour and mask, so no texture or mask path is
@@ -269,6 +294,10 @@ to the texture filtering and reads as a pale, finely detailed miniature beside i
   picker; a kind with no other look goes with it. Toys that already exist keep their animal,
   and a relic still takes a venerated animal whatever the setting says, as it does with the
   category toggles (one of its styled looks, where it has any).
+  - **Changed (2026-12-21): the setting also takes a kind drawn in parts that has no
+    picture of the whole animal** (4.1), whose toy would be the body alone. The game's own
+    such kinds all have the picture, so this too is for modded animals only, and the
+    tooltip names both reasons.
   - The test has two halves (`ToyGraphics.IsShrunk` and `HasToyShader`): the art is
     authored larger than a toy, and its shader has no toy counterpart. Art authored at toy
     size is never skipped.
@@ -349,7 +378,7 @@ drops the draw size, so the padding is all that is left.
   art, its own outline with it, and less is added.
 - **Changed (2026-12-18, asked for by the maintainer; the rule is Proposed): the body is
   centred.** A few bodies sit off the centre of their texture (the thrumbo a sixth of it
-  high, the revenant as far low, the alpaca and the goat a tenth), and enlarging the quad
+  high, the alpaca a tenth high and the goat a tenth low), and enlarging the quad
   enlarges the shift, so those toys sat high or low in the hand, on the ground and in the
   picker's cells. Each look now names the point of its texture that is drawn at the middle
   of its quad. The first cut drew every texture about its own middle.

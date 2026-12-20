@@ -51,8 +51,8 @@ by eye):
   hand, an adult's hand and on the ground): the bodies are about one size, where the hare, the
   deer and the thrumbo were small and the guinea pig, the cat and the centipede large (section
   4.7; on 1.7.5041 rev1065). The picker's cells show the same. The bodies sit in one place:
-  the thrumbo and the alpaca, whose art is high in its texture, and the revenant and the goat,
-  whose art is low (the ladder's last three columns), lie on one line with the rest on the
+  the thrumbo and the alpaca, whose art is high in its texture, and the goat, whose art is
+  low, lie on one line with the rest on the
   ground and sit at the hand like the rest, where the thrumbo sat up by the holder's chin.
   With the toy shader the large animals carry an outline as bold
   as the small ones' and their interiors are not darkened. All three shaders compile and draw
@@ -126,16 +126,22 @@ Proved by the probe's checks:
 - With "Allow changing a toy's animal" off a selected toy has no Choose animal button, and
   in god mode it has one labelled "DEV: Choose animal".
 - The unsupported-animals setting (4.6): the pool's verdict from def data matches the material built
-  for every one of the game's 232 looks, none of which is unstyled, and a stand-in for a
+  for every one of the game's 232 looks, none of which is unsupported, and a stand-in for a
   modded animal (a thrumbo's art under `Transparent`) is left out of new toys while the
   setting is on, let in while it is off, and drawn with its own material. The same art at toy
   size is not skipped.
+- Kinds drawn in parts (4.1): the seven Anomaly kinds and no other are told as drawn in
+  parts (the devourer and the centurion are not), each has one look, and its toy wears the
+  race's picture of the whole animal under a toy shader. The revenant with its picture taken
+  away is unsupported: left out of new toys while the setting is on, let in while it is off.
+  Seen on the size ladder: the revenant toy has its head, in a child's hand, an adult's and
+  on the ground (on 1.7.5041 rev1065).
 - The fit (4.7): every one of the game's 232 looks is measured in the running game, and the
   thrumbo, guinea pig, hare, hive queen, bison, rat and centurion come to the fits their art
   gives when measured outside the game, to within 0.01. Measuring all 216 textures took about
   a third of a second. With the measurements dropped first, the picker measures the art of
   the rows in view while it draws them, and its cells come out as in the shot.
-- The centre (4.7): the thrumbo, alpaca, revenant, goat and sea lion measure in the running
+- The centre (4.7): the thrumbo, alpaca, goat and sea lion measure in the running
   game the centre their art gives outside it, to the third decimal, and every toy material
   carries its texture's. Which way the art moves on screen is seen, not checked: in the
   picker a horse that sat 8 pixels above the middle of its 126 pixel cell sits 2 above it.
@@ -198,7 +204,8 @@ Still to verify:
 - A save and load of a show-off log entry.
 - Behaviour with alien race frameworks and animals using unusual graphic classes.
 - The toy shader on modded animals, and what a player sees if it fails to compile (4.6). The
-  unsupported-animals setting has only met a stand-in, never a real modded animal.
+  unsupported-animals setting has only met stand-ins, never a real modded animal, and no
+  modded kind drawn in parts has been tried.
 - The ribbon's size and place by eye, again once the commissioned art is in, and the dye
   job in play: a pawn recolouring a held toy at a styling station (the probe sets colours
   directly and opens the station's window; no pawn has spent dye on a toy).

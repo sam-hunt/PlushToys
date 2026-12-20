@@ -8,7 +8,7 @@ using Verse;
 
 namespace PlushToys;
 
-// Probe check for the "Skip unsupported modded animals" setting (ToyPool.DrawsUnstyled).
+// Probe check for the "Skip unsupported modded animals" setting (ToyPool.Unsupported).
 // Compiled only with -p:VisualProbe=true; VisualProbe calls it once a map exists and logs the
 // verdict. It places nothing on the map.
 //
@@ -16,9 +16,11 @@ namespace PlushToys;
 //   - The pool's verdict, read from def data, matches the material ToyGraphics really builds,
 //     for every look in the pool. A toy shader that failed to compile shows here too: every
 //     shrunk look would then be drawn unstyled while the pool calls it styled.
-//   - None of the game's own kinds is unstyled. The probe boots the game and its DLCs with no
-//     other mod, so a hit means a game update put an animal under a shader the toy shaders do
-//     not cover, and the setting's default would drop it from new toys unnoticed.
+//   - None of the game's own kinds is unsupported (ToyPool.UnsupportedKinds: a look drawn
+//     unstyled, or a kind drawn in parts with no whole art; Probe_WholeArt covers the latter). The
+//     probe boots the game and its DLCs with no other mod, so a hit means a game update put an
+//     animal under a shader the toy shaders do not cover, and the setting's default would drop
+//     it from new toys unnoticed.
 //   - A stand-in for a modded animal (a thrumbo's art under Transparent) is left out of the
 //     enabled kinds while the setting is on and let in while it is off, and its toy is drawn
 //     with the animal's own material. The same art authored at toy size is not unstyled.
@@ -46,10 +48,10 @@ public static class Probe_UnsupportedAnimals
             if (pool != built)
                 disagree.Add($"{VisualProbe.LookText(look)} (pool {pool}, built {built}, shader {face.MatSingle.shader.name})");
         }
-        string ownUnstyled = string.Join(", ", ToyPool.UnstyledKinds.Select(k => k.defName));
-        bool pass = disagree.Count == 0 && ToyPool.UnstyledKinds.Count == 0 && styled > 0;
+        string ownUnsupported = string.Join(", ", ToyPool.UnsupportedKinds.Select(k => k.defName));
+        bool pass = disagree.Count == 0 && ToyPool.UnsupportedKinds.Count == 0 && styled > 0;
         string detail = $"{ToyPool.AllLooks.Count} looks of {ToyPool.AllKinds.Count} kinds, {styled} under a toy shader, "
-            + $"disagreements [{string.Join("; ", disagree)}], unstyled among the game's own [{ownUnstyled}]";
+            + $"disagreements [{string.Join("; ", disagree)}], unsupported among the game's own [{ownUnsupported}]";
 
         PawnKindDef thrumbo = DefDatabase<PawnKindDef>.GetNamedSilentFail("Thrumbo");
         if (thrumbo == null)
@@ -70,8 +72,8 @@ public static class Probe_UnsupportedAnimals
             settings.skipUnsupportedAnimals = true;
             ToyPool.Rebuild();
             pooled = ToyPool.Contains(faint) && ToyPool.Contains(small);
-            flagged = ToyPool.UnstyledKinds.Contains(faint);
-            smallFlagged = ToyPool.UnstyledKinds.Contains(small);
+            flagged = ToyPool.UnsupportedKinds.Contains(faint);
+            smallFlagged = ToyPool.UnsupportedKinds.Contains(small);
             outWhenOn = !ToyPool.EnabledKinds.Contains(faint) && ToyPool.EnabledKinds.Contains(small);
             settings.skipUnsupportedAnimals = false;
             ToyPool.RefreshEnabled();

@@ -22,7 +22,7 @@ namespace PlushToys;
 // are brought to is TypicalFill, so the typical animal's quad stays at ToyGraphics.GroundSize.
 //
 // The centre. A body is not always in the middle of its texture (a thrumbo's sits a sixth of
-// the texture high, a revenant's as far low), and the factor enlarges the shift with the art.
+// the texture high, a goat's a tenth low), and the factor enlarges the shift with the art.
 // So each look names the point of its texture that belongs in the middle (Centre): midway
 // between the centre of the body's bounds and its centre of mass, the same pixels counted.
 // Either alone misleads here too. By bounds a gazelle's horns count for as much as its trunk,

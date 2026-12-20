@@ -130,6 +130,11 @@ What the design deliberately left out is in `TODOs.md`.
   the held-toy rows above them. They need a loaded colony, and the main menu shows a note in
   their place. The first cut had no previews, so the effect of a size setting on a hard body
   type had to be tried in a colony.
+- **A kind drawn in parts makes a toy of the whole animal** (sections 4.1, 4.2 and 4.6,
+  Changed). Seven Anomaly kinds draw a head, spikes, tentacles or a shell on render nodes of
+  their own, and their toys borrow the race's icon, as the game's own icons do. A modded kind
+  drawn in parts with no such icon falls under the setting that skips unsupported animals.
+  The first cut borrowed the body art of every kind, so a revenant toy had no head.
 
 ## Engine facts
 

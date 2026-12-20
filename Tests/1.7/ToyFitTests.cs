@@ -84,7 +84,7 @@ public class ToyFitTests
     [Theory]
     [InlineData(0.332f, 0.988f, 0.598f, 0.629f)] // thrumbo, vertical: sits high
     [InlineData(0.301f, 0.918f, 0.543f, 0.576f)] // alpaca, vertical
-    [InlineData(0.005f, 0.708f, 0.389f, 0.373f)] // revenant, vertical: sits low
+    [InlineData(0.005f, 0.708f, 0.389f, 0.373f)] // revenant's body art, vertical: sits low
     [InlineData(0.211f, 0.945f, 0.446f, 0.512f)] // gazelle, vertical: its horns pull the bounds up, the mass is low
     public void RealArt_ComesToTheMeasuredCentre(float min, float max, float mass, float expected)
     {

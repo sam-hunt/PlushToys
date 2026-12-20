@@ -21,7 +21,8 @@ namespace PlushToys;
 // by a living pawn, and on the ground; seen in the lineup shots too, and the corpses checked
 // again for a redraw after a settings change), the first-load allowance, generated children,
 // trader stock, a holder losing both hands, the fetch-then-play job queue, the setting that
-// skips unsupported animals (Probe_UnsupportedAnimals.cs, which places nothing), the fit that
+// skips unsupported animals (Probe_UnsupportedAnimals.cs, which places nothing), the toys of
+// kinds drawn in parts (Probe_WholeArt.cs, likewise), the fit that
 // evens out toy sizes and the centre that places their bodies (Probe_Fit.cs, likewise), the
 // outline every toy is brought up to (Probe_Outline.cs, likewise), the ribbon on every toy
 // (Probe_Ribbon.cs, which builds a holder of its own that is never placed or drawn), a map with
@@ -548,6 +549,7 @@ public class VisualProbe : GameComponent
         Check("show-off log", () => Probe_QualityAndLog.CheckShowOffLog(map));
         Check("unfinished toy", () => CheckUnfinishedToy(map));
         Check("unsupported animals", Probe_UnsupportedAnimals.Check);
+        Check("whole art", Probe_WholeArt.Check);
         Check("looks", CheckLooks);
         Check("fit", Probe_Fit.Check);
         Check("centre", Probe_Fit.CheckCentre);
@@ -1710,9 +1712,10 @@ public class VisualProbe : GameComponent
     //
     // Toys of animals from small to large authored art, then three whose bodies fill their
     // textures least like the rest (the hare's is small in its texture, the rat's and the
-    // alligator's are slivers) and three whose bodies sit furthest off the middle of theirs
-    // (the alpaca's high like the thrumbo's, the revenant's and the goat's low), one column
-    // per animal, 2 cells apart from x = c.x - 14: a
+    // alligator's are slivers), two whose bodies sit furthest off the middle of theirs (the
+    // alpaca's high like the thrumbo's, the goat's low) and the revenant, a kind drawn in parts
+    // whose toy is the race's picture of the whole animal, so its head shows in the shot; one
+    // column per animal, 2 cells apart from x = c.x - 14: a
     // child holding the toy facing south at z = c.z + 16, an adult facing east at c.z + 14
     // and the toy on the ground at c.z + 12. The close-up frames reach about 6.5 cells either
     // side of c.z, so none shows it. The ladder keeps its own pawn list so that LineupCenter,

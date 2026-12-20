@@ -121,6 +121,14 @@ public enum ToyFaceKind
 // for and present. AlternateGraphic.GetGraphic reuses one mutable GraphicData per alternate, so
 // the material is taken from the result at once and nothing else of it is kept.
 //
+// A kind drawn in parts (ToyPool, "Kinds drawn in parts") leaves that path: its body art lacks
+// whatever the rest of its render tree draws, so the toy borrows the race's picture of the
+// whole animal (ToyPool.WholeArtOf), as the game's own icons do. The picture is a single
+// texture with no mask, drawn under Cutout in the icon's colour, on a quad of the texture's
+// proportions as long as the body art is authored. It is a Plain face of the Cutout row
+// below and is measured, fitted, centred and inked as any other art. Should the picture fail
+// to load, the toy falls back to the body art.
+//
 // Which materials a face gets depends on its kind and on the shader of the animal's own
 // material. This is the whole matrix; a new shader path means a new row, in Build and
 // ToyMaterialFor together:
@@ -390,7 +398,10 @@ public static class ToyGraphics
         Graphic source = stage.bodyGraphicData?.Graphic;
         if (source == null)
             return null;
-        if (look.altIndex >= 0 && kind.alternateGraphics != null && look.altIndex < kind.alternateGraphics.Count)
+        Graphic whole = WholeArt(kind, source);
+        if (whole != null)
+            source = whole;
+        else if (look.altIndex >= 0 && kind.alternateGraphics != null && look.altIndex < kind.alternateGraphics.Count)
             source = kind.alternateGraphics[look.altIndex].GetGraphic(source);
         else if (look.female && stage.femaleGraphicData != null)
             source = stage.femaleGraphicData.Graphic;
@@ -422,6 +433,23 @@ public static class ToyGraphics
         size *= GroundSize * fit / Mathf.Max(size.x, size.y);
         Material toyMat = faceKind == ToyFaceKind.Statue ? null : ToyMaterialFor(mat, longest, size);
         return new Graphic_ToyFace(mat, toyMat, source, color, size, fit, mirrored: source.EastFlipped);
+    }
+
+    // The picture of the whole animal that a kind drawn in parts is borrowed from, as a
+    // graphic: pooled, so its material can be the game's icon material as any body art's is.
+    // Null for any other kind, and when the picture does not load.
+    private static Graphic WholeArt(PawnKindDef kind, Graphic body)
+    {
+        string path = ToyPool.WholeArtOf(kind);
+        if (path == null)
+            return null;
+        Texture2D picture = ContentFinder<Texture2D>.Get(path, reportFailure: false);
+        if (picture == null)
+            return null;
+        float authored = Mathf.Max(body.drawSize.x, body.drawSize.y);
+        var size = new Vector2(picture.width, picture.height);
+        size *= (authored > 0f ? authored : 1f) / Mathf.Max(size.x, size.y);
+        return GraphicDatabase.Get<Graphic_Single>(path, ShaderDatabase.Cutout, size, kind.race.uiIconColor);
     }
 
     // A texture's ToyFit.CentreOf as the toy shaders take it (_PLT_Centre). A fragment

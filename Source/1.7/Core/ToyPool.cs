@@ -51,14 +51,32 @@ public enum ToyCategory
 // AlternateGraphic keeps what it overrides private (texPath, color, colorTwo; 1.7.5028
 // rev893), so its art is told apart through field references.
 //
-// Unstyled looks. A look whose art is shrunk under a shader with no toy counterpart
-// (ToyGraphics, the "anything else" row) would make a faint toy, so it stays in the pool but
-// is kept out of EnabledLooks and out of the roll while the skipUnsupportedAnimals setting is
-// on, and a kind with no other look goes from EnabledKinds with it. The test is on both
-// halves: art authored at toy size is drawn as it is whatever its shader. It reads the
-// graphic data the look draws; an
-// alternate skin copies its body's shader and size (AlternateGraphic.GetGraphic,
-// 1.7.5028 rev893).
+// Kinds drawn in parts. A kind's body art is the whole animal only while its race's render
+// tree draws nothing else. Some trees name art of their own on further nodes (the revenant's
+// head, a fleshbeast's spikes and tentacles, the nociosphere's shell), and the body art alone
+// is then the animal with those parts missing. DrawnInParts tells such a kind by its tree: any
+// node that names a texture. The trees of the game's other kinds name none: their wound,
+// firefoam, pack and carried nodes take their art from code, and a mechanoid's turret node
+// comes from a comp, not the tree (1.7.5041 rev1065).
+//
+// For a kind drawn in parts the game ships one picture of the whole animal, the race's
+// uiIconPath, and draws its own icons from it where it is set, from the body art's east side
+// otherwise (ThingDef.ResolveIcon, 1.7.5041 rev1065). A toy borrows the same picture
+// (WholeArtOf), and the kind then has one look, whatever stages, female art or alternate
+// skins it has: they all draw that picture, and Canonical brings any of them to it. Only a
+// kind drawn in parts borrows the icon: for any other the body art is the animal, in its own
+// colours, mask and shader, and at the art's full size.
+//
+// Unsupported looks. Two kinds of look make a poor toy, stay in the pool, and are kept out of
+// EnabledLooks and out of the roll while the skipUnsupportedAnimals setting is on; a kind with
+// no other look goes from EnabledKinds with them.
+//   - An unstyled look (DrawsUnstyled): art shrunk under a shader with no toy counterpart
+//     (ToyGraphics, the "anything else" row), which would make a faint toy. The test is on
+//     both halves: art authored at toy size is drawn as it is whatever its shader. It reads
+//     the graphic data the look draws; an alternate skin copies its body's shader and size
+//     (AlternateGraphic.GetGraphic, 1.7.5028 rev893).
+//   - Any look of a kind drawn in parts whose race has no picture of the whole animal
+//     (LacksParts): the toy would be the body alone.
 public static class ToyPool
 {
     private static List<PawnKindDef> all;
@@ -68,8 +86,9 @@ public static class ToyPool
     private static Dictionary<PawnKindDef, List<ToyLook>> looksByKind;
     private static List<ToyLook> allLooks;
     private static List<ToyLook> enabledLooks;
-    private static HashSet<ToyLook> unstyledLooks;
-    private static List<PawnKindDef> unstyled;
+    private static HashSet<ToyLook> unsupportedLooks;
+    private static List<PawnKindDef> unsupported;
+    private static readonly Dictionary<PawnRenderTreeDef, bool> treesWithParts = new Dictionary<PawnRenderTreeDef, bool>();
     private static readonly List<ToyLook> tmpLooks = new List<ToyLook>();
 
     private static readonly AccessTools.FieldRef<AlternateGraphic, string> AltTexPath =
@@ -99,13 +118,14 @@ public static class ToyPool
         }
     }
 
-    // The eligible kinds with a look that would make a faint toy, whatever the settings say.
-    public static IReadOnlyList<PawnKindDef> UnstyledKinds
+    // The eligible kinds with a look that would make a poor toy (Unsupported), whatever the
+    // settings say.
+    public static IReadOnlyList<PawnKindDef> UnsupportedKinds
     {
         get
         {
             EnsureBuilt();
-            return unstyled;
+            return unsupported;
         }
     }
 
@@ -142,6 +162,7 @@ public static class ToyPool
     {
         all = new List<PawnKindDef>();
         categories = new Dictionary<PawnKindDef, ToyCategory>();
+        treesWithParts.Clear();
         foreach (PawnKindDef kind in DefDatabase<PawnKindDef>.AllDefsListForReading)
         {
             if (TryClassify(kind, out ToyCategory category))
@@ -154,21 +175,21 @@ public static class ToyPool
 
         looksByKind = new Dictionary<PawnKindDef, List<ToyLook>>();
         allLooks = new List<ToyLook>();
-        unstyledLooks = new HashSet<ToyLook>();
-        unstyled = new List<PawnKindDef>();
+        unsupportedLooks = new HashSet<ToyLook>();
+        unsupported = new List<PawnKindDef>();
         foreach (PawnKindDef kind in all)
         {
             List<ToyLook> looks = BuildLooks(kind);
             looksByKind[kind] = looks;
             allLooks.AddRange(looks);
-            int before = unstyledLooks.Count;
+            int before = unsupportedLooks.Count;
             foreach (ToyLook look in looks)
             {
-                if (DrawsUnstyled(look))
-                    unstyledLooks.Add(look);
+                if (Unsupported(look))
+                    unsupportedLooks.Add(look);
             }
-            if (unstyledLooks.Count > before)
-                unstyled.Add(kind);
+            if (unsupportedLooks.Count > before)
+                unsupported.Add(kind);
         }
         RefreshEnabled();
     }
@@ -192,7 +213,7 @@ public static class ToyPool
             bool anyLook = false;
             foreach (ToyLook look in looksByKind[kind])
             {
-                if (settings.skipUnsupportedAnimals && unstyledLooks.Contains(look))
+                if (settings.skipUnsupportedAnimals && unsupportedLooks.Contains(look))
                     continue;
                 anyLook = true;
                 if (categoryOn)
@@ -206,11 +227,42 @@ public static class ToyPool
         }
     }
 
+    // True when the kind's race draws art beyond the body: its render tree names a texture
+    // on some node (the header has what that leaves out). Reads def data alone.
+    public static bool DrawnInParts(PawnKindDef kind)
+    {
+        PawnRenderTreeDef tree = kind?.race?.race?.renderTree;
+        if (tree == null)
+            return false;
+        if (!treesWithParts.TryGetValue(tree, out bool parts))
+        {
+            parts = NamesArt(tree.root);
+            treesWithParts[tree] = parts;
+        }
+        return parts;
+    }
+
+    // The texture a toy of this kind borrows in place of its body art: the race's picture of
+    // the whole animal, for a kind drawn in parts whose race has one. Null for every other
+    // kind.
+    public static string WholeArtOf(PawnKindDef kind) =>
+        DrawnInParts(kind) && !kind.race.uiIconPath.NullOrEmpty() ? kind.race.uiIconPath : null;
+
+    // True for a kind drawn in parts with no picture of the whole animal to borrow: its toy
+    // is the body alone.
+    public static bool LacksParts(PawnKindDef kind) => DrawnInParts(kind) && WholeArtOf(kind) == null;
+
+    // True when a toy of this look would be a poor one: faint, or missing parts of its
+    // animal. What the skipUnsupportedAnimals setting keeps out of new toys.
+    public static bool Unsupported(ToyLook look) => DrawsUnstyled(look) || LacksParts(look.kind);
+
     // True when a toy of this look would be a faint miniature: its art is authored larger than
     // a toy and no toy shader can add to its outline. Takes any look whose kind has body art,
-    // pooled or not.
+    // pooled or not. Whole art is drawn under Cutout, so it is never unstyled.
     public static bool DrawsUnstyled(ToyLook look)
     {
+        if (WholeArtOf(look.kind) != null)
+            return false;
         GraphicData art = ArtOf(look);
         if (art == null)
             return false;
@@ -263,8 +315,8 @@ public static class ToyPool
     }
 
     // A fresh toy's look: uniform over the enabled kinds, then a variant roll. With every
-    // category switched off the whole pool is used, unstyled kinds included, so a toy is never
-    // left blank by a setting.
+    // category switched off the whole pool is used, unsupported kinds included, so a toy is
+    // never left blank by a setting.
     // Invalid only when the game has no eligible kind at all.
     public static ToyLook RandomLook()
     {
@@ -276,25 +328,25 @@ public static class ToyPool
     // The variant roll for one kind: an alternate skin by the kind's own chance and weights,
     // as a real pawn of the kind gets one, otherwise an even roll over the kind's other
     // looks. That is male or female art where the kind has both, and it takes in the art of
-    // older life stages, so an elk toy is antlered half the time. Unstyled looks are left out
-    // while the setting skips them, unless the kind has no other.
+    // older life stages, so an elk toy is antlered half the time. Unsupported looks are left
+    // out while the setting skips them, unless the kind has no other.
     public static ToyLook RandomLookFor(PawnKindDef kind)
     {
         IReadOnlyList<ToyLook> looks = LooksOf(kind);
-        bool skipUnstyled = PlushToysMod.Settings.skipUnsupportedAnimals && HasStyledLook(looks);
+        bool skip = PlushToysMod.Settings.skipUnsupportedAnimals && HasSupportedLook(looks);
         if (!kind.alternateGraphics.NullOrEmpty() && Rand.Chance(kind.alternateGraphicChance))
         {
             int alt = Rand.Range(0, kind.alternateGraphics.Count);
             if (kind.alternateGraphics.TryRandomElementByWeight(a => a.Weight, out AlternateGraphic picked))
                 alt = kind.alternateGraphics.IndexOf(picked);
             ToyLook look = Canonical(new ToyLook(kind, altIndex: alt));
-            if (!(skipUnstyled && unstyledLooks.Contains(look)))
+            if (!(skip && unsupportedLooks.Contains(look)))
                 return look;
         }
         tmpLooks.Clear();
         foreach (ToyLook look in looks)
         {
-            if (look.altIndex < 0 && !(skipUnstyled && unstyledLooks.Contains(look)))
+            if (look.altIndex < 0 && !(skip && unsupportedLooks.Contains(look)))
                 tmpLooks.Add(look);
         }
         return tmpLooks.Count > 0 ? tmpLooks.RandomElement() : looks[0];
@@ -302,7 +354,8 @@ public static class ToyPool
 
     // The look LooksOf lists for the art this look draws: the look itself where it is listed,
     // otherwise the listed one it repeats (an alternate skin that is the body's own art, a
-    // stage's female art that a younger stage already has).
+    // stage's female art that a younger stage already has, any look of a kind that borrows
+    // its whole art).
     public static ToyLook Canonical(ToyLook look)
     {
         if (!look.IsValid)
@@ -338,10 +391,12 @@ public static class ToyPool
     }
 
     // True when the life stage a look draws from has female art of its own, which makes the
-    // stage's body art the male's.
+    // stage's body art the male's. Never for a kind that borrows its whole art, which is one
+    // picture for both.
     public static bool HasFemaleArt(PawnKindDef kind, int lifeStageIndex = 0) =>
         lifeStageIndex >= 0 && lifeStageIndex < (kind.lifeStages?.Count ?? 0)
-        && Borrowable(kind.lifeStages[lifeStageIndex].femaleGraphicData);
+        && Borrowable(kind.lifeStages[lifeStageIndex].femaleGraphicData)
+        && WholeArtOf(kind) == null;
 
     // The oldest life stage that draws the look's art, as its body or its female art: the
     // stage the look is best named by, where lifeStageIndex is the youngest. An elk's
@@ -376,12 +431,32 @@ public static class ToyPool
         return byLabel != 0 ? byLabel : string.CompareOrdinal(a.defName, b.defName);
     }
 
-    private static bool HasStyledLook(IReadOnlyList<ToyLook> looks)
+    private static bool HasSupportedLook(IReadOnlyList<ToyLook> looks)
     {
         foreach (ToyLook look in looks)
         {
-            if (!unstyledLooks.Contains(look))
+            if (!unsupportedLooks.Contains(look))
                 return true;
+        }
+        return false;
+    }
+
+    // True when a render tree node, or one under it, names a texture of its own.
+    private static bool NamesArt(PawnRenderNodeProperties node)
+    {
+        if (node == null)
+            return false;
+        if (node.useGraphic && (!node.texPath.NullOrEmpty() || !node.texPaths.NullOrEmpty()
+            || !node.texPathFemale.NullOrEmpty() || !node.texPathsFemale.NullOrEmpty()
+            || !node.bodyTypeGraphicPaths.NullOrEmpty()))
+            return true;
+        if (node.children != null)
+        {
+            foreach (PawnRenderNodeProperties child in node.children)
+            {
+                if (NamesArt(child))
+                    return true;
+            }
         }
         return false;
     }
@@ -389,6 +464,11 @@ public static class ToyPool
     private static List<ToyLook> BuildLooks(PawnKindDef kind)
     {
         var looks = new List<ToyLook>();
+        if (WholeArtOf(kind) != null)
+        {
+            looks.Add(new ToyLook(kind));
+            return looks;
+        }
         var seen = new HashSet<(string, string, ShaderTypeDef, Color, Color, Type)>();
         for (int i = 0; i < (kind.lifeStages?.Count ?? 0); i++)
         {
@@ -434,11 +514,18 @@ public static class ToyPool
         (art.texPath, art.maskPath, art.shaderType ?? ShaderTypeDefOf.Cutout, art.color, art.colorTwo, art.graphicClass);
 
     // The same for a look. An alternate skin is its stage's body with the texture and colours
-    // the skin overrides, which is how AlternateGraphic.GetGraphic builds it. False when the
-    // kind has no art for the look.
+    // the skin overrides, which is how AlternateGraphic.GetGraphic builds it. Every look of a
+    // kind that borrows its whole art has that picture's key. False when the kind has no art
+    // for the look.
     private static bool TryKeyOf(ToyLook look, out (string, string, ShaderTypeDef, Color, Color, Type) key)
     {
         key = default;
+        string whole = WholeArtOf(look.kind);
+        if (whole != null)
+        {
+            key = (whole, null, ShaderTypeDefOf.Cutout, look.kind.race.uiIconColor, Color.white, typeof(Graphic_Single));
+            return true;
+        }
         GraphicData art = ArtOf(look);
         if (!Borrowable(art))
             return false;

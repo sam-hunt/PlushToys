@@ -109,7 +109,8 @@ public partial class PlushToysSettings : ModSettings
     public bool dropOnDowned = DropOnDownedDefault;
     public bool dropOnDeath = DropOnDeathDefault;
 
-    // Keeps a look whose toy would be drawn faint (ToyPool.DrawsUnstyled) out of new toys.
+    // Keeps a look whose toy would be faint or missing parts of its animal (ToyPool.Unsupported)
+    // out of new toys.
     public bool skipUnsupportedAnimals = SkipUnsupportedAnimalsDefault;
 
     // The slider's value as the chance it stands for.

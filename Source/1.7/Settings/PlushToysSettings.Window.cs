@@ -241,7 +241,7 @@ public partial class PlushToysSettings
     {
         BeginSection(listing, "PLT_Compatibility", null);
         string tooltip = "PLT_SkipUnsupportedAnimalsDesc".Translate(StateWord(SkipUnsupportedAnimalsDefault),
-            ToyPool.UnstyledKinds.Count, ToyPool.AllKinds.Count).Resolve();
+            ToyPool.UnsupportedKinds.Count, ToyPool.AllKinds.Count).Resolve();
         ToggleRow(listing, "PLT_SkipUnsupportedAnimals".Translate(), tooltip, ref skipUnsupportedAnimals);
         EndSection(listing);
     }

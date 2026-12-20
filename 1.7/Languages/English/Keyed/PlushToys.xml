@@ -110,11 +110,12 @@
 
   <!-- The section for options that only matter with other mods, and its one toggle. Toys of
        large animals are drawn with a bolder outline so they read at toy size, and a few modded
-       animals cannot take it. {0} is the default's word, {1} how many of the toy types in
-       the game that is, {2} how many toy types there are at all. -->
+       animals cannot take it. Others are drawn from several pieces of art, and a toy can only
+       show the body. {0} is the default's word, {1} how many of the toy types in the game
+       that is, {2} how many toy types there are at all. -->
   <PLT_Compatibility>Compatibility</PLT_Compatibility>
   <PLT_SkipUnsupportedAnimals>Skip unsupported modded animals</PLT_SkipUnsupportedAnimals>
-  <PLT_SkipUnsupportedAnimalsDesc>When enabled, new toys will not look like modded animals whose art cannot be drawn with a toy's bold outline. When disabled, they can, and those toys will look fainter than others. Default: {0}.\n\nThis applies to {1} of the {2} toy types in your game.</PLT_SkipUnsupportedAnimalsDesc>
+  <PLT_SkipUnsupportedAnimalsDesc>When enabled, new toys will not look like modded animals whose art a toy cannot show properly. When disabled, they can, and those toys will look fainter than others or will be missing parts of the animal. Default: {0}.\n\nThis applies to {1} of the {2} toy types in your game.</PLT_SkipUnsupportedAnimalsDesc>
   <!-- Appended to the label of a category that comes from a DLC. {0} is the coloured DLC
        name. The first closes the label while the DLC is active, after the count
        ("Entities (14) (Anomaly)"). The second replaces both while it is missing

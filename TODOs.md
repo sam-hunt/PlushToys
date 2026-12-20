@@ -1,6 +1,6 @@
 # TODOs
 
-- revenant doesn't render its head. any other animals likely to cause similar issues?
+- Modded animals a toy still shows only the default body art of (Design.md 4.1): a body node that picks its art in code (VEF's by-terrain and by-style animals, VFE Insectoids 2's durapod and ironclad, Cryptoforge's ice crawler and megamidge) and parts whose nodes name no texture (VEF's monster tree: head, tail, wings). Nothing in the defs tells them apart from a plain animal. Try them in a game first: the default art may be fine.
 - should dropped toys be destroyed if a pawn wearing them lose their hands? is there a vanilla precedent either way?
 - should dropped toys be forbidden, are dropped weapons? is behavior different depending on the faction?
 - Test compat with toddlers mod `https://steamcommunity.com/sharedfiles/filedetails/?id=2903359152`

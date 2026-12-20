@@ -42,12 +42,13 @@ public static class ModInit
 
         Startup.Run();
         Log.Message($"[Plush Toys] Mod loaded. {ToyPool.AllKinds.Count} animals can be made into toys.");
-        if (ToyPool.UnstyledKinds.Count > 0)
+        if (ToyPool.UnsupportedKinds.Count > 0)
         {
             // Named so a report of an animal missing from the picker can be read off the log.
-            Log.Message($"[Plush Toys] {ToyPool.UnstyledKinds.Count} of them have art the toy shaders cannot restyle, which is "
-                + "left out of new toys while \"Skip unsupported modded animals\" is on: "
-                + $"{string.Join(", ", ToyPool.UnstyledKinds.Select(k => k.defName))}.");
+            Log.Message($"[Plush Toys] {ToyPool.UnsupportedKinds.Count} of them have art a toy cannot show well (too faint, or "
+                + "drawn in parts with no picture of the whole animal), which is left out of new toys while "
+                + "\"Skip unsupported modded animals\" is on: "
+                + $"{string.Join(", ", ToyPool.UnsupportedKinds.Select(k => k.defName))}.");
         }
     }
 }
