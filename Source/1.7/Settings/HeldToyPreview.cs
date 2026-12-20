@@ -135,23 +135,20 @@ public static class HeldToyPreview
         return tiles != null && tiles.Count > 0;
     }
 
-    // Draws the tiles in a row, centred in the rect. Prepare must have said yes.
+    // Draws the tiles in a row, centred in the rect, each straight onto the window with no
+    // frame or fill of its own. Prepare must have said yes.
     public static void Draw(Rect row)
     {
-        if (tiles == null)
+        if (tiles == null || Event.current.type != EventType.Repaint)
             return;
-        bool repaint = Event.current.type == EventType.Repaint;
-        if (repaint)
+        try
         {
-            try
-            {
-                Refresh();
-            }
-            catch (Exception ex)
-            {
-                Fail("drawn", ex);
-                return;
-            }
+            Refresh();
+        }
+        catch (Exception ex)
+        {
+            Fail("drawn", ex);
+            return;
         }
         float width = tiles.Count * TileSize + (tiles.Count - 1) * TileGap;
         float x = Mathf.Round(row.x + (row.width - width) / 2f);
@@ -160,9 +157,6 @@ public static class HeldToyPreview
         {
             Tile tile = tiles[i];
             var rect = new Rect(x + i * (TileSize + TileGap), row.y, TileSize, TileSize);
-            Widgets.DrawMenuSection(rect);
-            if (!repaint)
-                continue;
             // The crib's quad is wider than a tile, so the tile clips it.
             GUI.BeginGroup(rect);
             if (tile.cribTexture != null)

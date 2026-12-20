@@ -171,7 +171,9 @@ Proved by the probe's checks:
   shot).
 - The held toy previews (12; on 1.7.5041 rev1065): with Biotech the settings window builds a
   child, an old adult and a baby, in that order, none of them spawned or in a faction, each
-  holding a husky toy with the lavender ribbon and each with a rendered texture. Every
+  holding a husky toy with the lavender ribbon and each with a rendered texture. Each
+  held-toy node draws the toy's face under its toy shader material (`PLT_ToyCutoutComplex`
+  with the husky's ink), as a holder on the map does. Every
   holder's tree draws the toy at the defaults and at the largest sizes, and none does with
   "Show held toys" off, so a tile follows the rows above it. In the three settings shots
   the tiles sit on the window's centre line over the Close button, the baby lies in a

@@ -18,6 +18,9 @@ namespace PlushToys;
 //   - There is one for the old adult, and with Biotech one each side of it for the child
 //     and the baby, in that order, each holding a husky toy with the lavender ribbon.
 //   - Each has a texture of its own that has been rendered into.
+//   - Each holder's held-toy node draws the toy's face with its toy shader material, the
+//     one that brings the outline up to the weight every toy carries (ToyGraphics), as a
+//     holder on the map does. The verdict names the shader and the ink it adds.
 //   - With "Show held toys" on, each holder's render tree holds a draw request for the
 //     held-toy node; with it off, none does. The request list is rebuilt by the render the
 //     tile makes after the setting changes, so this is also the proof that a tile follows
@@ -29,6 +32,8 @@ public static class Probe_Preview
 {
     private const float Unset = -1f;
 
+    private static readonly int InkId = Shader.PropertyToID("_PLT_Ink");
+
     private static readonly AccessTools.FieldRef<Tunable, float> Value =
         AccessTools.FieldRefAccess<Tunable, float>("value");
 
@@ -38,6 +43,7 @@ public static class Probe_Preview
         if (AccessTools.Field(typeof(HeldToyPreview), "tiles").GetValue(null) is not IList tiles)
             return "FAIL no tiles were built";
         var stages = new List<DevelopmentalStage>();
+        var shaders = new List<string>();
         foreach (object tile in tiles)
         {
             var pawn = (Pawn)AccessTools.Field(tile.GetType(), "pawn").GetValue(tile);
@@ -56,6 +62,13 @@ public static class Probe_Preview
                 if (toy.RibbonColor != ToyRibbon.Lavender)
                     problems.Add($"the {stage}'s ribbon is {toy.RibbonColor}");
             }
+            PawnRenderNode node = HeldToyNode(pawn.Drawer.renderer.renderTree.rootNode);
+            if (node?.PrimaryGraphic is not Graphic_ToyFace face)
+                problems.Add($"the {stage}'s held-toy node has no toy face");
+            else if (face.ToyMat == null || face.NodeGetMat(default) != face.ToyMat)
+                problems.Add($"the {stage}'s toy is drawn without a toy shader ({face.NodeGetMat(default).shader.name})");
+            else
+                shaders.Add($"{stage} {face.ToyMat.shader.name} ink {face.ToyMat.GetVector(InkId).x:0.0000}");
             if (heldToyRequested(pawn) != shown)
                 problems.Add($"the {stage}'s toy is {(shown ? "not drawn" : "drawn")}");
             if (pawn.Spawned || pawn.Faction != null)
@@ -66,8 +79,24 @@ public static class Probe_Preview
             : new[] { DevelopmentalStage.Adult };
         if (!stages.SequenceEqualTo(expected))
             problems.Add("the tiles are " + string.Join(", ", stages));
-        string summary = $"{stages.Count} tile(s), toys {(shown ? "drawn" : "hidden")}";
+        string summary = $"{stages.Count} tile(s), toys {(shown ? "drawn" : "hidden")}; {string.Join(", ", shaders)}";
         return problems.Count == 0 ? "PASS " + summary : "FAIL " + string.Join("; ", problems);
+    }
+
+    private static PawnRenderNode HeldToyNode(PawnRenderNode node)
+    {
+        if (node == null || node is PawnRenderNode_HeldToy)
+            return node;
+        if (node.children != null)
+        {
+            foreach (PawnRenderNode child in node.children)
+            {
+                PawnRenderNode found = HeldToyNode(child);
+                if (found != null)
+                    return found;
+            }
+        }
+        return null;
     }
 
     // Sets every held size to its largest, or back to its default. In memory only.
