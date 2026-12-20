@@ -5,13 +5,16 @@
 # screenshots, then restores the normal deploy and prints where the PNGs and the relevant log
 # lines are. Opens the game fullscreen on the desktop for a couple of minutes; the game must
 # be closed first.
-#   python3 Scripts/visual-probe.py [--mods full|core] [--timeout SECONDS] [--dump-textures]
+#   python3 Scripts/visual-probe.py [--mods full|core] [--extra-mod PACKAGEID]...
+#                                   [--timeout SECONDS] [--dump-textures]
 # Screenshots and the trace (trace.txt) go to ProbeShots/<YYYY-MM-DD_HHMMSS>/ under the repo
 # root (gitignored); the 10 newest run folders are kept. --dump-textures also passes
 # -pltdumptex, so the driver writes the size ladder's source textures as PLT_probe_tex_*.png;
 # those are game art and go to a fresh temp folder outside the repo, never into ProbeShots/.
 # The first boot spends about 3 minutes inside the Play scene load before any map exists.
-# "core" skips the DLCs: no Biotech, so no child/baby/crib rows.
+# "core" skips the DLCs: no Biotech, so no child/baby/crib rows. --extra-mod loads another
+# installed mod just before this one, for a compatibility run; a Workshop mod boots on the
+# player's own settings for it, since the engine sets aside only the settings of local mods.
 # Reuses the shared engine's boot helpers (l10n/refresh/refresh_expectations.py); the engine's
 # rimworld_path() also demands the L10nProbe mod, which this script does not need, so the
 # install is resolved here.
@@ -63,6 +66,9 @@ def build(*extra):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--mods", choices=sorted(MODS), default="full")
+    ap.add_argument("--extra-mod", action="append", default=[], metavar="PACKAGEID",
+                    help="an installed mod to load before this one, for a compatibility run "
+                         "(repeatable)")
     ap.add_argument("--timeout", type=int, default=900)
     ap.add_argument("--dump-textures", action="store_true",
                     help="also write the size ladder's source textures (game art) to a temp folder")
@@ -87,11 +93,14 @@ def main():
     started = time.time()
     try:
         build("Source/1.7/PlushToys.csproj", "-c", "Release", "-p:VisualProbe=true")
-        with engine.pinned_boot(rw, MODS[args.mods]):
+        mods = MODS[args.mods]
+        mods = [*mods[:-1], *(m.lower() for m in args.extra_mod), mods[-1]]
+        with engine.pinned_boot(rw, mods):
             game_args = ["-quicktest", "-pltprobe"]
             if args.dump_textures:
                 game_args.append("-pltdumptex")
-            print(f"Launching {layout.exe} {' '.join(game_args)} ({args.mods} mods)...")
+            print(f"Launching {layout.exe} {' '.join(game_args)} ({args.mods} mods"
+                  + "".join(f", {m}" for m in args.extra_mod) + ")...")
             try:
                 subprocess.run([f"./{layout.exe}", *game_args], cwd=rw,
                                check=False, timeout=args.timeout)

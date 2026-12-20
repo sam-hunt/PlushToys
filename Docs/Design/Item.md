@@ -32,6 +32,13 @@ Worn apparel touches none of that code.
 - No vanilla or DLC apparel uses the `Hands` group. In the human body it holds the hand and its
   five fingers on each side (the arm is `Arms`). On our own layer the group means two things:
   - The pawn needs at least one hand or finger left to hold a toy (`HasPartsToWear`).
+    **Changed:** a hand inside an artificial arm counts. A bionic, archotech or prosthetic
+    arm goes on the shoulder and the game marks every part under it missing, the hand and
+    fingers included, so by vanilla's test a pawn with both arms replaced has no hand. A
+    postfix on `ApparelUtility.HasPartsToWear` says yes for the toy when a part of its group
+    sits under an added part (`HediffSet.AncestorHasDirectlyAddedParts`, the test vanilla's
+    capacity maths uses for such a part). The first cut left such a pawn unable to hold a
+    toy.
   - The toy takes a quarter of every sharp, blunt or heat hit to a hand or finger
     (`ArmorUtility`, a direct group match), and is destroyed at 0 hit points.
 - The utility slot (`Belt` layer, `Waist` group) was considered and rejected. It competes with
@@ -160,7 +167,8 @@ Behaviour:
   it. Instead a Harmony prefix on `Notify_LostBodyPart` handles each worn toy that no longer
   passes `HasPartsToWear`: `TryDrop` at the pawn when it is on a map (forbidden unless the
   pawn is the player's), else `TryMoveToInventory`. Vanilla's loop then finds nothing of ours
-  to remove.
+  to remove. A holder whose arms are artificial keeps the toy (section 3.2) until the arm
+  itself is lost.
   - **Rejected (2026-12-21): destroying the toy, as a rule or as a setting.** Vanilla's
     designed case is the weapon of a pawn that loses Manipulation, which is dropped at its
     feet (into the inventory in a caravan) and destroyed only where there is nowhere to put

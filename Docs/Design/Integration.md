@@ -10,6 +10,7 @@ reference to "section N" may point into another file.
 |---|---|---|
 | `JobGiver_OptimizeApparel.ApparelScoreGain` | postfix | only children auto-pickup |
 | `Pawn_ApparelTracker.Notify_LostBodyPart` | prefix | drop the toy when the last hand is lost |
+| `ApparelUtility.HasPartsToWear` | postfix | a hand inside an artificial arm holds a toy (section 3.2) |
 | `Pawn.DropAndForbidEverything` | postfix | drop the toy when its holder dies or is downed, each under its setting (section 3.3) |
 | `Pawn.Notify_AddBedThoughts` | postfix | "slept with plush toy" memory |
 | `BabyPlayUtility.GetRoomPlayGainFactors` | postfix | toy near a baby boosts play (Biotech) |

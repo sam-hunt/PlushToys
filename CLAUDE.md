@@ -227,7 +227,8 @@ assembly attributes stay `X.Y.Z.0`); `release.yml` treats any suffixed tag as a 
    `-p:VisualProbe=true`, boots the game straight into a test map, takes `PLT_probe_*.png`
    screenshots of the lineup, the beds and a size ladder of toys, logs
    `probe: check ...: PASS|FAIL` lines for the cases that cannot be seen, quits, and restores
-   the normal deploy. The screenshots and the trace land in
+   the normal deploy. `--extra-mod <packageId>` (repeatable) loads another installed mod
+   just before this one, for a compatibility run. The screenshots and the trace land in
    `ProbeShots/<date_time>/` (gitignored, ten newest runs kept). The driver
    (`Source/1.7/Dev/VisualProbe.cs`) is compiled only under that flag and never ships; add a
    case there when a feature can only be proved in a running game.

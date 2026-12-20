@@ -20,8 +20,10 @@ namespace PlushToys;
 // a statue of a toy holder, tainted toys (held by a fresh, a rotting and a dessicated corpse and
 // by a living pawn, and on the ground; seen in the lineup shots too, and the corpses checked
 // again for a redraw after a settings change), the first-load allowance, generated children,
-// trader stock, a holder losing both hands, the fetch-then-play job queue, the setting that
-// skips unsupported animals (Probe_UnsupportedAnimals.cs, which places nothing), the toys of
+// trader stock, a holder losing both hands, a holder with both arms replaced by artificial
+// ones (Probe_ReplacedArms.cs: kept under every kind of arm, put back on, let go of as the
+// arms are lost), the fetch-then-play job queue, the setting that skips unsupported animals
+// (Probe_UnsupportedAnimals.cs, which places nothing), the toys of
 // kinds drawn in parts (Probe_WholeArt.cs, likewise), the fit that
 // evens out toy sizes and the centre that places their bodies (Probe_Fit.cs, likewise), the
 // outline every toy is brought up to (Probe_Outline.cs, likewise), the ribbon on every toy
@@ -540,6 +542,7 @@ public class VisualProbe : GameComponent
 
         Check("statue", () => CheckStatue(map));
         Check("lost hands", () => CheckLostHands(map, husky));
+        Check("replaced arms", () => Probe_ReplacedArms.Check(map, Extra(14, -4), husky));
         Check("drop on death", () => Probe_DownedAndDead.CheckDropOnDeath(map, Probe_DownedAndDead.Testbed(mapCenter)));
         Check("first-load allowance", () => CheckAllowance(map));
         Check("generated children", CheckGeneratedChildren);

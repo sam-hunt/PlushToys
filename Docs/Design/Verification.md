@@ -76,6 +76,12 @@ Proved by the probe's checks:
 - A holder who loses both hands drops the toy at their feet and loses the hediff (the toy was
   unforbidden; that is logged, not checked). In a caravan the toy moves to the holder's
   inventory instead.
+- A holder with both arms replaced keeps the toy (3.2; on 1.7.5041 rev1065), under each of
+  the four kinds of arm a recipe installs with every DLC loaded (simple prosthetic, bionic,
+  archotech and Royalty's drill arm). Taken off, the toy goes back on through vanilla's own
+  `Wear`, and when both artificial arms are lost it drops at the holder's feet, undestroyed.
+  The same holds with Prosthetic No Missing Body Parts loaded, whose postfix on the same
+  method runs before ours (`visual-probe.py --extra-mod Mlie.ProstheticNoMissingBodyParts`).
 - A statue's toy has the subject's look (both `CompStatue` hook patches run).
 - The first-load allowance ticks the toy in the Anything and Nudist policies, a default
   stockpile and a shelf, and leaves an edited stockpile alone.

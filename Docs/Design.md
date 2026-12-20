@@ -137,6 +137,10 @@ What the design deliberately left out is in `TODOs.md`.
   A modded kind is also told as drawn in parts by a part its mod draws in code, on a node
   that names no texture.
   The first cut borrowed the body art of every kind, so a revenant toy had no head.
+- **A pawn whose arms are artificial can hold a toy** (section 3.2, Changed). The game
+  counts the hand under a bionic, archotech or prosthetic arm as missing, so in the first
+  cut a pawn with both arms replaced could not hold one and dropped it when the second arm
+  went in.
 
 ## Engine facts
 
