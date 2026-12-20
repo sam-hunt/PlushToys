@@ -109,9 +109,9 @@ of the holder side-on. A carried weapon sits at (0, -0.22) facing south, (+0.22,
 the share of that body the typical toy's longer side takes, read from the "Size of toys held
 by adults, preteens, children and babies" settings (section 12). A teenager counts as an adult,
 as the body widths split, and a preteen has a row of its own although its body mesh is a
-child's, because the game sets its head higher on the body (section 12). At the defaults (40%,
-50%, 50% and 45%) that side is 0.6 of a cell in an adult's hand, about 0.56 in a child's or a
-preteen's and about 0.43 in a baby's.
+child's, because the game sets its head higher on the body (section 12). At the defaults (50%,
+60%, 60% and 55%) that side is 0.75 of a cell in an adult's hand, about 0.68 in a child's or a
+preteen's and about 0.52 in a baby's.
 Set `scaleOffsetByBodySize` so the offsets shrink with the body. The graphic's own `drawSize`
 plays no part in a node (`ScaleFor` reads it only for animation graphic states), so the hand
 uses the same graphic as the ground. The body mesh is square, so `ScaleFor` also applies the

@@ -38,7 +38,7 @@
 
   <!-- The size sliders of a toy in a hand, one for each age of holder. Each row shows a
        percentage beside its slider: how large the toy is against the pawn holding it. {0}
-       is the default ("40%"). The four sit indented under "Show held toys" and are greyed
+       is the default ("50%"). The four sit indented under "Show held toys" and are greyed
        out while that is disabled. A teenager counts as an adult. A preteen is a child of 9
        to 12, the game's own name for that life stage (its label in the game's files is
        "preteen"), and the children's row is then for a child younger than that. -->

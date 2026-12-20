@@ -117,7 +117,7 @@ What the design deliberately left out is in `TODOs.md`.
   the def's stand-in icon for a toy.
 - **Settings size a toy, in a hand by the age of its holder and on the ground** (sections
   4.4, 5 and 12, Changed). Four sliders (adults, preteens, children, babies) set the share of
-  the holder's body that a toy's longer side takes, 40%, 50%, 50% and 45% by default, and a
+  the holder's body that a toy's longer side takes, 50%, 60%, 60% and 55% by default, and a
   fifth the size on the ground in cells, 0.9 by default. The first cut had no size setting and
   held every toy at 35% of its holder's body, whatever the holder's age.
 - **The settings window is laid out as the warcasket family's are** (section 12, Changed):

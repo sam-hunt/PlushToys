@@ -35,10 +35,10 @@ coloured DLC names).
 | Display: Allow changing a toy's animal (section 8) | toggle | on |
 | Display: Show held toys | toggle | on |
 | Display: Ribbons on held toys, under Show held toys (section 4.8) | toggle | on |
-| Display: Size of toys held by adults, under Show held toys (section 5) | 20% to 80% in 5% steps | 40% |
-| Display: Size of toys held by preteens, under Show held toys (section 5) | 20% to 80% in 5% steps | 50% |
-| Display: Size of toys held by children, under Show held toys (section 5) | 20% to 80% in 5% steps | 50% |
-| Display: Size of toys held by babies, under Show held toys (section 5) | 20% to 80% in 5% steps | 45% |
+| Display: Size of toys held by adults, under Show held toys (section 5) | 20% to 80% in 5% steps | 50% |
+| Display: Size of toys held by preteens, under Show held toys (section 5) | 20% to 80% in 5% steps | 60% |
+| Display: Size of toys held by children, under Show held toys (section 5) | 20% to 80% in 5% steps | 60% |
+| Display: Size of toys held by babies, under Show held toys (section 5) | 20% to 80% in 5% steps | 55% |
 | Display: Size of toys not being held (section 4.4) | 0.5 to 1.5 cells in 0.05 steps | 0.9 cells |
 | Display: Ribbons on toys not being held (section 4.8) | toggle | on |
 | Animals | toggle | on |
@@ -64,8 +64,9 @@ Five sliders size a toy, four for a toy in a hand (section 5), one per age of ho
 one for a toy anywhere else in the world (section 4.4). **Changed** the same day: they were
 first built as one held slider and one ground slider, each a scale from 50% to 150% of the
 size the mod gave the toy. Now each is in the unit its size is drawn in. A held row is the share of the
-holder's body mesh that the typical toy's longer side takes, 20% to 80%: adults 40%,
-preteens 50%, children 50%, babies 45% by default (the first cut pinned 35% for every age).
+holder's body mesh that the typical toy's longer side takes, 20% to 80%: adults 50%,
+preteens 60%, children 60%, babies 55% by default (the first cut pinned 35% for every age). **Changed** 2026-12-21: each default
+was ten points lower until the maintainer picked these by eye from the previews.
 The holder's developmental stage picks the row, a teenager counting as an adult. **Changed**
 2026-12-21: a preteen, a child past its race's first child life stage (the game's preteen,
 ages 9 to 12 for a human), has a row of its own instead of counting as a child. The game

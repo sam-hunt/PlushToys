@@ -22,10 +22,10 @@ public partial class PlushToysSettings : ModSettings
     private const bool RibbonOnLooseToysDefault = true;
     private const bool EditableAnimalsDefault = true;
     private const float ChildToyChanceDefault = 25f;
-    private const float HeldToySizeAdultDefault = 40f;
-    private const float HeldToySizePreteenDefault = 50f;
-    private const float HeldToySizeChildDefault = 50f;
-    private const float HeldToySizeBabyDefault = 45f;
+    private const float HeldToySizeAdultDefault = 50f;
+    private const float HeldToySizePreteenDefault = 60f;
+    private const float HeldToySizeChildDefault = 60f;
+    private const float HeldToySizeBabyDefault = 55f;
     private const bool AnimalsDefault = true;
     private const bool DryadsDefault = true;
     private const bool InsectoidsDefault = false;
