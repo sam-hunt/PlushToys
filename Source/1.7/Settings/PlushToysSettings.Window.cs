@@ -24,8 +24,9 @@ namespace PlushToys;
 // tooltip of a slider or a box says "Default:" with the value, which for a box is StateWord.
 //
 // Order. Within a section the boxes that default to enabled come before those that default
-// to disabled. Toy types sits above the downed-or-dead section, whose defaults fewer players
-// are expected to change, and the rows that need other mods come last.
+// to disabled. Display and Misc lead: how toys are drawn, then the rows no other section
+// takes. Toy types sits above the downed-or-dead section, whose defaults fewer players are
+// expected to change, and the rows that need other mods come last.
 //
 // Toy types. The categories are a grid of cells, three to a row, each with its box before its
 // label as the cells of XenogermTraderStock's xenotype grid are (its XenotypeGridUI), and
@@ -105,7 +106,8 @@ public partial class PlushToysSettings
         Widgets.BeginScrollView(outRect, ref scrollPosition, viewRect);
         var listing = new Listing_Standard { maxOneColumn = true };
         listing.Begin(viewRect);
-        DrawGeneralSection(listing);
+        DrawDisplaySection(listing);
+        DrawMiscSection(listing);
         DrawToyTypesSection(listing);
         DrawDownedOrDeadSection(listing);
         DrawCompatibilitySection(listing);
@@ -121,13 +123,21 @@ public partial class PlushToysSettings
         }
     }
 
-    private void DrawGeneralSection(Listing_Standard listing)
+    // How toys are drawn.
+    private void DrawDisplaySection(Listing_Standard listing)
     {
-        BeginSection(listing, "PLT_SectionGeneral", null, first: true);
-        childToyChance.DoRow(listing);
+        BeginSection(listing, "PLT_SectionDisplay", null, first: true);
         ToggleRow(listing, "PLT_ShowHeldToys".Translate(), ToggleTip("PLT_ShowHeldToysDesc", ShowHeldToysDefault), ref showHeldToys);
         ToggleRow(listing, "PLT_RibbonOnHeldToys".Translate(), ToggleTip("PLT_RibbonOnHeldToysDesc", RibbonOnHeldToysDefault), ref ribbonOnHeldToys);
         ToggleRow(listing, "PLT_RibbonOnLooseToys".Translate(), ToggleTip("PLT_RibbonOnLooseToysDesc", RibbonOnLooseToysDefault), ref ribbonOnLooseToys);
+        EndSection(listing);
+    }
+
+    // The rows no other section takes: how toys are handed out and changed.
+    private void DrawMiscSection(Listing_Standard listing)
+    {
+        BeginSection(listing, "PLT_SectionMisc", null);
+        childToyChance.DoRow(listing);
         ToggleRow(listing, "PLT_EditableAnimals".Translate(), ToggleTip("PLT_EditableAnimalsDesc", EditableAnimalsDefault), ref editableAnimals);
         EndSection(listing);
     }

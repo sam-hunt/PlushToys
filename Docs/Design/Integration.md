@@ -32,11 +32,11 @@ coloured DLC names).
 
 | Setting | Type | Default |
 |---|---|---|
-| Children arriving with a toy | 0% to 100% in 5% steps | 25% |
-| Show held toys | toggle | on |
-| Ribbons on held toys (section 4.8) | toggle | on |
-| Ribbons on toys on the ground (section 4.8) | toggle | on |
-| Allow changing a toy's animal (section 8) | toggle | on |
+| Display: Show held toys | toggle | on |
+| Display: Ribbons on held toys (section 4.8) | toggle | on |
+| Display: Ribbons on toys on the ground (section 4.8) | toggle | on |
+| Misc: Children arriving with a toy | 0% to 100% in 5% steps | 25% |
+| Misc: Allow changing a toy's animal (section 8) | toggle | on |
 | Animals | toggle | on |
 | Insectoids | toggle | off |
 | Mechanoids | toggle | off |
@@ -55,11 +55,11 @@ Options that do nothing without other mods go under the Compatibility heading, b
 category rows.
 
 **Changed:** the window is laid out as the warcasket family's settings windows are. The rows
-sit under three headers (General, Toy types, Compatibility) in a list that scrolls, each row
-names its default, the chance slider is the family's shared `Tunable` row with its value
-beside it, and a line under Toy types counts the toy types the cells leave for new toys. The
-first cut was a plain list of rows with headers over the last two groups only, and wrote the
-chance into the slider's label.
+sit under five headers (Display, Misc, Toy types, Downed or dead holders, Compatibility) in a
+list that scrolls, each row names its default, the chance slider is the family's shared
+`Tunable` row with its value beside it, and a line under Toy types counts the toy types the
+cells leave for new toys. The first cut was a plain list of rows with headers over the last
+two groups only, and wrote the chance into the slider's label.
 
 **Changed:** the six category toggles are a grid of cells, three to a row, each with its box
 before its label, as the xenotype grid of the sibling mod XenogermTraderStock lays out its
