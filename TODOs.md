@@ -1,6 +1,11 @@
 # TODOs
 
 - revenant doesn't render its head. any other animals likely to cause similar issues?
+- should dropped toys be destroyed if a pawn wearing them lose their hands? is there a vanilla precedent either way?
+- should dropped toys be forbidden, are dropped weapons? is behavior different depending on the faction?
+- Test compat with toddlers mod `https://steamcommunity.com/sharedfiles/filedetails/?id=2903359152`
+- Test compat with Simple Baby Carry mod
+- mod settings to disable rendering when holder is being carried
 
 - should/could statues also get our outline-enhancing shader? would it be worth it? are there tradeoffs/costs? (The icons are settled: Design.md 4.6.) A statue's toy would be centred with it: the toy shaders do the centring (Design.md 4.7), so a statue's toy still sits where its texture has it.
 
