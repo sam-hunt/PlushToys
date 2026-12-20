@@ -67,6 +67,8 @@ What the design deliberately left out is in `TODOs.md`.
   the animal faces west with the holder (section 5, Changed). The first cut held it further
   out and upright, drew it behind a north-facing body, and drew it facing east for both side
   views.
+- **A dropped toy is forbidden only when its holder is hostile to the player** (sections 3.3
+  and 3.4, Changed). It was forbidden for every holder but the player's own.
 - **A toy is always drawn from the animal's side** (section 4.3, Changed). The first cut had a
   "Toy pose" setting with a Front option.
 - **A setting skips animals the toy shader cannot restyle** (sections 4.6 and 12), on by

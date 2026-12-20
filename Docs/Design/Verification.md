@@ -73,9 +73,8 @@ by eye):
 
 Proved by the probe's checks:
 
-- A holder who loses both hands drops the toy at their feet and loses the hediff (the toy was
-  unforbidden; that is logged, not checked). In a caravan the toy moves to the holder's
-  inventory instead.
+- A holder who loses both hands drops the toy at their feet, not forbidden for a colonist,
+  and loses the hediff. In a caravan the toy moves to the holder's inventory instead.
 - A holder with both arms replaced keeps the toy (3.2; on 1.7.5041 rev1065), under each of
   the four kinds of arm a recipe installs with every DLC loaded (simple prosthetic, bionic,
   archotech and Royalty's drill arm). Taken off, the toy goes back on through vanilla's own
@@ -168,7 +167,9 @@ Proved by the probe's checks:
   toy" and untinted. In the lineup shot it is a cut piece of white cloth.
 - A toy whose holder dies (3.3): with "Drop toys on death" off it stays worn by the dead
   holder, and with it on it lies beside the corpse, not forbidden for a colonist. Either
-  way it is tainted with "Taint toys on death" on and clean with it off.
+  way it is tainted with "Taint toys on death" on and clean with it off. Dropped by a
+  holder of a faction at peace with the player or of no faction it is not forbidden either,
+  and dropped by a holder of a hostile faction it is.
 - A toy whose holder is downed (3.3): with "Drop toys when downed" off the holder keeps it,
   and with it on it lies beside the holder, clean, not forbidden, the holding hediff gone.
   A holder downed in a bed keeps it, and so does a baby made downed.

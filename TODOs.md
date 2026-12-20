@@ -1,6 +1,5 @@
 # TODOs
 
-- should dropped toys be forbidden, are dropped weapons? is behavior different depending on the faction?
 - Test compat with toddlers mod `https://steamcommunity.com/sharedfiles/filedetails/?id=2903359152`
 - Test compat with Simple Baby Carry mod
 - mod settings to disable rendering when holder is being carried

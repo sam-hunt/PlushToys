@@ -15,6 +15,7 @@ namespace PlushToys.Patches;
 // when the pawn is on a map and into the inventory otherwise (a caravan), so vanilla's loop
 // finds nothing of ours left to remove. The toy is dropped and not destroyed, as vanilla
 // drops the weapon of a pawn that loses Manipulation (Pawn_HealthTracker.CheckForStateChange).
+// It is forbidden only for a holder hostile to the player (ToyUtility.ForbiddenWhenDropped).
 //
 // It cannot be done from PlushToy.Notify_Unequipped: an ordinary drop and a move to inventory
 // look the same at that moment (no owner, not yet spawned), and placing the toy there would
@@ -29,7 +30,7 @@ public static class Pawn_ApparelTracker_Notify_LostBodyPart_Patch
         if (toy == null || ApparelUtility.HasPartsToWear(pawn, toy.def))
             return;
         bool dropped = pawn.MapHeld != null
-            && __instance.TryDrop(toy, out _, pawn.PositionHeld, forbid: pawn.Faction != Faction.OfPlayer);
+            && __instance.TryDrop(toy, out _, pawn.PositionHeld, forbid: ToyUtility.ForbiddenWhenDropped(pawn));
         if (!dropped && pawn.inventory != null)
             __instance.TryMoveToInventory(toy);
     }

@@ -119,8 +119,7 @@ flag brings, all of it vanilla:
 **Dropping the toy (Decided 2026-12-19, by the maintainer; two settings, both off by
 default).** Vanilla drops a dead or downed pawn's weapon, inventory and carried thing
 (`Pawn.DropAndForbidEverything`) and leaves its apparel on it, so by default a corpse or a
-downed pawn keeps the toy in its hand. A postfix there drops the toy beside the holder,
-forbidden unless the holder is the player's:
+downed pawn keeps the toy in its hand. A postfix there drops the toy beside the holder:
 
 - "Drop toys on death": after the corpse is placed. The toy is tainted or clean as the
   setting above has it, since the tainted flag is set earlier in the death.
@@ -128,6 +127,20 @@ forbidden unless the holder is the player's:
   too, and not for a baby, which is always downed.
 - Only on a map, as for a weapon: a holder who dies or is downed in a caravan or a
   container keeps the toy. A captured or traded pawn keeps it as well, with its clothes.
+- **Forbidden only for a hostile holder (Changed 2026-12-21).** A toy its holder lets go
+  of, here or by losing its hands (section 3.4), lands forbidden only when the holder's
+  faction is hostile to the player. That is vanilla's own test for apparel a pawn swaps for
+  another piece (`Pawn_ApparelTracker.Wear`) and for a thing dropped from a pawn's hands
+  (`Pawn_CarryTracker.TryDropCarriedThing`), and a toy is both. So a colonist's toy can be
+  hauled and taken up again, as can a visitor's, a quest child's or a faction-less
+  holder's, and a raider's lies forbidden like the weapon beside it. It replaced "forbidden
+  unless the holder is the player's", a test no vanilla drop uses.
+  - **Rejected: vanilla's weapon rule.** A dropped weapon is forbidden whoever dropped it,
+    but that leans on the pawn fetching the weapon again once it is up, by a job that can
+    ignore the flag. Nothing fetches a toy (below), so a colonist child's toy would lie
+    forbidden until the player noticed.
+  - **Rejected: a setting for it.** The flag is one click on the toy, and both drop
+    settings are already off by default.
 - **Rejected: fetching the toy again on recovery.** Vanilla remembers a downed pawn's
   weapon and has the pawn pick it up once it is up. The same for a toy needs a reference
   saved per pawn and a node in the think tree, several times the rest of this for one
@@ -165,8 +178,8 @@ Behaviour:
   `Notify_Unequipped` cannot fix this, because a normal drop and a move to inventory look the
   same at that moment (no owner, not yet spawned) and placing the toy there would double-spawn
   it. Instead a Harmony prefix on `Notify_LostBodyPart` handles each worn toy that no longer
-  passes `HasPartsToWear`: `TryDrop` at the pawn when it is on a map (forbidden unless the
-  pawn is the player's), else `TryMoveToInventory`. Vanilla's loop then finds nothing of ours
+  passes `HasPartsToWear`: `TryDrop` at the pawn when it is on a map (forbidden only for a
+  hostile holder, section 3.3; **Changed**), else `TryMoveToInventory`. Vanilla's loop then finds nothing of ours
   to remove. A holder whose arms are artificial keeps the toy (section 3.2) until the arm
   itself is lost.
   - **Rejected (2026-12-21): destroying the toy, as a rule or as a setting.** Vanilla's

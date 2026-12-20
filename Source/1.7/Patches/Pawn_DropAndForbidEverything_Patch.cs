@@ -35,8 +35,8 @@ namespace PlushToys.Patches;
 // the pawn fetch it once it is up; nothing here remembers the toy. A child picks a toy up
 // again as it would any toy, through the apparel optimiser.
 //
-// The toy is forbidden unless the holder is the player's, the rule the lost-hand drop has
-// (Pawn_ApparelTracker_Notify_LostBodyPart_Patch).
+// The toy is forbidden only for a holder hostile to the player (ToyUtility.ForbiddenWhenDropped),
+// the rule the lost-hand drop has (Pawn_ApparelTracker_Notify_LostBodyPart_Patch).
 [HarmonyPatch(typeof(Pawn), nameof(Pawn.DropAndForbidEverything))]
 public static class Pawn_DropAndForbidEverything_Patch
 {
@@ -57,6 +57,6 @@ public static class Pawn_DropAndForbidEverything_Patch
         {
             return;
         }
-        __instance.apparel.TryDrop(toy, out _, __instance.PositionHeld, forbid: __instance.Faction != Faction.OfPlayer);
+        __instance.apparel.TryDrop(toy, out _, __instance.PositionHeld, forbid: ToyUtility.ForbiddenWhenDropped(__instance));
     }
 }

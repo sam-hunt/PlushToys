@@ -18,7 +18,10 @@ namespace PlushToys;
 //     drop off and taint on, the toy is still worn by the dead pawn and tainted; drop on and
 //     taint on, the toy lies on the map within two cells of the corpse, no longer worn,
 //     tainted and not forbidden; drop on and taint off, it lies there untainted; drop off
-//     and taint off, it is still worn and untainted.
+//     and taint off, it is still worn and untainted. Then three more with drop on, for the
+//     rule that forbids the dropped toy (ToyUtility.ForbiddenWhenDropped): a holder of a
+//     faction at peace with the player and a holder of no faction each leave it not
+//     forbidden, and a holder of a hostile faction leaves it forbidden.
 //   - CheckDropOnDowned, four runs. Drop off: an adult holder downed keeps the toy. Drop on:
 //     the toy lies beside the downed holder, not worn, untainted, not forbidden, and the
 //     holding-toy hediff is gone. Drop on, the holder lying in a bed (SetUpBed, ready by the
@@ -44,7 +47,8 @@ namespace PlushToys;
 //   - Pawn.Kill for a player pawn adds a death letter and a thought for every other colonist;
 //     the letters made are removed again, the thoughts left (a death memory, not read by any
 //     other check). Downing adds none that matter, but starts a tutor lesson a player who
-//     has not met it sees; the lesson is dismissed.
+//     has not met it sees; the lesson is dismissed. Pawn.Kill with no damage info blames
+//     no one, so the death of another faction's pawn costs no goodwill.
 //   - GenSpawn.Spawn of an item into a cell already at its edifice's MaxItemsInCell moves an
 //     older item aside, so a shelf that holds less than two per cell shows as fewer items.
 public static class Probe_DownedAndDead
@@ -108,10 +112,23 @@ public static class Probe_DownedAndDead
         (bool death, bool downed, bool taint) saved = (settings.dropOnDeath, settings.dropOnDowned, settings.taintOnDeath);
         try
         {
-            DeathRun("drop off, taint on", map, cell, drop: false, taint: true, problems, notes);
-            DeathRun("drop on, taint on", map, cell, drop: true, taint: true, problems, notes);
-            DeathRun("drop on, taint off", map, cell, drop: true, taint: false, problems, notes);
-            DeathRun("drop off, taint off", map, cell, drop: false, taint: false, problems, notes);
+            Faction player = Faction.OfPlayer;
+            DeathRun("drop off, taint on", map, cell, drop: false, taint: true, player, expectForbidden: false, problems, notes);
+            DeathRun("drop on, taint on", map, cell, drop: true, taint: true, player, expectForbidden: false, problems, notes);
+            DeathRun("drop on, taint off", map, cell, drop: true, taint: false, player, expectForbidden: false, problems, notes);
+            DeathRun("drop off, taint off", map, cell, drop: false, taint: false, player, expectForbidden: false, problems, notes);
+
+            Faction peaceful = OtherFaction(hostile: false);
+            Faction enemy = OtherFaction(hostile: true);
+            if (peaceful == null)
+                problems.Add("drop on, a peaceful holder: no faction at peace with the player in this world");
+            else
+                DeathRun($"drop on, a peaceful holder ({peaceful.def.defName})", map, cell, drop: true, taint: true, peaceful, expectForbidden: false, problems, notes);
+            DeathRun("drop on, a holder of no faction", map, cell, drop: true, taint: true, null, expectForbidden: false, problems, notes);
+            if (enemy == null)
+                problems.Add("drop on, a hostile holder: no faction hostile to the player in this world");
+            else
+                DeathRun($"drop on, a hostile holder ({enemy.def.defName})", map, cell, drop: true, taint: true, enemy, expectForbidden: true, problems, notes);
         }
         finally
         {
@@ -120,11 +137,18 @@ public static class Probe_DownedAndDead
         return Verdict(problems, notes);
     }
 
+    // A humanlike faction of the world that is, or is not, hostile to the player.
+    private static Faction OtherFaction(bool hostile) =>
+        Find.FactionManager.AllFactionsVisible.FirstOrDefault(faction =>
+            !faction.IsPlayer && faction.def.humanlikeFaction && faction.HostileTo(Faction.OfPlayer) == hostile);
+
     private static void DeathRun(string label, Map map, IntVec3 cell, bool drop, bool taint,
-        List<string> problems, List<string> notes)
+        Faction holderFaction, bool expectForbidden, List<string> problems, List<string> notes)
     {
         Force(dropOnDeath: drop, dropOnDowned: false, taintOnDeath: taint);
         Pawn pawn = ToyLineup.MakePawn(DevelopmentalStage.Adult, false);
+        if (pawn.Faction != holderFaction)
+            pawn.SetFaction(holderFaction);
         GenSpawn.Spawn(pawn, cell, map);
         PlushToy toy = ToyLineup.GiveToy(pawn, Look);
         List<Letter> lettersBefore = Find.LetterStack.LettersListForReading.ToList();
@@ -150,8 +174,8 @@ public static class Probe_DownedAndDead
                     problems.Add($"{label}: the toy was not dropped (worn {worn}, on map {onMap})");
                 else if (distance > NearCells * NearCells)
                     problems.Add($"{label}: the toy lies {toy.Position}, more than {NearCells} cells from the corpse at {corpse.Position}");
-                if (forbidden)
-                    problems.Add($"{label}: the dropped toy is forbidden for a player holder");
+                if (forbidden != expectForbidden)
+                    problems.Add($"{label}: the dropped toy is forbidden {forbidden}, expected {expectForbidden}");
             }
             else if (!worn || onMap)
             {

@@ -935,7 +935,8 @@ public class VisualProbe : GameComponent
             $"subject toy {original?.Kind?.defName ?? "none"}, statue toy {copy?.Kind?.defName ?? "none"}");
     }
 
-    // Losing both hands must drop the toy at the pawn's feet and lift the hediff.
+    // Losing both hands must drop the toy at the pawn's feet, not forbidden for a colonist,
+    // and lift the hediff.
     private string CheckLostHands(Map map, ToyLook look)
     {
         Pawn pawn = ToyLineup.MakePawn(DevelopmentalStage.Adult, false);
@@ -945,7 +946,8 @@ public class VisualProbe : GameComponent
         foreach (BodyPartRecord hand in pawn.health.hediffSet.GetNotMissingParts().Where(part => part.def == BodyPartDefOf.Hand).ToList())
             pawn.health.AddHediff(HediffDefOf.MissingBodyPart, hand);
         bool pass = hadHediff && pawn.HeldToy() == null && !toy.Destroyed && toy.Spawned
-            && toy.Position == pawn.Position && !pawn.health.hediffSet.HasHediff(PLT_DefOf.PLT_HoldingToy);
+            && toy.Position == pawn.Position && !toy.IsForbidden(Faction.OfPlayer)
+            && !pawn.health.hediffSet.HasHediff(PLT_DefOf.PLT_HoldingToy);
         return Verdict(pass, $"hediff before {hadHediff}, held after {pawn.HeldToy() != null}, toy spawned {toy.Spawned} "
             + $"at {(toy.Spawned ? toy.Position.ToString() : "-")} (pawn {pawn.Position}), forbidden {toy.IsForbidden(Faction.OfPlayer)}, "
             + $"hediff after {pawn.health.hediffSet.HasHediff(PLT_DefOf.PLT_HoldingToy)}");

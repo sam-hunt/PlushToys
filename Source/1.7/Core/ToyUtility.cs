@@ -58,6 +58,19 @@ public static class ToyUtility
         };
     }
 
+    // Whether a toy its holder lets go of lands forbidden: only when the holder's faction is
+    // hostile to the player. It is vanilla's test for apparel a pawn swaps for another piece
+    // (Pawn_ApparelTracker.Wear) and for a thing dropped from a pawn's hands
+    // (Pawn_CarryTracker.TryDropCarriedThing; 1.7.5041 rev1065), and a toy is both. So a
+    // colonist's toy is free to be hauled and taken up again, as is a visitor's or a
+    // holder's of no faction, and a raider's lies forbidden like the weapon beside it.
+    // Vanilla's rule for a weapon, forbidden whoever dropped it, is not the model: it leans
+    // on the pawn fetching that weapon again once it is up (JobGiver_PickupDroppedWeapon,
+    // which can ignore the flag), and nothing fetches a toy (Design.md section 3.3).
+    // Faction.HostileTo is false for no faction and for the player's own.
+    public static bool ForbiddenWhenDropped(Pawn holder) =>
+        holder.Faction.HostileTo(Faction.OfPlayer);
+
     // Tells the toy def whether a holder's death taints the toy, from the "Taint toys on
     // death" setting. ApparelProperties.careIfWornByCorpse is vanilla's own switch for it,
     // and both places that taint read it per death (1.7.5041 rev1065: Apparel.Notify_PawnKilled
