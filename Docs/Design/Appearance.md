@@ -417,7 +417,8 @@ dyed toy looked no different.
   maintainer).** The two ways there are a patch on `Widgets.ThingIcon` (rejected once for
   the toy shader, 4.6) and an icon baked per toy and handed over as `UIIconOverride`, which
   would carry the outline, the fit and the centre into the game's icons too and reverses 4.4.
-- **Two settings (Decided), both on by default** (section 12): ribbons on held toys, and
+- **Two settings (Decided), both on by default** (section 12): ribbons on held toys, a
+  child row of "Show held toys" since a hidden toy has no ribbon, and
   ribbons on toys on the ground, which takes the mod's own icons with it. The colour picker's
   row always shows the ribbon, since the ribbon is what it colours. A statue's toy always
   has one, in the statue's stone colour, as the held-toy setting leaves a statue alone.

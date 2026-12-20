@@ -30,10 +30,13 @@ namespace PlushToys;
 // section takes, comes last.
 //
 // Child rows. A row that does nothing while the toggle above it is off sits under that
-// toggle, ChildIndent further in, and is greyed and dead to the mouse while it is off
-// (ChildSliderRow), with its stored value shown and kept. Vanilla greys a slider under its
-// toggle the same way (the fixed wealth mode's in StorytellerUI, 1.7.5041 rev1065), and
-// BetterTradersGuild and OverlordWarcasket do in the family.
+// toggle, ChildIndent further in, and is greyed and dead to the mouse while it is off, its
+// stored value kept. A slider still shows that value (ChildSliderRow): vanilla greys a
+// slider under its toggle the same way (the fixed wealth mode's in StorytellerUI, 1.7.5041
+// rev1065), and BetterTradersGuild and OverlordWarcasket do in the family. A box shows
+// unticked instead (ChildToggleRow), as a locked box does under Settings/CLAUDE.md's rule 2
+// and as HemophageWarcasket's and BetterTradersGuild's child boxes do: a greyed tick would
+// read as something still drawn. A toggle's child boxes come before its child sliders.
 //
 // Toy types. The categories are a grid of cells, three to a row, each with its box before its
 // label as the cells of XenogermTraderStock's xenotype grid are (its XenotypeGridUI), and
@@ -138,17 +141,19 @@ public partial class PlushToysSettings
         }
     }
 
-    // How toys are drawn, and whether their animal can be changed. The held size is a child
-    // of "Show held toys": a hidden toy has no size. The ground size is not, since a toy on
-    // the ground is drawn whatever that toggle says.
+    // How toys are drawn, and whether their animal can be changed. The held ribbon and the
+    // held size are children of "Show held toys": a hidden toy has neither. The ground size
+    // and the ribbon off the hand are not, since a toy on the ground is drawn whatever that
+    // toggle says.
     private void DrawDisplaySection(Listing_Standard listing)
     {
         BeginSection(listing, "PLT_SectionDisplay", null, first: true);
         ToggleRow(listing, "PLT_EditableAnimals".Translate(), ToggleTip("PLT_EditableAnimalsDesc", EditableAnimalsDefault), ref editableAnimals);
         ToggleRow(listing, "PLT_ShowHeldToys".Translate(), ToggleTip("PLT_ShowHeldToysDesc", ShowHeldToysDefault), ref showHeldToys);
+        ChildToggleRow(listing, "PLT_RibbonOnHeldToys".Translate(), ToggleTip("PLT_RibbonOnHeldToysDesc", RibbonOnHeldToysDefault),
+            ref ribbonOnHeldToys, showHeldToys);
         ChildSliderRow(listing, heldToySize, showHeldToys);
         groundToySize.DoRow(listing);
-        ToggleRow(listing, "PLT_RibbonOnHeldToys".Translate(), ToggleTip("PLT_RibbonOnHeldToysDesc", RibbonOnHeldToysDefault), ref ribbonOnHeldToys);
         ToggleRow(listing, "PLT_RibbonOnLooseToys".Translate(), ToggleTip("PLT_RibbonOnLooseToysDesc", RibbonOnLooseToysDefault), ref ribbonOnLooseToys);
         EndSection(listing);
     }
@@ -306,6 +311,33 @@ public partial class PlushToysSettings
         Widgets.DrawHighlightIfMouseover(row);
         TooltipHandler.TipRegion(row, tooltip);
         Widgets.CheckboxLabeled(row, label, ref value);
+        listing.Gap(Tunable.RowGap);
+    }
+
+    // A checkbox row under the toggle that decides whether it does anything (live), its label
+    // and its highlight ChildIndent further in, the box where every row's is. While the
+    // toggle is off the row is drawn unticked in vanilla's inactive grey, label and box
+    // alike, and takes no click (Widgets.CheckboxLabeled skips its button when disabled,
+    // 1.7.5041 rev1065), so the stored value is never written and shows again with the
+    // toggle. Its tooltip still reads.
+    private static void ChildToggleRow(Listing_Standard listing, string label, string tooltip, ref bool value, bool live)
+    {
+        Rect row = listing.GetRect(Tunable.RowHeight);
+        row.xMin += Tunable.RowIndent + ChildIndent;
+        row.xMax -= Tunable.RowEndPad;
+        TooltipHandler.TipRegion(row, tooltip);
+        if (live)
+        {
+            Widgets.DrawHighlightIfMouseover(row);
+            Widgets.CheckboxLabeled(row, label, ref value);
+        }
+        else
+        {
+            bool shown = false;
+            GUI.color = Widgets.InactiveColor;
+            Widgets.CheckboxLabeled(row, label, ref shown, disabled: true);
+            GUI.color = Color.white;
+        }
         listing.Gap(Tunable.RowGap);
     }
 

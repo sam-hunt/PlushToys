@@ -52,7 +52,8 @@ public partial class PlushToysSettings : ModSettings
     };
 
     // Where a toy's ribbon is drawn (ToyRibbon): on a toy in a hand, and on a toy anywhere
-    // else, which takes the icons this mod draws with it.
+    // else, which takes the icons this mod draws with it. The first sits under "Show held
+    // toys" in the window, as the held size does, and does nothing while that is off.
     public bool ribbonOnHeldToys = RibbonOnHeldToysDefault;
     public bool ribbonOnLooseToys = RibbonOnLooseToysDefault;
 

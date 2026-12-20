@@ -165,7 +165,8 @@ Proved by the probe's checks:
 - The two size settings (12): at 50% and at 150% the ground setting scales the ground
   graphic and leaves the face and the held scale alone, and the held setting scales the
   held node on a pawn and leaves a statue's draw and the ground graphic alone. With "Show
-  held toys" off the held size row is greyed (the second settings shot).
+  held toys" off the two rows under it are greyed, the held ribbon's box unticked and the
+  held size showing its stored value (the second settings shot).
 
 Still to verify:
 

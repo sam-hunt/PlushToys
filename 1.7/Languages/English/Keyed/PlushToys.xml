@@ -29,6 +29,13 @@
   <PLT_ShowHeldToys>Show held toys</PLT_ShowHeldToys>
   <PLT_ShowHeldToysDesc>When enabled, a pawn holding a toy will be drawn with it in one hand. When disabled, the toy will not be drawn, but it will still give its benefits and its cost. Default: {0}.</PLT_ShowHeldToysDesc>
 
+  <!-- Every toy has a ribbon tied on it, a bow in the toy's own colour. Two toggles say
+       where it is drawn: this one on a toy in a pawn's hand, and the one further down on a
+       toy anywhere else. This one sits indented under "Show held toys", above the held
+       size, and is greyed out while that is disabled. -->
+  <PLT_RibbonOnHeldToys>Ribbons on held toys</PLT_RibbonOnHeldToys>
+  <PLT_RibbonOnHeldToysDesc>When enabled, a toy in a pawn's hand will be drawn with its ribbon. When disabled, it will be drawn without one. Default: {0}.</PLT_RibbonOnHeldToysDesc>
+
   <!-- The two size sliders. Each row shows a percentage beside its slider, where 100% is
        the size the mod draws a toy at. {0} is the default. The first sits indented under
        "Show held toys" and is greyed out while that is disabled. -->
@@ -37,10 +44,7 @@
   <PLT_GroundToySize>Size of toys on the ground</PLT_GroundToySize>
   <PLT_GroundToySizeDesc>How large a toy that is not held will be drawn, on the ground and on a shelf. Default: {0}.</PLT_GroundToySizeDesc>
 
-  <!-- Every toy has a ribbon tied on it, a bow in the toy's own colour. These two say where
-       it is drawn: on a toy in a pawn's hand, and on a toy anywhere else. -->
-  <PLT_RibbonOnHeldToys>Ribbons on held toys</PLT_RibbonOnHeldToys>
-  <PLT_RibbonOnHeldToysDesc>When enabled, a toy in a pawn's hand will be drawn with its ribbon. When disabled, it will be drawn without one. Default: {0}.</PLT_RibbonOnHeldToysDesc>
+  <!-- The ribbon on a toy that is not in a pawn's hand. -->
   <PLT_RibbonOnLooseToys>Ribbons on toys on the ground</PLT_RibbonOnLooseToys>
   <PLT_RibbonOnLooseToysDesc>When enabled, a toy that is not held will be drawn with its ribbon, on the ground, on a shelf and in the animal picker. When disabled, it will be drawn without one. Default: {0}.</PLT_RibbonOnLooseToysDesc>
 

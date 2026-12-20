@@ -41,7 +41,7 @@ namespace PlushToys;
 // set, then in god mode with every look in the pool), the rename dialog and the settings window
 // one at a time for a shot each (PLT_probe_picker, PLT_probe_picker_all, PLT_probe_rename,
 // PLT_probe_settings, and PLT_probe_settings_held_off with "Show held toys" off, which greys
-// the row under it), and with Ideology the styling station on its apparel colour tab, with the
+// the rows under it), and with Ideology the styling station on its apparel colour tab, with the
 // first lineup holder's toy previewed in red (PLT_probe_styling, and the "styling station"
 // check that the dialog opened with the toy listed), then shows the UI with a toy on the ground selected for a shot of its
 // inspect pane and gizmo bar (a selected holder offers none of the toy's gizmos, checked
@@ -387,7 +387,7 @@ public class VisualProbe : GameComponent
                 Advance();
                 break;
             case 34:
-                // The child row under "Show held toys" greys out with it. In memory only,
+                // The child rows under "Show held toys" grey out with it. In memory only,
                 // and put back before the window closes.
                 PlushToysMod.Settings.showHeldToys = false;
                 Advance();
