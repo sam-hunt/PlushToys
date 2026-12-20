@@ -116,6 +116,13 @@ Proved by the probe's checks:
   own tree keeps its toy's. Undrafting the rifle holder brings the request back within a few
   frames and drafting again removes it, close up (the tree draws) and zoomed out past the
   atlas threshold (the frame is baked again).
+- A carried holder (section 5; on 1.7.5041 rev1065): with "Show toys held by carried pawns"
+  on, the carried baby's tree asks for its toy. Switched off with nothing redrawn, the
+  request goes within a few frames, comes back when the adult puts the baby down and goes
+  again when it picks the baby up, and the shot shows the baby in the adult's arms with no
+  toy. Zoomed out past the atlas threshold, a fresh corpse loses the request when a pawn
+  hauls it and has it back when it is put down, and each time the toy's remembered answer
+  ends up current, so the frame is baked once and not again.
 - A selected toy on the ground offers exactly one toy gizmo, Choose animal, and so does a toy
   selected on an outfit stand, where it is not spawned. A selected holder offers none.
 - A new toy has a nickname from its animal's namer and is labelled with it. The nickname is
@@ -203,6 +210,9 @@ Still to verify:
   refusing a drag, and how toys read at the ends of the range, on a shelf and in a baby's
   hand most of all. A ground toy of 1.35 cells and a held one at 52.5% of an adult's body
   were seen once in the size ladder, ribbons in place.
+- "Show toys held by carried pawns" in play (5): a baby or a downed pawn carried by a pawn
+  doing a real job, and a corpse hauled to a grave, with the setting off. The probe moves
+  them by hand, in a paused game.
 - Full hands in play: the toy going and coming back as a holder hauls, picks up a baby, is
   drafted, hunts or fires undrafted (an aiming stance shows the weapon only for the shot), and
   whether that flicker reads well.

@@ -28,8 +28,9 @@ tentacle arm (`Hediffs_BodyParts_Prosthetic.xml`: `childScale`, per-facing flip)
 - Leave `parentTagDef` unset, so the node hangs off the tree root. A node is skipped whenever
   its parent cannot draw, and the `Body` node does not draw in a bed that hides the sleeper, so
   a toy parented to `Body` would vanish in an ordinary bed.
-- `CanDrawNow` is the base check, the "Show held toys" setting, and two hide rules, both
-  outside portraits only: no toy under the `NoBody` flag, and no toy in full hands (below).
+- `CanDrawNow` is the base check, the "Show held toys" setting, and three hide rules, all
+  outside portraits only: no toy under the `NoBody` flag, no toy in full hands, and no toy on
+  a carried holder while the setting for it is off (both below).
   Only swimming sets that flag; a bed hides the body through the bed def
   (`bed_showSleeperBody`), not the flag.
 - **Full hands (Changed on 2026-12-16, asked for by the maintainer; the exact rule below is
@@ -51,6 +52,25 @@ tentacle arm (`Hediffs_BodyParts_Prosthetic.xml`: `childScale`, per-facing flip)
   - A portrait keeps the toy whatever the hands hold. Vanilla leaves the weapon and the
     carried thing out of a portrait, and nothing redraws one when they change.
   - A baby being carried keeps its own toy; it is the carrier's that goes.
+- **A carried holder (Changed on 2026-12-21, asked for by the maintainer; the first cut always
+  drew a carried holder's toy).** The "Show toys held by carried pawns" setting (section 12),
+  on by default, says if a holder that another pawn is carrying is drawn with its toy. Off
+  hides the node only, as "Show held toys" does. Carried means in a pawn's arms (a baby, a
+  downed pawn being rescued or captured) or hauled as a corpse; a hauled corpse's pawn is held
+  by the corpse, not the carrier, so it has a test of its own. A portrait keeps the toy.
+  - Being carried is not in the draw parms, and neither a pickup nor a put-down rebuilds the
+    tree. A pickup changes the parms only by chance (a baby leaving a crib loses its bed, one
+    lifted off the floor may keep the facing it lay in), so the rule needs a watch.
+  - The worker hands the toy the carried state each answer was given for. The node's
+    `RecacheRequested`, which the tree reads on every draw of its own beside the parms, is
+    true while that differs from the holder's state now, so the tree asks again in the same
+    frame. It covers every way a pawn enters or leaves a carry, with no patch.
+  - A holder drawn from an atlas frame has no tree draw to notice with: a hauled corpse
+    seen zoomed out, or a pawn put down in front of a zoomed-out camera. A living carried
+    pawn is never drawn from the atlas. `Apparel.DrawWornExtras` runs on the atlas path and
+    is the second watch there: it marks the frame dirty, and the bake asks the tree.
+  - The setting is part of what is watched, so flipping it is seen as a pickup is, and
+    while it is on nothing is asked again at all.
 - **On a statue (Proposed)** the node draws like any other holder's. The base worker replaces
   the material's colour with the statue's stone colour, and vanilla nodes switch to a plain
   cutout shader there, so masks and second colours do not show through. The toy does the same:
@@ -133,7 +153,8 @@ the ribbon follows because a child node is drawn inside its parent's scale.
   dirty (`SetAllGraphicsDirty()`, or `GlobalTextureAtlasManager.TryMarkPawnFrameSetDirty` for
   the frames alone). So a settings change calls `SetAllGraphicsDirty()` on every holder, and
   any state outside the draw parms that the toy's visibility depends on needs a watch on the
-  main thread that requests the recache and dirties the frames, as the weapon has.
+  main thread that requests the recache and dirties the frames, as the weapon has, or a node
+  whose `RecacheRequested` reports it, as a carried holder has.
 - "Every holder" includes corpses, which no `PawnsFinder` list holds while they are on a map:
   `ToyUtility.DirtyAllHolders` sweeps each map's corpses itself. A node keeps its graphic until
   its tree is dirtied, and a settings change destroys the toy shader materials (section 4.6),
@@ -163,3 +184,4 @@ the ribbon follows because a child node is drawn inside its parent's scale.
 - Fallback if the node path disappoints: `Apparel.DrawWornExtras()` is virtual and called every
   frame, but not in portraits and not for a carried baby.
 - Setting "Show held toys" (default on). Off hides the node only; all effects still apply.
+- Setting "Show toys held by carried pawns" (default on), under it ("A carried holder" above).

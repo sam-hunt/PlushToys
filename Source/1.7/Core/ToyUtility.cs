@@ -103,9 +103,29 @@ public static class ToyUtility
         return PawnRenderUtility.CarryWeaponOpenly(pawn);
     }
 
+    // True while another pawn carries this one: in its arms (Pawn.CarriedBy: a baby, a downed
+    // pawn being rescued or captured), or as a corpse being hauled, whose pawn is held by the
+    // Corpse and the Corpse by the carrier (1.7.5041 rev1065).
+    //
+    // Reads holder fields only, so it is safe in the parallel pre-draw.
+    public static bool Carried(Pawn pawn) => pawn.ParentHolder switch
+    {
+        Pawn_CarryTracker => true,
+        Corpse corpse => corpse.ParentHolder is Pawn_CarryTracker,
+        _ => false,
+    };
+
+    // True while the "Show toys held by carried pawns" setting keeps this holder's toy from
+    // being drawn (PawnRenderNodeWorker_HeldToy). The setting is part of the answer so that
+    // the watches that follow it (PlushToy, "Carried holder") see the setting change as they
+    // see a pickup, and do nothing at all while the setting shows the toy.
+    public static bool HiddenAsCarried(Pawn pawn) =>
+        !PlushToysMod.Settings.showToysOfCarriedPawns && Carried(pawn);
+
     // Makes the holder's render tree ask every node again whether it draws, and the atlas
     // frame a zoomed-out holder is drawn from bake again. For a change the draw parms do not
-    // carry (PawnDrawParms.ShouldRecache): the weapon appearing or going. requestRecache on
+    // carry (PawnDrawParms.ShouldRecache): the weapon appearing or going, and a zoomed-out
+    // holder being picked up or put down. requestRecache on
     // the root is the flag the tree itself checks (PawnRenderTree.ParallelPreDraw) and clears
     // once it has rebuilt its draw requests; no node is rebuilt. Main thread only.
     public static void RecacheHolder(Pawn pawn)

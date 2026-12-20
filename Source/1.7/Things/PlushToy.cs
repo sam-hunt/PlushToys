@@ -48,6 +48,22 @@ namespace PlushToys;
 // toy follows the weapon a frame behind. The node decides from the pawn itself, not from
 // weaponDrawn, which only remembers what the watch last saw and is not saved.
 //
+// Carried holder. With "Show toys held by carried pawns" off the in-hand node is not drawn
+// while another pawn carries the holder (ToyUtility.HiddenAsCarried), and nothing tells a
+// render tree that its pawn was picked up or put down. hiddenAsCarried is what the node's
+// worker last answered for, written by the worker each time the tree asks, and there are two
+// watches for it going stale (1.7.5041 rev1065):
+//   - the node's RecacheRequested (PawnRenderNode_HeldToy), which the tree reads on every draw
+//     of its own. It covers a holder drawn through its tree, which a living carried pawn
+//     always is, so the toy goes and comes back in the frame of the pickup and the put-down;
+//   - DrawWornExtras, for a holder drawn from an atlas frame, whose tree is not asked at all:
+//     a zoomed-out corpse being hauled, or a pawn put down in front of a zoomed-out camera.
+//     Vanilla calls it on that path too, the frame is marked dirty, and the bake asks the
+//     tree, which brings hiddenAsCarried up to date.
+// Vanilla does not call DrawWornExtras for a pawn that is not spawned or is dead and drawn
+// through its tree (PawnRenderNodeWorker_Carried.CanDrawNow), so it cannot be the only watch.
+// Not saved: a loaded holder's tree is built new and asks.
+//
 // Cost. While worn the toy keeps the PLT_HoldingToy hediff on its holder (the Manipulation
 // factor; Defs/HediffDefs/HoldingToy.xml).
 //
@@ -75,6 +91,12 @@ public partial class PlushToy : Apparel
     private Graphic groundGraphic;
     private string cachedName;
     private bool weaponDrawn;
+
+    // Written by PawnRenderNodeWorker_HeldToy.CanDrawNow, in the parallel pre-draw of the
+    // holder's own tree ("Carried holder" above).
+    internal bool hiddenAsCarried;
+
+    public bool CarriedAnswerStale(Pawn holder) => ToyUtility.HiddenAsCarried(holder) != hiddenAsCarried;
 
     public ToyLook Look => look;
 
@@ -218,7 +240,7 @@ public partial class PlushToy : Apparel
         if (holder == null)
             return;
         bool drawn = ToyUtility.WeaponDrawn(holder);
-        if (drawn == weaponDrawn)
+        if (drawn == weaponDrawn && !CarriedAnswerStale(holder))
             return;
         weaponDrawn = drawn;
         ToyUtility.RecacheHolder(holder);

@@ -36,6 +36,13 @@
   <PLT_RibbonOnHeldToys>Ribbons on held toys</PLT_RibbonOnHeldToys>
   <PLT_RibbonOnHeldToysDesc>When enabled, a toy in a pawn's hand will be drawn with its ribbon. When disabled, it will be drawn without one. Default: {0}.</PLT_RibbonOnHeldToysDesc>
 
+  <!-- A pawn can be carried by another pawn: a baby in an adult's arms, a downed pawn
+       being rescued. This toggle says if the carried pawn's own toy is drawn meanwhile. It
+       sits indented under "Show held toys", below the ribbon toggle and above the held
+       sizes, and is greyed out while that is disabled. -->
+  <PLT_ShowToysOfCarriedPawns>Show toys held by carried pawns</PLT_ShowToysOfCarriedPawns>
+  <PLT_ShowToysOfCarriedPawnsDesc>When enabled, a baby or any other pawn being carried will be drawn with the toy it holds. When disabled, the toy will not be drawn until the pawn is put down. Default: {0}.</PLT_ShowToysOfCarriedPawnsDesc>
+
   <!-- The size sliders of a toy in a hand, one for each age of holder. Each row shows a
        percentage beside its slider: how large the toy is against the pawn holding it. {0}
        is the default ("50%"). The four sit indented under "Show held toys" and are greyed

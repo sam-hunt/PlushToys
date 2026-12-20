@@ -36,6 +36,7 @@ coloured DLC names).
 | Display: Allow changing a toy's animal (section 8) | toggle | on |
 | Display: Show held toys | toggle | on |
 | Display: Ribbons on held toys, under Show held toys (section 4.8) | toggle | on |
+| Display: Show toys held by carried pawns, under Show held toys (section 5) | toggle | on |
 | Display: Size of toys held by adults, under Show held toys (section 5) | 20% to 80% in 5% steps | 50% |
 | Display: Size of toys held by preteens, under Show held toys (section 5) | 20% to 80% in 5% steps | 60% |
 | Display: Size of toys held by children, under Show held toys (section 5) | 20% to 80% in 5% steps | 60% |
@@ -85,8 +86,10 @@ kept. Vanilla greys a slider under its toggle the same way (the fixed wealth mod
 `StorytellerUI`), and so do BetterTradersGuild and OverlordWarcasket. "Size of toys not being
 held" is a plain row, since a toy on the ground is drawn whatever that toggle says. "Ribbons
 on held toys" (section 4.8) is a child row of the same toggle for the same reason, above the
-sizes: a toggle's child boxes come before its child sliders. A box cannot show its
-stored value greyed without reading as a ribbon still drawn, so while the toggle is off it
+sizes: a toggle's child boxes come before its child sliders, so the four sliders stay one
+run. "Show toys held by carried pawns" (section 5) is the second such box, under the
+ribbon's. A box cannot show its
+stored value greyed without reading as still in effect, so while the toggle is off it
 shows unticked, as the family's locked boxes do, and the stored value comes back with the
 toggle.
 A statue's toy keeps each held row's default share, as it keeps its toy and its ribbon

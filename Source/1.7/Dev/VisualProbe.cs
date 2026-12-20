@@ -33,7 +33,13 @@ namespace PlushToys;
 // is not drawn while the holder carries something or its weapon is drawn ("full hands" for the
 // rifle pawn and an unarmed one, "full hands carrying" for the adult carrying a baby, and the
 // rifle pawn undrafted and drafted again, close up and zoomed out, as "weapon put away" and
-// "weapon drawn again"). South of the
+// "weapon drawn again"), and the toy of the carried baby while "Show toys held by carried
+// pawns" is off (Probe_CarriedHolder.cs: hidden with no redraw asked for, back when the adult
+// puts the baby down, gone again when it picks it up, shown again as the setting is put
+// back, with a shot of the baby in the adult's arms as PLT_probe_carried_holder; then the
+// fresh lineup corpse hauled by the unarmed pawn and put down again with the camera zoomed
+// out, where the corpse is drawn from an atlas frame: its toy goes while it is carried, comes
+// back, and the stale state clears). South of the
 // lineup and beds,
 // outside every close-up frame, it sets up more: a caravan holder losing both hands, a relic
 // toy, a toy on an outfit stand, the mood thoughts and the show-off interaction, baby play and
@@ -161,7 +167,7 @@ public class VisualProbe : GameComponent
 
     // Zoomed out beyond this camera root size a humanlike pawn is drawn from a baked atlas
     // frame (PawnRenderer.CachedPawnTextureMinCameraZoom).
-    private const float AtlasZoomMin = 18f;
+    internal const float AtlasZoomMin = 18f;
 
     private readonly bool active = GenCommandLine.CommandLineArgPassed("pltprobe");
     private int frames;
@@ -279,67 +285,119 @@ public class VisualProbe : GameComponent
                 Check("full hands carrying", CheckFullHandsCarrying);
                 Advance();
                 break;
+            // The carried baby's toy and "Show toys held by carried pawns" (Probe_CarriedHolder.cs),
+            // still with the beds in frame. The setting is changed in memory only, with no Apply
+            // and no redraw asked for, and the stage after the checks puts it back.
             case 12:
+                Check("carried holder shown", () => Probe_CarriedHolder.CheckShown(carryingAdult, carriedBaby, HeldToyRequested));
+                Probe_CarriedHolder.Hide();
+                Advance(TransitionGapFrames);
+                break;
+            case 13:
+                Check("carried holder hidden", () => Probe_CarriedHolder.CheckHidden(carryingAdult, carriedBaby, HeldToyRequested));
+                Probe_CarriedHolder.PutDown(carryingAdult);
+                Advance(TransitionGapFrames);
+                break;
+            case 14:
+                Check("carried holder put down", () => Probe_CarriedHolder.CheckPutDown(carryingAdult, carriedBaby, HeldToyRequested));
+                Probe_CarriedHolder.PickUp(carryingAdult, carriedBaby);
+                Advance(TransitionGapFrames);
+                break;
+            case 15:
+                Check("carried holder picked up", () => Probe_CarriedHolder.CheckPickedUp(carryingAdult, carriedBaby, HeldToyRequested));
+                Shot("PLT_probe_carried_holder");
+                Advance();
+                break;
+            // A shot is captured at the end of its frame, so the setting goes back one stage later.
+            case 16:
+                Probe_CarriedHolder.Restore();
+                Advance(TransitionGapFrames);
+                break;
+            case 17:
+                Check("carried holder restored", () => Probe_CarriedHolder.CheckRestored(carryingAdult, carriedBaby, HeldToyRequested));
+                Advance();
+                break;
+            case 18:
                 // What closing the settings window does.
                 PlushToysMod.Settings.Apply();
                 ReapplyFacings();
                 Frame(LineupCenter(), 30f);
                 Advance();
                 break;
-            case 13:
+            case 19:
                 Shot("PLT_probe_zoomedout");
                 Advance();
                 break;
-            case 14:
+            case 20:
                 Check("corpse holders redrawn", CheckCorpsesRedrawn);
                 Advance();
                 break;
+            // A hauled corpse, whose holder is drawn from an atlas frame at this zoom
+            // (Probe_CarriedHolder.cs). The setting goes back in a stage of its own.
+            case 21:
+                Probe_CarriedHolder.Hide();
+                Probe_CarriedHolder.Haul(UnarmedEntry()?.pawn, FreshCorpseHolder());
+                Advance(TransitionGapFrames);
+                break;
+            case 22:
+                Check("hauled corpse hidden", () => Probe_CarriedHolder.CheckHauledCorpseHidden(UnarmedEntry()?.pawn, FreshCorpseHolder(), HeldToyRequested));
+                Probe_CarriedHolder.PutDownCorpse(UnarmedEntry()?.pawn);
+                Advance(TransitionGapFrames);
+                break;
+            case 23:
+                Check("hauled corpse put down", () => Probe_CarriedHolder.CheckHauledCorpsePutDown(UnarmedEntry()?.pawn, FreshCorpseHolder(), HeldToyRequested));
+                Advance();
+                break;
+            case 24:
+                Probe_CarriedHolder.Restore();
+                Advance(TransitionGapFrames);
+                break;
             // The same weapon transitions zoomed out, where the pawns are drawn from atlas frames.
-            case 15:
+            case 25:
                 UndraftRifle();
                 Advance(TransitionGapFrames);
                 break;
-            case 16:
+            case 26:
                 Check("weapon put away, zoomed out", () => CheckRifleToy(false, true));
                 RedraftRifle();
                 Advance(TransitionGapFrames);
                 break;
-            case 17:
+            case 27:
                 Check("weapon drawn again, zoomed out", () => CheckRifleToy(true, true));
                 Advance();
                 break;
             // The size ladder, whole and by halves.
-            case 18:
+            case 28:
                 Frame(LadderCenter(0, LadderLast), LadderFrameSize(0, LadderLast));
                 Advance();
                 break;
-            case 19:
+            case 29:
                 Shot("PLT_probe_sizes");
                 Advance();
                 break;
-            case 20:
+            case 30:
                 Frame(LadderCenter(0, LadderSplit - 1), LadderFrameSize(0, LadderSplit - 1));
                 Advance();
                 break;
-            case 21:
+            case 31:
                 Shot("PLT_probe_sizes_left");
                 Advance();
                 break;
-            case 22:
+            case 32:
                 Frame(LadderCenter(LadderSplit, LadderLast), LadderFrameSize(LadderSplit, LadderLast));
                 Advance();
                 break;
-            case 23:
+            case 33:
                 Shot("PLT_probe_sizes_right");
                 Advance();
                 break;
-            case 24:
+            case 34:
                 PlushToysMod.Settings.showHeldToys = false;
                 PlushToysMod.Settings.Apply();
                 Frame(LineupCenter(), 6f);
                 Advance();
                 break;
-            case 25:
+            case 35:
                 Shot("PLT_probe_lineup_hidden");
                 Advance();
                 break;
@@ -348,93 +406,93 @@ public class VisualProbe : GameComponent
             // The measurements are dropped with the graphics here, so the picker measures
             // the art of the rows in view while it draws them, as its first opening in a
             // game does ("fit in the picker").
-            case 26:
+            case 36:
                 PlushToysMod.Settings.showHeldToys = true;
                 ToyFit.Clear();
                 PlushToysMod.Settings.Apply();
                 OpenWindow(() => new Dialog_ChooseAnimal(PickerToy()));
                 Advance();
                 break;
-            case 27:
+            case 37:
                 WindowShot("PLT_probe_picker");
                 Advance();
                 break;
             // The picker in god mode lists every look in the pool; god mode is switched off again
             // in the next stage, after the shot.
-            case 28:
+            case 38:
                 Check("fit in the picker", Probe_Fit.CheckAfterPicker);
                 CloseWindow();
                 GodMode(true);
                 OpenWindow(() => new Dialog_ChooseAnimal(PickerToy()));
                 Advance();
                 break;
-            case 29:
+            case 39:
                 WindowShot("PLT_probe_picker_all");
                 Advance();
                 break;
-            case 30:
+            case 40:
                 CloseWindow();
                 GodMode(false);
                 OpenWindow(() => new Dialog_RenameToy(RenameToy()));
                 Advance();
                 break;
-            case 31:
+            case 41:
                 WindowShot("PLT_probe_rename");
                 Advance();
                 break;
-            case 32:
+            case 42:
                 CloseWindow();
                 OpenWindow(() => new ProbeModSettingsDialog(LoadedModManager.GetMod<PlushToysMod>()));
                 Advance();
                 break;
-            case 33:
+            case 43:
                 WindowShot("PLT_probe_settings");
                 Check("held toy preview", () => Probe_Preview.Check(true, HeldToyRequested));
                 Advance();
                 break;
-            case 34:
+            case 44:
                 // The child rows under "Show held toys" grey out with it, and the previews
                 // lose their toys. In memory only, and put back before the window closes.
                 PlushToysMod.Settings.showHeldToys = false;
                 Advance();
                 break;
-            case 35:
+            case 45:
                 WindowShot("PLT_probe_settings_held_off");
                 Check("held toy preview, held off", () => Probe_Preview.Check(false, HeldToyRequested));
                 Advance();
                 break;
-            case 36:
+            case 46:
                 // The previews follow the size rows: every held size at its largest.
                 PlushToysMod.Settings.showHeldToys = true;
                 Probe_Preview.SetSizes(true);
                 Advance();
                 break;
-            case 37:
+            case 47:
                 WindowShot("PLT_probe_settings_sizes");
                 Check("held toy preview, largest", () => Probe_Preview.Check(true, HeldToyRequested));
                 Advance();
                 break;
-            case 38:
+            case 48:
                 Probe_Preview.SetSizes(false);
                 CloseWindow();
                 OpenStylingStation();
                 Advance();
                 break;
-            case 39:
+            case 49:
                 WindowShot("PLT_probe_styling");
                 CheckStylingStation();
                 Advance();
                 break;
-            case 40:
+            case 50:
                 CloseWindow();
                 ShowGizmos();
                 Advance();
                 break;
-            case 41:
+            case 51:
                 Shot("PLT_probe_gizmos");
                 Advance();
                 break;
-            case 42:
+            case 52:
                 Find.Selector.ClearSelection();
                 Advance();
                 break;
@@ -855,6 +913,9 @@ public class VisualProbe : GameComponent
         return $"tainted {toy.WornByCorpse}, draws {draws}, tainted face {taintedFace}, shader {mat.shader.name} "
             + $"(masked {masked}), drawn {drawn}, DrawColor {toy.DrawColor} (expected {rotten})";
     }
+
+    // The lineup corpse that holds a toy and has not rotted.
+    private Pawn FreshCorpseHolder() => corpseHolders.FirstOrDefault(c => c.mode == RotDrawMode.Fresh).pawn;
 
     // A settings change drops every cached toy graphic, so each corpse's node must have taken
     // the toy's new one (ToyUtility.DirtyAllHolders has to reach corpses). Run with the corpses

@@ -42,6 +42,16 @@ public class PawnRenderNode_HeldToy : PawnRenderNode
         return apparel?.Graphic;
     }
 
+    // The watch for a carried holder (PlushToy, "Carried holder"). The tree reads this on
+    // every draw of its own, beside the draw parms (PawnRenderTree.ParallelPreDraw, 1.7.5041
+    // rev1065), so a holder picked up or put down has the worker asked again in that same
+    // frame. PawnRenderNode.EnsureInitialized reads it too, and takes this node's graphic
+    // again while it is true, which is the toy's cached hand graphic.
+    //
+    // Read from the parallel pre-draw: field reads only.
+    public override bool RecacheRequested =>
+        base.RecacheRequested || (apparel is PlushToy toy && toy.CarriedAnswerStale(tree.pawn));
+
     // XOR with the art's own mirroring (ToyGraphics): a kind that ships only a west texture.
     // The def sets no flip for any facing, so this is the only thing that flips the node: the
     // mesh set already holds a mirrored mesh for west (GraphicMeshSet), and GetMesh flips

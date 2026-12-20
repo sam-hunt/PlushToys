@@ -82,6 +82,10 @@ What the design deliberately left out is in `TODOs.md`.
   Changed). The first cut made toys unnamed and renamed them from a gizmo.
 - **The toy is not drawn in full hands**: while the holder carries something or vanilla draws
   the holder's weapon (section 5, Changed). The first cut drew the toy beside both.
+- **A setting can hide the toy of a holder that is being carried** (sections 5 and 12,
+  Changed): a carried baby, a downed pawn in a rescuer's arms and a hauled corpse keep their
+  toys unless "Show toys held by carried pawns", on by default, is switched off. The first
+  cut always drew them.
 - **The unfinished toy is its own def** (section 10, Changed). The first cut borrowed Core's
   unfinished mask, which looks the same but is named a mask in the stockpile filter.
 - **A kind offers every distinct look it has, from any life stage, and new toys roll them**

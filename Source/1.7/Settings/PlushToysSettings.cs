@@ -19,6 +19,7 @@ public partial class PlushToysSettings : ModSettings
 {
     private const bool ShowHeldToysDefault = true;
     private const bool RibbonOnHeldToysDefault = true;
+    private const bool ShowToysOfCarriedPawnsDefault = true;
     private const bool RibbonOnLooseToysDefault = true;
     private const bool EditableAnimalsDefault = true;
     private const float ChildToyChanceDefault = 25f;
@@ -83,6 +84,12 @@ public partial class PlushToysSettings : ModSettings
     // toys" in the window, as the held sizes do, and does nothing while that is off.
     public bool ribbonOnHeldToys = RibbonOnHeldToysDefault;
     public bool ribbonOnLooseToys = RibbonOnLooseToysDefault;
+
+    // While false a holder that another pawn is carrying is drawn without its toy: a baby in
+    // an adult's arms, a downed pawn being rescued, a corpse being hauled
+    // (ToyUtility.HiddenAsCarried). Sits under "Show held toys" in the window, beside the held
+    // ribbon's row, and does nothing while that is off.
+    public bool showToysOfCarriedPawns = ShowToysOfCarriedPawnsDefault;
 
     // While true the player may change a toy's animal with a gizmo (Design.md section 8).
     // While false the roll at creation is final.
@@ -162,6 +169,7 @@ public partial class PlushToysSettings : ModSettings
         groundToySize.ExposeData();
         Scribe_Values.Look(ref ribbonOnHeldToys, "ribbonOnHeldToys", RibbonOnHeldToysDefault);
         Scribe_Values.Look(ref ribbonOnLooseToys, "ribbonOnLooseToys", RibbonOnLooseToysDefault);
+        Scribe_Values.Look(ref showToysOfCarriedPawns, "showToysOfCarriedPawns", ShowToysOfCarriedPawnsDefault);
         Scribe_Values.Look(ref editableAnimals, "editableAnimals", EditableAnimalsDefault);
         childToyChance.ExposeData();
         Scribe_Values.Look(ref animals, "animals", AnimalsDefault);
@@ -186,6 +194,7 @@ public partial class PlushToysSettings : ModSettings
         groundToySize.Reset();
         ribbonOnHeldToys = RibbonOnHeldToysDefault;
         ribbonOnLooseToys = RibbonOnLooseToysDefault;
+        showToysOfCarriedPawns = ShowToysOfCarriedPawnsDefault;
         editableAnimals = EditableAnimalsDefault;
         childToyChance.Reset();
         animals = AnimalsDefault;
@@ -202,8 +211,8 @@ public partial class PlushToysSettings : ModSettings
 
     // Makes the game match the stored values after they change: the pool is re-filtered, every
     // cached toy graphic is dropped, the ground graphic with its size and its ribbon
-    // included, every holder is redrawn (the "Show held toys" toggle, the held ribbon's and
-    // the held sizes are read by the render workers), and the toy def is told whether a death
+    // included, every holder is redrawn (the "Show held toys" toggle, the held ribbon's, the
+    // carried holders' and the held sizes are read by the render workers), and the toy def is told whether a death
     // taints. Cheap enough to run
     // unconditionally when the settings window closes.
     public void Apply()

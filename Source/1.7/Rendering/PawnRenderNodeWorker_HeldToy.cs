@@ -21,6 +21,13 @@ namespace PlushToys;
 // keeps the toy whatever the hands hold, as vanilla leaves the weapon and the carried thing
 // out of it and nothing redraws a portrait when they change.
 //
+// A holder that another pawn carries (a baby in an adult's arms, a downed pawn, a hauled
+// corpse) keeps its toy unless the "Show toys held by carried pawns" setting is off
+// (ToyUtility.HiddenAsCarried), outside portraits as the rules above. Being carried is not in
+// the draw parms, and a pickup changes them only by chance (the bed, the lying facing), so
+// CanDrawNow hands each answer's carried state to the toy before anything else, and the toy
+// and the node watch for it going stale (PlushToy, "Carried holder").
+//
 // A statue draws the toy like any holder: CompStatue rebuilds the worn apparel, the toy's look
 // comes back through ToySnapshot (the CompStatue_*_HookForMods patches), and the node's graphic
 // is the toy's StatueGraphic. The "Show held toys" setting hides the node only, and only on a
@@ -34,22 +41,29 @@ namespace PlushToys;
 // colour from whatever material the node drew with.
 //
 // Workers are shared singletons called from the parallel pre-draw: no per-pawn state, no Unity
-// asset creation, no GraphicDatabase, MaterialPool or Rand in here. CanDrawNow is only re-run
+// asset creation, no GraphicDatabase, MaterialPool or Rand in here. The one thing written is
+// the node's own toy (PlushToy.hiddenAsCarried), which no other pawn's tree touches and the
+// main thread reads only outside the pre-draw. CanDrawNow is only re-run
 // when the draw parms change (PawnDrawParms.ShouldRecache) or a node requests it, and a
 // zoomed-out pawn is drawn from an atlas frame that stays as baked until it is marked dirty.
 // So anything here that depends on state outside the draw parms needs something on the main
-// thread to notice the change and call ToyUtility.RecacheHolder, as the weapon has.
+// thread to notice the change and call ToyUtility.RecacheHolder, as the weapon has, or a
+// node whose RecacheRequested says so, as a carried holder has.
 public class PawnRenderNodeWorker_HeldToy : PawnRenderNodeWorker
 {
     public override bool CanDrawNow(PawnRenderNode node, PawnDrawParms parms)
     {
+        // First, whatever the answer turns out to be: the watch compares against this.
+        bool hiddenAsCarried = ToyUtility.HiddenAsCarried(parms.pawn);
+        if (node.apparel is PlushToy toy)
+            toy.hiddenAsCarried = hiddenAsCarried;
         if (!base.CanDrawNow(node, parms))
             return false;
         if (!parms.Statue && !PlushToysMod.Settings.showHeldToys)
             return false;
         if (parms.Portrait)
             return true;
-        if (parms.flags.FlagSet(PawnRenderFlags.NoBody))
+        if (parms.flags.FlagSet(PawnRenderFlags.NoBody) || hiddenAsCarried)
             return false;
         return parms.carriedThing == null && !ToyUtility.WeaponDrawn(parms.pawn);
     }

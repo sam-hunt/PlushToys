@@ -148,9 +148,10 @@ public partial class PlushToysSettings
         }
     }
 
-    // How toys are drawn, and whether their animal can be changed. The held ribbon and the
-    // held sizes, one for each age of holder from the oldest down, are children of "Show
-    // held toys": a hidden toy has neither. The ground size
+    // How toys are drawn, and whether their animal can be changed. The held ribbon, the toys
+    // of carried pawns and the held sizes, one for each age of holder from the oldest down,
+    // are children of "Show held toys": a hidden toy has none of them. The two boxes come
+    // first, so the four sliders stay one run. The ground size
     // and the ribbon off the hand are not, since a toy on the ground is drawn whatever that
     // toggle says. The previews of held toys come last, under every row they follow.
     private void DrawDisplaySection(Listing_Standard listing)
@@ -160,6 +161,8 @@ public partial class PlushToysSettings
         ToggleRow(listing, "PLT_ShowHeldToys".Translate(), ToggleTip("PLT_ShowHeldToysDesc", ShowHeldToysDefault), ref showHeldToys);
         ChildToggleRow(listing, "PLT_RibbonOnHeldToys".Translate(), ToggleTip("PLT_RibbonOnHeldToysDesc", RibbonOnHeldToysDefault),
             ref ribbonOnHeldToys, showHeldToys);
+        ChildToggleRow(listing, "PLT_ShowToysOfCarriedPawns".Translate(),
+            ToggleTip("PLT_ShowToysOfCarriedPawnsDesc", ShowToysOfCarriedPawnsDefault), ref showToysOfCarriedPawns, showHeldToys);
         ChildSliderRow(listing, heldToySizeAdult, showHeldToys);
         ChildSliderRow(listing, heldToySizePreteen, showHeldToys);
         ChildSliderRow(listing, heldToySizeChild, showHeldToys);
