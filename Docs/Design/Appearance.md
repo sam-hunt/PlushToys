@@ -567,10 +567,11 @@ toggle's two behaviours as a choice of "Editable" or "Random".)
   - **Where it is set.** An Animal section in the bill's Details window, where vanilla has
     its one per-bill look, the Ideology style button: a button naming the animal that opens a
     menu of "Any animal" and "Choose animal...", the picker, and under it a picture of the
-    toy. It is in the right column, under the ingredient radius, which is the one seam the
-    window offers (`DoIngredientConfigPane`, as `Dialog_MechBillConfig` uses it) and is empty
-    for a recipe of fixed ingredients. The bill's label names the animal ("Make husky plush
-    toy"), so its row in the bench's tab shows the choice, and so does the window's icon.
+    toy, its ribbon white (the art untinted) since each toy rolls its own colour. It is in
+    the right column, under the ingredient radius, which is the one seam the window offers
+    (`DoIngredientConfigPane`, as `Dialog_MechBillConfig` uses it) and is empty for a recipe
+    of fixed ingredients. The bill's label names the animal ("Make husky plush toy"), so its
+    row in the bench's tab shows the choice, and so does the window's icon.
   - **How it reaches the toy.** Through the unfinished toy, which is where a toy's design
     lives while it is made: the bill hands its animal over once, when work on the unfinished
     toy first starts, and the finished toy takes it from there as it takes a roll. A change

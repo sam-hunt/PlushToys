@@ -29,9 +29,9 @@ namespace PlushToys;
 // has no Animal section, the label is the recipe's own and the animal is not handed over
 // (NamesAnimal). The stored animal is kept and counts again once the setting is changed.
 //
-// It is an IToyDesign so the animal picker can edit it. A bill has no ribbon, as each toy
-// rolls its own, so wherever the bill's toy is drawn it wears the lavender the settings
-// window's previews show every toy with.
+// It is an IToyDesign so the animal picker can edit it. A bill has no ribbon colour, as each
+// toy rolls its own, so wherever the bill's toy is drawn its ribbon is white: the ribbon's
+// art with no tint, which is none of the colours a toy rolls.
 public class Bill_PlushToy : Bill_ProductionWithUft, IToyDesign
 {
     private ToyLook look;
@@ -48,7 +48,7 @@ public class Bill_PlushToy : Bill_ProductionWithUft, IToyDesign
     // The animal named, or an invalid look for any animal.
     public ToyLook Look => look;
 
-    public Color RibbonColor => ToyRibbon.Lavender;
+    public Color RibbonColor => Color.white;
 
     public bool Destroyed => DeletedOrDereferenced;
 
