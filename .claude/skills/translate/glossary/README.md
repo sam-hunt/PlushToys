@@ -1,6 +1,6 @@
 # Glossary, Plush Toys-specific terminology
 
-Per-language files here (`German.md`, `Russian.md`, `ChineseSimplified.md`,
+Per-language files here (`Russian.md`, `ChineseSimplified.md`,
 and so on, named after the RimWorld language folder) hold everything about
 a language's translation that is specific to this mod: how "plush toy" and
 any settings vocabulary are rendered, which vanilla terms they were grounded
