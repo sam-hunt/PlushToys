@@ -78,7 +78,7 @@
        market-value pool then includes the toy at a low chance, and every such trader buys it.
        The exotic traders also stock it outright (Patches/TraderStock.xml).
 
-       Balance: 35 cloth, and 5000 work, well above a kid romper (2000 work): what a toy gives
+       Balance: 50 cloth, and 5000 work, well above a kid romper (2000 work): what a toy gives
        sits on top of anything vanilla apparel offers, and the longer make is also how long
        the unfinished toy's animal can still be changed (Things/UnfinishedPlushToy.cs). Mass and
        hit points are a small soft object's. No Biotech stat may be named here (a cross-ref
@@ -114,7 +114,7 @@
       <li>Clothing</li>
     </tradeTags>
     <costList>
-      <Cloth>35</Cloth>
+      <Cloth>50</Cloth>
     </costList>
     <thingCategories>
       <li>ApparelMisc</li>

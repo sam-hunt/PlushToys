@@ -296,7 +296,8 @@ the manipulation factor in section 6. The toy is not drawn while the weapon is (
   supplies no `recipeMaker`, so all of it is written out.
 - No research prerequisite. Both benches need Complex clothing, which Lost Tribe starts without;
   the crafting spot is what lets a tribal colony make a toy from the start.
-- `costList`: **35 Cloth**, fixed. Not stuff-based (stuff colour would tint the animal texture
+- `costList`: **50 Cloth**, fixed (Decided 2026-12-21, **Changed**: the first cut had 35, and
+  it rose with the work below). Not stuff-based (stuff colour would tint the animal texture
   and enable the human leather thought).
 - `WorkToMake` 5000 (Decided 2026-12-21, **Changed**; vanilla kid romper 2000, T-shirt 1600,
   cowboy hat 1800; Thrumbo Plushie 3200). The first cut had 2500. What a toy gives sits on top
