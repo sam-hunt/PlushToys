@@ -136,9 +136,20 @@ Biotech Learning need, babies by the Biotech Play need. Numbers are first-cut pr
      postfix on `PlayLog.Add` maps the entry added next, and a prefix on
      `PlayLogEntry_Interaction.ToGameStringFromPOV_Worker` writes the sentence for an entry
      with a record, from the def's rules plus the kind's `ANIMAL_` rules and the constant
-     `TOY_hasAnimal`. The def's `plushtoy` rule has a branch for the constant being absent, so
+     `TOY_hasAnimal`. The def's `toykind` rule has a branch for the constant being absent, so
      any miss (an entry from before, a social fight skipping `Interacted`, a kind whose mod
      is gone) reads "plush toy".
+   - **Changed: the log names the toy too**, where it has a nickname: "Ann showed off her
+     husky plush toy Bella to Bob." A named toy's label leaves the animal out (section 4.5),
+     so without the nickname the label and the log shared no word but "plush toy". The log
+     has the room for both. The side table keeps the nickname beside the kind, as it was when
+     the toy was shown (a second table, log entry id to the name), and the sentence gets the
+     rule `TOY_name` and the constant `TOY_hasName`. The name follows the toy with no comma,
+     as in "my dog Rex": one `plushtoy` rule then fits the middle of a sentence and its end,
+     where "Bella, her husky plush toy," would need each sentence written twice. A relic has
+     no nickname, so its show-off names the animal alone. A nickname the grammar resolver
+     would read as a symbol (`GrammarResolver.ContainsSpecialChars`, which the rename window
+     cannot type) is left out.
    - **Not a `LogEntry` subclass.** A saved subclass loads as null once the mod is removed, the
      play log never drops nulls, and a null entry throws in `PlayLog.Notify_PawnDiscarded`
      (so in world pawn GC) and in every log tab. With the side table a removed mod costs two

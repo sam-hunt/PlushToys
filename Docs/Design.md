@@ -161,6 +161,9 @@ What the design deliberately left out is in `TODOs.md`.
 - **Combat Extended is supported** (sections 2, 3.2 and 5). Under its armour maths the toy
   is soft armour, so it is still worn by hits to the hand, and it is not drawn while a
   shield is. The first cut named no other mod.
+- **The show-off log names the toy** (section 7, Changed): "her husky plush toy Bella". The
+  first cut named the animal alone, which after the change above shared no word with a named
+  toy's label but "plush toy".
 
 ## Engine facts
 

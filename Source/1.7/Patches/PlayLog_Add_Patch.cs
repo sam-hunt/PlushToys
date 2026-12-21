@@ -4,12 +4,12 @@ using Verse;
 
 namespace PlushToys.Patches;
 
-// Maps a show-off's log entry to the toy's animal in GameComponent_ShowOffLog.
+// Maps a show-off's log entry to the toy's animal and nickname in GameComponent_ShowOffLog.
 //
 // PlayLog.Add(LogEntry entry) (public, void, Verse.PlayLog, 1.7.5028 rev893) inserts the entry
 // at the head of the play log. Pawn_InteractionsTracker.TryInteractWith calls it with the plain
 // PlayLogEntry_Interaction it builds right after the worker's Interacted, which is where
-// InteractionWorker_ShowOffToy records the pending kind. The postfix hands the next added entry
+// InteractionWorker_ShowOffToy records them as pending. The postfix hands the next added entry
 // to the component, which maps it only when it is a plain show-off entry of the pending
 // initiator in the same tick, and clears the pending record either way.
 //

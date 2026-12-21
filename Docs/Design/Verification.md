@@ -97,9 +97,10 @@ Proved by the probe's checks:
   quality; a Psychopath gets nothing from it. The kindred thought follows a living bonded
   animal and stops at its death. A sleeper holding a toy gains the slept-with memory.
 - Showing off has weight 0.02 for a holder and 0 for a baby or a pawn without a toy, gives
-  the recipient its memory, and the log names the animal from both points of view. The play
-  log holds a plain vanilla entry, the side table keeps the kind after the toy is changed and
-  destroyed, and an entry without a record reads "plush toy".
+  the recipient its memory, and the log names the animal and the toy's nickname from both
+  points of view. The play log holds a plain vanilla entry, the side table keeps the kind and
+  the nickname after the toy is renamed, changed and destroyed, an entry without a record
+  reads "plush toy", and a toy with no nickname is shown by its animal alone.
 - Baby play: the giver needs a toy on the adult or the baby, the job runs and raises the
   baby's play, and the cached factor is the room's times the toy's (1.43 for a legendary toy
   held in the room). The room boost is 1.1 for a held toy, for a toy on the floor, and for

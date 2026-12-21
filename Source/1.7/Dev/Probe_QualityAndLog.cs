@@ -8,8 +8,9 @@ using Verse;
 namespace PlushToys;
 
 // Probe checks for the quality-scaled stat offsets (Stats/StatPart_ToyQuality.cs) and the
-// show-off log text that names the toy's animal (Social/GameComponent_ShowOffLog.cs). Compiled
-// only with -p:VisualProbe=true; VisualProbe calls each once a map exists and logs the verdict.
+// show-off log text that names the toy's animal and nickname
+// (Social/GameComponent_ShowOffLog.cs). Compiled only with -p:VisualProbe=true; VisualProbe
+// calls each once a map exists and logs the verdict.
 // Each check places its own pawns in the cleared rectangle x centre+16..+22, z centre-9..-6.
 //
 // Engine facts relied on (1.7.5028 rev893, decompile-verified):
@@ -20,7 +21,8 @@ namespace PlushToys;
 //     EquippedStatOffsets from ThingDef.SpecialDisplayStats(StatRequest.For(toy)); its report
 //     text lists each stat part's ExplanationPart.
 //   - TryInteractWith needs both pawns awake, within 6 cells with line of sight, and the
-//     initiator 120 ticks clear of its last interaction (a new pawn's is -9999). PlayLog.Add
+//     initiator 120 ticks clear of its last interaction (a new pawn's is -9999), which being
+//     shown a toy counts as too, so the check's initiators are each a new pawn. PlayLog.Add
 //     inserts at index 0 and LogEntry.LogID is the entry's id. LogEntry caches its text per
 //     point of view, so a reread after the toy changes returns the cache; the check reads the
 //     side table instead.
@@ -93,49 +95,76 @@ public static class Probe_QualityAndLog
     }
 
     // A forced show-off adds a plain vanilla entry, the side table maps its id to the toy's
-    // kind, both points of view name the animal, an entry with no record reads "plush toy", and
-    // the record outlives the toy changing look and being destroyed.
+    // kind and nickname, both points of view name the animal and the toy, an entry with no
+    // record reads "plush toy", and the record outlives the toy being renamed, changing look
+    // and being destroyed. A toy with no nickname, and one whose nickname the grammar resolver
+    // would take for a symbol, are shown by their animal alone.
     public static string CheckShowOffLog(Map map)
     {
+        const string Nickname = "Bellatrix";
         Pawn initiator = SpawnHolder(map, Cell(map, 20, -8), DevelopmentalStage.Adult);
         Pawn recipient = SpawnHolder(map, Cell(map, 22, -8), DevelopmentalStage.Adult);
+        Pawn unnamedHolder = SpawnHolder(map, Cell(map, 21, -6), DevelopmentalStage.Adult);
+        Pawn bracketedHolder = SpawnHolder(map, Cell(map, 19, -6), DevelopmentalStage.Adult);
         PlushToy toy = ToyLineup.GiveToy(initiator, ToyLineup.LookOf("Husky"));
         PawnKindDef kind = toy.Kind;
         if (kind == null)
             return "SKIP the toy has no animal";
+        toy.SetNickname(Nickname, typed: true);
         GameComponent_ShowOffLog table = GameComponent_ShowOffLog.Instance;
         if (table == null)
             return "FAIL no GameComponent_ShowOffLog in the game";
 
-        bool interacted = initiator.interactions.TryInteractWith(recipient, PLT_DefOf.PLT_ShowOffToy);
-        LogEntry newest = Find.PlayLog.AllEntries.FirstOrDefault();
+        LogEntry newest = ShowOff(initiator, recipient);
         bool exactType = newest != null && newest.GetType() == typeof(PlayLogEntry_Interaction);
         PawnKindDef recorded = newest == null ? null : table.KindFor(newest.LogID);
+        string recordedName = newest == null ? null : table.NameFor(newest.LogID);
         string fromInitiator = newest?.ToGameStringFromPOV(initiator) ?? "";
         string fromRecipient = newest?.ToGameStringFromPOV(recipient) ?? "";
 
         // Built directly and never added, so the side table has no record for its id.
         var plain = new PlayLogEntry_Interaction(PLT_DefOf.PLT_ShowOffToy, initiator, recipient, null);
-        bool plainUnrecorded = table.KindFor(plain.LogID) == null;
+        bool plainUnrecorded = table.KindFor(plain.LogID) == null && table.NameFor(plain.LogID) == null;
         string plainText = plain.ToGameStringFromPOV(initiator);
 
+        toy.SetNickname(null, typed: true);
         PawnKindDef other = ToyPool.AllKinds.FirstOrDefault(k => k != kind);
         if (other != null)
             toy.SetLook(new ToyLook(other));
         toy.Destroy();
-        bool kept = newest != null && table.KindFor(newest.LogID) == kind;
+        bool kept = newest != null && table.KindFor(newest.LogID) == kind && table.NameFor(newest.LogID) == Nickname;
         bool pendingCleared = !GameComponent_ShowOffLog.HasPending;
 
-        bool pass = interacted && exactType && recorded == kind && kept && pendingCleared && plainUnrecorded
-            && Clean(fromInitiator) && Names(fromInitiator, kind)
-            && Clean(fromRecipient) && Names(fromRecipient, kind)
+        ToyLineup.GiveToy(unnamedHolder, ToyLineup.LookOf("Husky")).SetNickname(null, typed: true);
+        LogEntry unnamed = ShowOff(unnamedHolder, initiator);
+        string unnamedText = unnamed?.ToGameStringFromPOV(unnamedHolder) ?? "";
+        bool unnamedOk = unnamed != null && table.KindFor(unnamed.LogID) == kind && table.NameFor(unnamed.LogID) == null;
+
+        ToyLineup.GiveToy(bracketedHolder, ToyLineup.LookOf("Husky")).SetNickname("Be[l]la", typed: true);
+        LogEntry bracketed = ShowOff(bracketedHolder, initiator);
+        string bracketedText = bracketed?.ToGameStringFromPOV(bracketedHolder) ?? "";
+        bool bracketedOk = bracketed != null && table.KindFor(bracketed.LogID) == kind && table.NameFor(bracketed.LogID) == null;
+
+        bool pass = newest != null && exactType && recorded == kind && recordedName == Nickname && kept && pendingCleared
+            && plainUnrecorded
+            && Clean(fromInitiator) && Names(fromInitiator, kind) && fromInitiator.Contains(Nickname)
+            && Clean(fromRecipient) && Names(fromRecipient, kind) && fromRecipient.Contains(Nickname)
             && Clean(plainText) && plainText.IndexOf("plush toy", StringComparison.OrdinalIgnoreCase) >= 0
-            && !Names(plainText, kind);
-        return Verdict(pass, $"interacted {interacted}, newest {newest?.GetType().Name ?? "none"} (exact vanilla type {exactType}), "
-            + $"kind {kind.defName} ('{kind.label}'), recorded {recorded?.defName ?? "none"}, kept after change and destroy {kept}, "
-            + $"pending cleared {pendingCleared}, plain unrecorded {plainUnrecorded}; initiator: \"{fromInitiator}\"; "
-            + $"recipient: \"{fromRecipient}\"; plain: \"{plainText}\"");
+            && !Names(plainText, kind) && !plainText.Contains(Nickname)
+            && unnamedOk && Clean(unnamedText) && Names(unnamedText, kind)
+            && bracketedOk && Clean(bracketedText) && Names(bracketedText, kind);
+        return Verdict(pass, $"interacted {newest != null}, newest {newest?.GetType().Name ?? "none"} (exact vanilla type {exactType}), "
+            + $"kind {kind.defName} ('{kind.label}'), recorded {recorded?.defName ?? "none"} named '{recordedName ?? "none"}', "
+            + $"kept after rename, change and destroy {kept}, pending cleared {pendingCleared}, plain unrecorded {plainUnrecorded}, "
+            + $"unnamed recorded without a name {unnamedOk}, bracketed recorded without a name {bracketedOk}; "
+            + $"initiator: \"{fromInitiator}\"; recipient: \"{fromRecipient}\"; plain: \"{plainText}\"; "
+            + $"unnamed: \"{unnamedText}\"; bracketed: \"{bracketedText}\"");
     }
+
+    // Has one pawn show its toy to the other. The new log entry, or null when they did not
+    // interact.
+    private static LogEntry ShowOff(Pawn from, Pawn to) =>
+        from.interactions.TryInteractWith(to, PLT_DefOf.PLT_ShowOffToy) ? Find.PlayLog.AllEntries.FirstOrDefault() : null;
 
     private static bool Clean(string text) =>
         !text.NullOrEmpty() && !text.Contains("[") && text.IndexOf("error", StringComparison.OrdinalIgnoreCase) < 0

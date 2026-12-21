@@ -7,14 +7,20 @@
        canInitiateSocialInteraction flag keeps them out of the random draw, and the worker
        checks again. The symbol is a placeholder cut from the toy item art.
 
-       The log names the toy's animal. The entry is a plain vanilla one; GameComponent_ShowOffLog
-       (Source/1.7/Social/) keeps the toy's kind per entry id, and for an entry it has a kind
-       for, the text is resolved from these rules with the ANIMAL_ rules of that kind
+       The log names the toy's animal and, for a toy that has one, its nickname: "her husky
+       plush toy Bella". The entry is a plain vanilla one; GameComponent_ShowOffLog
+       (Source/1.7/Social/) keeps the toy's kind and nickname per entry id, and for an entry it
+       has a kind for, the text is resolved from these rules with the ANIMAL_ rules of that kind
        (ANIMAL_label, ANIMAL_indefinite, ANIMAL_labelPlural, ...) and the constant TOY_hasAnimal
-       set to true. Without a record (an entry from before the feature, a patch that did not
-       apply, a kind whose mod is gone) vanilla resolves the same rules with no such constant,
-       so plushtoy falls to the rule without the animal and the sentence still reads cleanly. A
-       translator can reorder [ANIMAL_label] and the noun inside the first plushtoy rule. -->
+       set to true, plus the rule TOY_name and the constant TOY_hasName for a nickname. Without
+       a record (an entry from before the feature, a patch that did not apply, a kind whose mod
+       is gone) vanilla resolves the same rules with neither constant, so plushtoy and toykind
+       fall to the rules without the name and the animal and the sentence still reads cleanly.
+
+       The nickname follows the toy with no comma, as in "my dog Rex", so the one plushtoy rule
+       fits all three sentences, in the middle of one and at its end. A translator can reorder
+       [toykind] and [TOY_name] inside the first plushtoy rule, and [ANIMAL_label] and the noun
+       inside the first toykind rule. -->
   <InteractionDef>
     <defName>PLT_ShowOffToy</defName>
     <label>show off a plush toy</label>
@@ -27,8 +33,11 @@
         <li>r_logentry(p=3)->[INITIATOR_nameDef] [showedoff] [INITIATOR_possessive] [plushtoy] to [RECIPIENT_nameDef].</li>
         <li>r_logentry(p=0.5)->[INITIATOR_nameDef] held up [INITIATOR_possessive] [plushtoy] for [RECIPIENT_nameDef] to see.</li>
 
-        <li>plushtoy(TOY_hasAnimal==true)->[ANIMAL_label] plush toy</li>
-        <li>plushtoy(TOY_hasAnimal!=true)->plush toy</li>
+        <li>plushtoy(TOY_hasName==true)->[toykind] [TOY_name]</li>
+        <li>plushtoy(TOY_hasName!=true)->[toykind]</li>
+
+        <li>toykind(TOY_hasAnimal==true)->[ANIMAL_label] plush toy</li>
+        <li>toykind(TOY_hasAnimal!=true)->plush toy</li>
 
         <li>showedoff(p=3)->showed off</li>
         <li>showedoff->proudly showed</li>

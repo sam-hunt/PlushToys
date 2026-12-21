@@ -6,7 +6,8 @@ using Verse;
 
 namespace PlushToys.Patches;
 
-// Gives a show-off log entry its text with the toy's animal (GameComponent_ShowOffLog).
+// Gives a show-off log entry its text with the toy's animal and nickname
+// (GameComponent_ShowOffLog).
 //
 // PlayLogEntry_Interaction.ToGameStringFromPOV_Worker(Thing pov, bool forceLog) is protected
 // override string (Verse, 1.7.5028 rev893), called virtually from LogEntry.ToGameStringFromPOV,
@@ -32,13 +33,14 @@ public static class PlayLogEntry_Interaction_ToGameStringFromPOV_Worker_Patch
             return true;
         if (___initiator == null || ___recipient == null || (pov != ___initiator && pov != ___recipient))
             return true;
-        PawnKindDef kind = GameComponent_ShowOffLog.Instance?.KindFor(__instance.LogID);
+        GameComponent_ShowOffLog table = GameComponent_ShowOffLog.Instance;
+        PawnKindDef kind = table?.KindFor(__instance.LogID);
         if (kind == null)
             return true;
         try
         {
             __result = GameComponent_ShowOffLog.BuildText(__instance.LogID, ___intDef, ___initiator, ___recipient,
-                ___extraSentencePacks, kind, pov, forceLog);
+                ___extraSentencePacks, kind, table.NameFor(__instance.LogID), pov, forceLog);
             return false;
         }
         catch (Exception e)

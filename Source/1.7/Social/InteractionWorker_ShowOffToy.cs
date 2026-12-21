@@ -17,11 +17,11 @@ namespace PlushToys;
 // 0.02 against chitchat's 1 makes it rare enough to be a small surprise.
 //
 // Interacted (virtual on InteractionWorker, same signature in 1.7.5028 rev893) records the
-// toy's animal as pending for GameComponent_ShowOffLog. TryInteractWith calls it after the
-// thoughts and skill gains and before it builds the log entry; between the two it only makes the
-// interaction bubble mote and sets the last-interaction fields, none of which add to the play
-// log, so the next PlayLog.Add is this interaction's own entry. Interacted is skipped when a
-// social fight starts, and the entry then reads "plush toy".
+// toy's animal and nickname as pending for GameComponent_ShowOffLog. TryInteractWith calls it
+// after the thoughts and skill gains and before it builds the log entry; between the two it
+// only makes the interaction bubble mote and sets the last-interaction fields, none of which
+// add to the play log, so the next PlayLog.Add is this interaction's own entry. Interacted is
+// skipped when a social fight starts, and the entry then reads "plush toy".
 public class InteractionWorker_ShowOffToy : InteractionWorker
 {
     private const float Weight = 0.02f;
@@ -40,6 +40,7 @@ public class InteractionWorker_ShowOffToy : InteractionWorker
     {
         base.Interacted(initiator, recipient, extraSentencePacks, out letterText, out letterLabel, out letterDef,
             out lookTargets);
-        GameComponent_ShowOffLog.SetPending(initiator, initiator.HeldToy()?.Kind);
+        PlushToy toy = initiator.HeldToy();
+        GameComponent_ShowOffLog.SetPending(initiator, toy?.Kind, toy?.Nickname);
     }
 }
