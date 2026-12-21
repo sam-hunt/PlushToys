@@ -48,6 +48,13 @@ namespace PlushToys;
 //
 // The graphic is pooled by GraphicDatabase per colour and looked up on every call, never
 // held: a play-data reload empties the database and kills the texture.
+//
+// StaticConstructorOnStartup because of the texture field: the game runs the static
+// constructor on the main thread once mod content is loaded
+// (StaticConstructorOnStartupUtility.CallAll, 1.7.5041 rev1065), which is where an asset is
+// meant to be resolved first, and in dev mode it logs a warning at boot for any type that
+// holds an asset in a static field without the attribute (ReportProbablyMissingAttributes).
+[StaticConstructorOnStartup]
 public static class ToyRibbon
 {
     public const string TexPath = "PlushToys/Things/Ribbon";
@@ -86,8 +93,14 @@ public static class ToyRibbon
     // GroundMesh's planes by scale, in hundredths.
     private static readonly Dictionary<int, Mesh> groundMeshes = new Dictionary<int, Mesh>();
 
-    // Re-resolved after a play-data reload, which kills mod-shipped textures: the test is
-    // Unity's overloaded one, true for a destroyed texture.
+    static ToyRibbon()
+    {
+        texture = ContentFinder<Texture2D>.Get(TexPath);
+    }
+
+    // Re-resolved after a play-data reload, which kills mod-shipped textures and does not
+    // run the static constructor again: the test is Unity's overloaded one, true for a
+    // destroyed texture.
     public static Texture2D Texture
     {
         get
