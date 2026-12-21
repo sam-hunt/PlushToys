@@ -24,6 +24,7 @@ reference to "section N" may point into another file.
 | `RenameUIUtility.DrawRenameButton(Rect, IRenameable)` | prefix | the inspect pane's rename button opens the toy's rename window |
 | `Widgets.ColorSelector` | prefix | the styling station's colour row shows the toy with its ribbon in the picked colour (Ideology) |
 | `GenRecipe.PostProcessProduct` | postfix | a toy finished at a bench takes the animal and ribbon colour of its unfinished toy (section 8) |
+| `BillUtility.MakeNewBill` | postfix | the toy's recipe makes our bill, which can name the animal (section 8) |
 
 Patch from `ModInit`'s static constructor, each class in its own try/catch (template pattern).
 

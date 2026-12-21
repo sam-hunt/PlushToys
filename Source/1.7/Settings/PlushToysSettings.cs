@@ -3,13 +3,14 @@ using Verse;
 
 namespace PlushToys;
 
-// When the player may change a toy's animal with its Choose animal gizmo (Design.md section 8).
+// When the player may choose a toy's animal (Design.md section 8).
 public enum AnimalChange
 {
-    // The roll is final: no toy has the gizmo.
+    // The roll is final: no toy has the Choose animal gizmo and no bill names an animal.
     Never,
-    // The unfinished toy a crafter is still working on has it (UnfinishedPlushToy), and a
-    // finished toy keeps the animal it came off the bench with.
+    // A bill can name the animal its toys are started as (Bill_PlushToy), the unfinished toy
+    // a crafter is still working on has the gizmo (UnfinishedPlushToy), and a finished toy
+    // keeps the animal it came off the bench with.
     WhileUnfinished,
     // A finished toy has it too.
     AnyTime,

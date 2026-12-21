@@ -58,8 +58,10 @@ namespace PlushToys;
 // inspect pane and gizmo bar (a selected holder offers none of the toy's gizmos, checked
 // first; with animal changes never allowed, or allowed only while a toy is unfinished (the default),
 // a finished toy offers the Choose animal button only in god mode, labelled "DEV: ", checked as
-// "dev gizmos"). Last, with the game running, a colonist crafts a toy at a bench and the
-// unfinished toy's design reaches the finished one (Probe_UnfinishedToy.cs).
+// "dev gizmos"). Last, a crafting spot with the toy's bill, an animal set on it, has its Details
+// window shot (PLT_probe_bill), then with the game running a colonist crafts a
+// toy at the bench and the unfinished toy's design reaches the finished one
+// (Probe_UnfinishedToy.cs).
 // North of the lineup, outside every close-up frame, a size ladder of toys from small to large
 // authored animals (a child, an adult and a toy on the ground per column) is shot whole and by
 // halves (PLT_probe_sizes*). With -pltdumptex it also writes each ladder animal's texture and
@@ -503,37 +505,60 @@ public class VisualProbe : GameComponent
                 Find.Selector.ClearSelection();
                 Advance();
                 break;
-            // The unfinished toy (Probe_UnfinishedToy.cs): its look and its gizmo, then a colonist
-            // crafts a toy at a bench with the game running, the probe changes the unfinished
-            // toy's animal once it is on the bench and completes it, and the finished toy is
-            // read. The game runs only while a crafting stage waits and is paused again after.
+            // The unfinished toy (Probe_UnfinishedToy.cs): its look and its gizmo, then the bench,
+            // the cloth, the crafter and the toy's bill with an animal on it, and
+            // the bill's Details window shot with the game still paused. Then a colonist crafts a
+            // toy at the bench with the game running, the probe reads the unfinished toy's
+            // animal, changes it and completes it, and the finished toy is read. The game runs
+            // only while a crafting stage waits and is paused again after.
             case 53:
                 Check("unfinished toy look", Probe_UnfinishedToy.CheckLook);
                 Check("unfinished toy gizmo", () => Probe_UnfinishedToy.CheckGizmo(Find.CurrentMap, mapCenter));
-                Probe_UnfinishedToy.StartCrafting(Find.CurrentMap, mapCenter);
-                Find.TickManager.CurTimeSpeed = TimeSpeed.Fast;
+                Probe_UnfinishedToy.SetUpCrafting(Find.CurrentMap, mapCenter);
+                if (Probe_UnfinishedToy.ToyBill != null)
+                {
+                    Frame(Probe_UnfinishedToy.BenchDrawPos, 8f);
+                    OpenWindow(() => new Dialog_PlushToyBillConfig(Probe_UnfinishedToy.ToyBill, Probe_UnfinishedToy.BenchPosition));
+                }
+                else
+                    Trace("probe: shot PLT_probe_bill skipped, no Bill_PlushToy was made");
                 Advance();
                 break;
             case 54:
+                WindowShot("PLT_probe_bill");
+                Advance();
+                break;
+            // A shot is captured at the end of its frame, so the window is closed a stage later.
+            case 55:
+                CloseWindow();
+                Advance();
+                break;
+            case 56:
+                Probe_UnfinishedToy.StartJob();
+                Find.TickManager.CurTimeSpeed = TimeSpeed.Fast;
+                Advance();
+                break;
+            case 57:
                 if (Probe_UnfinishedToy.PollUnfinished() || stageFrames > CraftWaitFrames)
                 {
                     Find.TickManager.CurTimeSpeed = TimeSpeed.Paused;
                     Advance();
                 }
                 break;
-            case 55:
+            case 58:
                 Probe_UnfinishedToy.ChangeAndComplete();
                 Find.TickManager.CurTimeSpeed = TimeSpeed.Fast;
                 Advance();
                 break;
-            case 56:
+            case 59:
                 if (Probe_UnfinishedToy.PollProduct() || stageFrames > CraftWaitFrames)
                 {
                     Find.TickManager.CurTimeSpeed = TimeSpeed.Paused;
                     Advance();
                 }
                 break;
-            case 57:
+            case 60:
+                Check("bill animal", Probe_UnfinishedToy.CheckBillAnimal);
                 Check("unfinished toy hand-over", Probe_UnfinishedToy.CheckHandOver);
                 Check("unfinished toy label", Probe_UnfinishedToy.CheckLabel);
                 Probe_UnfinishedToy.CleanUp();

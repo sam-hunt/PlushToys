@@ -33,7 +33,7 @@ namespace PlushToys;
 // interface's other use here is InspectPaneUtility, which shows InspectLabel as the
 // inspector title and BaseLabel for several selected toys of one animal. RenamableLabel is
 // what vanilla's own rename window would read and write; nothing opens that window on a toy.
-public partial class PlushToy : IRenameable, IToyDesign
+public partial class PlushToy : IRenameable, IToyDesignThing
 {
     public string RenamableLabel
     {
@@ -75,19 +75,19 @@ public partial class PlushToy : IRenameable, IToyDesign
 // stands in for that call and falls back to it.
 public class Command_ChooseAnimal : Command_Action
 {
-    private readonly IToyDesign design;
+    private readonly IToyDesignThing design;
 
-    private Command_ChooseAnimal(IToyDesign design)
+    private Command_ChooseAnimal(IToyDesignThing design)
     {
         this.design = design;
     }
 
     // True while the thing shows the button: its animal can be chosen and it is the only
     // thing selected.
-    public static bool ShownFor(IToyDesign design) =>
+    public static bool ShownFor(IToyDesignThing design) =>
         design.CanChooseAnimal && Find.Selector.NumSelected <= 1;
 
-    public static Command_ChooseAnimal For(IToyDesign design)
+    public static Command_ChooseAnimal For(IToyDesignThing design)
     {
         string label = "PLT_ChooseAnimal".Translate();
         return new Command_ChooseAnimal(design)

@@ -491,9 +491,10 @@ finished toy. A toy is not a part-swapping figure, so by default its design is o
 while it is being made and settled once it comes off the bench. (The first cut had the
 toggle's two behaviours as a choice of "Editable" or "Random".)
 
-- **Never** (gacha): the roll is final and no "Choose animal" gizmo is shown. Rename stays: it
-  works whatever this setting says.
-- **While unfinished**: the gizmo is on the unfinished toy a crafter is working on
+- **Never** (gacha): the roll is final, no "Choose animal" gizmo is shown and no bill names an
+  animal. Rename stays: it works whatever this setting says.
+- **While unfinished**: a bill can name the animal (below), and the gizmo is on the unfinished
+  toy a crafter is working on
   (`UnfinishedPlushToy`, the thing class of `PLT_UnfinishedPlushToy`), beside vanilla's Cancel.
   The unfinished toy rolls its animal and its ribbon's colour when the crafter starts it,
   names the animal in its label ("unfinished deer plush toy") and shows it as the gizmo's
@@ -507,7 +508,8 @@ toggle's two behaviours as a choice of "Editable" or "Random".)
   - Rejected: leaving the animal undecided until the toy is finished unless the player picks
     one. It keeps the surprise, and the player who wants a say would then have to catch
     every toy on the bench, not only the rolls they dislike.
-- **Any time**: the unfinished toy's gizmo, and the same gizmo on the finished toy
+- **Any time**: the bill's animal, the unfinished toy's gizmo, and the same gizmo on the
+  finished toy
   (`Thing.GetGizmos`), shown whenever the toy
   itself is selected: on the ground or a shelf, and inside a container whose tab selects its
   contents, as an outfit stand's does. Its icon is the toy, so the button shows the animal it
@@ -557,7 +559,30 @@ toggle's two behaviours as a choice of "Editable" or "Random".)
     the styling station has them (the uneven spacing looked wrong), and the selected look's
     name in the title's font.
 - Relics never show the gizmo.
-- **Not on the bill (Decided).** No per-bill choice.
+- **On the bill (Decided 2026-12-21, Changed).** The toy's bill can name the animal every
+  toy it makes is started as, "Any animal" by default, which leaves each toy its own roll. The
+  first cut had no per-bill choice. With the animal chosen on the unfinished toy, the bill is
+  the way to ask for one ahead of time, and the unfinished toy's gizmo is the way to change
+  a toy already begun.
+  - **Where it is set.** An Animal section in the bill's Details window, where vanilla has
+    its one per-bill look, the Ideology style button: a button naming the animal that opens a
+    menu of "Any animal" and "Choose animal...", the picker, and under it a picture of the
+    toy. It is in the right column, under the ingredient radius, which is the one seam the
+    window offers (`DoIngredientConfigPane`, as `Dialog_MechBillConfig` uses it) and is empty
+    for a recipe of fixed ingredients. The bill's label names the animal ("Make husky plush
+    toy"), so its row in the bench's tab shows the choice, and so does the window's icon.
+  - **How it reaches the toy.** Through the unfinished toy, which is where a toy's design
+    lives while it is made: the bill hands its animal over once, when work on the unfinished
+    toy first starts, and the finished toy takes it from there as it takes a roll. A change
+    made with the unfinished toy's gizmo afterwards wins, and so does the toy's own animal
+    over a bill edited or swapped later.
+  - **The bill's class.** Our own (`Bill_PlushToy`), swapped in by a postfix on
+    `BillUtility.MakeNewBill` (section 11): vanilla picks a bill's class from the recipe's
+    shape and no def can name one. It saves the animal and copies it on copy and paste.
+  - **Rejected:** a control in the bill's row (vanilla has no look control there and the row
+    is cramped), an entry per animal in the Add bill menu, as Ideology adds one per precept
+    building (over a hundred entries in a menu with no search), and a recipe per animal (the
+    same menu, and a def per look).
 
 ### 8.1 Memorial toys (Rejected)
 

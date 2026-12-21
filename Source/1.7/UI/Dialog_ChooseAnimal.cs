@@ -5,11 +5,12 @@ using Verse;
 
 namespace PlushToys;
 
-// The animal picker for a toy, finished or not (IToyDesign): a searchable, scrollable grid with one cell per look, so an
-// animal with several (female art, older life stages, alternate skins) takes a run of cells
-// side by side and nothing is tucked behind a second step. Under the grid, between Cancel
-// and Accept, is the name of the look that Accept would apply. Accept commits through
-// IToyDesign.SetLook; Cancel, Escape and the close X discard.
+// The animal picker for a toy, finished or not, or for a toy's bill (IToyDesign): a
+// searchable, scrollable grid with one cell per look, so an animal with several (female art,
+// older life stages, alternate skins) takes a run of cells side by side and nothing is
+// tucked behind a second step. Under the grid, between Cancel and Accept, is the name of the
+// look that Accept would apply. Accept commits through IToyDesign.SetLook; Cancel, Escape and
+// the close X discard.
 //
 // What is offered is ToyPool.LooksToOffer: the looks the settings allow, plus the toy's own
 // when the settings have since filtered it out. The toy's look is taken as ToyPool.Canonical
@@ -30,7 +31,8 @@ namespace PlushToys;
 //     search box and the buttons;
 //   - it opens scrolled to the toy's own look, on whole rows;
 //   - every cell carries the toy's own ribbon, where loose toys show one (ToyRibbon), so a
-//     cell is the toy as it would look;
+//     cell is the toy as it would look (a bill's toys each roll theirs, so its cells carry
+//     a stand-in colour);
 //   - only the rows in view are drawn (each cell builds its graphic once, in ToyGraphics,
 //     then reuses it), and the labels and the filtered list are built once and on a change
 //     of the search text, not per frame;
@@ -211,7 +213,7 @@ public class Dialog_ChooseAnimal : Window
     // A look's name in the picker: the animal, and in parentheses what sets this look apart
     // from the animal's first. The first look (the youngest stage's normal art) is the
     // animal's name alone.
-    private static string LabelFor(ToyLook look)
+    public static string LabelFor(ToyLook look)
     {
         string animal = look.kind.LabelCap;
         string qualifier = QualifierFor(look);

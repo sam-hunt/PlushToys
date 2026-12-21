@@ -34,9 +34,22 @@ namespace PlushToys;
 //     labelled "unfinished <animal> plush toy" for the animal it was given (read as the probe
 //     gives it, before the finish destroys it).
 //
+//   - The animal on the toy's bill (Bills/Bill_PlushToy.cs): "bill animal" proves that
+//     the recipe's new bill is a Bill_PlushToy, that its label names the animal it is given and
+//     goes back to the recipe's own when the animal is cleared on a copy, that its Clone keeps
+//     the animal, and that the unfinished toy the crafter makes has the bill's animal when
+//     first found, before the probe changes it with SetLook (the hand-over check below then
+//     proves that change, made at the gizmo, wins over the bill). With "Allow changing a
+//     toy's animal" at Never the bill keeps its animal but its label is the recipe's own and
+//     an unfinished toy asked to take the bill's animal keeps its own. The bill's Details
+//     window is shot as PLT_probe_bill while the bench and the bill exist and the crafter has
+//     no job.
+//
 // The crafting runs across game ticks: VisualProbe unpauses at the fast speed and polls once per
 // frame (PollUnfinished, PollProduct) in stages of its own, pausing as each wait ends, so the
-// vanilla job drives the work and the probe only reads it. A wait that times out leaves the
+// vanilla job drives the work and the probe only reads it. The set-up (SetUpCrafting) and the
+// job (StartJob) are separate calls, with the bill's window opened, shot and closed between
+// them while the game is paused. A wait that times out leaves the
 // state incomplete and the checks say how far it got. CleanUp removes everything the case
 // placed; the settings the checks change are put back in the checks themselves.
 //
@@ -206,24 +219,51 @@ public static class Probe_UnfinishedToy
     // A ribbon colour outside the pastels a toy rolls (ToyRibbon.RandomColor).
     private static readonly Color DistinctRibbon = Color.magenta;
 
-    // Lays out the bench, the cloth and the crafter and gives the crafter the job the bench's
-    // work giver offers; a failure is kept and told by the checks, not thrown.
-    public static void StartCrafting(Map map, IntVec3 mapCenter)
+    private static WorkGiverDef giverDef;
+    private static WorkGiver_DoBill giver;
+    private static IBillGiver billGiver;
+    private static Bill_PlushToy toyBill;
+    private static ToyLook billLook;
+    private static bool setUp;
+    private static string billAnimalNotes = "the bill was not made";
+    private static bool billAnimalOk;
+    private static string billSeenText = "the unfinished toy was not seen";
+    private static bool billSeenOk;
+
+    // The bill the crafter works from and the bench it is on, for the bill's window; null until
+    // SetUpCrafting has made them.
+    public static Bill_PlushToy ToyBill => setUp ? toyBill : null;
+
+    public static IntVec3 BenchPosition => bench.Position;
+
+    public static Vector3 BenchDrawPos => bench.DrawPos;
+
+    // Lays out the bench, the cloth, the crafter and the bill, which is given an animal; the
+    // crafter has no job yet (StartJob). A failure is kept and told by the checks, not thrown.
+    public static void SetUpCrafting(Map map, IntVec3 mapCenter)
     {
+        setUp = false;
         started = false;
+        unfinished = null;
+        product = null;
+        toyBill = null;
+        billAnimalNotes = "the bill was not made";
+        billAnimalOk = false;
+        billSeenText = "the unfinished toy was not seen";
+        billSeenOk = false;
         try
         {
-            startError = TryStartCrafting(map, mapCenter);
+            startError = TrySetUpCrafting(map, mapCenter);
         }
         catch (Exception ex)
         {
             startError = "exception " + ex;
         }
-        started = startError == null;
-        VisualProbe.Trace("probe: unfinished toy crafting " + (started ? "started" : "not started: " + startError));
+        setUp = startError == null;
+        VisualProbe.Trace("probe: unfinished toy crafting " + (setUp ? "set up" : "not set up: " + startError));
     }
 
-    private static string TryStartCrafting(Map map, IntVec3 mapCenter)
+    private static string TrySetUpCrafting(Map map, IntVec3 mapCenter)
     {
         recipe = DefDatabase<RecipeDef>.GetNamedSilentFail("Make_PLT_PlushToy")
             ?? DefDatabase<RecipeDef>.AllDefsListForReading.FirstOrDefault(r => r.ProducedThingDef == PLT_DefOf.PLT_PlushToy);
@@ -232,9 +272,10 @@ public static class Probe_UnfinishedToy
         ThingDef benchDef = DefDatabase<ThingDef>.GetNamedSilentFail("CraftingSpot");
         if (benchDef == null)
             return "no CraftingSpot def";
-        WorkGiverDef giverDef = DefDatabase<WorkGiverDef>.AllDefsListForReading
+        giverDef = DefDatabase<WorkGiverDef>.AllDefsListForReading
             .FirstOrDefault(g => g.fixedBillGiverDefs != null && g.fixedBillGiverDefs.Contains(benchDef));
-        if (giverDef?.Worker is not WorkGiver_DoBill giver)
+        giver = giverDef?.Worker as WorkGiver_DoBill;
+        if (giver == null)
             return "no bill work giver for " + benchDef.defName;
         if (!TryFindFreeRect(map, mapCenter, AreaWidth, AreaHeight, out CellRect area))
             return "no free area of " + AreaWidth + "x" + AreaHeight + " cells";
@@ -249,16 +290,105 @@ public static class Probe_UnfinishedToy
         cloth.stackCount = cloth.def.stackLimit;
         GenSpawn.Spawn(cloth, new IntVec3(area.minX + 3, 0, area.minZ + 1), map);
 
-        if (bench is not IBillGiver billGiver)
+        billGiver = bench as IBillGiver;
+        if (billGiver == null)
             return benchDef.defName + " is not a bill giver";
         Bill bill = recipe.MakeNewBill();
         billGiver.BillStack.AddBill(bill);
+        CheckBillAnimalAtSetUp(bill);
 
         crafter = ToyLineup.MakePawn(DevelopmentalStage.Adult, false);
         if (crafter.skills != null)
             crafter.skills.GetSkill(SkillDefOf.Crafting).Level = 8;
         GenSpawn.Spawn(crafter, new IntVec3(area.minX, 0, area.minZ), map);
+        return null;
+    }
 
+    // The bill's side of "bill animal", read as the bill is made and given its animal.
+    private static void CheckBillAnimalAtSetUp(Bill bill)
+    {
+        toyBill = bill as Bill_PlushToy;
+        if (toyBill == null)
+        {
+            billAnimalOk = false;
+            billAnimalNotes = $"recipe.MakeNewBill() returned a {bill.GetType().Name}, not a Bill_PlushToy";
+            return;
+        }
+        billLook = ToyLineup.LookOf("Husky");
+        if (!billLook.IsValid)
+            billLook = ToyPool.AllLooks.FirstOrDefault();
+        toyBill.SetLook(billLook);
+        billLook = toyBill.Look;
+        string animal = billLook.kind?.label ?? "none";
+        string label = toyBill.Label;
+        bool labelNames = billLook.IsValid && label.IndexOf(animal, StringComparison.OrdinalIgnoreCase) >= 0;
+
+        Bill_PlushToy clone = toyBill.Clone() as Bill_PlushToy;
+        bool cloneOk = clone != null && clone.Look == toyBill.Look;
+        string cloneLabel = "none";
+        bool clearedOk = false;
+        if (clone != null)
+        {
+            clone.ClearLook();
+            cloneLabel = clone.Label;
+            clearedOk = cloneLabel == recipe.label && !clone.Look.IsValid;
+        }
+
+        // At Never the bill names no animal: its label is the recipe's own, and an unfinished
+        // toy of another animal keeps it when asked to take the bill's.
+        string neverLabel;
+        bool neverKept = false;
+        AnimalChange animalChange = PlushToysMod.Settings.animalChange;
+        var asked = (UnfinishedPlushToy)ThingMaker.MakeThing(UnfinishedDef);
+        try
+        {
+            PlushToysMod.Settings.animalChange = AnimalChange.Never;
+            neverLabel = toyBill.Label;
+            ToyLook own = ToyPool.AllLooks.FirstOrDefault(l => l.kind != billLook.kind);
+            if (own.IsValid)
+            {
+                asked.SetLook(own);
+                own = asked.Look;
+                asked.TakeBillDesign(toyBill);
+                neverKept = asked.Look == own;
+            }
+        }
+        finally
+        {
+            PlushToysMod.Settings.animalChange = animalChange;
+            asked.Destroy();
+        }
+        bool neverOk = neverLabel == recipe.label && neverKept && toyBill.Look == billLook;
+
+        billAnimalOk = labelNames && cloneOk && clearedOk && neverOk;
+        billAnimalNotes = $"made a Bill_PlushToy, animal set {VisualProbe.LookText(billLook)}, label '{label}' (names '{animal}' {labelNames}); "
+            + $"clone is a Bill_PlushToy with the same look {cloneOk}, label after ClearLook '{cloneLabel}' "
+            + $"(recipe's own '{recipe.label}', {clearedOk}); at Never: label '{neverLabel}', an unfinished toy asked keeps its own {neverKept}, "
+            + $"the bill still holds its animal {toyBill.Look == billLook} ({(neverOk ? "ok" : "BAD")}); "
+            + $"animal change setting {animalChange}";
+    }
+
+    // Gives the crafter the job the bench's work giver offers for the bill and unpauses nothing:
+    // the stage that calls it sets the speed.
+    public static void StartJob()
+    {
+        started = false;
+        if (!setUp)
+            return;
+        try
+        {
+            startError = TryStartJob();
+        }
+        catch (Exception ex)
+        {
+            startError = "exception " + ex;
+        }
+        started = startError == null;
+        VisualProbe.Trace("probe: unfinished toy crafting " + (started ? "started" : "not started: " + startError));
+    }
+
+    private static string TryStartJob()
+    {
         Job job = giver.JobOnThing(crafter, bench, forced: true);
         if (job == null)
             return $"{giverDef.defName} gave {crafter.LabelShort} no job for the bill ({billGiver.BillStack.Count} bill(s) on the bench)";
@@ -296,11 +426,20 @@ public static class Probe_UnfinishedToy
             return;
         }
         ToyLook rolled = unfinished.Look;
+
+        // The animal the unfinished toy had when the probe first found it, which the bill
+        // gave it as work began.
+        billSeenOk = toyBill != null && billLook.IsValid && rolled == billLook;
+        billSeenText = $"the unfinished toy had {VisualProbe.LookText(rolled)} when first found, the bill's animal is "
+            + (toyBill == null ? "none (no Bill_PlushToy)" : VisualProbe.LookText(billLook));
+
+        // Another animal than the bill's, whatever the toy had.
+        bool Differs(ToyLook l) => l.kind != rolled.kind && l.kind != billLook.kind;
         ToyLook other = ToyLineup.LookOf("Thrumbo");
-        if (other.kind == rolled.kind)
+        if (!Differs(other))
             other = ToyLineup.LookOf("Husky");
-        if (other.kind == rolled.kind)
-            other = ToyPool.AllLooks.FirstOrDefault(l => l.kind != rolled.kind);
+        if (!Differs(other))
+            other = ToyPool.AllLooks.FirstOrDefault(Differs);
         unfinished.SetLook(other);
         AccessTools.Field(typeof(UnfinishedPlushToy), "ribbonColor").SetValue(unfinished, DistinctRibbon);
         chosenLook = unfinished.Look;
@@ -355,6 +494,19 @@ public static class Probe_UnfinishedToy
             + $"(ribbon {(ribbonOk ? "ok" : "BAD")}); unfinished toy destroyed {unfinished.Destroyed}; toy label '{product.Label}'");
     }
 
+    // The verdict on the bill's animal, with the bill's own side read at set-up and the
+    // unfinished toy's read as the probe found it.
+    public static string CheckBillAnimal()
+    {
+        if (!setUp && !started)
+            return "FAIL crafting was not set up: " + startError;
+        if (toyBill == null)
+            return "FAIL " + billAnimalNotes;
+        if (!started)
+            return "FAIL crafting did not start: " + startError + "; " + billAnimalNotes;
+        return Verdict(billAnimalOk && billSeenOk, $"{billAnimalNotes}; {billSeenText} ({(billSeenOk ? "ok" : "BAD")})");
+    }
+
     public static string CheckLabel()
     {
         if (!started)
@@ -392,7 +544,12 @@ public static class Probe_UnfinishedToy
             unfinished = null;
             recipe = null;
             knownToys = null;
+            toyBill = null;
+            billGiver = null;
+            giver = null;
+            giverDef = null;
             started = false;
+            setUp = false;
         }
     }
 }

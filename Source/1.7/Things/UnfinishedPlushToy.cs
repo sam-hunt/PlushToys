@@ -11,7 +11,8 @@ namespace PlushToys;
 //
 // Look. PostMake rolls the animal and the ribbon's colour as a toy's own PostMake does, when
 // the crafter starts the toy (Toils_Recipe.MakeUnfinishedThingIfNeeded makes the thing through
-// ThingMaker; 1.7.5041 rev1065). The finished toy takes both from here
+// ThingMaker; 1.7.5041 rev1065). A bill that names an animal then gives it that one, as work
+// on it first starts (TakeBillDesign, Bill_PlushToy). The finished toy takes both from here
 // (GenRecipe_PostProcessProduct_Patch), so what the player sees on the bench is what comes
 // off it. A toy made any other way never had an unfinished thing and keeps its own roll.
 //
@@ -26,10 +27,11 @@ namespace PlushToys;
 //
 // The cloth has no CompColorable to hold the ribbon's colour (UnfinishedBase carries none,
 // and vanilla would set one to the dominant ingredient's colour), so it is a field.
-public class UnfinishedPlushToy : UnfinishedThing, IToyDesign
+public class UnfinishedPlushToy : UnfinishedThing, IToyDesignThing
 {
     private ToyLook look;
     private Color ribbonColor = Color.white;
+    private bool billDesignTaken;
 
     public ToyLook Look => look;
 
@@ -45,6 +47,19 @@ public class UnfinishedPlushToy : UnfinishedThing, IToyDesign
             : (string)"UnfinishedItem".Translate(PlushToy.PlainLabelFor(look, Recipe.products[0].thingDef));
 
     public void SetLook(ToyLook newLook) => look = ToyPool.Sanitized(newLook);
+
+    // Takes the animal the toy's bill names, once, when work on the toy first starts
+    // (Bill_PlushToy.Notify_BillWorkStarted, which comes again every time a crafter returns
+    // to it). After that the toy's design is its own: the gizmo changes it and the bill does
+    // not, whether the bill named an animal or not.
+    public void TakeBillDesign(Bill_PlushToy bill)
+    {
+        if (billDesignTaken)
+            return;
+        billDesignTaken = true;
+        if (bill.NamesAnimal)
+            SetLook(bill.Look);
+    }
 
     public void DrawDesignIcon(Rect rect, float scale, bool grayscale)
     {
@@ -74,6 +89,7 @@ public class UnfinishedPlushToy : UnfinishedThing, IToyDesign
         base.ExposeData();
         ToyLook.Expose(ref look);
         Scribe_Values.Look(ref ribbonColor, "toyRibbon", Color.white);
+        Scribe_Values.Look(ref billDesignTaken, "toyBillDesignTaken", false);
         if (Scribe.mode == LoadSaveMode.PostLoadInit)
             look = look.kind == null ? ToyPool.RandomLook() : ToyPool.Sanitized(look);
     }

@@ -21,13 +21,14 @@
   <!-- The first section: how toys are drawn, and whether their animal can be changed. -->
   <PLT_SectionDisplay>Display</PLT_SectionDisplay>
 
-  <!-- When the player can change which animal a toy looks like. The row has a button that
+  <!-- When the player can choose which animal a toy looks like. The row has a button that
        shows one of the three options below and opens a list of them. A toy is unfinished
-       while a crafter is still working on it at a workbench. The button the tooltip speaks of
-       is "Choose animal" (PLT_ChooseAnimal below). {0} is the default option as the row
-       shows it ("While unfinished"). -->
+       while a crafter is still working on it at a workbench, and a bill is the order at the
+       workbench that toys are made from. The button the tooltip speaks of is "Choose animal"
+       (PLT_ChooseAnimal below). {0} is the default option as the row shows it ("While
+       unfinished"). -->
   <PLT_AnimalChange>Allow changing a toy's animal</PLT_AnimalChange>
-  <PLT_AnimalChangeDesc>Choose when a toy will have a button for changing which animal it looks like. With "Never", every toy will keep the animal it was started with. With "While unfinished", a toy that is still being made will have the button, and it will keep its animal once it is finished. With "Any time", finished toys will have the button too. Default: {0}.</PLT_AnimalChangeDesc>
+  <PLT_AnimalChangeDesc>Choose when the animal a toy looks like can be chosen. With "Never", every toy will be made as a random animal and will keep it. With "While unfinished", a bill can name the animal its toys will be made as, and a toy that is still being made will have a button for changing its animal. It will keep its animal once it is finished. With "Any time", finished toys will have the button too. Default: {0}.</PLT_AnimalChangeDesc>
   <PLT_AnimalChangeNever>Never</PLT_AnimalChangeNever>
   <PLT_AnimalChangeWhileUnfinished>While unfinished</PLT_AnimalChangeWhileUnfinished>
   <PLT_AnimalChangeAnyTime>Any time</PLT_AnimalChangeAnyTime>
@@ -152,6 +153,14 @@
   <PLT_ChooseToyAnimal>Choose toy animal</PLT_ChooseToyAnimal>
   <!-- The rename window's title, and the tooltip of the inspect pane button that opens it. -->
   <PLT_RenameToy>Rename toy</PLT_RenameToy>
+
+  <!-- The Details window of a plush toy bill at a workbench has an "Animal" section: a
+       heading, and a button that shows the animal the bill makes and opens a list of the two
+       options below. "Choose animal..." opens the animal picker. -->
+  <PLT_BillAnimal>Animal</PLT_BillAnimal>
+  <PLT_BillAnimalDesc>The animal every toy made by this bill will be started as. With "Any animal", each toy will be a random one.</PLT_BillAnimalDesc>
+  <PLT_BillAnyAnimal>Any animal</PLT_BillAnyAnimal>
+  <PLT_BillChooseAnimal>Choose animal...</PLT_BillChooseAnimal>
 
   <!-- Animal picker: the name of a look, in a cell's tooltip and beside the Accept button.
        An animal's first look is its label alone ("Elk"). Any other look adds what sets it
