@@ -125,7 +125,8 @@ Proved by the probe's checks:
   ends up current, so the frame is baked once and not again.
 - A selected toy on the ground offers exactly one toy gizmo, Choose animal, and so does a toy
   selected on an outfit stand, where it is not spawned. A selected holder offers none.
-- A new toy has a nickname from its animal's namer and is labelled with it. The nickname is
+- A new toy has a nickname from its animal's namer and is labelled with it ("Name, plush
+  toy"), and its inspect string opens with the animal's line. The nickname is
   kept across a change to another animal of the same namer and rolled again on a change to a
   mechanoid (which has its own namer with Biotech and none without); a typed or cleared
   nickname survives any change; an Anomaly entity's toy is unnamed; a relic has no nickname;

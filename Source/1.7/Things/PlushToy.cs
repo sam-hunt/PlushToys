@@ -78,10 +78,18 @@ namespace PlushToys;
 // or cleared it, it is theirs and no change of animal touches it. A relic has none: the
 // precept names it (Precept_Relic_GenerateRelic_Patch).
 //
-// Label. "deer plush toy", or "Name (deer plush toy)" with a nickname. LabelNoCount rebuilds
-// vanilla's label around that name (GenLabel.LabelExtras adds quality and hit points) and then
-// runs the comps' TransformLabel as ThingWithComps does, which is where CompStyleable turns a
-// relic's label into the precept's name.
+// Label. "deer plush toy", or "Name, plush toy" with a nickname: the form vanilla gives a
+// persona weapon (CompGeneratedNames.TransformLabel, 1.7.5041 rev1065), without the animal. The
+// animal's label is the one part of the name with no bound on its length (any mod's animal),
+// and the inspect pane's title holds about 33 characters before it is cut short, quality first
+// (InspectPaneUtility.AdjustedLabelFor). LabelNoCount rebuilds vanilla's label around that name
+// (GenLabel.LabelExtras adds quality and hit points) and then runs the comps' TransformLabel
+// as ThingWithComps does, which is where CompStyleable turns a relic's label into the
+// precept's name. LabelNoParenthesis is the same name without the extras: vanilla titles the
+// item tooltip with it (ThingWithComps.GetTooltip) and adds the extras itself.
+//
+// Inspect string. Its first line names the animal ("Animal: Husky"), as the line under a
+// pet's name does: a named toy's label no longer says, and a relic's never did.
 public partial class PlushToy : Apparel
 {
     private ToyLook look;
@@ -202,7 +210,7 @@ public partial class PlushToy : Apparel
     // (the rotten mix on a tainted toy).
     public Color RibbonColor => base.DrawColor;
 
-    // "deer plush toy", or "Name (deer plush toy)".
+    // "deer plush toy", or "Name, plush toy".
     public string ToyName
     {
         get
@@ -211,7 +219,7 @@ public partial class PlushToy : Apparel
             {
                 cachedName = nickname == null
                     ? PlainLabel
-                    : (string)"PLT_ToyLabelNamed".Translate(nickname, PlainLabel);
+                    : (string)"PLT_ToyLabelNamed".Translate(nickname, def.label);
             }
             return cachedName;
         }
@@ -223,6 +231,15 @@ public partial class PlushToy : Apparel
 
     public override string GetCustomLabelNoCount(bool includeHp = true) =>
         TransformedByComps(ToyName + GenLabel.LabelExtras(this, includeHp, true));
+
+    public override string GetInspectString()
+    {
+        string rest = base.GetInspectString();
+        if (!look.IsValid)
+            return rest;
+        string animal = "PLT_ToyAnimal".Translate() + ": " + look.kind.LabelCap;
+        return rest.NullOrEmpty() ? animal : animal + "\n" + rest;
+    }
 
     public override void PostMake()
     {

@@ -155,6 +155,9 @@ What the design deliberately left out is in `TODOs.md`.
   counts the hand under a bionic, archotech or prosthetic arm as missing, so in the first
   cut a pawn with both arms replaced could not hold one and dropped it when the second arm
   went in.
+- **A named toy is labelled "Name, plush toy" and its inspect string names its animal**
+  (section 4.5, Changed). The first cut labelled it "Name (deer plush toy)", which put two
+  pairs of parentheses in a title with quality and ran too long for the inspect pane.
 
 ## Engine facts
 

@@ -1469,7 +1469,9 @@ public class VisualProbe : GameComponent
 
     // Nicknames follow the look: kept across a change that needs the same kind of name, rolled
     // again across one that does not (unless typed or cleared by hand), absent for a kind with
-    // no namer, and the rename button in the inspect header is patched. Toys are never spawned.
+    // no namer, and the rename button in the inspect header is patched. A named toy's label is
+    // its name and the def's label, without the animal, an unnamed one's names the animal, and
+    // the inspect string of either opens with the animal's line. Toys are never spawned.
     private static string CheckToyNicknames()
     {
         ToyLook husky = ToyLineup.LookOf("Husky");
@@ -1505,9 +1507,14 @@ public class VisualProbe : GameComponent
         {
             PlushToy a = Make(husky);
             string first = a.Nickname;
-            string expected = "PLT_ToyLabelNamed".Translate(first ?? "", a.PlainLabel);
-            bool caseA = !first.NullOrEmpty() && !a.NicknameTyped && a.ToyName == expected;
+            string expected = "PLT_ToyLabelNamed".Translate(first ?? "", PLT_DefOf.PLT_PlushToy.label);
+            string animalLine = "PLT_ToyAnimal".Translate() + ": " + husky.kind.LabelCap;
+            bool caseA = !first.NullOrEmpty() && !a.NicknameTyped && a.ToyName == expected
+                && a.LabelNoCount.StartsWith(expected + " (", StringComparison.Ordinal)
+                && a.GetInspectString().StartsWith(animalLine + "\n", StringComparison.Ordinal);
 
+            string labelA = a.LabelNoCount;
+            string inspectA = a.GetInspectString().Replace("\n", " | ");
             a.SetLook(other);
             bool caseB = a.Nickname == first;
 
@@ -1531,7 +1538,9 @@ public class VisualProbe : GameComponent
             cleared.SetLook(mech);
             bool afterMechCleared = cleared.Nickname == null;
             cleared.SetLook(husky);
-            bool caseE = afterMechCleared && cleared.Nickname == null;
+            bool caseE = afterMechCleared && cleared.Nickname == null && cleared.ToyName == cleared.PlainLabel
+                && cleared.PlainLabel.IndexOf(husky.kind.label, StringComparison.OrdinalIgnoreCase) >= 0
+                && cleared.GetInspectString().StartsWith(animalLine + "\n", StringComparison.Ordinal);
 
             string detailF = "skipped (no Anomaly)";
             bool caseF = true;
@@ -1559,10 +1568,11 @@ public class VisualProbe : GameComponent
             bool caseG = info != null && info.Prefixes.Any(p => p.owner == "shunter.plushtoys");
 
             bool pass = caseA && caseB && caseC && caseD && caseE && caseF && caseG;
-            return Verdict(pass, $"a fresh husky toy named \"{first ?? "none"}\" untyped {!a.NicknameTyped} label ok {caseA}; "
+            return Verdict(pass, $"a fresh husky toy named \"{first ?? "none"}\" untyped {!a.NicknameTyped}, labelled "
+                + $"'{labelA}' and inspected as '{inspectA}', ok {caseA}; "
                 + $"b husky to {other.kind.defName} keeps it {caseB}; c to {mechKind.defName} ({branchC}) {caseC}, "
                 + $"namer differs {differs}, nickname \"{a.Nickname ?? "none"}\"; d typed name survives {caseD}; "
-                + $"e cleared name stays cleared {caseE}; f {detailF} {caseF}; g header button prefix applied {caseG}");
+                + $"e cleared name stays cleared and the toy is labelled '{cleared.LabelNoCount}' {caseE}; f {detailF} {caseF}; g header button prefix applied {caseG}");
         }
         finally
         {

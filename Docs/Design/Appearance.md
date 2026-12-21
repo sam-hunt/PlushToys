@@ -201,8 +201,20 @@ mirrored when the holder faces west (section 5).
 ### 4.5 Name (Decided: in scope; Changed)
 
 - Unnamed label: the animal's label plus "plush toy", via a Keyed string with a placeholder
-  ("deer plush toy"). With a nickname the label reads `Name (deer plush toy)`, as vanilla
-  labels a persona weapon.
+  ("deer plush toy").
+- **Changed: with a nickname the label reads `Name, plush toy`**, the comma form vanilla
+  gives a persona weapon ("Name, persona monosword (legendary)"), without the animal. The
+  first cut read `Name (deer plush toy)` and called that the persona weapon's form, which it
+  is not: with quality after it the title had two pairs of parentheses. The animal is left
+  out for length. It is the one part with no bound (any mod's animal), a nickname is at most
+  16 characters, and the inspect pane's title holds about 33 before the game cuts it short,
+  quality first; a typical toy named with its animal ran to 35 or more.
+  - **The inspect string names the animal** in its first line ("Animal: Husky"), on every toy
+    that has one, as the line under a pet's name gives its kind. It is the only text that
+    names a named toy's or a relic's animal.
+  - **Rejected:** "plushie" for the named form (a second noun beside the def's "plush toy",
+    for two characters), and the name alone as a book is labelled (it would read as a pet in
+    the gear tab and in trade).
 - **Changed: a toy is made with a nickname.** It comes from the namer a tamed animal or a
   colony mechanoid of its kind would be named by (the kind's name maker, then its race's
   generator): the animal pair for animals, insectoids and dryads, `NamerMech` for mechanoids

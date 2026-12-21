@@ -7,8 +7,12 @@
 
   <!-- A toy's label. {0} is the animal's label: "deer plush toy". -->
   <PLT_ToyLabel>{0} plush toy</PLT_ToyLabel>
-  <!-- The label of a toy the player has named. {0} is the name, {1} the label above. -->
-  <PLT_ToyLabelNamed>{0} ({1})</PLT_ToyLabelNamed>
+  <!-- The label of a toy that has a name, in the form the game gives a persona weapon. {0}
+       is the name and {1} the toy's own label without the animal: "Fido, plush toy". -->
+  <PLT_ToyLabelNamed>{0}, {1}</PLT_ToyLabelNamed>
+  <!-- A line of a selected toy's inspect pane, before a colon and the animal's label:
+       "Animal: Husky". -->
+  <PLT_ToyAnimal>Animal</PLT_ToyAnimal>
 
   <!-- Settings window. Each toggle's tooltip follows "When enabled, ... When disabled, ...
        Default: {0}.", where {0} is one of the two coloured words below. A slider's tooltip
