@@ -14,10 +14,11 @@ namespace PlushToys;
 // facing north.
 //
 // Full hands hide the toy too, outside portraits: while the holder carries something (a
-// hauled thing, a baby, another pawn) and while vanilla draws the holder's weapon
-// (ToyUtility.WeaponDrawn). The carried thing is part of the draw parms, so the tree asks
-// again when it changes, and a carrying pawn is never drawn from the atlas. The weapon is in
-// neither: PlushToy.DrawWornExtras watches for it and has the tree ask again. A portrait
+// hauled thing, a baby, another pawn) and while vanilla draws the holder's weapon or Combat
+// Extended draws the holder's shield (ToyUtility.HandsFull). The carried thing is part of the
+// draw parms, so the tree asks again when it changes, and a carrying pawn is never drawn from
+// the atlas. The weapon and the shield are in neither: PlushToy.DrawWornExtras watches for
+// them and has the tree ask again. A portrait
 // keeps the toy whatever the hands hold, as vanilla leaves the weapon and the carried thing
 // out of it and nothing redraws a portrait when they change.
 //
@@ -65,7 +66,7 @@ public class PawnRenderNodeWorker_HeldToy : PawnRenderNodeWorker
             return true;
         if (parms.flags.FlagSet(PawnRenderFlags.NoBody) || hiddenAsCarried)
             return false;
-        return parms.carriedThing == null && !ToyUtility.WeaponDrawn(parms.pawn);
+        return parms.carriedThing == null && !ToyUtility.HandsFull(parms.pawn);
     }
 
     // The base negates the angle whenever the node flips its graphic, which suits a node that

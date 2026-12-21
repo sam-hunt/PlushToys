@@ -33,7 +33,10 @@ namespace PlushToys;
 // is not drawn while the holder carries something or its weapon is drawn ("full hands" for the
 // rifle pawn and an unarmed one, "full hands carrying" for the adult carrying a baby, and the
 // rifle pawn undrafted and drafted again, close up and zoomed out, as "weapon put away" and
-// "weapon drawn again"), and the toy of the carried baby while "Show toys held by carried
+// "weapon drawn again"), hits to a holder's hands (Probe_HandHits.cs: the toy is worn by them,
+// with Combat Extended's armour maths too), a holder with a Combat Extended shield, undrafted
+// and drafted again with the rifle pawn (Probe_Shield.cs: no toy while the shield is drawn;
+// skipped without that mod), and the toy of the carried baby while "Show toys held by carried
 // pawns" is off (Probe_CarriedHolder.cs: hidden with no redraw asked for, back when the adult
 // puts the baby down, gone again when it picks it up, shown again as the setting is put
 // back, with a shot of the baby in the adult's arms as PLT_probe_carried_holder; then the
@@ -266,19 +269,24 @@ public class VisualProbe : GameComponent
             // Full hands at close zoom: the pawns have been drawn for many frames by now.
             case 5:
                 Check("full hands", CheckFullHands);
+                Check("shield drawn", () => Probe_Shield.Check(shieldHolder, true, HeldToyRequested));
                 Advance();
                 break;
             case 6:
                 UndraftRifle();
+                Probe_Shield.Draft(shieldHolder, false);
                 Advance(TransitionGapFrames);
                 break;
             case 7:
                 Check("weapon put away", () => CheckRifleToy(false, false));
+                Check("shield put away", () => Probe_Shield.Check(shieldHolder, false, HeldToyRequested));
                 RedraftRifle();
+                Probe_Shield.Draft(shieldHolder, true);
                 Advance(TransitionGapFrames);
                 break;
             case 8:
                 Check("weapon drawn again", () => CheckRifleToy(true, false));
+                Check("shield drawn again", () => Probe_Shield.Check(shieldHolder, true, HeldToyRequested));
                 Advance();
                 break;
             case 9:
@@ -630,6 +638,7 @@ public class VisualProbe : GameComponent
 
     private Pawn fetcher;
     private Pawn player;
+    private Pawn shieldHolder;
 
     private IntVec3 Extra(int dx, int dz) => new IntVec3(lineupOrigin.x + dx, 0, lineupOrigin.z + dz);
 
@@ -666,9 +675,13 @@ public class VisualProbe : GameComponent
         taintedGroundToy = GroundToy(map, Extra(11, -2), husky, null);
         taintedGroundToy.WornByCorpse = true;
 
+        // A holder with a Combat Extended shield, left of the lineup; null without CE.
+        shieldHolder = Probe_Shield.SetUp(map, Extra(-2, -4), husky);
+
         Check("statue", () => CheckStatue(map));
         Check("lost hands", () => CheckLostHands(map, husky));
         Check("replaced arms", () => Probe_ReplacedArms.Check(map, Extra(14, -4), husky));
+        Check("hand hits", () => Probe_HandHits.Check(map, Extra(14, -4), husky));
         Check("drop on death", () => Probe_DownedAndDead.CheckDropOnDeath(map, Probe_DownedAndDead.Testbed(mapCenter)));
         Check("first-load allowance", () => CheckAllowance(map));
         Check("generated children", CheckGeneratedChildren);

@@ -32,6 +32,7 @@ The mod can be added to a game in progress. The first time the save is loaded, p
 [list]
 [*]Requires Harmony.
 [*]Biotech, Ideology, Anomaly and Odyssey are optional. Without Biotech, the toy is a comfort item for adults only.
+[*]Compatible with Combat Extended.
 [/list]
 
 [hr][/hr]

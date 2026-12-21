@@ -52,6 +52,12 @@ tentacle arm (`Hediffs_BodyParts_Prosthetic.xml`: `childScale`, per-facing flip)
   - A portrait keeps the toy whatever the hands hold. Vanilla leaves the weapon and the
     carried thing out of a portrait, and nothing redraws one when they change.
   - A baby being carried keeps its own toy; it is the carrier's that goes.
+  - **A Combat Extended shield is a full hand too (Decided 2026-12-21).** CE draws a shield
+    on the off-hand side while its wearer is drafted, or on a job or duty that always shows
+    the weapon, whether a weapon is held or not; facing south and west that is where the
+    toy is. The toy is not drawn while the shield is, by CE's own test, and an undrafted
+    wearer keeps its toy. Drafting is not in the draw parms either, so the same watch
+    covers it.
 - **A carried holder (Changed on 2026-12-21, asked for by the maintainer; the first cut always
   drew a carried holder's toy).** The "Show toys held by carried pawns" setting (section 12),
   on by default, says if a holder that another pawn is carrying is drawn with its toy. Off

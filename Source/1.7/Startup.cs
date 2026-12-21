@@ -19,5 +19,6 @@ public static class Startup
         ToyGraphics.Invalidate();
         StatPart_ToyQuality.Install(PLT_DefOf.PLT_PlushToy);
         ToyUtility.ApplyTaintSetting();
+        CombatExtendedCompat.Resolve();
     }
 }

@@ -41,6 +41,14 @@ Worn apparel touches none of that code.
     toy.
   - The toy takes a quarter of every sharp, blunt or heat hit to a hand or finger
     (`ArmorUtility`, a direct group match), and is destroyed at 0 hit points.
+  - **With Combat Extended** the armour maths is CE's own (`ArmorUtilityCE`), which reaches
+    the toy by the same group match. It expects apparel to be soft (made of fabric or
+    leather, or marked so) or to carry an armour rating; the toy as written is neither, and
+    CE logs an error for it at the first hit to a holder's hand and never damages it. A
+    patch in the CE compat root marks the toy soft: it then takes a fifth of each sharp
+    hit, nothing from a blunt one and a heat hit in proportion to its flammability, and
+    stops none of it, as CE's cloth clothing does. The same patch writes the toy's `Bulk`
+    (1, what it takes up in a pack; nothing while held).
 - The utility slot (`Belt` layer, `Waist` group) was considered and rejected. It competes with
   shield belts and every pack, and the `Belt` layer carries hard-coded behaviour
   (`ApparelLayerDef.IsUtilityLayer`: pack rendering, "Equip" wording, the gear tab's Equipment

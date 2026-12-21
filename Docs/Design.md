@@ -158,6 +158,9 @@ What the design deliberately left out is in `TODOs.md`.
 - **A named toy is labelled "Name, plush toy" and its inspect string names its animal**
   (section 4.5, Changed). The first cut labelled it "Name (deer plush toy)", which put two
   pairs of parentheses in a title with quality and ran too long for the inspect pane.
+- **Combat Extended is supported** (sections 2, 3.2 and 5). Under its armour maths the toy
+  is soft armour, so it is still worn by hits to the hand, and it is not drawn while a
+  shield is. The first cut named no other mod.
 
 ## Engine facts
 
@@ -209,5 +212,13 @@ XML only, one def:
   `IfModActive` in `LoadFolders.xml`), never `MayRequire` in the main tree. A main-tree def must
   not name a DLC def either (a Biotech `StatDef` in `statBases` is a cross-reference error
   without Biotech); such values are added by a patch in the compat root.
+- **Combat Extended (Decided 2026-12-21).** Supported through a compat load root of its own
+  (`1.7/Mods/Combat Extended/`), gated as the DLC roots are, and with no reference to its
+  assembly: the def side is a patch (section 3.2) and the code tells a shield by its class
+  name (section 5). Nothing in the main tree names a CE def or class. A toy does not count
+  as a full hand for CE's one-handed weapon rule, which stops a pawn with a shield from
+  firing a two-handed weapon: weapons are not blocked (section 3.6), and the manipulation
+  cost already weighs on CE's reload speed, aiming delay, accuracy and melee.
+  `Scripts/visual-probe.py --extra-mod CETeam.CombatExtended` is the test bed.
 - Without Biotech every pawn is the Adult stage, so the toy is an adult comfort item with the mood
   thought, the stat offsets and the manipulation cost only.

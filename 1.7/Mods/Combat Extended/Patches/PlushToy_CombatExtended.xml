@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Patch>
+
+  <!-- Combat Extended replaces vanilla's armour maths (ArmorUtilityCE, reached from a
+       transpiler on DamageWorker_AddInjury.ApplyDamageToPart), and every worn apparel that
+       covers the part hit goes through it, the toy for a hand or a finger. It sorts apparel
+       into soft armour, which is anything made of fabric or leather or marked so here, and
+       hard armour, which it expects to carry an armour rating. The toy has no stuff and no
+       rating, so unmarked it is hard armour rated zero: CE logs an error for it at the first
+       hit to a holder's hand and the toy never takes damage.
+
+       Marked soft, the toy takes a fifth of each sharp hit to a hand or finger, nothing from
+       a blunt one and a heat hit in proportion to its Flammability, and still stops none of
+       it. That is CE's rule for cloth clothing, and close to the quarter of every hit the toy
+       takes without CE (Design.md section 3.2). The extension's other fields (radio pack,
+       backpack, webbing) stay off and nothing else in CE reads it.
+
+       Read on Combat Extended 16.7.4.0; its 1.7 branch carries the same code. The hand hits
+       check of the visual probe holds both halves when run with CE loaded
+       (Source/1.7/Dev/Probe_HandHits.cs). -->
+  <Operation Class="PatchOperationAddModExtension">
+    <xpath>/Defs/ThingDef[defName="PLT_PlushToy"]</xpath>
+    <value>
+      <li Class="CombatExtended.ApparelDefExtension">
+        <isSoftArmor>true</isSoftArmor>
+      </li>
+    </value>
+  </Operation>
+
+  <!-- Bulk is what a toy takes up in a pack or a loadout. 1 is CE's default, written out
+       because it is a choice: CE gives a kid romper 1 and a kid shirt 0.75, and a stuffed
+       toy is light but does not fold. WornBulk stays at CE's default of 0, as for every
+       piece of light clothing: a toy in the hand does not get in the way of a pack. -->
+  <Operation Class="PatchOperationAdd">
+    <xpath>/Defs/ThingDef[defName="PLT_PlushToy"]/statBases</xpath>
+    <value>
+      <Bulk>1</Bulk>
+    </value>
+  </Operation>
+
+</Patch>

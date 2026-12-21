@@ -83,8 +83,8 @@ public static class ToyUtility
     public static void ApplyTaintSetting() =>
         PLT_DefOf.PLT_PlushToy.apparel.careIfWornByCorpse = PlushToysMod.Settings.taintOnDeath;
 
-    // True while vanilla draws the pawn's weapon, held at the side or aimed. The toy is not
-    // drawn then (PawnRenderNodeWorker_HeldToy). This is vanilla's own test, read on
+    // True while vanilla draws the pawn's weapon, held at the side or aimed, which is one of
+    // the two ways the hands are full (HandsFull). This is vanilla's own test, read on
     // 1.7.5028 rev893: PawnRenderNodeWorker_Carried.CanDrawNow (a living, spawned pawn) and
     // PawnRenderUtility.DrawEquipmentAndApparelExtras (a primary, a job that shows weapons,
     // and either a stance aiming at a target or CarryWeaponOpenly: drafted, or a job, duty or
@@ -102,6 +102,14 @@ public static class ToyUtility
             return true;
         return PawnRenderUtility.CarryWeaponOpenly(pawn);
     }
+
+    // True while the holder's hands are taken by something drawn where the toy would be: the
+    // weapon vanilla draws, or the shield Combat Extended does (CombatExtendedCompat). The toy
+    // is not drawn then (PawnRenderNodeWorker_HeldToy), and PlushToy.DrawWornExtras watches
+    // for the answer changing.
+    //
+    // Reads pawn state only, so it is safe in the parallel pre-draw.
+    public static bool HandsFull(Pawn pawn) => WeaponDrawn(pawn) || CombatExtendedCompat.ShieldDrawn(pawn);
 
     // True while another pawn carries this one: in its arms (Pawn.CarriedBy: a baby, a downed
     // pawn being rescued or captured), or as a corpse being hauled, whose pawn is held by the

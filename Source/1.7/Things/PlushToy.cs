@@ -42,14 +42,16 @@ namespace PlushToys;
 // changed, so ResolveGraphic compares it on every call; the holder's render tree is dirtied
 // by the death or the resurrection itself.
 //
-// Full hands. The in-hand node is not drawn while vanilla draws the holder's weapon
-// (PawnRenderNodeWorker_HeldToy), and nothing tells a render tree that a weapon came out or
-// went away. DrawWornExtras is the watch: PawnRenderUtility.DrawEquipmentAndApparelExtras
-// calls it for every worn apparel right after it has drawn the weapon or not, each frame, on
-// the main thread, for a zoomed-out holder too (1.7.5028 rev893). When the answer differs
-// from the last one seen, the holder's tree is asked again (ToyUtility.RecacheHolder), so the
-// toy follows the weapon a frame behind. The node decides from the pawn itself, not from
-// weaponDrawn, which only remembers what the watch last saw and is not saved.
+// Full hands. The in-hand node is not drawn while vanilla draws the holder's weapon or
+// Combat Extended draws the holder's shield (PawnRenderNodeWorker_HeldToy,
+// ToyUtility.HandsFull), and nothing tells a render tree that a weapon came out or went away
+// or that the holder was drafted. DrawWornExtras is the watch:
+// PawnRenderUtility.DrawEquipmentAndApparelExtras calls it for every worn apparel right after
+// it has drawn the weapon or not, each frame, on the main thread, for a zoomed-out holder too
+// (1.7.5028 rev893). When the answer differs from the last one seen, the holder's tree is
+// asked again (ToyUtility.RecacheHolder), so the toy follows the weapon a frame behind. The
+// node decides from the pawn itself, not from handsFull, which only remembers what the watch
+// last saw and is not saved.
 //
 // Carried holder. With "Show toys held by carried pawns" off the in-hand node is not drawn
 // while another pawn carries the holder (ToyUtility.HiddenAsCarried), and nothing tells a
@@ -101,7 +103,7 @@ public partial class PlushToy : Apparel
     private Graphic_ToyFace face;
     private Graphic groundGraphic;
     private string cachedName;
-    private bool weaponDrawn;
+    private bool handsFull;
 
     // Written by PawnRenderNodeWorker_HeldToy.CanDrawNow, in the parallel pre-draw of the
     // holder's own tree ("Carried holder" above).
@@ -263,10 +265,10 @@ public partial class PlushToy : Apparel
         Pawn holder = Wearer;
         if (holder == null)
             return;
-        bool drawn = ToyUtility.WeaponDrawn(holder);
-        if (drawn == weaponDrawn && !CarriedAnswerStale(holder))
+        bool full = ToyUtility.HandsFull(holder);
+        if (full == handsFull && !CarriedAnswerStale(holder))
             return;
-        weaponDrawn = drawn;
+        handsFull = full;
         ToyUtility.RecacheHolder(holder);
     }
 
