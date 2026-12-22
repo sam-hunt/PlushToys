@@ -31,9 +31,3 @@
 - Add each further `1.7/Mods/<DLC>/` root and its `IfModActive` line with its first file, and
   pin that DLC in the refresh, smoke and checker shims as Biotech is.
 - CI runs only on release tags and never runs `dotnet test` (family norm; consider a test step). can we run this now for 1.7 builds that no longer need unity? From memory, that was the main blocker of running tests in CI? Is that still true across the mod family's releases?
-
-## Template upstream (`~/dev/RimworldModTemplate`)
-
-- CLAUDE.md and the csproj still claim `UnityEngine.*` facades in `Krafs.Rimworld.Ref`; 1.7.5028 ships none.
-- Krafs pin is still `1.7.4977-alpha.1`; `1.7.5028` is out and stable.
-- The Stop hook there watches `Shaders/` folders, but `StageMod` has no `.glsl` line and CLAUDE.md has no shader convention; bring both over from here.
