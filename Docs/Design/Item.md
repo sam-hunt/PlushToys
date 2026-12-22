@@ -88,7 +88,7 @@ One def, `PLT_PlushToy`, `thingClass` `PlushToys.PlushToy` (a subclass of `Appar
 |---|---|---|
 | `layers` | `PLT_HeldToy` | own slot |
 | `bodyPartGroups` | `Hands` | needs a hand |
-| `developmentalStageFilter` | `Baby, Child, Adult` | default is Adult only; every wear path checks it, and life-stage changes drop apparel whose filter excludes the new stage. No vanilla apparel lists `Baby`. |
+| `developmentalStageFilter` | `Baby, Child, Adult` | default is Adult only; every wear path checks it, and life-stage changes drop apparel whose filter excludes the new stage. No vanilla apparel lists `Baby`. The field is on the loaded def and another mod can rewrite it: see Toddlers below. |
 | `wearPerDay` | 0 | no daily wear-out |
 | `careIfDamaged` | false | no tattered apparel thought |
 | `careIfWornByCorpse` | true (**Changed**) | a toy is tainted by its holder's death, as clothes are; see below |
@@ -100,6 +100,18 @@ One def, `PLT_PlushToy`, `thingClass` `PlushToys.PlushToy` (a subclass of `Appar
 
 `apparel.drawData` and `apparel.parentTagDef` are read only on the `wornGraphicPath` branch, so
 they do nothing here; the node properties carry both.
+
+**The stage filter under Toddlers (Proposed 2026-12-22).** Toddlers decides what a baby may
+wear by rewriting `developmentalStageFilter` on the loaded apparel defs, at startup and
+whenever its settings are written: every def that lists `Child`, from any mod, loses `Baby`
+unless its "Baby apparel" setting allows it, and by default that is a short list of its own.
+A toddler is the Baby stage too. So with Toddlers no baby or toddler could hold a toy: Force
+wear was refused and `Pawn_ApparelTracker.Wear` logged a warning and left the toy unworn.
+`ToddlersCompat.KeepToyForBabies` puts `Baby` back on the toy's def, at every play-data load
+and from a postfix on Toddlers' method (found by name), which covers either load order and
+a change of its setting. The patch that hands generated children a toy (section 3.7) asks
+the filter before it makes one, as it asks for the body parts, so a filter narrowed by
+anything else costs no warning and no stray toy.
 
 **Tainted toys (Changed, by the maintainer on 2026-12-14; the first cut set
 `careIfWornByCorpse` false so that a toy was never tainted).** `Apparel.Notify_PawnKilled` sets
@@ -220,6 +232,11 @@ Behaviour:
 - The optimiser only considers toys that are in storage, unforbidden and allowed by the pawn's
   policy. A child holding a toy at half hit points or less swaps it for a fresh one.
 - Babies never run the optimiser (their think tree has no such node).
+  - **With Toddlers** something does: an adult on childcare dresses babies and toddlers from
+    storage (its `JobGiver_OptimizeBabyApparel`), and a toddler that has learned to dress
+    itself runs vanilla's optimiser. Both score apparel through `ApparelScoreGain`, so the
+    postfix above keeps a toy out of both and a baby or a toddler still gets one by a player
+    order only. Whether they should be brought one is open (`TODOs.md`).
 - Adults and babies get one by a player order: Force wear, or "Force X to wear" for another pawn
   (`FloatMenuOptionProvider_DressOtherPawn`; any colonist is a valid target, babies included).
   Both mark the toy forced, and a forced toy is never taken off automatically.

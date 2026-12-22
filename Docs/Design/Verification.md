@@ -231,6 +231,11 @@ Still to verify:
 - The ribbon's size and place by eye, again once the commissioned art is in, and the dye
   job in play: a pawn recolouring a held toy at a styling station (the probe sets colours
   directly and opens the station's window; no pawn has spent dye on a toy).
+- Toddlers in play (2): a toddler crawling and wobbling with a toy, which the probe cannot
+  show, since both animations run only while the pawn moves. Crawling east or west the
+  toy should lean with the body; crawling south it is not drawn. Also a baby's toy through
+  a change of Toddlers' "Baby apparel" setting made in its own window, which the probe
+  makes by calling the method behind it.
 - The toy in a storage mod's building (4.4): Adaptive Storage Framework has no 1.7 build
   yet, so its scale reaching the toy and the ribbon together is read from its source, not
   seen.

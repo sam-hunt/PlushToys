@@ -10,7 +10,8 @@ mood, learning, play and social benefits that are strongest for children and bab
 to Manipulation. Requires Harmony (bootstrapped in `ModInit.cs`). Biotech, Ideology, Anomaly and
 Odyssey are soft dependencies, gated by compat load roots (see Localization and Optional-Content
 Gating). Combat Extended is supported the same way, from `1.7/Mods/Combat Extended/` and
-`Source/1.7/Compat/`, with no reference to its assembly (Design.md section 2).
+`Source/1.7/Compat/`, with no reference to its assembly (Design.md section 2). Toddlers is
+supported from `Source/1.7/Compat/` alone, with no load root.
 
 **Design:** `Docs/Design.md` is the index of the scoped design: its status, the markers
 (Decided / Proposed / Changed / Rejected / Verify) and a map from section number to the file

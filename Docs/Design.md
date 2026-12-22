@@ -162,6 +162,10 @@ What the design deliberately left out is in `TODOs.md`.
 - **Combat Extended is supported** (sections 2, 3.2 and 5). Under its armour maths the toy
   is soft armour, so it is still worn by hits to the hand, and it is not drawn while a
   shield is. The first cut named no other mod.
+- **Toddlers is supported** (sections 2, 3.3 and 3.5). It takes the Baby stage off the wear
+  filter of any apparel a child can wear, the toy included, so with it a baby or a toddler
+  could not hold a toy; the toy's filter is now put back whenever Toddlers rewrites it. The
+  first cut named no other mod.
 - **The show-off log names the toy** (section 7, Changed): "her husky plush toy Bella". The
   first cut named the animal alone, which after the change above shared no word with a named
   toy's label but "plush toy".
@@ -224,5 +228,19 @@ XML only, one def:
   firing a two-handed weapon: weapons are not blocked (section 3.6), and the manipulation
   cost already weighs on CE's reload speed, aiming delay, accuracy and melee.
   `Scripts/visual-probe.py --extra-mod CETeam.CombatExtended` is the test bed.
+- **Toddlers (`cyanobot.toddlers`; Proposed 2026-12-22).** Supported from code alone
+  (`Source/1.7/Compat/ToddlersCompat.cs`, which has the facts as read from its assembly), with
+  no load root and no reference to its assembly. The break and its fix are in section 3.3
+  (the stage filter); who gives a baby or a toddler a toy is in section 3.5. Everything else
+  already works: a toddler is the Baby stage with a baby's body, so the baby size setting,
+  the baby mood stage and baby play all apply to it, and the toy's node hangs off the tree
+  root, which Toddlers' crawl and wobble animations turn. A toddler's own play gets the
+  held toy's room bonus (section 7, item 8), since Toddlers reads the same room factor.
+  `Scripts/visual-probe.py --extra-mod cyanobot.toddlers` is the test bed.
+  - **Rejected: Toddlers' own list of apparel a baby may wear** (`WearableByBaby`, which an
+    XML patch from a compat root could add the toy to). Its "No Babywear" setting takes Baby
+    off the listed defs too. That setting is about clothes, and a toy is not clothing.
+  - A toddler can throw its toy down: Toddlers' "remove clothes" mental state picks among
+    everything worn. Left alone, as in character.
 - Without Biotech every pawn is the Adult stage, so the toy is an adult comfort item with the mood
   thought, the stat offsets and the manipulation cost only.

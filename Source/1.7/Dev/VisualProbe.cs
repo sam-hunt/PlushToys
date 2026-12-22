@@ -36,6 +36,8 @@ namespace PlushToys;
 // "weapon drawn again"), hits to a holder's hands (Probe_HandHits.cs: the toy is worn by them,
 // with Combat Extended's armour maths too), a holder with a Combat Extended shield, undrafted
 // and drafted again with the rifle pawn (Probe_Shield.cs: no toy while the shield is drawn;
+// skipped without that mod), three toddlers left of the lineup and Toddlers' baby apparel
+// settings (Probe_Toddlers.cs: a toddler holds a toy, and every setting leaves it wearable;
 // skipped without that mod), and the toy of the carried baby while "Show toys held by carried
 // pawns" is off (Probe_CarriedHolder.cs: hidden with no redraw asked for, back when the adult
 // puts the baby down, gone again when it picks it up, shown again as the setting is put
@@ -270,6 +272,8 @@ public class VisualProbe : GameComponent
             case 5:
                 Check("full hands", CheckFullHands);
                 Check("shield drawn", () => Probe_Shield.Check(shieldHolder, true, HeldToyRequested));
+                Check("toddlers keep the toy's stage filter", Probe_Toddlers.CheckStageFilter);
+                Check("toddlers hold toys", () => Probe_Toddlers.CheckHolding(toddlers, HeldToyRequested));
                 Advance();
                 break;
             case 6:
@@ -639,6 +643,7 @@ public class VisualProbe : GameComponent
     private Pawn fetcher;
     private Pawn player;
     private Pawn shieldHolder;
+    private List<Pawn> toddlers;
 
     private IntVec3 Extra(int dx, int dz) => new IntVec3(lineupOrigin.x + dx, 0, lineupOrigin.z + dz);
 
@@ -677,6 +682,8 @@ public class VisualProbe : GameComponent
 
         // A holder with a Combat Extended shield, left of the lineup; null without CE.
         shieldHolder = Probe_Shield.SetUp(map, Extra(-2, -4), husky);
+        // Toddlers around the shield holder, left of the lineup; none without Toddlers.
+        toddlers = Probe_Toddlers.SetUp(map, new[] { Extra(-2, -2), Extra(-2, -6), Extra(-2, -8) }, husky);
 
         Check("statue", () => CheckStatue(map));
         Check("lost hands", () => CheckLostHands(map, husky));
@@ -2390,6 +2397,7 @@ public class VisualProbe : GameComponent
 
     private void ReapplyFacings()
     {
+        Probe_Toddlers.Face(toddlers);
         foreach (LineupEntry e in ladder)
         {
             if (e.pawn.Spawned)

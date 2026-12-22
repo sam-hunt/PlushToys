@@ -59,13 +59,18 @@ public static class ToyLineup
         return entries;
     }
 
-    // A pawn with a toy, not yet placed on the map.
-    public static Pawn MakePawn(DevelopmentalStage stage, bool rifle)
+    // A pawn with a toy, not yet placed on the map. A baby is half a year old unless an age is
+    // given: that is the race's first life stage with or without Toddlers, whose toddler stage
+    // starts at one year (without it the whole Baby range is one life stage).
+    public static Pawn MakePawn(DevelopmentalStage stage, bool rifle, float? ageYears = null)
     {
+        if (ageYears == null && stage == DevelopmentalStage.Baby)
+            ageYears = 0.5f;
         Pawn pawn = PawnGenerator.GeneratePawn(new PawnGenerationRequest(
             PawnKindDefOf.Colonist, Faction.OfPlayer, PawnGenerationContext.NonPlayer,
             forceGenerateNewPawn: true, allowDowned: true, canGeneratePawnRelations: false,
             mustBeCapableOfViolence: stage == DevelopmentalStage.Adult,
+            fixedBiologicalAge: ageYears, fixedChronologicalAge: ageYears,
             developmentalStages: stage, dontGiveWeapon: true));
         if (rifle)
         {

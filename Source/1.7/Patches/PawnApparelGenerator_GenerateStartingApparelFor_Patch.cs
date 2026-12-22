@@ -18,7 +18,10 @@ namespace PlushToys.Patches;
 // first and the toy never doubles; the holder check is for the first generation only. Player
 // starters are left alone: the starting colonists are the player's to equip. The toy is made and
 // post-processed (quality and hit points by pawn kind) as PawnApparelGenerator's own GiveToPawn
-// does, and Wear runs Notify_Equipped, which adds the holding hediff.
+// does, and Wear runs Notify_Equipped, which adds the holding hediff. Wear refuses a pawn
+// without the body parts or outside the def's stage filter, with a warning and the toy left
+// in no container, so both are asked first: the filter lists every stage, but it is a field
+// on the loaded def that another mod can narrow (ToddlersCompat).
 //
 // The chance is the childToyChance setting. At 0 the postfix returns before any Rand call, so
 // generation draws exactly what it would without this mod.
@@ -45,8 +48,11 @@ public static class PawnApparelGenerator_GenerateStartingApparelFor_Patch
             return;
         }
         ThingDef toyDef = PLT_DefOf.PLT_PlushToy;
-        if (!ApparelUtility.HasPartsToWear(pawn, toyDef) || !Rand.Chance(chance))
+        if (!ApparelUtility.HasPartsToWear(pawn, toyDef) || !toyDef.apparel.PawnCanWear(pawn, ignoreGender: true)
+            || !Rand.Chance(chance))
+        {
             return;
+        }
         Apparel toy = (Apparel)ThingMaker.MakeThing(toyDef);
         PawnGenerator.PostProcessGeneratedGear(toy, pawn);
         pawn.apparel.Wear(toy, dropReplacedApparel: false);
