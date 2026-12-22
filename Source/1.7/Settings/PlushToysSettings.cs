@@ -34,6 +34,7 @@ public partial class PlushToysSettings : ModSettings
     private const bool RibbonOnHeldToysDefault = true;
     private const bool ShowToysOfCarriedPawnsDefault = true;
     private const bool RibbonOnLooseToysDefault = true;
+    private const float RibbonSizeDefault = 40f;
     private const AnimalChange AnimalChangeDefault = AnimalChange.WhileUnfinished;
     private const float ChildToyChanceDefault = 25f;
     private const float HeldToySizeAdultDefault = 50f;
@@ -98,6 +99,20 @@ public partial class PlushToysSettings : ModSettings
     public bool ribbonOnHeldToys = RibbonOnHeldToysDefault;
     public bool ribbonOnLooseToys = RibbonOnLooseToysDefault;
 
+    // How large a toy's ribbon is drawn (Design.md section 4.8, ToyRibbon): the side of its
+    // quad as a percentage of a typical toy's, in steps of five, the same in the hand, on
+    // the ground and in an icon. The bow's outline is part of its art and thins with it:
+    // two fifths of the weight a toy's own is brought up to (ToyOutline.Target) at the low
+    // end, a little over half at the default and five sixths at the high end. The range
+    // stops where it does at the low end because a bow much smaller has an outline of a
+    // third of that weight, which reads as a darker shade of the ribbon's colour and not as
+    // a line. A plain row, whatever the two boxes above say: the styling station's colour
+    // row always shows the ribbon.
+    public readonly Tunable ribbonSize = new("RibbonSize", 30f, 60f, 5f, Percent)
+    {
+        DefaultValue = RibbonSizeDefault,
+    };
+
     // While false a holder that another pawn is carrying is drawn without its toy: a baby in
     // an adult's arms, a downed pawn being rescued, a corpse being hauled
     // (ToyUtility.HiddenAsCarried). Sits under "Show held toys" in the window, beside the held
@@ -149,6 +164,11 @@ public partial class PlushToysSettings : ModSettings
         return (statue ? size.DefaultValue : size.Value) / 100f;
     }
 
+    // The side of a ribbon's quad as a share of a typical toy's: the slider's value, or its
+    // default for a statue, which no setting resizes. Read from the parallel pre-draw
+    // (PawnRenderNodeWorker_ToyRibbon), as HeldToyShare is.
+    public float RibbonShare(bool statue) => (statue ? ribbonSize.DefaultValue : ribbonSize.Value) / 100f;
+
     // The ground slider's value as the factor on a face's own size, which is built for
     // ToyGraphics.GroundSize.
     public float GroundToyScale => groundToySize.Value / ToyGraphics.GroundSize;
@@ -181,6 +201,7 @@ public partial class PlushToysSettings : ModSettings
         groundToySize.ExposeData();
         Scribe_Values.Look(ref ribbonOnHeldToys, "ribbonOnHeldToys", RibbonOnHeldToysDefault);
         Scribe_Values.Look(ref ribbonOnLooseToys, "ribbonOnLooseToys", RibbonOnLooseToysDefault);
+        ribbonSize.ExposeData();
         Scribe_Values.Look(ref showToysOfCarriedPawns, "showToysOfCarriedPawns", ShowToysOfCarriedPawnsDefault);
         Scribe_Values.Look(ref animalChange, "animalChange", AnimalChangeDefault);
         childToyChance.ExposeData();
@@ -206,6 +227,7 @@ public partial class PlushToysSettings : ModSettings
         groundToySize.Reset();
         ribbonOnHeldToys = RibbonOnHeldToysDefault;
         ribbonOnLooseToys = RibbonOnLooseToysDefault;
+        ribbonSize.Reset();
         showToysOfCarriedPawns = ShowToysOfCarriedPawnsDefault;
         animalChange = AnimalChangeDefault;
         childToyChance.Reset();
@@ -224,9 +246,9 @@ public partial class PlushToysSettings : ModSettings
     // Makes the game match the stored values after they change: the pool is re-filtered, every
     // cached toy graphic is dropped, the ground graphic with its size and its ribbon
     // included, every holder is redrawn (the "Show held toys" toggle, the held ribbon's, the
-    // carried holders' and the held sizes are read by the render workers), and the toy def is told whether a death
-    // taints. Cheap enough to run
-    // unconditionally when the settings window closes.
+    // carried holders', the held sizes and the ribbon's size are read by the render workers),
+    // and the toy def is told whether a death taints. Cheap enough to run unconditionally
+    // when the settings window closes.
     public void Apply()
     {
         ToyUtility.ApplyTaintSetting();

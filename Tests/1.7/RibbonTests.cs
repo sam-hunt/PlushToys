@@ -29,7 +29,7 @@ public class RibbonTests
         Assert.True(File.Exists(TexturePath()), TexturePath() + " is missing");
     }
 
-    // The ribbon is drawn on a square quad (ToyRibbon.Size on both sides) and multiplied by
+    // The ribbon is drawn on a square quad (ToyRibbon.Share on both sides) and multiplied by
     // its colour, so the art must be square and carry its own alpha: PNG colour type 6.
     [Fact]
     public void TheTexture_IsSquareWithAlpha()

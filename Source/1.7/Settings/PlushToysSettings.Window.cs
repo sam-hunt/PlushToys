@@ -157,7 +157,8 @@ public partial class PlushToysSettings
     // are children of "Show held toys": a hidden toy has none of them. The two boxes come
     // first, so the four sliders stay one run. The ground size
     // and the ribbon off the hand are not, since a toy on the ground is drawn whatever that
-    // toggle says. The previews of held toys come last, under every row they follow.
+    // toggle says, and nor is the ribbon's size, which is the same for a ribbon anywhere.
+    // The previews of held toys come last, under every row they follow.
     private void DrawDisplaySection(Listing_Standard listing)
     {
         BeginSection(listing, "PLT_SectionDisplay", null, first: true);
@@ -175,6 +176,7 @@ public partial class PlushToysSettings
         ChildSliderRow(listing, heldToySizeBaby, showHeldToys);
         groundToySize.DoRow(listing);
         ToggleRow(listing, "PLT_RibbonOnLooseToys".Translate(), ToggleTip("PLT_RibbonOnLooseToysDesc", RibbonOnLooseToysDefault), ref ribbonOnLooseToys);
+        ribbonSize.DoRow(listing);
         PreviewRow(listing);
         EndSection(listing);
     }

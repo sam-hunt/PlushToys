@@ -47,8 +47,10 @@ namespace PlushToys;
 // Following the settings. PawnRenderNodeWorker_HeldToy.ScaleFor reads the holder's size
 // setting on every draw, so a moved slider only needs the tile rendered again. "Show held
 // toys" and the held ribbon's toggle are answers a tree keeps (CanDrawNow), so a change of
-// either also has the tree ask again (ToyUtility.RecacheHolder). The tiles are rendered
-// when one of those six values has changed since the last render, never per frame.
+// either also has the tree ask again (ToyUtility.RecacheHolder). The ribbon's size is read
+// on every draw as the toy's is (PawnRenderNodeWorker_ToyRibbon.ScaleFor). The tiles are
+// rendered when one of those seven values has changed since the last render, never per
+// frame.
 //
 // A colony only. With no game loaded there is no tick manager, and
 // PawnRenderer.GetDrawParms reads one through the damage flasher's colour, as
@@ -101,7 +103,7 @@ public static class HeldToyPreview
     private static Game builtFor;
     private static bool failed;
     private static bool rendered;
-    private static (bool held, bool ribbon, float adult, float preteen, float child, float baby) drawn;
+    private static (bool held, bool ribbon, float ribbonSize, float adult, float preteen, float child, float baby) drawn;
 
     // True while pawns can be built and drawn at all: in a loaded game.
     public static bool InColony => Current.ProgramState == ProgramState.Playing && Current.Game != null;
@@ -206,7 +208,7 @@ public static class HeldToyPreview
     private static void Refresh()
     {
         PlushToysSettings settings = PlushToysMod.Settings;
-        var now = (settings.showHeldToys, settings.ribbonOnHeldToys, settings.heldToySizeAdult.Value,
+        var now = (settings.showHeldToys, settings.ribbonOnHeldToys, settings.ribbonSize.Value, settings.heldToySizeAdult.Value,
             settings.heldToySizePreteen.Value, settings.heldToySizeChild.Value, settings.heldToySizeBaby.Value);
         bool stale = !rendered || now != drawn;
         int pixels = Mathf.CeilToInt(TileSize * Prefs.UIScale * Supersample);

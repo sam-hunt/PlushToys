@@ -203,7 +203,11 @@ Proved by the probe's checks:
   the toy at their row's default share. At 0.5 and at 1.5 cells the ground setting scales the
   ground graphic and leaves the face and the held scales alone, and each held row at 20% and at 80%
   sets the share for a holder of its own age only and never for a statue's draw, and leaves
-  the ground graphic alone. With "Show held toys" off the rows under it are greyed, the held
+  the ground graphic alone. "Size of ribbons" (4.8) at its default, at 30% and at 60% sets
+  the share of a typical toy that the ribbon's node is scaled to on every age of holder,
+  and the side of the ribbon's plane on the ground (0.36, 0.27 and 0.54 cells), with the
+  drop under the toy's middle the same at each. A statue's ribbon stays at the default,
+  and no toy's size moves with it. With "Show held toys" off the rows under it are greyed, the held
   ribbon's box unticked and the held sizes showing their stored values (the second settings
   shot).
 - The held toy previews (12; on 1.7.5041 rev1065): with Biotech the settings window builds a
@@ -223,6 +227,12 @@ Still to verify:
 - The held toy previews outside the probe (12): the muted line that stands in their place
   from the main menu, the old adult alone without Biotech, a slider dragged by hand, and
   the tiles beside other mods that patch pawn rendering.
+- The settings window's height (12): with the "Size of ribbons" row the Display section is
+  a row taller than the window, so the previews open cut off at the window's foot, heads
+  only, until the list is scrolled, and the three settings shots show them so. Before the
+  row the section fitted exactly.
+- The ribbon's size in play (4.8, 12): the slider dragged with the previews in view, and
+  how the bow reads at 30% and at 60%, where its outline is lightest and heaviest.
 - The size settings in play (12): the sliders moved in a colony, the greyed rows
   refusing a drag, and how toys read at the ends of the range, on a shelf and in a baby's
   hand most of all. A ground toy of 1.35 cells and a held one at 52.5% of an adult's body

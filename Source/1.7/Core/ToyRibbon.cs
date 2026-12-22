@@ -21,9 +21,15 @@ namespace PlushToys;
 //
 // Art. One texture, a white body shaded in grey inside a black outline, drawn under a shader
 // that multiplies it by the colour: the body takes the colour and the outline stays black,
-// so it needs no mask. Drawn at Size its outer outline is a little over half of
-// ToyOutline.Target, lighter than a toy's own, and the lines inside it are lighter again.
-// The bow is symmetric, since a west-facing holder mirrors it with the toy.
+// so it needs no mask. The outline is part of the art and so a share of the bow, 3 of the
+// canvas's 64 pixels: at the default size that is a little over half of ToyOutline.Target,
+// lighter than a toy's own, and the lines inside it are lighter again. The bow is
+// symmetric, since a west-facing holder mirrors it with the toy.
+//
+// Size. One bow on every toy, a quad whose side is Share of a typical toy's: the "Size of
+// ribbons" setting (PlushToysSettings.ribbonSize), read at every draw. The bow fills 54 of
+// its canvas's 64 pixels across. A statue's ribbon keeps the setting's default, as its toy
+// keeps the held size's (PawnRenderNodeWorker_ToyRibbon).
 //
 // Where it is drawn. Always a quad of its own over the toy's, never part of the toy's
 // material, so it is the same on every face a toy can have (ToyGraphics) and each place has
@@ -37,6 +43,7 @@ namespace PlushToys;
 // Each of the three draws applies Share and Drop itself, in its own units: the node's worker
 // in the parent node's space (PawnRenderNodeWorker_ToyRibbon), the ground in cells
 // (GroundMesh, at whatever scale the toy under it is drawn) and an icon in pixels (DrawIcon).
+// None of them reads the graphic's drawSize, so one graphic per colour serves every size.
 //
 // The icons the game draws for a toy (a Gear tab or trade row, the inspect pane) show no
 // ribbon: Widgets.ThingIcon draws one material. A statue's toy has one, in the statue's
@@ -60,16 +67,10 @@ public static class ToyRibbon
 {
     public const string TexPath = "PlushToys/Things/Ribbon";
 
-    // The side of the ribbon's quad as a share of a typical toy's (ToyGraphics.GroundSize on
-    // the ground), the same in the hand, on the ground and in an icon.
-    public const float Share = 0.367f;
-
     // How far under the middle of the toy's quad the ribbon's middle is, as a share of a
-    // typical toy's quad, measured down the toy and so tilted with it.
+    // typical toy's quad, measured down the toy and so tilted with it. The same at every
+    // size of ribbon.
     public const float Drop = 0.03f;
-
-    // The side of the ribbon's quad on the ground, in cells.
-    public const float Size = Share * ToyGraphics.GroundSize;
 
     // How far over the toy the ribbon is drawn on the ground. Far less than the step between
     // two altitude layers, and about what three pawn render layers come to.
@@ -91,8 +92,10 @@ public static class ToyRibbon
 
     private static Texture2D texture;
 
-    // GroundMesh's planes by scale, in hundredths.
-    private static readonly Dictionary<int, Mesh> groundMeshes = new Dictionary<int, Mesh>();
+    // GroundMesh's planes by the toy's scale, in hundredths, and the ribbon's share, in
+    // thousandths.
+    private static readonly Dictionary<(int scale, int share), Mesh> groundMeshes =
+        new Dictionary<(int scale, int share), Mesh>();
 
     static ToyRibbon()
     {
@@ -112,6 +115,10 @@ public static class ToyRibbon
         }
     }
 
+    // The side of the ribbon's quad as a share of a typical toy's (ToyGraphics.GroundSize on
+    // the ground), the same in the hand, on the ground and in an icon.
+    public static float Share => PlushToysMod.Settings.RibbonShare(statue: false);
+
     public static bool OnHeldToys => PlushToysMod.Settings.ribbonOnHeldToys;
 
     // Toys that are not in a hand: on the ground, on a shelf, carried, and in our own icons.
@@ -119,15 +126,16 @@ public static class ToyRibbon
 
     public static Color RandomColor() => Pastels.RandomElement();
 
-    // The ribbon in a colour, as a quad of Size. Under the plain toy shader where it is
-    // usable, for the blended edge a toy has (with no ink and no centre set it draws as
-    // Cutout does but for the edge), else under Cutout. Main thread only.
+    // The ribbon in a colour. Under the plain toy shader where it is usable, for the blended
+    // edge a toy has (with no ink and no centre set it draws as Cutout does but for the
+    // edge), else under Cutout. Its drawSize is a placeholder: whoever draws it sizes it.
+    // Main thread only.
     public static Graphic GraphicFor(Color color)
     {
         Shader shader = ToyGraphics.ToyShader("PLT_ToyCutout");
         if (shader == null)
             shader = ShaderDatabase.Cutout;
-        return GraphicDatabase.Get<Graphic_Single>(TexPath, shader, new Vector2(Size, Size), color);
+        return GraphicDatabase.Get<Graphic_Single>(TexPath, shader, Vector2.one, color);
     }
 
     // The same graphic for a toy lying at a tilt (PlushToy's ground graphic), or null where
@@ -136,20 +144,22 @@ public static class ToyRibbon
 
     public static Vector3 Lifted(Vector3 loc) => new Vector3(loc.x, loc.y + GroundLift, loc.z);
 
-    // The ribbon's quad on the ground: a plane of Size whose middle is Drop under the point
-    // it is drawn at. Whoever draws it turns it about that point, the toy's middle, so the
-    // drop turns with the toy and nothing has to know the angle. scale is how large the toy
-    // under it is drawn against its own size (Graphic_ToyOnGround), and the plane and its
-    // drop take it; it is kept to the hundredth, so the planes are few. Laid out as
-    // MeshMakerPlanes.NewPlaneMesh lays out a plane (1.7.5041 rev1065), and ours to keep:
-    // they are not in MeshPool, so they have no metadata there and MeshPool.GridPlaneFlip
-    // cannot take one. Main thread only.
+    // The ribbon's quad on the ground: a plane of Share of a typical toy's quad whose middle
+    // is Drop under the point it is drawn at. Whoever draws it turns it about that point,
+    // the toy's middle, so the drop turns with the toy and nothing has to know the angle.
+    // scale is how large the toy under it is drawn against its own size
+    // (Graphic_ToyOnGround), and the plane and its drop take it; it is kept to the
+    // hundredth and the share is one of the setting's few steps, so the planes are few.
+    // Laid out as MeshMakerPlanes.NewPlaneMesh lays out a plane (1.7.5041 rev1065), and
+    // ours to keep: they are not in MeshPool, so they have no metadata there and
+    // MeshPool.GridPlaneFlip cannot take one. Main thread only.
     public static Mesh GroundMesh(float scale)
     {
         int hundredths = Mathf.Max(1, Mathf.RoundToInt(scale * 100f));
-        if (!groundMeshes.TryGetValue(hundredths, out Mesh mesh) || mesh == null)
+        int thousandths = Mathf.RoundToInt(Share * 1000f);
+        if (!groundMeshes.TryGetValue((hundredths, thousandths), out Mesh mesh) || mesh == null)
         {
-            float half = hundredths / 100f * Size / 2f;
+            float half = hundredths / 100f * thousandths / 1000f * ToyGraphics.GroundSize / 2f;
             float mid = -hundredths / 100f * Drop * ToyGraphics.GroundSize;
             mesh = new Mesh
             {
@@ -166,7 +176,7 @@ public static class ToyRibbon
             mesh.SetTriangles(new[] { 0, 1, 2, 0, 2, 3 }, 0);
             mesh.RecalculateNormals();
             mesh.RecalculateBounds();
-            groundMeshes[hundredths] = mesh;
+            groundMeshes[(hundredths, thousandths)] = mesh;
         }
         return mesh;
     }

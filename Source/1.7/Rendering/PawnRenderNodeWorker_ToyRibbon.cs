@@ -19,9 +19,10 @@ namespace PlushToys;
 // Size. The parent's scale reaches the child, and for a toy that is the art's proportions
 // and its fit (PawnRenderNodeWorker_HeldToy.ScaleFor): the face's drawSize over
 // ToyGraphics.GroundSize. The ribbon is the same bow on every toy, so its own scale is its
-// size over the face's drawSize, which leaves ToyRibbon.Share of the def's node size, the
-// proportion the ribbon has to a toy on the ground. A blank toy's node has no face and no
-// such scale.
+// size over the face's drawSize, which leaves the ribbon's share of the def's node size,
+// the proportion the ribbon has to a toy on the ground. The share is the "Size of ribbons"
+// setting, or its default for a statue, which no setting resizes
+// (PlushToysSettings.RibbonShare). A blank toy's node has no face and no such scale.
 //
 // Place. The node's offset is applied inside the parent's matrix, after its tilt and its
 // scale (PawnRenderTree.ComputeMatrix, 1.7.5041 rev1065), so an offset down z is down the
@@ -32,7 +33,7 @@ namespace PlushToys;
 // scale taken back out, as for the size.
 //
 // Shared singleton called from the parallel pre-draw, as the held toy's worker is: it reads
-// a setting, a graphic's size and the holder's life stage and creates nothing.
+// two settings, a graphic's size and the holder's life stage and creates nothing.
 public class PawnRenderNodeWorker_ToyRibbon : PawnRenderNodeWorker
 {
     public override bool CanDrawNow(PawnRenderNode node, PawnDrawParms parms) =>
@@ -51,8 +52,9 @@ public class PawnRenderNodeWorker_ToyRibbon : PawnRenderNodeWorker
     {
         Vector3 scale = base.ScaleFor(node, parms);
         Vector2 toy = ToySize(node);
-        scale.x *= ToyRibbon.Size / toy.x;
-        scale.z *= ToyRibbon.Size / toy.y;
+        float size = PlushToysMod.Settings.RibbonShare(parms.Statue) * ToyGraphics.GroundSize;
+        scale.x *= size / toy.x;
+        scale.z *= size / toy.y;
         return scale;
     }
 

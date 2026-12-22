@@ -84,6 +84,12 @@
   <PLT_RibbonOnLooseToys>Ribbons on toys not being held</PLT_RibbonOnLooseToys>
   <PLT_RibbonOnLooseToysDesc>When enabled, a toy on the ground or in storage will be drawn with its ribbon. When disabled, it will be drawn without one. Default: {0}.</PLT_RibbonOnLooseToysDesc>
 
+  <!-- The size slider of the ribbon, for a toy anywhere: in a pawn's hand, on the ground
+       and in the mod's icons. Its row shows the bow's width as a percentage of the toy's
+       beside the slider, and {0} is the default as the row shows it ("40%"). -->
+  <PLT_RibbonSize>Size of ribbons</PLT_RibbonSize>
+  <PLT_RibbonSizeDesc>How large a toy's ribbon will be drawn, relative to the toy. Default: {0}.</PLT_RibbonSizeDesc>
+
   <!-- Under the Display section's rows the window shows small pictures of pawns holding a
        toy, which follow the rows above as they are changed. They can only be drawn while a
        colony is loaded, so from the main menu this muted line stands in their place. -->

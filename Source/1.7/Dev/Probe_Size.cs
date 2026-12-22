@@ -8,9 +8,9 @@ using Verse;
 namespace PlushToys;
 
 // Probe check for the size settings (the four "Size of toys held by ..." rows, "Size of toys
-// not being held"). Compiled only with -p:VisualProbe=true; VisualProbe calls it and logs the
-// verdict. It places nothing on the map: the toys and the holders are its own and never
-// drawn, as Probe_Ribbon's are.
+// not being held", "Size of ribbons"). Compiled only with -p:VisualProbe=true; VisualProbe
+// calls it and logs the verdict. It places nothing on the map: the toys and the holders are
+// its own and never drawn, as Probe_Ribbon's are.
 //
 // What Check proves:
 //   - At the defaults the ground graphic is the face's size, and the held-toy node's worker
@@ -22,6 +22,11 @@ namespace PlushToys;
 //   - Each held row sets the share for a holder of its own age and for no other, and never
 //     for a statue's draw, which stays at the row's default. It moves neither the ground
 //     graphic nor the face.
+//   - The ribbon setting, at its default and at both ends of its range, sets the share of a
+//     typical toy that the ribbon node's worker answers ScaleFor with, the face's size
+//     taken back out, and the side of the ribbon's plane on the ground. A statue's ribbon
+//     stays at the default share, and the plane's drop under its origin is the same at
+//     every setting. It moves neither the ground graphic, the face nor any held scale.
 //
 // The settings are changed in memory only and put back, never saved. A Tunable keeps its
 // value private, so the check writes the field: -1 is the Tunable's "unset", which reads as
@@ -44,6 +49,7 @@ public static class Probe_Size
 
     private static readonly float[] HeldSettings = { 20f, 80f };
     private static readonly float[] GroundSettings = { 0.5f, 1.5f };
+    private static readonly float[] RibbonSettings = { Unset, 30f, 60f };
 
     private static readonly AccessTools.FieldRef<Tunable, float> Value =
         AccessTools.FieldRefAccess<Tunable, float>("value");
@@ -61,6 +67,7 @@ public static class Probe_Size
         for (int i = 0; i < rows.Length; i++)
             wasHeld[i] = Value(rows[i]);
         float wasGround = Value(settings.groundToySize);
+        float wasRibbon = Value(settings.ribbonSize);
         var holders = new Pawn[Stages.Length];
         var toys = new PlushToy[Stages.Length];
         try
@@ -126,12 +133,35 @@ public static class Probe_Size
                         problems.Add($"{Stages[row]} row {percent}%: the ground graphic or the face changed size");
                 }
             }
+
+            float ribbonByDefault = settings.ribbonSize.DefaultValue / 100f;
+            foreach (float percent in RibbonSettings)
+            {
+                Set(settings, holders, -1, Unset, Unset, percent);
+                float share = percent == Unset ? ribbonByDefault : percent / 100f;
+                string what = $"ribbon {(percent == Unset ? settings.ribbonSize.DefaultValue : percent)}%";
+                Bounds plane = ToyRibbon.GroundMesh(1f).bounds;
+                notes.Add($"{what}: ground plane {plane.size}, middle {plane.center}");
+                if (!Same(new Vector2(plane.size.x, plane.size.z), Vector2.one * (share * ToyGraphics.GroundSize)))
+                    problems.Add($"{what}: the ground plane's side is not that share of a typical toy's");
+                if (Mathf.Abs(plane.center.z + ToyRibbon.Drop * ToyGraphics.GroundSize) >= Close)
+                    problems.Add($"{what}: the ground plane's drop moved");
+                if (!Same(toy.Graphic.drawSize, ground) || !Same(toy.HandGraphic.drawSize, face))
+                    problems.Add($"{what}: the ground graphic or the face changed size");
+                for (int i = 0; i < Stages.Length; i++)
+                {
+                    float byDefault = rows[i].DefaultValue / 100f;
+                    CheckHeld(problems, $"{what}, {Stages[i]}", holders[i], toys[i], byDefault, byDefault);
+                    CheckRibbon(problems, $"{what}, {Stages[i]}", holders[i], toys[i], share, ribbonByDefault);
+                }
+            }
         }
         finally
         {
             for (int i = 0; i < rows.Length; i++)
                 Value(rows[i]) = wasHeld[i];
             Value(settings.groundToySize) = wasGround;
+            Value(settings.ribbonSize) = wasRibbon;
             settings.Apply();
             foreach (PlushToy made in toys)
                 made?.Destroy();
@@ -141,14 +171,16 @@ public static class Probe_Size
     }
 
     // What closing the settings window does after the sliders are moved: the held row at
-    // index row is given held and the other held rows are unset (no row at -1), and the
-    // ground row is given ground.
-    private static void Set(PlushToysSettings settings, Pawn[] holders, int row, float held, float ground)
+    // index row is given held and the other held rows are unset (no row at -1), the ground
+    // row is given ground and the ribbon row is given ribbon.
+    private static void Set(PlushToysSettings settings, Pawn[] holders, int row, float held, float ground,
+        float ribbon = Unset)
     {
         Tunable[] rows = Rows(settings);
         for (int i = 0; i < rows.Length; i++)
             Value(rows[i]) = i == row ? held : Unset;
         Value(settings.groundToySize) = ground;
+        Value(settings.ribbonSize) = ribbon;
         settings.Apply();
         foreach (Pawn holder in holders)
             holder.Drawer.renderer.EnsureGraphicsInitialized();
@@ -167,10 +199,34 @@ public static class Probe_Size
             problems.Add($"{what}: a statue's scale {statue} is not {onStatue} of the body mesh");
     }
 
+    // The ribbon node's own scale takes the face's size back out and puts the share of a
+    // typical toy's in: onPawn for the holder itself, onStatue for a statue's draw of it.
+    private static void CheckRibbon(List<string> problems, string what, Pawn holder, PlushToy toy, float onPawn, float onStatue)
+    {
+        PawnRenderNode toyNode = VisualProbe.FindHeldToyNode(holder.Drawer.renderer.renderTree.rootNode);
+        if (toyNode?.children == null || toyNode.children.Length != 1 || toyNode.children[0] is not PawnRenderNode_ToyRibbon node)
+        {
+            problems.Add($"{what}: the held-toy node has no single ribbon node under it");
+            return;
+        }
+        Vector2 face = toy.HandGraphic.drawSize;
+        var typical = new Vector2(ToyGraphics.GroundSize / face.x, ToyGraphics.GroundSize / face.y);
+        Vector3 pawn = node.Worker.ScaleFor(node, Parms(holder, statue: false));
+        Vector3 statue = node.Worker.ScaleFor(node, Parms(holder, statue: true));
+        if (!Same(new Vector2(pawn.x, pawn.z), typical * onPawn))
+            problems.Add($"{what}: the ribbon's scale {pawn} is not {onPawn} of a typical toy");
+        if (!Same(new Vector2(statue.x, statue.z), typical * onStatue))
+            problems.Add($"{what}: a statue's ribbon scale {statue} is not {onStatue} of a typical toy");
+    }
+
     private static Vector3 HeldScale(Pawn holder, bool statue)
     {
         PawnRenderNode node = VisualProbe.FindHeldToyNode(holder.Drawer.renderer.renderTree.rootNode);
-        var parms = new PawnDrawParms
+        return node.Worker.ScaleFor(node, Parms(holder, statue));
+    }
+
+    private static PawnDrawParms Parms(Pawn holder, bool statue) =>
+        new PawnDrawParms
         {
             pawn = holder,
             facing = Rot4.South,
@@ -178,8 +234,6 @@ public static class Probe_Size
             tint = Color.white,
             flags = statue ? PawnRenderFlags.Statue : PawnRenderFlags.None,
         };
-        return node.Worker.ScaleFor(node, parms);
-    }
 
     private static bool Same(Vector2 a, Vector2 b) => Mathf.Abs(a.x - b.x) < Close && Mathf.Abs(a.y - b.y) < Close;
 }

@@ -478,7 +478,7 @@ drops the draw size, so the padding is all that is left.
   the rows in view, so its first opening pays for a screenful of cells and scrolling for a
   row at a time.
 
-### 4.8 Ribbon (Decided 2026-12-19; the size and the colours' values are Proposed)
+### 4.8 Ribbon (Decided 2026-12-19; the size is a setting, Changed 2026-12-23; the colours' values are Proposed)
 
 Every toy has a ribbon: a bow over its body, just under the middle, in a colour of its own.
 It is what tells a toy on the floor from a small animal, and it gives a dye something to
@@ -519,17 +519,33 @@ dyed toy looked no different.
   maintainer).** The two ways there are a patch on `Widgets.ThingIcon` (rejected once for
   the toy shader, 4.6) and an icon baked per toy and handed over as `UIIconOverride`, which
   would carry the outline, the fit and the centre into the game's icons too and reverses 4.4.
-- **Two settings (Decided), both on by default** (section 12): ribbons on held toys, a
+- **Two settings say where it is drawn (Decided), both on by default** (section 12):
+  ribbons on held toys, a
   child row of "Show held toys" since a hidden toy has no ribbon, and
   ribbons on toys not being held, which takes the mod's own icons with it. The colour picker's
   row always shows the ribbon, since the ribbon is what it colours. A statue's toy always
   has one, in the statue's stone colour, as the held-toy setting leaves a statue alone.
-- **Size (Proposed):** one bow on every toy, a quad 0.367 of a typical toy's on a side
-  (`ToyRibbon.Share`): 0.33 cells on the ground, where a typical toy's is 0.9, and the same
-  proportion in the hand and in an icon. At that size the bow's outer outline is a little
-  over half the weight every toy's is brought up to (4.6): the commissioned art's own was a
-  third of it and read as a darker shade of the ribbon's colour, so a black rim was added
-  outside its silhouette. The lines inside the bow are as commissioned.
+- **Size (Changed 2026-12-23, asked for by the maintainer: a setting; its range is
+  Proposed):** one bow on every toy, a quad whose side is a share of a typical toy's
+  (`ToyRibbon.Share`), set by "Size of ribbons" (section 12): 30% to 60% in 5% steps, 40% by
+  default, which is 0.36 cells on the ground where a typical toy's quad is 0.9, and the
+  same proportion in the hand and in an icon. One row for every place, since it is one bow.
+  It is a plain row, whatever the two boxes say, because the colour picker's row always
+  shows the ribbon. A statue's ribbon keeps the default, as its toy keeps its held size's.
+  - **The default (Decided 2026-12-23).** The size was a constant, 0.367, tuned by eye on the placeholder bow,
+    which filled 92% of its canvas. The commissioned bow fills 84% (54 of 64 pixels), so
+    it was drawn about a tenth smaller than tuned. 40% is the tuned size again
+    (0.367 x 92 / 84 = 0.40), and on a step of the slider.
+  - **The outline and the range.** The bow's outer outline is part of its art, 3 of the
+    canvas's 64 pixels, so it thins and thickens with the bow: two fifths of the weight
+    every toy's is brought up to (4.6) at 30%, a little over half at 40% and five sixths
+    at 60%. The commissioned art's own was a third of that weight and read as a darker
+    shade of the ribbon's colour, so a black rim was added outside its silhouette, and
+    the slider stops at 30% because at 25% the rimmed outline would be back to a third.
+    The lines inside the bow are as commissioned.
+  - **Rejected: a row for held toys and a row for the rest**, as the two boxes are split.
+    The mod's icons and the colour picker would then disagree with the hand over what one
+    toy looks like.
 - **Place (the drop is Proposed):** just under the middle of the toy's quad, by 0.03 of a
   typical toy's quad (`ToyRibbon.Drop`), measured down the toy and so tilted with it. The
   middle of the quad is the middle of the body wherever a toy shader draws the toy (4.7);

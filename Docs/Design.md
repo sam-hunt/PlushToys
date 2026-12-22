@@ -135,6 +135,11 @@ What the design deliberately left out is in `TODOs.md`.
   the holder's body that a toy's longer side takes, 50%, 60%, 60% and 55% by default, and a
   fifth the size on the ground in cells, 0.9 by default. The first cut had no size setting and
   held every toy at 35% of its holder's body, whatever the holder's age.
+- **A setting sizes the ribbon** (sections 4.8 and 12, Changed): "Size of ribbons", the
+  bow's side as a share of a typical toy's, 30% to 60% and 40% by default, for a ribbon in
+  the hand, on the ground and in the mod's icons alike. The ribbon was a fixed 0.367 of a
+  typical toy, tuned on the placeholder bow and about a tenth smaller than that once the
+  commissioned bow, which fills less of its canvas, replaced it.
 - **The settings window is laid out as the warcasket family's are** (section 12, Changed):
   headed sections in a scrolling list, a default named on every row, the family's slider row
   and a line counting the toy types new toys can be, over a three-per-row grid of
