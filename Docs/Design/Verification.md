@@ -173,7 +173,8 @@ Proved by the probe's checks:
   the ribbon's node does not draw and the toy's still does. The styling station opens on
   its apparel colour tab with the toy among the colours it previews.
 - The toy's recipe leaves our own unfinished thing with no stuff, labelled "Unfinished plush
-  toy" and untinted. In the lineup shot it is a cut piece of white cloth.
+  toy" and untinted, drawing our own texture. In the lineup shot it is a white half-sewn toy
+  on its cloth.
 - A toy whose holder dies (3.3): with "Drop toys on death" off it stays worn by the dead
   holder, and with it on it lies beside the corpse, not forbidden for a colonist. Either
   way it is tainted with "Taint toys on death" on and clean with it off. Dropped by a

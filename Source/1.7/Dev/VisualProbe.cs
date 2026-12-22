@@ -891,7 +891,8 @@ public class VisualProbe : GameComponent
     }
 
     // The unfinished thing of the toy's recipe, made as a bench makes it: our own def and class,
-    // no stuff (so no cloth in its name and no cloth tint), named after the animal it will be.
+    // no stuff (so no cloth in its name and no cloth tint), named after the animal it will be,
+    // and drawing a texture that was found (a path with no file gives BaseContent.BadTex).
     private string CheckUnfinishedToy(Map map)
     {
         List<RecipeDef> recipes = DefDatabase<RecipeDef>.AllDefsListForReading
@@ -910,11 +911,14 @@ public class VisualProbe : GameComponent
         GenSpawn.Spawn(unfinished, Extra(12, -4), map);
 
         string expectedLabel = "UnfinishedItem".Translate(PlushToy.PlainLabelFor(unfinished.Look, PLT_DefOf.PLT_PlushToy));
+        Material material = unfinished.Graphic?.MatSingle;
+        Texture texture = material == null ? null : material.mainTexture;
         bool pass = recipes.All(r => r.unfinishedThingDef == def)
             && def.defName == "PLT_UnfinishedPlushToy"
             && unfinished.Stuff == null
             && unfinished.LabelNoCount == expectedLabel
-            && unfinished.DrawColor == Color.white;
+            && unfinished.DrawColor == Color.white
+            && texture != null && texture != BaseContent.BadTex;
         return Verdict(pass, $"{recipes.Count} recipe(s), def {def.defName}, def label '{def.label}', stuff {unfinished.Stuff?.defName ?? "none"}, "
             + $"label '{unfinished.LabelNoCount}', colour {unfinished.DrawColor}, texture {unfinished.Graphic?.path}");
     }

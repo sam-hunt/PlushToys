@@ -314,10 +314,11 @@ the manipulation factor in section 6. The toy is not drawn while the weapon is (
   toy's market value follows the work, as it has no `MarketValue` of its own. Quality from
   the crafter.
 - `unfinishedThingDef` `PLT_UnfinishedPlushToy` (**Changed**): our own def with no stuff and
-  Core's unfinished-apparel texture, as Core has one unfinished def per product family. With no
-  stuff the label reads "unfinished" plus the product's label. `UnfinishedApparel` is stuff-based
-  and would name and tint itself after the cloth. The first cut borrowed Core's `UnfinishedMask`,
-  which draws the same texture but is listed as "unfinished mask" in the stockpile filter.
+  a texture of its own (a half-sewn toy on its cloth), as Core has one unfinished def per
+  product family. With no stuff the label reads "unfinished" plus the product's label.
+  `UnfinishedApparel` is stuff-based and would name and tint itself after the cloth. The first
+  cut borrowed Core's `UnfinishedMask`, a cut piece of cloth that is listed as "unfinished
+  mask" in the stockpile filter.
   Its thing class is ours too (`UnfinishedPlushToy`): it holds the animal and the ribbon colour
   the finished toy takes, names the animal in its label and carries the "Choose animal" gizmo
   (section 8).

@@ -86,8 +86,9 @@ What the design deliberately left out is in `TODOs.md`.
   Changed): a carried baby, a downed pawn in a rescuer's arms and a hauled corpse keep their
   toys unless "Show toys held by carried pawns", on by default, is switched off. The first
   cut always drew them.
-- **The unfinished toy is its own def** (section 10, Changed). The first cut borrowed Core's
-  unfinished mask, which looks the same but is named a mask in the stockpile filter.
+- **The unfinished toy is its own def, with art of its own** (section 10, Changed). The
+  first cut borrowed Core's unfinished mask, a cut piece of cloth that is named a mask in the
+  stockpile filter.
 - **A kind offers every distinct look it has, from any life stage, and new toys roll them**
   (section 4.1, Changed). The first cut used the youngest life stage alone, so an elk toy
   never had antlers. With it came a third toy shader, for `CutoutSkin` (section 4.6), which
