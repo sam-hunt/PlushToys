@@ -21,7 +21,8 @@ namespace PlushToys;
 //
 // On a statue (the holder's renderer has a StatueColor) the graphic is the toy's StatueGraphic:
 // the base worker's property block replaces the material colour with the statue's, so the art
-// has to be a plain white cutout for the stone colour to show as it does on the body.
+// has to be white and whole in one colour for the stone colour to show as it does on the
+// body. It is drawn under the Cutout toy shader, as a Plain face is (ToyGraphics).
 //
 // FOOTGUN: the graphic is chosen here, on the main thread, and is one material for every draw
 // (Graphic_ToyFace). PawnRenderNode warms the invisible variant of exactly that material; a

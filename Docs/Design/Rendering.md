@@ -80,9 +80,10 @@ tentacle arm (`Hediffs_BodyParts_Prosthetic.xml`: `childScale`, per-facing flip)
 - **On a statue (Proposed)** the node draws like any other holder's. The base worker replaces
   the material's colour with the statue's stone colour, and vanilla nodes switch to a plain
   cutout shader there, so masks and second colours do not show through. The toy does the same:
-  on a statue the node's graphic is the same art as a white cutout material
-  (the Statue face in `ToyGraphics`). The "Show held toys" setting does not apply to a statue: the
-  toy is part of the sculpture.
+  on a statue the node's graphic is the same art in white, whole in one colour
+  (the Statue face in `ToyGraphics`), under the `Cutout` toy shader, so the statue's toy
+  keeps the outline and the place the toy has (section 4.6). The "Show held toys" setting
+  does not apply to a statue: the toy is part of the sculpture.
 - **In a bed that hides the body** (ordinary beds, hospital beds and bedrolls;
   `bed_showSleeperBody` false) the body and its apparel are not drawn, only the head, with the
   tree root shifted so the head lands on the pillow. The toy keeps its normal in-hand placement,
@@ -161,11 +162,13 @@ the ribbon follows because a child node is drawn inside its parent's scale.
   any state outside the draw parms that the toy's visibility depends on needs a watch on the
   main thread that requests the recache and dirties the frames, as the weapon has, or a node
   whose `RecacheRequested` reports it, as a carried holder has.
-- "Every holder" includes corpses, which no `PawnsFinder` list holds while they are on a map:
-  `ToyUtility.DirtyAllHolders` sweeps each map's corpses itself. A node keeps its graphic until
+- "Every holder" includes corpses, which no `PawnsFinder` list holds while they are on a map,
+  and statues, whose fake pawns are in no list at all:
+  `ToyUtility.DirtyAllHolders` sweeps each map's corpses and statues itself. A node keeps its graphic until
   its tree is dirtied, and a settings change destroys the toy shader materials (section 4.6),
   so a holder that is missed would draw with dead materials; `Graphic_ToyFace` falls back to
-  the animal's own material for that case.
+  its pooled material for that case (the animal's own, or the plain cutout of a tainted
+  toy or a statue's).
 - `Pawn_ApparelTracker` dirties the render tree on wear and remove, and the tree is rebuilt on a
   life-stage change, so equip, unequip and growing up need no code.
 

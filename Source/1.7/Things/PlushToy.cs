@@ -24,7 +24,7 @@ namespace PlushToys;
 // tab, trade, inspector and float menus all show the right animal. DrawColor follows the art's
 // tint for the icon paths that have no UI shader, so the toy's own colour never reaches the
 // animal's art. HandGraphic is the same art unwrapped, for the in-hand render node;
-// StatueGraphic is that art as a plain white cutout, for the node when the holder is a statue
+// StatueGraphic is that art in plain white, for the node when the holder is a statue
 // (ToySnapshot carries the look into a statue's rebuilt copy of the toy).
 //
 // Ribbon. The toy's own colour, the one vanilla dyes (CompColorable), is its ribbon's

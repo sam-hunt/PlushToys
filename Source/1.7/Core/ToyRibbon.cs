@@ -44,8 +44,8 @@ namespace PlushToys;
 //
 // The toy's quad has the body's middle at its own wherever the toy is drawn with a toy shader
 // (ToyGraphics, "Place"), and the ribbon hangs Drop under that, down the toy as it is tilted.
-// Without a toy shader (a statue, art the toy shaders cannot restyle) it hangs under the
-// middle of the texture.
+// Without a toy shader (art the toy shaders cannot restyle) it hangs under the middle of
+// the texture.
 //
 // The graphic is pooled by GraphicDatabase per colour and looked up on every call, never
 // held: a play-data reload empties the database and kills the texture.

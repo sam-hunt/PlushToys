@@ -25,8 +25,8 @@ namespace PlushToys;
 //
 // mat is the art as ToyGraphics resolved it for this kind of face, and ToyMat the same art
 // under a toy shader where ToyGraphics made one (it brings the art's outline up to the one
-// every toy carries, blends its edge and puts the body's centre at the middle of the quad); a
-// Statue face has none. WorldMat is ToyMat, or mat where there is none. An icon of ours draws
+// every toy carries, blends its edge and puts the body's centre at the middle of the quad).
+// WorldMat is ToyMat, or mat where there is none. An icon of ours draws
 // ToyMat too, so it shows the toy as it is drawn in the world: the GUI draws a material with
 // its shader's own blend state and no depth test.
 // A face never changes what it draws by who holds it or in what state: a different
@@ -47,7 +47,7 @@ public class Graphic_ToyFace : Graphic
     private readonly Material mat;
 
     // The styled material, or null when the art has no toy shader to be drawn under (the
-    // matrix in ToyGraphics) or is a Statue's.
+    // matrix in ToyGraphics).
     private readonly Material toyMat;
 
     // True when the art has to be mirrored to face east (a kind that ships only a west
@@ -140,12 +140,11 @@ public enum ToyFaceKind
 //   Plain     CutoutSkin          the animal's own                  PLT_ToyCutoutSkin
 //   Plain     anything else       the animal's own                  the animal's own
 //   Tainted   any                 pooled Cutout, rotten colour      PLT_ToyCutout
-//   Statue    any                 pooled Cutout, white              none, WorldMat is mat
+//   Statue    any                 pooled Cutout, white              PLT_ToyCutout
 //
 // A face under one of the four shaders always gets the toy shader's WorldMat, even where it
 // adds no ink (the shader then draws as the one it mirrors does, edge aside). WorldMat is mat
-// itself only when the shader has no toy counterpart, when the toy shader is not usable, and
-// for a Statue face.
+// itself only when the shader has no toy counterpart and when the toy shader is not usable.
 //
 // The "anything else" row is art the toy shaders cannot restyle: a vanilla shader with no toy
 // counterpart (Transparent, the mote shaders) or one a mod ships. Where such art is authored
@@ -174,7 +173,11 @@ public enum ToyFaceKind
 //
 // A statue (Odyssey CompStatue) draws the same art as plain stone: the Statue face is a
 // cutout on the same texture in white, since the render node's property block supplies the
-// statue colour and masks and second colours must not show through.
+// statue colour and masks and second colours must not show through. Its WorldMat is the
+// toy shader's as a Plain face's is, so the statue's toy has the outline, the edge and the
+// place of the toy it was carved from. PLT_ToyCutout tints its art whole by the colour, as
+// Cutout does, and the rim it adds is black under any tint, like the dark lines of the
+// statue's own body. The vanilla nodes of a statue stay on Cutout.
 //
 // Size. A toy's quad is GroundSize on its longer side times the fit of its art (ToyFit),
 // which evens out how much of its texture each animal's body fills, so the bodies come out
@@ -191,8 +194,8 @@ public enum ToyFaceKind
 // at the middle of the quad instead, moving the art inside the quad, so every draw path of a
 // ToyMat follows without knowing of it: the tilt on the ground and in the hand, the mirrored
 // meshes and an icon's rect all stay as they are. A draw without a ToyMat shows the art
-// where its texture has it: a Statue face, the "anything else" row, the game's own icons and
-// a greyed-out gizmo.
+// where its texture has it: the "anything else" row, the game's own icons and a greyed-out
+// gizmo.
 //
 // Icons. Two paths draw a toy's art in the GUI. The icons this class draws (DrawIcon: the
 // picker's cells for a look, the rename window's art and the Choose animal gizmo for a toy)
@@ -225,8 +228,9 @@ public enum ToyFaceKind
 //
 // FOOTGUN: the toy shader materials are ours, not MaterialPool's (a pooled request cannot
 // carry the per-animal amounts), so Invalidate destroys them and nothing may keep one past
-// it: whoever calls Invalidate must also redraw every holder (PlushToysSettings.Apply), and
-// Graphic_ToyFace falls back to the animal's own material for a holder that was missed. They
+// it: whoever calls Invalidate must also redraw every holder, statues included
+// (PlushToysSettings.Apply, ToyUtility.DirtyAllHolders), and Graphic_ToyFace falls back to
+// its pooled material for a holder that was missed. They
 // also have no MaterialPool request, so they can never be the material Widgets.GetIconFor
 // starts from (mat in the tables).
 //
@@ -431,7 +435,7 @@ public static class ToyGraphics
             size = Vector2.one;
         float fit = ToyFit.For(mat.mainTexture, size);
         size *= GroundSize * fit / Mathf.Max(size.x, size.y);
-        Material toyMat = faceKind == ToyFaceKind.Statue ? null : ToyMaterialFor(mat, longest, size);
+        Material toyMat = ToyMaterialFor(mat, longest, size);
         return new Graphic_ToyFace(mat, toyMat, source, color, size, fit, mirrored: source.EastFlipped);
     }
 

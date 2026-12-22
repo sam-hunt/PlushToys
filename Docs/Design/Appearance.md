@@ -350,11 +350,31 @@ to the texture filtering and reads as a pale, finely detailed miniature beside i
   It was a second material with a soft edge in place of the cutout until the world draws
   took the soft edge themselves (above); now it is the one material.
   - The icons the game draws for a toy (Gear tab, trade, inspect pane, float menus, all
-    through `Widgets.ThingIcon`) and statues use the animal's own material as before.
+    through `Widgets.ThingIcon`) use the animal's own material as before.
     **Rejected (2026-12-17, by the maintainer):** restyling the game's icons too. It would
     take a Harmony patch on `Widgets.ThingIcon`, which every icon in the game passes
-    through, and a greyscale mode for the toy shaders. Statues are an open question
-    (`TODOs.md`).
+    through, and a greyscale mode for the toy shaders.
+- **Changed (2026-12-23; Proposed): a statue's toy takes it too.** The first cut drew a
+  statue's toy as plain stone under vanilla's `Cutout`, so it had the thin outline of its
+  animal's art beside the heavier one of every other toy, a hard edge, and a body that sat
+  where its texture has it, with the ribbon over the middle of the quad and so off the body
+  of a thrumbo. The statue's face of a look is now a material of the `Cutout` toy shader
+  over the same white art, with the look's own ink and centre.
+  - Nothing else changes in how a statue is drawn. The node's property block still
+    replaces the material's colour with the statue's, the toy shader tints its art whole
+    by it as `Cutout` does, and the added rim is black under any tint, as the dark lines of
+    the statue's own body are. No mask or second colour shows through.
+  - **The cost is the redraw.** A toy shader material is destroyed with the graphics cache
+    (below), and a statue's fake pawn is in none of the game's pawn lists, so a settings
+    change redraws every statue on a map through the statue's own `Notify_ColorChanged`,
+    which is how the game redraws one that is painted (`ToyUtility.DirtyAllHolders`). A
+    statue cannot be asked whether it holds a toy without reading a private field, so all
+    of them are redrawn, once, when the settings window closes.
+  - A statue that is on no map then (in a caravan's packs) is missed, and draws its toy as
+    the first cut did until the game is next loaded.
+  - Each look on a statue has one material more, made when a statue first draws it, and
+    the statue's toy is drawn by the toy shader's 25 texture reads a fragment in place of
+    one, over the few hundred pixels a held toy covers.
   - A greyed-out Choose animal gizmo falls back to the animal's own material: the toy
     shaders have no greyscale.
 - A toy's art can therefore be under one of several materials. The header of `ToyGraphics.cs`
@@ -428,9 +448,9 @@ drops the draw size, so the padding is all that is left.
     **Rejected: moving the quad.** It takes an offset in the hand's node worker that
     follows the tilt and the mirroring, a ground graphic that draws its own tilt
     (`Graphic_RandomRotated` takes no offset) and a shifted rect per icon.
-  - **Not centred:** what is drawn without a toy shader. A statue's toy (`TODOs.md` has
-    the open question of the toy shader for statues), art the toy shaders cannot restyle
-    (4.6), the icons the game draws and a greyed-out Choose animal gizmo.
+  - **Not centred:** what is drawn without a toy shader. Art the toy shaders cannot
+    restyle (4.6), the icons the game draws and a greyed-out Choose animal gizmo. A
+    statue's toy is centred, since it has one (4.6).
 - **Cost:** under 2 ms a texture, once per load, the outline (4.6) included (measured by
   the visual probe's "fit" check: 0.37 s for all 216). The picker builds only the looks of
   the rows in view, so its first opening pays for a screenful of cells and scrolling for a
@@ -450,7 +470,7 @@ dyed toy looked no different.
   no mask is needed. A pooled graphic per colour (`ToyRibbon.cs`).
   - **Rejected: compositing it in the toy shaders.** One draw and a perfect fit, but a
     material per look and colour, made outside the pool and so once more for every colour
-    the styling station previews; no ribbon on a toy without a toy shader (a statue's, art
+    the styling station previews; no ribbon on a toy without a toy shader (art
     the shaders cannot restyle, a shader that failed to compile); and no way to switch it
     per place, since the ground and the hand share one material.
 - **The colour is the toy's own apparel colour**, the `CompColorable` that `ApparelBase`
@@ -491,8 +511,7 @@ dyed toy looked no different.
 - **Place (the drop is Proposed):** just under the middle of the toy's quad, by 0.03 of a
   typical toy's quad (`ToyRibbon.Drop`), measured down the toy and so tilted with it. The
   middle of the quad is the middle of the body wherever a toy shader draws the toy (4.7);
-  on a toy without one (a statue's, art the shaders cannot restyle) it is the middle of
-  the texture.
+  on a toy without one (art the shaders cannot restyle) it is the middle of the texture.
 - The bow is symmetric: a west-facing holder mirrors it with the toy. Art that wants a part
   left untinted (a bell, a button) needs a mask and the masked shader.
 - A toy saved before the ribbon has no colour set and gets a white one.

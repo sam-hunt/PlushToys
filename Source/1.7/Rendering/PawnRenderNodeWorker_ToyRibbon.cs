@@ -7,10 +7,9 @@ namespace PlushToys;
 //
 // When. The node is only asked while its parent, the held toy, is drawn, so the one rule
 // here is the "Show ribbons on held toys" setting. Like "Show held toys" it does not apply
-// to a statue, whose ribbon is part of the sculpture (and nothing redraws a statue's fake
-// pawn when a setting changes); the base worker's property block gives it the statue's
-// colour, as it does the toy. The settings window redraws every holder when it closes
-// (PlushToysSettings.Apply).
+// to a statue, whose ribbon is part of the sculpture; the base worker's property block
+// gives it the statue's colour, as it does the toy. The settings window redraws every
+// holder when it closes (PlushToysSettings.Apply).
 //
 // Size. The parent's scale reaches the child, and for a toy that is the art's proportions
 // and its fit (PawnRenderNodeWorker_HeldToy.ScaleFor): the face's drawSize over

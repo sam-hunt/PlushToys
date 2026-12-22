@@ -34,7 +34,9 @@ by eye):
 - The styling station's apparel colour tab lists the toy as itself with its ribbon in the
   colour picked for it, in place of the def's icon, and the station's portraits show the
   held toy's ribbon in that colour.
-- A statue of a holder shows the same animal in the statue's stone colour.
+- A statue of a holder shows the same animal in the statue's stone colour, with the outline
+  the toys beside it have, and a statue's thrumbo toy has its body and its ribbon in the
+  hand as a holder's has.
 - The picker opens scrolled to the toy's own look (a horse's last skin) with whole rows of
   cells, every look of an animal side by side and the selected look named between Cancel and
   Accept. In god mode it lists the mechanoids, insectoids and entities too. The rename window
@@ -81,7 +83,9 @@ Proved by the probe's checks:
   `Wear`, and when both artificial arms are lost it drops at the holder's feet, undestroyed.
   The same holds with Prosthetic No Missing Body Parts loaded, whose postfix on the same
   method runs before ours (`visual-probe.py --extra-mod Mlie.ProstheticNoMissingBodyParts`).
-- A statue's toy has the subject's look (both `CompStatue` hook patches run).
+- A statue's toy has the subject's look (both `CompStatue` hook patches run), for a husky
+  and for a thrumbo. Each is drawn with its Statue face's `PLT_ToyCutout` material in the
+  statue's colour, and after a settings change each statue's node holds the new face.
 - The first-load allowance ticks the toy in the Anything and Nudist policies, a default
   stockpile and a shelf, and leaves an edited stockpile alone.
 - About a quarter of generated children and babies hold a toy with its hediff; adults and

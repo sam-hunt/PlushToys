@@ -169,6 +169,10 @@ What the design deliberately left out is in `TODOs.md`.
 - **The show-off log names the toy** (section 7, Changed): "her husky plush toy Bella". The
   first cut named the animal alone, which after the change above shared no word with a named
   toy's label but "plush toy".
+- **A statue's toy is drawn with the toy shader** (sections 4.6, 4.7 and 5, Changed), so it
+  has the outline and the centred body of the toy it was carved from, in the statue's
+  colour. The first cut drew it as plain stone under vanilla's cutout, thin-lined and where
+  its texture has it. With it a settings change redraws every statue on a map.
 
 ## Engine facts
 

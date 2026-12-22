@@ -17,9 +17,11 @@ namespace PlushToys;
 // clears an area, lays the toy lineup and a group of beds, lets the game tick briefly, then
 // takes named screenshots and quits the game. Beside the lineup it sets up the cases that are
 // read from the trace instead of seen (each logs "probe: check <name>: PASS|FAIL|SKIP ..."):
-// a statue of a toy holder, tainted toys (held by a fresh, a rotting and a dessicated corpse and
-// by a living pawn, and on the ground; seen in the lineup shots too, and the corpses checked
-// again for a redraw after a settings change), the first-load allowance, generated children,
+// two statues of toy holders, one holding a small toy and one a large one (Odyssey: each toy
+// drawn under the toy shader in the statue's colour, and both redrawn after a settings change),
+// tainted toys (held by a fresh, a rotting and a dessicated corpse and by a living pawn, and on
+// the ground; seen in the lineup shots too, and the corpses checked again for a redraw after a
+// settings change), the first-load allowance, generated children,
 // trader stock, a holder losing both hands, a holder with both arms replaced by artificial
 // ones (Probe_ReplacedArms.cs: kept under every kind of arm, put back on, let go of as the
 // arms are lost), the fetch-then-play job queue, the setting that skips unsupported animals
@@ -351,6 +353,7 @@ public class VisualProbe : GameComponent
                 break;
             case 20:
                 Check("corpse holders redrawn", CheckCorpsesRedrawn);
+                Check("statues redrawn", CheckStatuesRedrawn);
                 Advance();
                 break;
             // A hauled corpse, whose holder is drawn from an atlas frame at this zoom
@@ -1073,20 +1076,99 @@ public class VisualProbe : GameComponent
 
     private static string Verdict(bool pass, string detail) => (pass ? "PASS " : "FAIL ") + detail;
 
-    // The statue's rebuilt toy must carry the subject's look, which proves both CompStatue hook
-    // patches run.
+    // The fake pawns the statues draw, filled by CheckStatue.
+    private readonly List<Pawn> statuePawns = new List<Pawn>();
+
+    // Two statues: of the first lineup holder, and of the south-facing one in the lineup's last
+    // row, whose toy is a large animal's. Each rebuilt toy must carry the subject's look, which
+    // proves both CompStatue hook patches run, and be drawn with the Statue face's toy material
+    // in the statue's colour.
     private string CheckStatue(Map map)
     {
         if (!ModsConfig.OdysseyActive)
             return "SKIP no Odyssey";
-        Pawn subject = lineup[0].pawn;
-        Thing statue = CompStatue.GenerateSpecificStatue(lineup[1].pawn, subject);
-        GenSpawn.Spawn(statue, Extra(10, 0), map);
+        Pawn crafter = lineup[1].pawn;
+        int lastRow = lineup.Max(e => e.row);
+        Pawn large = lineup.FirstOrDefault(e => e.row == lastRow && e.facing == Rot4.South)?.pawn;
+        var details = new List<string>();
+        bool pass = CheckOneStatue(map, crafter, lineup[0].pawn, Extra(10, 0), details);
+        if (large != null)
+            pass &= CheckOneStatue(map, crafter, large, Extra(11, -4), details);
+        else
+            details.Add("no south-facing pawn in the last row, large statue skipped");
+        return Verdict(pass, string.Join("; ", details));
+    }
+
+    private bool CheckOneStatue(Map map, Pawn crafter, Pawn subject, IntVec3 cell, List<string> details)
+    {
+        Thing statue = CompStatue.GenerateSpecificStatue(crafter, subject);
+        GenSpawn.Spawn(statue, cell, map);
         var fake = (Pawn)AccessTools.Field(typeof(CompStatue), "fakePawn").GetValue(statue.TryGetComp<CompStatue>());
         PlushToy copy = fake?.HeldToy();
         PlushToy original = subject.HeldToy();
-        return Verdict(copy != null && original != null && copy.Look == original.Look,
-            $"subject toy {original?.Kind?.defName ?? "none"}, statue toy {copy?.Kind?.defName ?? "none"}");
+        string toys = $"subject toy {original?.Kind?.defName ?? "none"}, statue toy {copy?.Kind?.defName ?? "none"}";
+        if (copy == null || original == null)
+        {
+            details.Add(toys);
+            return false;
+        }
+        statuePawns.Add(fake);
+
+        fake.Drawer.renderer.EnsureGraphicsInitialized();
+        PawnRenderNode node = FindHeldToyNode(fake.Drawer.renderer.renderTree.rootNode);
+        Color? statueColor = fake.Drawer.renderer.StatueColor;
+        Graphic_ToyFace face = ToyGraphics.FaceFor(copy.Look, ToyFaceKind.Statue);
+        if (node == null || face == null || statueColor == null)
+        {
+            details.Add($"{toys}, held-toy node {node != null}, statue face {face != null}, statue colour {statueColor != null}");
+            return false;
+        }
+        bool isFace = node.PrimaryGraphic == face;
+        Material toyMat = face.ToyMat;
+        bool styled = toyMat != null && face.NodeGetMat(default) == toyMat
+            && toyMat.shader == ToyGraphics.ToyShader("PLT_ToyCutout");
+        var parms = new PawnDrawParms
+        {
+            pawn = fake,
+            facing = Rot4.South,
+            tint = Color.white,
+            flags = PawnRenderFlags.Statue,
+            statueColor = statueColor,
+        };
+        Material mat = node.PrimaryGraphic?.NodeGetMat(parms);
+        if (mat == null)
+        {
+            details.Add($"{toys}, held-toy node has no material");
+            return false;
+        }
+        MaterialPropertyBlock block = node.Worker.GetMaterialPropertyBlock(node, mat, parms);
+        Color drawn = block.GetColor(ShaderPropertyIDs.Color);
+        block.Clear();
+        details.Add($"{toys}, statue face {isFace}, toy material {styled}, shader {mat.shader.name}, "
+            + $"drawn {drawn} (statue colour {statueColor.Value})");
+        return original.Look == copy.Look && isFace && styled && drawn.IndistinguishableFrom(statueColor.Value);
+    }
+
+    // A settings change drops every cached toy graphic and destroys the toy materials, so each
+    // statue's node must have taken the new Statue face (ToyUtility.DirtyAllHolders has to reach
+    // statues). Run a few frames after a settings change.
+    private string CheckStatuesRedrawn()
+    {
+        if (!ModsConfig.OdysseyActive)
+            return "SKIP no Odyssey";
+        bool pass = statuePawns.Count > 0;
+        var detail = new List<string>();
+        foreach (Pawn fake in statuePawns)
+        {
+            PawnRenderNode node = FindHeldToyNode(fake.Drawer.renderer.renderTree.rootNode);
+            PlushToy toy = fake.HeldToy();
+            Graphic_ToyFace face = toy == null ? null : ToyGraphics.FaceFor(toy.Look, ToyFaceKind.Statue);
+            bool current = node != null && face != null && node.PrimaryGraphic == face;
+            bool live = face != null && face.ToyMat != null;
+            pass &= current && live;
+            detail.Add($"{toy?.Kind?.defName ?? "none"} current {current}, material live {live}");
+        }
+        return Verdict(pass, $"{statuePawns.Count} statue(s): " + string.Join("; ", detail));
     }
 
     // Losing both hands must drop the toy at the pawn's feet, not forbidden for a colonist,
