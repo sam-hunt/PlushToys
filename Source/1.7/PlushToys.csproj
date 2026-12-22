@@ -34,13 +34,13 @@
        package's ref/net10.0/ mirrors the flat 1.7 install set: Assembly-CSharp,
        UnityStubs (the UnityEngine namespaces live there, so `using UnityEngine;` code
        compiles straight off it) and the Waylith assemblies; there are no UnityEngine.*
-       facade assemblies, in the package or in the install (checked on 1.7.5028).
-       Pinned to an exact build: the game moves between unstable builds and a floating
-       version would move the API underneath a build without a commit here. 1.7.5028
-       matches the installed game the design was decompiled from (Docs/Design.md); the
-       Tests project pins the same version. -->
+       facade assemblies, in the package or in the install (checked on 1.7.5041).
+       Pinned to an exact build: the game moves between builds and a floating version
+       would move the API underneath a build without a commit here. 1.7.5041 matches
+       the installed game, which is the decompile target; the Tests project pins the
+       same version. -->
   <ItemGroup>
-    <PackageReference Include="Krafs.Rimworld.Ref" Version="1.7.5028" />
+    <PackageReference Include="Krafs.Rimworld.Ref" Version="1.7.5041" />
   </ItemGroup>
 
   <!-- ===== RimWorld install: deploy target only =====

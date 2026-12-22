@@ -45,7 +45,7 @@
     <!-- Pinned to the same build as the mod's csproj. GeneratePathProperty exposes
          $(PkgKrafs_Rimworld_Ref) so the post-build target below can locate the
          package's ref/ folder as a CI fallback when no runtime assembly source is found. -->
-    <PackageReference Include="Krafs.Rimworld.Ref" Version="1.7.5028" GeneratePathProperty="true" />
+    <PackageReference Include="Krafs.Rimworld.Ref" Version="1.7.5041" GeneratePathProperty="true" />
     <PackageReference Include="xunit" Version="2.9.3" />
     <PackageReference Include="xunit.runner.visualstudio" Version="3.1.4">
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
