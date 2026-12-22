@@ -240,6 +240,11 @@ XML only, one def:
   - **Rejected: Toddlers' own list of apparel a baby may wear** (`WearableByBaby`, which an
     XML patch from a compat root could add the toy to). Its "No Babywear" setting takes Baby
     off the listed defs too. That setting is about clothes, and a toy is not clothing.
+  - **Rejected (2026-12-23, by the maintainer): a toddler's play activity with its own
+    toy**, beside Toddlers' floor drawing, sky dreaming and toy box (`Toddlers.ToddlerPlayDef`).
+    The support stays minimal. The def could come from a load root, but gating it on a toy
+    in hand needs a subclass of its `ToddlerPlayGiver`, so a reference to its assembly. The
+    room bonus above is what a held toy gives a toddler's own play.
   - A toddler can throw its toy down: Toddlers' "remove clothes" mental state picks among
     everything worn. Left alone, as in character.
 - Without Biotech every pawn is the Adult stage, so the toy is an adult comfort item with the mood

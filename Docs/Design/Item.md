@@ -236,7 +236,12 @@ Behaviour:
     storage (its `JobGiver_OptimizeBabyApparel`), and a toddler that has learned to dress
     itself runs vanilla's optimiser. Both score apparel through `ApparelScoreGain`, so the
     postfix above keeps a toy out of both and a baby or a toddler still gets one by a player
-    order only. Whether they should be brought one is open (`TODOs.md`).
+    order only.
+  - **Rejected (2026-12-23, by the maintainer): letting any juvenile choose one**, so that
+    with Toddlers a baby or a toddler is brought a toy. The Toddlers support stays minimal.
+    A toy brought that way is not forced, and Toddlers strips a baby of everything it wears
+    when one worn piece falls out of its apparel policy (its `JobGiver_OptimizeBabyApparel`
+    gives vanilla's Strip job), so the toy would go with the clothes.
 - Adults and babies get one by a player order: Force wear, or "Force X to wear" for another pawn
   (`FloatMenuOptionProvider_DressOtherPawn`; any colonist is a valid target, babies included).
   Both mark the toy forced, and a forced toy is never taken off automatically.
