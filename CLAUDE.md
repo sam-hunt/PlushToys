@@ -28,7 +28,8 @@ the toy shader that evens out line weight (Design.md 4.6), the fit that evens ou
 the DLCs.
 The in-hand drawing and the new features are checked through the visual probe (Debugging);
 nothing has been played in a colony yet. Design.md section 15 lists what was seen and what is
-left. All art is placeholder (TODOs.md).
+left. The ribbon and the unfinished toy have commissioned art; the rest is placeholder
+(TODOs.md).
 
 **1.7-only by design.** One `1.7/` content tree and one net10 assembly for the Waylith runtime,
 with no 1.6 fallback: a net10 DLL cannot load on 1.6's Mono. A 1.6 game would still pick up the

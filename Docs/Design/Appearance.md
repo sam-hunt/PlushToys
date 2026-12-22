@@ -445,7 +445,7 @@ The first cut had none, so the styling station listed a toy on its apparel colou
 dyed toy looked no different.
 
 - **A second quad over the toy's, not part of the toy's material (Decided).** One texture
-  (`Textures/PlushToys/Things/Ribbon.png`), a white body in a black outline, under a shader
+  (`Textures/PlushToys/Things/Ribbon.png`), a white and grey body in a black outline, under a shader
   that multiplies it by the colour: the body takes the colour, the outline stays black, and
   no mask is needed. A pooled graphic per colour (`ToyRibbon.cs`).
   - **Rejected: compositing it in the toy shaders.** One draw and a perfect fit, but a
@@ -484,8 +484,10 @@ dyed toy looked no different.
   has one, in the statue's stone colour, as the held-toy setting leaves a statue alone.
 - **Size (Proposed):** one bow on every toy, a quad 0.367 of a typical toy's on a side
   (`ToyRibbon.Share`): 0.33 cells on the ground, where a typical toy's is 0.9, and the same
-  proportion in the hand and in an icon. The art is authored for that size: its outline is
-  the weight every toy's is brought up to (4.6).
+  proportion in the hand and in an icon. At that size the bow's outer outline is a little
+  over half the weight every toy's is brought up to (4.6): the commissioned art's own was a
+  third of it and read as a darker shade of the ribbon's colour, so a black rim was added
+  outside its silhouette. The lines inside the bow are as commissioned.
 - **Place (the drop is Proposed):** just under the middle of the toy's quad, by 0.03 of a
   typical toy's quad (`ToyRibbon.Drop`), measured down the toy and so tilted with it. The
   middle of the quad is the middle of the body wherever a toy shader draws the toy (4.7);

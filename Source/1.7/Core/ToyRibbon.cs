@@ -19,10 +19,11 @@ namespace PlushToys;
 // The def has no colorGenerator, vanilla's own way to roll a colour, on purpose:
 // ThingDef.ResolveIcon would tint the def's icon with it, and that icon shows the whole toy.
 //
-// Art. One texture, a white body inside a black outline, drawn under a shader that multiplies
-// it by the colour: the body takes the colour and the outline stays black, so it needs no
-// mask. It is authored for Size: its outline is ToyOutline.Target of a toy when drawn that
-// large. The bow is symmetric, since a west-facing holder mirrors it with the toy.
+// Art. One texture, a white body shaded in grey inside a black outline, drawn under a shader
+// that multiplies it by the colour: the body takes the colour and the outline stays black,
+// so it needs no mask. Drawn at Size its outer outline is a little over half of
+// ToyOutline.Target, lighter than a toy's own, and the lines inside it are lighter again.
+// The bow is symmetric, since a west-facing holder mirrors it with the toy.
 //
 // Where it is drawn. Always a quad of its own over the toy's, never part of the toy's
 // material, so it is the same on every face a toy can have (ToyGraphics) and each place has

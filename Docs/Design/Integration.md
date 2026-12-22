@@ -144,7 +144,8 @@ full-width row each with the box at the row's end, and sat 12 px in.
 
 - Generic plush texture (def icon and fallback). A placeholder is enough until step 3.
 - The ribbon (section 4.8): one texture, a white or grey body in a pure black outline,
-  centred on its canvas and symmetric. A placeholder is in until the commissioned one lands.
+  centred on its canvas and symmetric. The commissioned one is in, its outer outline
+  thickened (section 4.8).
 - No gizmo icons (**Changed**): Choose animal draws the toy itself and Rename uses vanilla's
   own icon. The first cut shipped a texture for Choose animal.
 - Learning desire icon for Toy play; interaction symbol for showing off.
