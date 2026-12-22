@@ -10,6 +10,8 @@
 [![Views](https://img.shields.io/steam/views/WORKSHOP_ID?logo=steam&label=views)](https://steamcommunity.com/sharedfiles/filedetails/?id=WORKSHOP_ID)
 -->
 
+![Preview](About/Preview.png)
+
 ## About
 
 A craftable plush toy whose look is taken from a real animal in your game, including animals
@@ -47,6 +49,7 @@ Coming with the first release.
 ## Compatibility
 
 - **Safe to add** to existing saves.
+- **Not safe to remove** from saves.
 
 ## Contributing
 
