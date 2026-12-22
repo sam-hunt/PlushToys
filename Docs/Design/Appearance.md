@@ -374,7 +374,9 @@ to the texture filtering and reads as a pale, finely detailed miniature beside i
     the first cut did until the game is next loaded.
   - Each look on a statue has one material more, made when a statue first draws it, and
     the statue's toy is drawn by the toy shader's 25 texture reads a fragment in place of
-    one, over the few hundred pixels a held toy covers.
+    one, as every other toy in the world is. A held toy's quad is about two thousand
+    fragments at the closest zoom on a 1080p screen and four times that at 4K. Worked out,
+    not measured: no GPU timing of the toy shaders has been taken.
   - A greyed-out Choose animal gizmo falls back to the animal's own material: the toy
     shaders have no greyscale.
 - A toy's art can therefore be under one of several materials. The header of `ToyGraphics.cs`
