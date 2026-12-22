@@ -2,8 +2,6 @@
 
 - could we put an art comp on this? or at least an author? I'm not sure the same art comp as for sculptures though, maybe a bunch of generic details about the workmanship or style, e.g. cute, simple, fluffy, intricate, cuddly, warm-eyed etc?
 
-- Check compat with VEF. Does it draw a shield in the off hand as Combat Extended does? If so the toy wants hiding while it is drawn (`ToyUtility.HandsFull`).
-
 - **Creepy variants:** Anomaly entity toys with their own thoughts, different for different pawns. could pawns with occultist/psychopath/volatile etc traits have a greatly increased chance of rolling anomaly entity toys on crafting completion relative to pawns without those traits? Their names belong here too: vanilla has no name generator for entities (the only ones are the animal pair on `AnimalThingBase` and Biotech's `NamerMech` on mechanoids and drones), so what should an entity toy be called, and by which namer?
 - **A statue's toy name:** a statue keeps the held toy's animal but not its custom name. is that visible anywhere? an easy copy?
 

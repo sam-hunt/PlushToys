@@ -233,6 +233,13 @@ Still to verify:
 - Full hands in play: the toy going and coming back as a holder hauls, picks up a baby, is
   drafted, hunts or fires undrafted (an aiming stance shows the weapon only for the shot), and
   whether that flicker reads well.
+- The Vanilla Expanded Framework (sections 2 and 5; its VEF.dll 1.1.7.0 with Vanilla Armour
+  Expanded on 1.7.5041 rev1065, with `visual-probe.py --extra-mod
+  OskarPotocki.VanillaFactionsExpanded.Core --extra-mod VanillaExpanded.VARME`): the game
+  starts with no error from any of the three mods. A drafted adult with a toy, a riot shield
+  and no weapon has no request for its toy, and the lineup shot shows the shield with no toy
+  over it. Undrafted, the request is back within a few frames, and drafted again it is gone.
+  Every other check passes as without the mods.
 - The mood thoughts, toy play, baby play and the show-off interaction over time in a colony:
   the probe proves each works when started, not how often they come up or how they feel.
 - A save and load of a show-off log entry.
@@ -256,6 +263,12 @@ Still to verify:
   its pod, which the probe has not set up: the sling and pod drawing is read from its
   assembly. Plush play offered to a carrier for the baby it carries, and what the carer
   does afterwards. The probe puts the sling on by hand, in a paused game.
+- The Vanilla Expanded Framework in play (2, 5): a shield wearer with a toy aiming a blow
+  with no weapon, and on a job, duty or lord that shows the weapon, which the probe does not
+  set up (it drafts). A holder its cosmetic size genes scale: the patch resizes the body and
+  head nodes of a humanlike alone, so the toy should keep its size and place on a larger or
+  smaller body, which is read from its source and not seen. Whether any mod has its verb
+  drawing (MVCF's, which a mod switches on) put something in a hand with no weapon drawn.
 - The toy in a storage mod's building (4.4): Adaptive Storage Framework has no 1.7 build
   yet, so its scale reaching the toy and the ribbon together is read from its source, not
   seen.

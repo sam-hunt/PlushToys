@@ -15,11 +15,11 @@ namespace PlushToys;
 //
 // Full hands hide the toy too, outside portraits: while the holder carries something (a
 // hauled thing, a baby, another pawn) and while vanilla draws the holder's weapon, Combat
-// Extended draws the holder's shield or the holder has a baby in bare arms under Simple Baby
-// Carry (ToyUtility.HandsFull). The carried thing is part of the draw parms, so the tree asks
-// again when it changes, and a carrying pawn is never drawn from the atlas. The weapon, the
-// shield and that baby are in neither: PlushToy.DrawWornExtras watches for them and has the
-// tree ask again. A portrait
+// Extended or the Vanilla Expanded Framework draws the holder's shield or the holder has a
+// baby in bare arms under Simple Baby Carry (ToyUtility.HandsFull). The carried thing is
+// part of the draw parms, so the tree asks again when it changes, and a carrying pawn is
+// never drawn from the atlas. The weapon, the shield and that baby are in neither:
+// PlushToy.DrawWornExtras watches for them and has the tree ask again. A portrait
 // keeps the toy whatever the hands hold, as vanilla leaves the weapon and the carried thing
 // out of it and nothing redraws a portrait when they change.
 //

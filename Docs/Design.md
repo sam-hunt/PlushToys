@@ -172,6 +172,10 @@ What the design deliberately left out is in `TODOs.md`.
   beside it. A baby in its carry is now drawn with no toy, and a carrier with the baby in
   bare arms has none drawn either; in a sling the carrier keeps its toy. The first cut
   named no other mod.
+- **The Vanilla Expanded Framework is supported** (sections 2 and 5). Its shields are drawn
+  over the wearer's lower body, where the toy is, by the framework's copy of the game's rule
+  for a weapon and whether a weapon is held or not; the toy is not drawn while such a shield
+  is. The first cut named no other mod.
 - **The show-off log names the toy** (section 7, Changed): "her husky plush toy Bella". The
   first cut named the animal alone, which after the change above shared no word with a named
   toy's label but "plush toy".
@@ -238,6 +242,19 @@ XML only, one def:
   firing a two-handed weapon: weapons are not blocked (section 3.6), and the manipulation
   cost already weighs on CE's reload speed, aiming delay, accuracy and melee.
   `Scripts/visual-probe.py --extra-mod CETeam.CombatExtended` is the test bed.
+- **Vanilla Expanded Framework (`OskarPotocki.VanillaFactionsExpanded.Core`; Decided
+  2026-12-23).** Supported from code alone
+  (`Source/1.7/Compat/VanillaExpandedFrameworkCompat.cs`, which has the facts as read from
+  its assembly and source), with no load root, no reference to its assembly and no patch on
+  it. The one change is to drawing and is in section 5: a shield of the framework's class is
+  a full hand while it is drawn. Everything else already works: a shield and a toy share no
+  layer, the framework counts hands from body parts alone, so a toy stops no shield being
+  used (as it stops no weapon, section 3.6), and its patches on worn apparel and render
+  nodes do not reach the toy. The animals its node classes draw are in section 4.1. The
+  framework ships no shield def; Vanilla Armour Expanded, VFE Classical and VFE Medieval 2
+  do. `Scripts/visual-probe.py --extra-mod OskarPotocki.VanillaFactionsExpanded.Core
+  --extra-mod VanillaExpanded.VARME` is the test bed: Vanilla Armour Expanded is defs and
+  art alone, and its riot shield is the probe's.
 - **Toddlers (`cyanobot.toddlers`; Proposed 2026-12-22).** Supported from code alone
   (`Source/1.7/Compat/ToddlersCompat.cs`, which has the facts as read from its assembly), with
   no load root and no reference to its assembly. The break and its fix are in section 3.3

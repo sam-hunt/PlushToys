@@ -58,6 +58,18 @@ tentacle arm (`Hediffs_BodyParts_Prosthetic.xml`: `childScale`, per-facing flip)
     toy is. The toy is not drawn while the shield is, by CE's own test, and an undrafted
     wearer keeps its toy. Drafting is not in the draw parms either, so the same watch
     covers it.
+  - **A Vanilla Expanded Framework shield is a full hand too (Decided 2026-12-23).** The
+    framework draws its shields itself over the wearer's lower body, by each def's offsets:
+    in the mods read, a cell and a half across, over the toy facing south and west and
+    behind the wearer facing east. Its test is a copy of
+    vanilla's for a weapon with the shield in the weapon's place (aiming, or carried
+    openly: drafted, or a job, duty or lord that shows the weapon), and needs no weapon.
+    The toy is not drawn while the shield is, by that test, in every facing, and an
+    undrafted wearer keeps its toy; the same watch covers it. The framework's check that
+    the shield can be used (two hands, a weapon that suits a shield) is left out: with such
+    a weapon the weapon rule hides the toy anyway, and a one-handed wearer with no weapon
+    loses the drawn toy while drafted though no shield is drawn
+    (`VanillaExpandedFrameworkCompat` has why).
   - **A baby in bare arms under Simple Baby Carry is a full hand too (Decided 2026-12-23).**
     That mod keeps a baby in its carry out of `Pawn_CarryTracker.CarriedThing`, so that the
     carrier's weapon is still drawn, and the draw parms take their carried thing from

@@ -43,9 +43,9 @@ namespace PlushToys;
 // by the death or the resurrection itself.
 //
 // Full hands. The in-hand node is not drawn while vanilla draws the holder's weapon or
-// Combat Extended draws the holder's shield (PawnRenderNodeWorker_HeldToy,
-// ToyUtility.HandsFull), and nothing tells a render tree that a weapon came out or went away
-// or that the holder was drafted. DrawWornExtras is the watch:
+// Combat Extended or the Vanilla Expanded Framework draws the holder's shield
+// (PawnRenderNodeWorker_HeldToy, ToyUtility.HandsFull), and nothing tells a render tree that
+// a weapon came out or went away or that the holder was drafted. DrawWornExtras is the watch:
 // PawnRenderUtility.DrawEquipmentAndApparelExtras calls it for every worn apparel right after
 // it has drawn the weapon or not, each frame, on the main thread, for a zoomed-out holder too
 // (1.7.5028 rev893). When the answer differs from the last one seen, the holder's tree is

@@ -104,14 +104,16 @@ public static class ToyUtility
     }
 
     // True while the holder's hands are taken by something drawn where the toy would be: the
-    // weapon vanilla draws, the shield Combat Extended does (CombatExtendedCompat), or a baby
-    // carried in bare arms under Simple Baby Carry, which keeps that baby out of the draw
-    // parms (SimpleBabyCarryCompat). The toy is not drawn then (PawnRenderNodeWorker_HeldToy),
-    // and PlushToy.DrawWornExtras watches for the answer changing.
+    // weapon vanilla draws, the shield Combat Extended does (CombatExtendedCompat) or the
+    // Vanilla Expanded Framework does (VanillaExpandedFrameworkCompat), or a baby carried in
+    // bare arms under Simple Baby Carry, which keeps that baby out of the draw parms
+    // (SimpleBabyCarryCompat). The toy is not drawn then (PawnRenderNodeWorker_HeldToy), and
+    // PlushToy.DrawWornExtras watches for the answer changing.
     //
     // Reads pawn state only, so it is safe in the parallel pre-draw.
     public static bool HandsFull(Pawn pawn) =>
-        WeaponDrawn(pawn) || CombatExtendedCompat.ShieldDrawn(pawn) || SimpleBabyCarryCompat.BabyInBareArms(pawn);
+        WeaponDrawn(pawn) || CombatExtendedCompat.ShieldDrawn(pawn) || VanillaExpandedFrameworkCompat.ShieldDrawn(pawn)
+        || SimpleBabyCarryCompat.BabyInBareArms(pawn);
 
     // True while another pawn carries this one: in its arms (Pawn.CarriedBy: a baby, a downed
     // pawn being rescued or captured), or as a corpse being hauled, whose pawn is held by the
