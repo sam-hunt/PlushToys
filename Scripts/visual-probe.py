@@ -7,10 +7,13 @@
 # be closed first.
 #   python3 Scripts/visual-probe.py [--mods full|core] [--extra-mod PACKAGEID]...
 #                                   [--timeout SECONDS] [--dump-textures]
+#                                   [--shader-cost]
 # Screenshots and the trace (trace.txt) go to ProbeShots/<YYYY-MM-DD_HHMMSS>/ under the repo
 # root (gitignored); the 10 newest run folders are kept. --dump-textures also passes
 # -pltdumptex, so the driver writes the size ladder's source textures as PLT_probe_tex_*.png;
 # those are game art and go to a fresh temp folder outside the repo, never into ProbeShots/.
+# --shader-cost passes -pltshadercost, so the driver ends by timing the toy shaders
+# (Source/1.7/Dev/Probe_ShaderCost.cs).
 # The first boot spends about 3 minutes inside the Play scene load before any map exists.
 # "core" skips the DLCs: no Biotech, so no child/baby/crib rows. --extra-mod loads another
 # installed mod just before this one, for a compatibility run; a Workshop mod boots on the
@@ -72,6 +75,8 @@ def main():
     ap.add_argument("--timeout", type=int, default=900)
     ap.add_argument("--dump-textures", action="store_true",
                     help="also write the size ladder's source textures (game art) to a temp folder")
+    ap.add_argument("--shader-cost", action="store_true",
+                    help="also time the toy shaders against the vanilla ones (frame cap lifted)")
     args = ap.parse_args()
 
     rw = os.environ.get("RIMWORLD_PATH")
@@ -99,6 +104,8 @@ def main():
             game_args = ["-quicktest", "-pltprobe"]
             if args.dump_textures:
                 game_args.append("-pltdumptex")
+            if args.shader_cost:
+                game_args.append("-pltshadercost")
             print(f"Launching {layout.exe} {' '.join(game_args)} ({args.mods} mods"
                   + "".join(f", {m}" for m in args.extra_mod) + ")...")
             try:

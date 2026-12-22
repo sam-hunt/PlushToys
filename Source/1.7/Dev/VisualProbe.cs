@@ -75,7 +75,8 @@ namespace PlushToys;
 // North of the lineup, outside every close-up frame, a size ladder of toys from small to large
 // authored animals (a child, an adult and a toy on the ground per column) is shot whole and by
 // halves (PLT_probe_sizes*). With -pltdumptex it also writes each ladder animal's texture and
-// mask as PLT_probe_tex_*.png and traces the material's details.
+// mask as PLT_probe_tex_*.png and traces the material's details. With -pltshadercost it ends
+// by timing the toy shaders against the art's own materials (Probe_ShaderCost.cs).
 //
 // Engine facts relied on (1.7.5028 rev893, decompile-verified):
 //   - The game instantiates every GameComponent subclass with a Game argument and calls
@@ -593,6 +594,11 @@ public class VisualProbe : GameComponent
                 Check("unfinished toy label", Probe_UnfinishedToy.CheckLabel);
                 Probe_UnfinishedToy.CleanUp();
                 Advance();
+                break;
+            // The toy shaders' GPU cost (Probe_ShaderCost.cs), many frames long, when asked for.
+            case 61:
+                if (!GenCommandLine.CommandLineArgPassed("pltshadercost") || Probe_ShaderCost.Step())
+                    Advance();
                 break;
             default:
                 Trace("probe: done");

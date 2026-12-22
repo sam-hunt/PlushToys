@@ -374,9 +374,7 @@ to the texture filtering and reads as a pale, finely detailed miniature beside i
     the first cut did until the game is next loaded.
   - Each look on a statue has one material more, made when a statue first draws it, and
     the statue's toy is drawn by the toy shader's 25 texture reads a fragment in place of
-    one, as every other toy in the world is. A held toy's quad is about two thousand
-    fragments at the closest zoom on a 1080p screen and four times that at 4K. Worked out,
-    not measured: no GPU timing of the toy shaders has been taken.
+    one, as every other toy in the world is (the cost is measured below).
   - A greyed-out Choose animal gizmo falls back to the animal's own material: the toy
     shaders have no greyscale.
 - A toy's art can therefore be under one of several materials. The header of `ToyGraphics.cs`
@@ -387,6 +385,28 @@ to the texture filtering and reads as a pale, finely detailed miniature beside i
   dropped (a settings change, a play-data reload). They are not `MaterialPool` materials, so
   they can never be the material the game's own icons start from, and nothing may hold one
   across a drop (section 5).
+- **What the toy shaders cost the GPU (measured 2026-12-23 on 1.7.5041 rev1065, an RTX
+  4080 at 3840 by 2160; `visual-probe.py --shader-cost`, `Probe_ShaderCost.cs`).** A toy
+  shader reads its texture 25 times a fragment (26 with a mask) where the shader it mirrors
+  reads once or twice. A whole screen of toy-shaded pixels costs about 0.2 ms a frame;
+  the same art under its own shader costs too little to measure, 512 screens of it fitting
+  inside one 60 fps frame. A toy on the ground at the closest zoom is about a thousandth
+  of the screen (a held one a little less), so about a fifth of a microsecond, and the
+  total is bounded by the share of the screen toys cover, never by how many the colony
+  owns. 64 whole screens of toy-shaded pixels still fit inside a 60 fps frame.
+  - How: whole-screen quads stacked 128, 256 and 512 deep, which is what it takes to make
+    this GPU the bottleneck, timed by the wall clock. Frame time grows by 0.21 ms a
+    layer, in a straight line, and by 0.17 ms for layers that do the reads and write
+    nothing, which shows that depth was not hiding layers from the first figure.
+  - Submitting a toy's draw costs the CPU about a microsecond whichever shader it has,
+    several times what the toy shader costs this GPU: a screen with a toy in every cell,
+    drawn 32 times over, is slowed by its 34,400 draws and by the same amount under
+    either shader.
+  - It is one fast GPU, and the stacked quads magnify the art where a toy shrinks it.
+    Nothing was measured on an integrated GPU, where the same work is likely tens of
+    times slower and still a small share of a frame for the toys a screen can hold.
+  - **Not done:** leaving the 24 extra reads out where a look takes no ink (19 of the
+    game's 232). Nothing measured asks for it.
 - A 1.7 shader is GLSL source in the load root's `Shaders/` folder plus a `ShaderDef`, compiled
   on the player's machine on first use. No asset bundle is involved.
 - **Rejected:** baking a restyled texture per animal. It needs pixel readback and hand
