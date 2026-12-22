@@ -33,7 +33,7 @@ The mod can be added to a game in progress. The first time the save is loaded, p
 [*]Not safe to remove from a saved game.
 [*]Requires Harmony.
 [*]Biotech, Ideology, Anomaly and Odyssey are optional. Without Biotech, the toy is a comfort item for adults only.
-[*]Compatible with Combat Extended, Toddlers and Simple Baby Carry.
+[*]Compatible with Combat Extended, Vanilla Expanded Framework, Toddlers and Simple Baby Carry.
 [/list]
 
 [hr][/hr]
