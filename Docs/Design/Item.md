@@ -218,8 +218,26 @@ Behaviour:
   `IExposable`, which that dictionary's deep save requires), and a postfix on
   `InitFakePawn_HookForMods` applies it to the rebuilt toy. The fake pawn's apparel is added
   without `Wear`, so it gets no hediff and the toy has no wearer. A statue saved before this
-  existed, or whose animal's mod is gone, keeps the rolled look. The nickname is not kept.
-  Drawing is in section 5.
+  existed, or whose animal's mod is gone, keeps the rolled look. Drawing is in section 5.
+  - **Changed (2026-12-23; Proposed): the nickname is kept, and the statue's description
+    names the toy.** The first cut dropped the nickname, and nothing of a statue showed it:
+    the fake pawn is private to `CompStatue` and only ever drawn, and every text a statue
+    has (its title, the description in its Art tab, the "Subject" line of its inspect pane)
+    is built from the subject pawn alone. The snapshot now carries the nickname to the
+    rebuilt toy, and a postfix on `CompStatue.GenerateImageDescription` ends the description
+    with one sentence from the `PLT_StatueToy` rule pack: "The statue holds a husky plush
+    toy named Bella in one hand." It is resolved with the toy's rules, as the show-off log's
+    sentence is (section 7, `ToyGrammar`), and under the statue's own description seed, so
+    it reads the same each time. The letter for a masterwork or legendary statue quotes the
+    description, so it has the sentence too.
+    - The sentence names the rebuilt toy, so the text and the drawing always agree: a
+      statue with no snapshot names the animal it rolled, with no nickname.
+    - A relic has no nickname (section 4.5), so its statue names the animal alone, as its
+      show-off does.
+    - Vanilla's text may give the statue a random prop of its own ("holding a staff in one
+      hand"), which the toy's sentence stands beside and does not replace.
+    - **Rejected (2026-12-23): a line in the statue's inspect pane.** It would sit under
+      "Subject" on every selection of the statue; the Art tab is where a statue is described.
 
 ### 3.5 Who holds it (Decided)
 

@@ -83,9 +83,11 @@ Proved by the probe's checks:
   `Wear`, and when both artificial arms are lost it drops at the holder's feet, undestroyed.
   The same holds with Prosthetic No Missing Body Parts loaded, whose postfix on the same
   method runs before ours (`visual-probe.py --extra-mod Mlie.ProstheticNoMissingBodyParts`).
-- A statue's toy has the subject's look (both `CompStatue` hook patches run), for a husky
-  and for a thrumbo. Each is drawn with its Statue face's `PLT_ToyCutout` material in the
-  statue's colour, and after a settings change each statue's node holds the new face.
+- A statue's toy has the subject's look and nickname (both `CompStatue` hook patches run),
+  for a named husky and for an unnamed thrumbo. Each is drawn with its Statue face's
+  `PLT_ToyCutout` material in the statue's colour, and after a settings change each
+  statue's node holds the new face. Each statue's description ends with a sentence that
+  names the animal, and the nickname for the husky, the same on every read.
 - The first-load allowance ticks the toy in the Anything and Nudist policies, a default
   stockpile and a shelf, and leaves an edited stockpile alone.
 - About a quarter of generated children and babies hold a toy with its hediff; adults and

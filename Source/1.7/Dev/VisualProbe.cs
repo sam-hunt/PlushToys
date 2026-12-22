@@ -18,7 +18,8 @@ namespace PlushToys;
 // takes named screenshots and quits the game. Beside the lineup it sets up the cases that are
 // read from the trace instead of seen (each logs "probe: check <name>: PASS|FAIL|SKIP ..."):
 // two statues of toy holders, one holding a small toy and one a large one (Odyssey: each toy
-// drawn under the toy shader in the statue's colour, and both redrawn after a settings change),
+// drawn under the toy shader in the statue's colour and named by the statue's description, and
+// both redrawn after a settings change),
 // tainted toys (held by a fresh, a rotting and a dessicated corpse and by a living pawn, and on
 // the ground; seen in the lineup shots too, and the corpses checked again for a redraw after a
 // settings change), the first-load allowance, generated children,
@@ -1107,10 +1108,11 @@ public class VisualProbe : GameComponent
     // The fake pawns the statues draw, filled by CheckStatue.
     private readonly List<Pawn> statuePawns = new List<Pawn>();
 
-    // Two statues: of the first lineup holder, and of the south-facing one in the lineup's last
-    // row, whose toy is a large animal's. Each rebuilt toy must carry the subject's look, which
-    // proves both CompStatue hook patches run, and be drawn with the Statue face's toy material
-    // in the statue's colour.
+    // Two statues: of the first lineup holder, whose toy is given a nickname for it, and of the
+    // south-facing one in the lineup's last row, whose toy is a large animal's and is left
+    // without one. Each rebuilt toy must carry the subject's look and nickname, which proves
+    // both CompStatue hook patches run, be drawn with the Statue face's toy material in the
+    // statue's colour, and be named by the statue's description, the same on every read.
     private string CheckStatue(Map map)
     {
         if (!ModsConfig.OdysseyActive)
@@ -1119,21 +1121,35 @@ public class VisualProbe : GameComponent
         int lastRow = lineup.Max(e => e.row);
         Pawn large = lineup.FirstOrDefault(e => e.row == lastRow && e.facing == Rot4.South)?.pawn;
         var details = new List<string>();
-        bool pass = CheckOneStatue(map, crafter, lineup[0].pawn, Extra(10, 0), details);
+        bool pass = CheckOneStatue(map, crafter, lineup[0].pawn, Extra(10, 0), "Bellatrix", details);
         if (large != null)
-            pass &= CheckOneStatue(map, crafter, large, Extra(11, -4), details);
+            pass &= CheckOneStatue(map, crafter, large, Extra(11, -4), null, details);
         else
             details.Add("no south-facing pawn in the last row, large statue skipped");
         return Verdict(pass, string.Join("; ", details));
     }
 
-    private bool CheckOneStatue(Map map, Pawn crafter, Pawn subject, IntVec3 cell, List<string> details)
+    // The subject's toy has the nickname (none for null) while the statue is made, and its own
+    // again afterwards.
+    private bool CheckOneStatue(Map map, Pawn crafter, Pawn subject, IntVec3 cell, string nickname, List<string> details)
     {
-        Thing statue = CompStatue.GenerateSpecificStatue(crafter, subject);
-        GenSpawn.Spawn(statue, cell, map);
-        var fake = (Pawn)AccessTools.Field(typeof(CompStatue), "fakePawn").GetValue(statue.TryGetComp<CompStatue>());
-        PlushToy copy = fake?.HeldToy();
         PlushToy original = subject.HeldToy();
+        string ownName = original?.Nickname;
+        bool ownTyped = original?.NicknameTyped ?? false;
+        original?.SetNickname(nickname, typed: true);
+        Thing statue;
+        try
+        {
+            statue = CompStatue.GenerateSpecificStatue(crafter, subject);
+        }
+        finally
+        {
+            original?.SetNickname(ownName, ownTyped);
+        }
+        GenSpawn.Spawn(statue, cell, map);
+        CompStatue comp = statue.TryGetComp<CompStatue>();
+        var fake = (Pawn)AccessTools.Field(typeof(CompStatue), "fakePawn").GetValue(comp);
+        PlushToy copy = fake?.HeldToy();
         string toys = $"subject toy {original?.Kind?.defName ?? "none"}, statue toy {copy?.Kind?.defName ?? "none"}";
         if (copy == null || original == null)
         {
@@ -1172,9 +1188,16 @@ public class VisualProbe : GameComponent
         MaterialPropertyBlock block = node.Worker.GetMaterialPropertyBlock(node, mat, parms);
         Color drawn = block.GetColor(ShaderPropertyIDs.Color);
         block.Clear();
-        details.Add($"{toys}, statue face {isFace}, toy material {styled}, shader {mat.shader.name}, "
-            + $"drawn {drawn} (statue colour {statueColor.Value})");
-        return original.Look == copy.Look && isFace && styled && drawn.IndistinguishableFrom(statueColor.Value);
+        string text = comp.GenerateImageDescription();
+        bool described = !text.NullOrEmpty() && !text.Contains("[") && !text.Contains("ERR")
+            && text.IndexOf(copy.Kind.label, StringComparison.OrdinalIgnoreCase) >= 0
+            && (nickname == null || text.Contains(nickname))
+            && text == comp.GenerateImageDescription();
+        details.Add($"{toys}, statue toy nickname \"{copy.Nickname ?? "none"}\", statue face {isFace}, "
+            + $"toy material {styled}, shader {mat.shader.name}, drawn {drawn} (statue colour {statueColor.Value}), "
+            + $"description \"{text}\"");
+        return original.Look == copy.Look && copy.Nickname == nickname && described && isFace && styled
+            && drawn.IndistinguishableFrom(statueColor.Value);
     }
 
     // A settings change drops every cached toy graphic and destroys the toy materials, so each

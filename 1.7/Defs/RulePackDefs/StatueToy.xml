@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+  <!-- The sentence a statue's description gains when its subject held a toy (Odyssey; the Art
+       tab, and the letter for a masterwork or legendary statue). CompStatue_
+       GenerateImageDescription_Patch (Source/1.7/Patches/) resolves r_statue_toy and joins it
+       to the end of vanilla's text with PLT_StatueDescriptionWithToy.
+
+       The rules it is given: the statue's subject as SUBJECT_ (SUBJECT_nameDef,
+       SUBJECT_possessive, ...), the toy's animal as ANIMAL_ (ANIMAL_label, ANIMAL_indefinite,
+       ...), and for a toy with a nickname the rule TOY_name and the constant TOY_hasName set
+       to true. The animal is always there: a toy without one adds no sentence.
+
+       Vanilla's own text may give the statue a random prop "in one hand" and another in "the
+       statue's other hand", so the sentences here name no particular hand beyond that.
+
+       The def refers to nothing of Odyssey's and loads without it, unused. -->
+  <RulePackDef>
+    <defName>PLT_StatueToy</defName>
+    <rulePack>
+      <rulesStrings>
+        <li>r_statue_toy->The statue holds [plushtoy] in one hand.</li>
+        <li>r_statue_toy->[SUBJECT_nameDef] is shown holding [plushtoy].</li>
+        <li>r_statue_toy->In one hand, the statue carries [plushtoy].</li>
+
+        <li>plushtoy(TOY_hasName==true)->[ANIMAL_indefinite] plush toy named [TOY_name]</li>
+        <li>plushtoy(TOY_hasName!=true)->[ANIMAL_indefinite] plush toy</li>
+      </rulesStrings>
+    </rulePack>
+  </RulePackDef>
+
+</Defs>

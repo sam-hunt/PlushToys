@@ -18,9 +18,8 @@ namespace PlushToys;
 //     TryInteractWith adds next to them and clears the pending record either way.
 //   - The prefix on PlayLogEntry_Interaction.ToGameStringFromPOV_Worker
 //     (Patches/PlayLogEntry_Interaction_ToGameStringFromPOV_Worker_Patch.cs) calls BuildText for
-//     a show-off entry with a record, which resolves the def's rules with the ANIMAL_ rules of
-//     the kind and the constant TOY_hasAnimal, and for a named toy the rule TOY_name and the
-//     constant TOY_hasName. Any entry without a record falls through to vanilla, and the def's
+//     a show-off entry with a record, which resolves the def's rules with the toy's rules and
+//     constants (ToyGrammar). Any entry without a record falls through to vanilla, and the def's
 //     rules read "plush toy" (Defs/InteractionDefs/ShowOffToy.xml).
 //
 // A nickname is only kept beside a kind: an entry has a name record only if it has a kind
@@ -42,22 +41,12 @@ namespace PlushToys;
 //     the save loads as null.
 //   - PlayLog.AllEntries is the live list (newest first, capped at 150 by ReduceToCapacity), so
 //     ids no longer in it are pruned when saving.
-//   - GrammarResolver: a rule's constant constraint reads a missing constant as "" (Rule.
-//     ValidateConstraints), so "TOY_hasAnimal==true" fails and "!=true" passes with no constant.
 //   - LogEntry.ToGameStringFromPOV seeds Rand with logID around the worker and caches the text
 //     per point of view; BuildText seeds it again so the sentence is stable on every read.
-//   - The resolver expands every [symbol] in a rule's output, a Rule_String made in code
-//     included, so a nickname is recorded only if GrammarResolver.ContainsSpecialChars passes
-//     it, the test vanilla's own naming windows refuse a faction or settlement name by. The
-//     rename window cannot type such a name (CharacterCardUtility.ValidNameRegex); a namer
-//     from a mod could make one.
+//   - A nickname is recorded only if the resolver would leave it as it is
+//     (ToyGrammar.Resolvable).
 public class GameComponent_ShowOffLog : GameComponent
 {
-    private const string HasAnimalConstant = "TOY_hasAnimal";
-    private const string AnimalPrefix = "ANIMAL";
-    private const string HasNameConstant = "TOY_hasName";
-    private const string NameRule = "TOY_name";
-
     private Dictionary<int, PawnKindDef> kindsByLogId = new Dictionary<int, PawnKindDef>();
     private Dictionary<int, string> namesByLogId = new Dictionary<int, string>();
 
@@ -86,14 +75,14 @@ public class GameComponent_ShowOffLog : GameComponent
     // The name is the toy's nickname, or null.
     public static void SetPending(Pawn initiator, PawnKindDef kind, string name)
     {
-        if (initiator == null || !HasLabel(kind) || Find.TickManager == null)
+        if (initiator == null || !ToyGrammar.HasLabel(kind) || Find.TickManager == null)
         {
             ClearPending();
             return;
         }
         pendingInitiator = initiator;
         pendingKind = kind;
-        pendingName = Resolvable(name) ? name : null;
+        pendingName = ToyGrammar.Resolvable(name) ? name : null;
         pendingTick = Find.TickManager.TicksGame;
     }
 
@@ -137,12 +126,6 @@ public class GameComponent_ShowOffLog : GameComponent
         pendingTick = -1;
     }
 
-    private static bool HasLabel(PawnKindDef kind) => kind != null && !kind.label.NullOrEmpty();
-
-    // True for a name the grammar resolver would leave as it is.
-    private static bool Resolvable(string name) =>
-        !name.NullOrEmpty() && !GrammarResolver.ContainsSpecialChars(name);
-
     public override void ExposeData()
     {
         if (Scribe.mode == LoadSaveMode.Saving)
@@ -155,7 +138,7 @@ public class GameComponent_ShowOffLog : GameComponent
             namesByLogId ??= new Dictionary<int, string>();
             foreach (int id in kindsByLogId.Where(pair => pair.Value == null).Select(pair => pair.Key).ToList())
                 kindsByLogId.Remove(id);
-            foreach (int id in namesByLogId.Where(pair => !kindsByLogId.ContainsKey(pair.Key) || !Resolvable(pair.Value))
+            foreach (int id in namesByLogId.Where(pair => !kindsByLogId.ContainsKey(pair.Key) || !ToyGrammar.Resolvable(pair.Value))
                          .Select(pair => pair.Key).ToList())
                 namesByLogId.Remove(id);
         }
@@ -221,15 +204,6 @@ public class GameComponent_ShowOffLog : GameComponent
     {
         request.Rules.AddRange(GrammarUtility.RulesForPawn("INITIATOR", initiator, request.Constants));
         request.Rules.AddRange(GrammarUtility.RulesForPawn("RECIPIENT", recipient, request.Constants));
-        if (HasLabel(kind))
-        {
-            request.Rules.AddRange(GrammarUtility.RulesForDef(AnimalPrefix, kind));
-            request.Constants[HasAnimalConstant] = "true";
-        }
-        if (Resolvable(name))
-        {
-            request.Rules.Add(new Rule_String(NameRule, name));
-            request.Constants[HasNameConstant] = "true";
-        }
+        ToyGrammar.AddToyRules(ref request, kind, name);
     }
 }

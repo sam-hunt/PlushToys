@@ -189,6 +189,9 @@ What the design deliberately left out is in `TODOs.md`.
   has the outline and the centred body of the toy it was carved from, in the statue's
   colour. The first cut drew it as plain stone under vanilla's cutout, thin-lined and where
   its texture has it. With it a settings change redraws every statue on a map.
+- **A statue keeps its toy's nickname, and its description names the toy** (section 3.4,
+  Changed): "The statue holds a husky plush toy named Bella in one hand." The first cut
+  dropped the nickname, and no text of a statue mentioned the toy.
 
 ## Engine facts
 

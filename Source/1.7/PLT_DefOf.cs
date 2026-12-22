@@ -12,6 +12,7 @@ public static class PLT_DefOf
     public static HediffDef PLT_HoldingToy;
     public static ThoughtDef PLT_SleptWithToy;
     public static InteractionDef PLT_ShowOffToy;
+    public static RulePackDef PLT_StatueToy;
 
     static PLT_DefOf()
     {

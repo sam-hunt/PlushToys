@@ -76,6 +76,20 @@
         "required": true
       }
     },
+    "RulePackDef": {
+      "PLT_StatueToy.rulePack.rulesStrings": {
+        "english": [
+          "r_statue_toy->The statue holds [plushtoy] in one hand.",
+          "r_statue_toy->[SUBJECT_nameDef] is shown holding [plushtoy].",
+          "r_statue_toy->In one hand, the statue carries [plushtoy].",
+          "plushtoy(TOY_hasName==true)->[ANIMAL_indefinite] plush toy named [TOY_name]",
+          "plushtoy(TOY_hasName!=true)->[ANIMAL_indefinite] plush toy"
+        ],
+        "isCollection": true,
+        "fullListAllowed": true,
+        "required": true
+      }
+    },
     "ShaderDef": {
       "PLT_ToyCutout.shaderProgram.fragmentShaderFileName": {
         "english": "PLT_ToyCutout.frag.glsl"

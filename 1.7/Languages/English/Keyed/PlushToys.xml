@@ -14,6 +14,12 @@
        "Animal: Husky". -->
   <PLT_ToyAnimal>Animal</PLT_ToyAnimal>
 
+  <!-- The description of a statue whose subject held a toy, in the statue's Art tab. {0} is
+       the game's own description of the statue and {1} the sentence that names the toy
+       (the PLT_StatueToy rules): "... The statue holds a husky plush toy named Bella in one
+       hand." A language that puts no space between sentences takes the space out. -->
+  <PLT_StatueDescriptionWithToy>{0} {1}</PLT_StatueDescriptionWithToy>
+
   <!-- Settings window. Each toggle's tooltip follows "When enabled, ... When disabled, ...
        Default: {0}.", where {0} is one of the two coloured words below. A slider's tooltip
        ends the same way, with the default as its row shows it ("25%"). -->

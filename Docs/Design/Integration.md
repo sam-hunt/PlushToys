@@ -16,8 +16,9 @@ reference to "section N" may point into another file.
 | `BabyPlayUtility.GetRoomPlayGainFactors` | postfix | toy near a baby boosts play (Biotech) |
 | `Precept_Relic.GenerateRelic` | postfix | venerated animal for relics (Ideology) |
 | `StaticConstructorOnStartupUtility.CallAll` | postfix | rebuild the pool per play-data load |
-| `CompStatue.CreateSnapshotOfPawn_HookForMods` | postfix | a statue remembers the held toy's look (Odyssey) |
-| `CompStatue.InitFakePawn_HookForMods` | postfix | the statue's rebuilt toy gets that look (Odyssey) |
+| `CompStatue.CreateSnapshotOfPawn_HookForMods` | postfix | a statue remembers the held toy's look and nickname (Odyssey) |
+| `CompStatue.InitFakePawn_HookForMods` | postfix | the statue's rebuilt toy gets them (Odyssey) |
+| `CompStatue.GenerateImageDescription` | postfix | the statue's description names the toy (Odyssey, section 3.4) |
 | `PawnApparelGenerator.GenerateStartingApparelFor` | postfix | generated children may hold a toy |
 | `PlayLog.Add` | postfix | tie a show-off's log entry to the toy's animal and nickname |
 | `PlayLogEntry_Interaction.ToGameStringFromPOV_Worker` | prefix | the show-off sentence names the animal and the toy |
