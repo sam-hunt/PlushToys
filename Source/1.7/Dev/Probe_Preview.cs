@@ -8,7 +8,7 @@ using Verse;
 
 namespace PlushToys;
 
-// Probe checks for the held toy previews at the foot of the settings window's Display
+// Probe checks for the held toy previews in the settings window's Display
 // section (HeldToyPreview). Compiled only with -p:VisualProbe=true; VisualProbe calls them
 // while its settings window is open and logs the verdicts. The tiles themselves are seen
 // in the settings shots (PLT_probe_settings, PLT_probe_settings_held_off and

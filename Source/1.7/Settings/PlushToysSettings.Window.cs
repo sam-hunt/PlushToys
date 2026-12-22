@@ -158,7 +158,9 @@ public partial class PlushToysSettings
     // first, so the four sliders stay one run. The ground size
     // and the ribbon off the hand are not, since a toy on the ground is drawn whatever that
     // toggle says, and nor is the ribbon's size, which is the same for a ribbon anywhere.
-    // The previews of held toys come last, under every row they follow.
+    // The previews of held toys sit under every row they follow, the ribbon's size
+    // included, and the two rows for toys not being held, which they do not show, come
+    // after them: with those two above, the previews would open below the window's foot.
     private void DrawDisplaySection(Listing_Standard listing)
     {
         BeginSection(listing, "PLT_SectionDisplay", null, first: true);
@@ -174,14 +176,14 @@ public partial class PlushToysSettings
         ChildSliderRow(listing, heldToySizePreteen, showHeldToys);
         ChildSliderRow(listing, heldToySizeChild, showHeldToys);
         ChildSliderRow(listing, heldToySizeBaby, showHeldToys);
-        groundToySize.DoRow(listing);
-        ToggleRow(listing, "PLT_RibbonOnLooseToys".Translate(), ToggleTip("PLT_RibbonOnLooseToysDesc", RibbonOnLooseToysDefault), ref ribbonOnLooseToys);
         ribbonSize.DoRow(listing);
         PreviewRow(listing);
+        groundToySize.DoRow(listing);
+        ToggleRow(listing, "PLT_RibbonOnLooseToys".Translate(), ToggleTip("PLT_RibbonOnLooseToysDesc", RibbonOnLooseToysDefault), ref ribbonOnLooseToys);
         EndSection(listing);
     }
 
-    // The held toy previews (HeldToyPreview), which close the Display section: a row of
+    // The held toy previews (HeldToyPreview), under the Display section's held rows: a row of
     // tiles centred in the window, not in the section's indented rows nor in what the
     // scrollbar leaves of the list, so the old adult, who is the only tile without
     // Biotech, sits on the window's centre line. With no colony loaded there is nothing

@@ -43,9 +43,10 @@ coloured DLC names).
 | Display: Size of toys held by preteens, under Show held toys (section 5) | 20% to 80% in 5% steps | 60% |
 | Display: Size of toys held by children, under Show held toys (section 5) | 20% to 80% in 5% steps | 60% |
 | Display: Size of toys held by babies, under Show held toys (section 5) | 20% to 80% in 5% steps | 55% |
+| Display: Size of ribbons (section 4.8) | 30% to 60% in 5% steps | 40% |
+| Display: the held toy previews (below) | | |
 | Display: Size of toys not being held (section 4.4) | 0.5 to 1.5 cells in 0.05 steps | 0.9 cells |
 | Display: Ribbons on toys not being held (section 4.8) | toggle | on |
-| Display: Size of ribbons (section 4.8) | 30% to 60% in 5% steps | 40% |
 | Animals | toggle | on |
 | Insectoids | toggle | off |
 | Mechanoids | toggle | off |
@@ -102,17 +103,24 @@ shows unticked, as the family's locked boxes do, and the stored value comes back
 toggle.
 "Size of ribbons" (section 4.8, **Changed** 2026-12-23: the ribbon's size was a constant)
 is a sixth slider, the side of the bow's quad as a share of a typical toy's, 30% to 60%,
-40% by default. It is one plain row under "Ribbons on toys not being held" for a ribbon
-anywhere, in the hand, on the ground and in the mod's icons, and it moves no toy's size.
+40% by default. It is one plain row under the held sizes, just above the previews, for a
+ribbon anywhere, in the hand, on the ground and in the mod's icons, and it moves no toy's
+size.
 A statue's toy keeps each held row's default share and its ribbon the ribbon row's, as it
 keeps its toy and its ribbon whatever the display toggles say. The pool's test for an unsupported animal (section 4.6)
 stays at the mod's own sizes, so a size setting never changes which animals new toys can be.
 
-**Held toy previews (Decided 2026-12-20; the preteen tile and the order Decided 2026-12-21).**
-The Display section ends with a row of small tiles, centred in the window and drawn straight
+**Held toy previews (Decided 2026-12-20; the preteen tile and the order Decided 2026-12-21;
+their place in the section Decided 2026-12-23).**
+Under the rows for held toys and the ribbon's size the Display section has a row of small
+tiles, centred in the window and drawn straight
 onto it with no frame or background, that show pawns holding a husky toy with a lavender
 ribbon, drawn as the map draws pawns, so a player can see what the sliders above do to the
-hard body types. They are redrawn when the Show held toys toggle, the ribbon box, the
+hard body types. **Changed** 2026-12-23: the tiles closed the section, under every row of
+it, and with those rows the section filled the window exactly. The row for the ribbon's
+size made it a row taller, so the tiles opened cut off at the window's foot. Now the two
+rows the tiles do not show, "Size of toys not being held" and "Ribbons on toys not being
+held", come after them, and the tiles open in view with every row they follow above them. They are redrawn when the Show held toys toggle, the ribbon box, the
 ribbon's size or a held size slider changes. Left to right, youngest first, they are a baby in a wooden crib, a child
 in a synthread kid romper, a preteen in the same romper, and an old adult of the thin body
 type in grey hair, a synthread button-down shirt and synthread pants (a grandparent who

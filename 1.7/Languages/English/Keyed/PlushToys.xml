@@ -90,9 +90,10 @@
   <PLT_RibbonSize>Size of ribbons</PLT_RibbonSize>
   <PLT_RibbonSizeDesc>How large a toy's ribbon will be drawn, relative to the toy. Default: {0}.</PLT_RibbonSizeDesc>
 
-  <!-- Under the Display section's rows the window shows small pictures of pawns holding a
-       toy, which follow the rows above as they are changed. They can only be drawn while a
-       colony is loaded, so from the main menu this muted line stands in their place. -->
+  <!-- Under the Display section's rows for held toys the window shows small pictures of
+       pawns holding a toy, which follow the rows above as they are changed. They can only
+       be drawn while a colony is loaded, so from the main menu this muted line stands in
+       their place. -->
   <PLT_HeldToyPreviewNeedsColony>Previews of held toys will be shown here once a colony is loaded.</PLT_HeldToyPreviewNeedsColony>
 
   <!-- The section of toy types: a grid of toggles, one per category of thing a toy can be

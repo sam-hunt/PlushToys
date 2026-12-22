@@ -6,7 +6,8 @@ using Verse;
 
 namespace PlushToys;
 
-// The previews at the foot of the settings window's Display section (Design.md section 12):
+// The previews in the settings window's Display section, under the rows they follow
+// (Design.md section 12):
 // a baby in a crib, a child, a preteen and an old adult, from the youngest on the left,
 // one for each held size row, each holding a husky toy with a lavender ribbon and drawn as
 // the map draws a pawn, so the rows under "Show held toys" can be judged as they are

@@ -227,10 +227,9 @@ Still to verify:
 - The held toy previews outside the probe (12): the muted line that stands in their place
   from the main menu, the old adult alone without Biotech, a slider dragged by hand, and
   the tiles beside other mods that patch pawn rendering.
-- The settings window's height (12): with the "Size of ribbons" row the Display section is
-  a row taller than the window, so the previews open cut off at the window's foot, heads
-  only, until the list is scrolled, and the three settings shots show them so. Before the
-  row the section fitted exactly.
+- The two Display rows under the previews (12), "Size of toys not being held" and "Ribbons
+  on toys not being held": they open below the window's foot, so the settings shots do not
+  show them, and they are reached by scrolling.
 - The ribbon's size in play (4.8, 12): the slider dragged with the previews in view, and
   how the bow reads at 30% and at 60%, where its outline is lightest and heaviest.
 - The size settings in play (12): the sliders moved in a colony, the greyed rows
