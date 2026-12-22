@@ -14,11 +14,12 @@ namespace PlushToys;
 // facing north.
 //
 // Full hands hide the toy too, outside portraits: while the holder carries something (a
-// hauled thing, a baby, another pawn) and while vanilla draws the holder's weapon or Combat
-// Extended draws the holder's shield (ToyUtility.HandsFull). The carried thing is part of the
-// draw parms, so the tree asks again when it changes, and a carrying pawn is never drawn from
-// the atlas. The weapon and the shield are in neither: PlushToy.DrawWornExtras watches for
-// them and has the tree ask again. A portrait
+// hauled thing, a baby, another pawn) and while vanilla draws the holder's weapon, Combat
+// Extended draws the holder's shield or the holder has a baby in bare arms under Simple Baby
+// Carry (ToyUtility.HandsFull). The carried thing is part of the draw parms, so the tree asks
+// again when it changes, and a carrying pawn is never drawn from the atlas. The weapon, the
+// shield and that baby are in neither: PlushToy.DrawWornExtras watches for them and has the
+// tree ask again. A portrait
 // keeps the toy whatever the hands hold, as vanilla leaves the weapon and the carried thing
 // out of it and nothing redraws a portrait when they change.
 //
@@ -28,6 +29,11 @@ namespace PlushToys;
 // the draw parms, and a pickup changes them only by chance (the bed, the lying facing), so
 // CanDrawNow hands each answer's carried state to the toy before anything else, and the toy
 // and the node watch for it going stale (PlushToy, "Carried holder").
+//
+// A baby in Simple Baby Carry's carry has no toy drawn, whatever that setting says: the mod
+// draws such a baby itself and asks this worker only whether the node draws, then draws the
+// node's graphic over the baby's body at the body's size (SimpleBabyCarryCompat.InCarry).
+// It asks on every draw of its own, so nothing has to watch for the carry starting or ending.
 //
 // A statue draws the toy like any holder: CompStatue rebuilds the worn apparel, the toy's look
 // comes back through ToySnapshot (the CompStatue_*_HookForMods patches), and the node's graphic
@@ -63,7 +69,7 @@ public class PawnRenderNodeWorker_HeldToy : PawnRenderNodeWorker
             return false;
         if (parms.Portrait)
             return true;
-        if (parms.flags.FlagSet(PawnRenderFlags.NoBody) || hiddenAsCarried)
+        if (parms.flags.FlagSet(PawnRenderFlags.NoBody) || hiddenAsCarried || SimpleBabyCarryCompat.InCarry(parms.pawn))
             return false;
         return parms.carriedThing == null && !ToyUtility.HandsFull(parms.pawn);
     }

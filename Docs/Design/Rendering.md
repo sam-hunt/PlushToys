@@ -58,12 +58,30 @@ tentacle arm (`Hediffs_BodyParts_Prosthetic.xml`: `childScale`, per-facing flip)
     toy is. The toy is not drawn while the shield is, by CE's own test, and an undrafted
     wearer keeps its toy. Drafting is not in the draw parms either, so the same watch
     covers it.
+  - **A baby in bare arms under Simple Baby Carry is a full hand too (Decided 2026-12-23).**
+    That mod keeps a baby in its carry out of `Pawn_CarryTracker.CarriedThing`, so that the
+    carrier's weapon is still drawn, and the draw parms take their carried thing from
+    there: the rule above never sees the baby. The carry tracker's container still holds
+    it, so that is what is read, with the mod's own mark on the baby. A carrier wearing one
+    of its slings or carriers has its hands free and keeps its toy, by the mod's own list
+    of which apparel those are. Nothing in the draw parms changes at the pickup, so the
+    same watch covers it.
 - **A carried holder (Changed on 2026-12-21, asked for by the maintainer; the first cut always
   drew a carried holder's toy).** The "Show toys held by carried pawns" setting (section 12),
   on by default, says if a holder that another pawn is carrying is drawn with its toy. Off
   hides the node only, as "Show held toys" does. Carried means in a pawn's arms (a baby, a
   downed pawn being rescued or captured) or hauled as a corpse; a hauled corpse's pawn is held
   by the corpse, not the carrier, so it has a test of its own. A portrait keeps the toy.
+  - **A baby in Simple Baby Carry's carry has no toy drawn, whatever the setting says
+    (Decided 2026-12-23).** That mod draws such a baby itself, in the carrier's arms or
+    sling, and not through the baby's tree: it asks each node's worker whether the node
+    draws, each by itself, and draws the node's graphic at the middle of the baby's body
+    at the body's size, with none of the node's offset, tilt, scale or layer. A toy drawn
+    so covers the baby, and a ribbon was drawn with no toy under it whenever the toy's
+    worker said no and the ribbon's was asked all the same. So the toy's worker says no
+    for a baby in that carry, and the ribbon's worker asks the toy's, whoever calls it.
+    In a sling the mod draws only the baby's head, so no toy showed there before either.
+    Its pod draws the baby through the baby's own tree, toy and all.
   - Being carried is not in the draw parms, and neither a pickup nor a put-down rebuilds the
     tree. A pickup changes the parms only by chance (a baby leaving a crib loses its bed, one
     lifted off the floor may keep the facing it lay in), so the rule needs a watch.

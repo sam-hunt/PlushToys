@@ -1,5 +1,6 @@
 #if PLT_VISUAL_PROBE
 using System;
+using System.Linq;
 using RimWorld;
 using Verse;
 
@@ -24,6 +25,11 @@ namespace PlushToys;
 //     toy again. A shot follows, showing the baby in the adult's arms with no toy.
 //   - restored: the setting back on, the carried baby's tree asks for the toy.
 // The adult is left carrying the baby, as it was before the part.
+//
+// With Simple Baby Carry the baby is in that mod's carry (SimpleBabyCarryCompat.InCarry), which
+// draws it itself and takes it out of the carry tracker's CarriedThing, so its tree is not
+// asked: the part's checks are skipped and the baby is neither put down nor picked up.
+// Probe_SimpleBabyCarry has the checks for that carry. Part two runs either way.
 //
 // Part two: a hauled corpse, the atlas path. The first lineup corpse (fresh, holding a toy)
 // is carried by the unarmed row-0 pawn and put down on the cell it lay on, with the camera
@@ -72,6 +78,8 @@ public static class Probe_CarriedHolder
         string skip = Skip(adult, baby);
         if (skip != null)
             return skip;
+        if (SimpleBabyCarryCompat.InCarry(baby))
+            return "SKIP Simple Baby Carry draws the carried baby itself, its tree is not asked (Probe_SimpleBabyCarry)";
         float zoom = Find.CameraDriver.ZoomRootSize;
         bool carried = ToyUtility.Carried(baby);
         bool requested = heldToyRequested(baby);
@@ -115,6 +123,11 @@ public static class Probe_CarriedHolder
     {
         if (adult == null)
             return;
+        if (adult.carryTracker.innerContainer.OfType<Pawn>().Any(SimpleBabyCarryCompat.InCarry))
+        {
+            VisualProbe.Trace("probe: carried holder: put down skipped, the baby is in Simple Baby Carry's carry");
+            return;
+        }
         bool dropped = adult.carryTracker.TryDropCarriedThing(adult.Position, ThingPlaceMode.Near, out Thing thing);
         VisualProbe.Trace($"probe: carried holder: {adult.LabelShort} put down {thing?.LabelShort ?? "nothing"}: {dropped}");
     }
@@ -123,6 +136,11 @@ public static class Probe_CarriedHolder
     {
         if (adult == null || baby == null)
             return;
+        if (SimpleBabyCarryCompat.InCarry(baby))
+        {
+            VisualProbe.Trace("probe: carried holder: pick up skipped, the baby is in Simple Baby Carry's carry");
+            return;
+        }
         int carried = adult.carryTracker.TryStartCarry(baby, 1, false);
         VisualProbe.Trace($"probe: carried holder: {adult.LabelShort} picked up {baby.LabelShort}: {carried}");
     }

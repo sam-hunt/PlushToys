@@ -128,6 +128,16 @@ Proved by the probe's checks:
   toy. Zoomed out past the atlas threshold, a fresh corpse loses the request when a pawn
   hauls it and has it back when it is put down, and each time the toy's remembered answer
   ends up current, so the frame is baked once and not again.
+- Simple Baby Carry (sections 2 and 5; its 7.2.0 on 1.7.5041 rev1065, with
+  `visual-probe.py --extra-mod b4ttl3m3ds.simplebabycarry`): the game starts with no error
+  from either mod. The probe's carrying adult ends up with the baby in that mod's carry, in
+  bare arms. Asked the way the mod asks, each alone, the workers of the baby's toy and
+  ribbon nodes say no facing south, east and west, with "Show toys held by carried pawns" on
+  and off, and the toy's says yes for a portrait; the shots show the baby with no toy and
+  no ribbon over it. The adult's tree has no request for its own toy while the baby is in
+  bare arms, has one within a few frames of a sling going on, and drops it again when the
+  sling comes off. The carried holder checks above are skipped in that run, since the baby's
+  tree is not asked, and every other check passes as without the mod.
 - A selected toy on the ground offers exactly one toy gizmo, Choose animal, and so does a toy
   selected on an outfit stand, where it is not spawned. A selected holder offers none.
 - A new toy has a nickname from its animal's namer and is labelled with it ("Name, plush
@@ -240,6 +250,12 @@ Still to verify:
   toy should lean with the body; crawling south it is not drawn. Also a baby's toy through
   a change of Toddlers' "Baby apparel" setting made in its own window, which the probe
   makes by calling the method behind it.
+- Simple Baby Carry in play (2, 5): a colonist with a toy carrying a baby through real
+  work, with and without a sling, and how the toy reads over the sling, where the mod draws
+  its cloth and the baby's head. A baby with a toy in each of its slings and carriers and in
+  its pod, which the probe has not set up: the sling and pod drawing is read from its
+  assembly. Plush play offered to a carrier for the baby it carries, and what the carer
+  does afterwards. The probe puts the sling on by hand, in a paused game.
 - The toy in a storage mod's building (4.4): Adaptive Storage Framework has no 1.7 build
   yet, so its scale reaching the toy and the ribbon together is read from its source, not
   seen.

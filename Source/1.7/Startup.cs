@@ -4,7 +4,7 @@ namespace PlushToys;
 // modeled on, the cache of graphics borrowed from them with what was measured of their textures
 // (ToyFit), the quality part on each stat the toy offsets (StatPart_ToyQuality), and the toy
 // def's tainted switch, which a setting holds (ToyUtility.ApplyTaintSetting), and what is looked
-// up or put right for another mod (CombatExtendedCompat, ToddlersCompat).
+// up or put right for another mod (CombatExtendedCompat, ToddlersCompat, SimpleBabyCarryCompat).
 // Idempotent, and run on every play-data load, not only the first: ModInit's static constructor
 // runs it once per process, and the postfix on StaticConstructorOnStartupUtility.CallAll
 // (Patches/StaticConstructorOnStartupUtility_CallAll_Patch.cs) again after every in-process
@@ -22,5 +22,6 @@ public static class Startup
         ToyUtility.ApplyTaintSetting();
         CombatExtendedCompat.Resolve();
         ToddlersCompat.Resolve();
+        SimpleBabyCarryCompat.Resolve();
     }
 }

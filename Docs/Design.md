@@ -166,6 +166,12 @@ What the design deliberately left out is in `TODOs.md`.
   filter of any apparel a child can wear, the toy included, so with it a baby or a toddler
   could not hold a toy; the toy's filter is now put back whenever Toddlers rewrites it. The
   first cut named no other mod.
+- **Simple Baby Carry is supported** (sections 2 and 5). It draws a baby in its carry
+  itself, which put the baby's toy over the baby at the baby's size, and it keeps that baby
+  out of what the game says the carrier carries, which left the carrier's own toy drawn
+  beside it. A baby in its carry is now drawn with no toy, and a carrier with the baby in
+  bare arms has none drawn either; in a sling the carrier keeps its toy. The first cut
+  named no other mod.
 - **The show-off log names the toy** (section 7, Changed): "her husky plush toy Bella". The
   first cut named the animal alone, which after the change above shared no word with a named
   toy's label but "plush toy".
@@ -251,5 +257,22 @@ XML only, one def:
     room bonus above is what a held toy gives a toddler's own play.
   - A toddler can throw its toy down: Toddlers' "remove clothes" mental state picks among
     everything worn. Left alone, as in character.
+- **Simple Baby Carry (`b4ttl3m3ds.simplebabycarry`; Decided 2026-12-23).** Supported from
+  code alone (`Source/1.7/Compat/SimpleBabyCarryCompat.cs`, which has the facts as read from
+  its assembly), with no load root, no reference to its assembly and no patch on it. Both
+  changes are to drawing and are in section 5: a baby in its carry has no toy drawn, and a
+  baby in bare arms is a full hand for the carrier. Everything else already works: a sling
+  and a toy share no layer, a baby keeps its toy through a pickup, a hand-over and its pod,
+  and a carrier is offered plush play for the baby it carries, since the mod asks vanilla's
+  work giver. `Scripts/visual-probe.py --extra-mod b4ttl3m3ds.simplebabycarry` is the test
+  bed.
+  - **Rejected (2026-12-23, by the maintainer): counting plush play among its play jobs.**
+    The mod's care after a play (the carer keeping the baby, a feed chained on, the walk
+    back to a baby that was put down to play with another) goes to the play jobs it names
+    by defName, one other mod's among them, and `PLT_PlayPlush` is not one. Joining them
+    from here means a patch on an internal test of its assembly, which is too fragile a
+    thing to lean on; after plush play a carer does what vanilla has it do.
+  - Putting on a toy has a carrier set its baby down and take it up again, as the mod has
+    it do for any apparel. Left alone.
 - Without Biotech every pawn is the Adult stage, so the toy is an adult comfort item with the mood
   thought, the stat offsets and the manipulation cost only.

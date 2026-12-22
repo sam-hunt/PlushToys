@@ -5,8 +5,13 @@ namespace PlushToys;
 
 // Decides when the ribbon node (PawnRenderNode_ToyRibbon) draws, how large and where.
 //
-// When. The node is only asked while its parent, the held toy, is drawn, so the one rule
-// here is the "Show ribbons on held toys" setting. Like "Show held toys" it does not apply
+// When. The tree only asks the node while its parent, the held toy, is drawn, so the one
+// rule of the ribbon's own is the "Show ribbons on held toys" setting. The toy's worker is
+// asked here all the same, for a caller that is not the tree: Simple Baby Carry draws a
+// carried baby's nodes itself and asks each node's worker alone, parent or not
+// (SimpleBabyCarryCompat), which would leave a ribbon drawn with no toy under it. Asking the
+// toy's worker a second time is harmless: what it writes it writes the same again
+// (PawnRenderNodeWorker_HeldToy). Like "Show held toys" the setting does not apply
 // to a statue, whose ribbon is part of the sculpture; the base worker's property block
 // gives it the statue's colour, as it does the toy. The settings window redraws every
 // holder when it closes (PlushToysSettings.Apply).
@@ -31,7 +36,8 @@ namespace PlushToys;
 public class PawnRenderNodeWorker_ToyRibbon : PawnRenderNodeWorker
 {
     public override bool CanDrawNow(PawnRenderNode node, PawnDrawParms parms) =>
-        base.CanDrawNow(node, parms) && (parms.Statue || ToyRibbon.OnHeldToys);
+        base.CanDrawNow(node, parms) && (parms.Statue || ToyRibbon.OnHeldToys)
+        && node.parent?.Worker?.CanDrawNow(node.parent, parms) != false;
 
     public override Vector3 OffsetFor(PawnRenderNode node, PawnDrawParms parms, out Vector3 pivot)
     {

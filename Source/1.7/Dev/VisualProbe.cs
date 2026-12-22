@@ -46,7 +46,10 @@ namespace PlushToys;
 // back, with a shot of the baby in the adult's arms as PLT_probe_carried_holder; then the
 // fresh lineup corpse hauled by the unarmed pawn and put down again with the camera zoomed
 // out, where the corpse is drawn from an atlas frame: its toy goes while it is carried, comes
-// back, and the stale state clears). South of the
+// back, and the stale state clears), and that baby and its carrier under Simple Baby Carry
+// (Probe_SimpleBabyCarry.cs: no toy drawn over the carried baby, the carrier's toy kept with a
+// sling, shot as PLT_probe_sbc_sling, and gone in bare arms; skipped without that mod, and
+// with it the carried baby cases of Probe_CarriedHolder.cs are skipped instead). South of the
 // lineup and beds,
 // outside every close-up frame, it sets up more: a caravan holder losing both hands, a relic
 // toy, a toy on an outfit stand, the mood thoughts and the show-off interaction, baby play and
@@ -313,21 +316,33 @@ public class VisualProbe : GameComponent
             // and no redraw asked for, and the stage after the checks puts it back.
             case 12:
                 Check("carried holder shown", () => Probe_CarriedHolder.CheckShown(carryingAdult, carriedBaby, HeldToyRequested));
+                Check("simple baby carry carried baby", () => Probe_SimpleBabyCarry.CheckCarriedBaby(carryingAdult, carriedBaby));
                 Probe_CarriedHolder.Hide();
+                Probe_SimpleBabyCarry.WearSling(carryingAdult, carriedBaby);
                 Advance(TransitionGapFrames);
                 break;
             case 13:
                 Check("carried holder hidden", () => Probe_CarriedHolder.CheckHidden(carryingAdult, carriedBaby, HeldToyRequested));
+                Check("simple baby carry carried baby, setting off",
+                    () => Probe_SimpleBabyCarry.CheckCarriedBaby(carryingAdult, carriedBaby));
+                Check("simple baby carry sling",
+                    () => Probe_SimpleBabyCarry.CheckSling(carryingAdult, carriedBaby, true, HeldToyRequested));
+                // With that mod PutDown does nothing, so the shot shows what the checks saw.
+                if (ModDetection.IsActive(SimpleBabyCarryCompat.PackageId))
+                    Shot("PLT_probe_sbc_sling");
                 Probe_CarriedHolder.PutDown(carryingAdult);
                 Advance(TransitionGapFrames);
                 break;
             case 14:
                 Check("carried holder put down", () => Probe_CarriedHolder.CheckPutDown(carryingAdult, carriedBaby, HeldToyRequested));
                 Probe_CarriedHolder.PickUp(carryingAdult, carriedBaby);
+                Probe_SimpleBabyCarry.RemoveSling(carryingAdult, carriedBaby);
                 Advance(TransitionGapFrames);
                 break;
             case 15:
                 Check("carried holder picked up", () => Probe_CarriedHolder.CheckPickedUp(carryingAdult, carriedBaby, HeldToyRequested));
+                Check("simple baby carry sling off",
+                    () => Probe_SimpleBabyCarry.CheckSling(carryingAdult, carriedBaby, false, HeldToyRequested));
                 Shot("PLT_probe_carried_holder");
                 Advance();
                 break;
@@ -2371,15 +2386,18 @@ public class VisualProbe : GameComponent
 
     // A carried thing hides the toy: the adult carrying a baby, run with the beds in frame. The
     // baby is only logged. Without Biotech there is no carrying adult and nothing is checked.
+    // Whether the adult carries the baby is read from the tracker's container: Simple Baby Carry
+    // answers CarriedThing without the baby.
     private string CheckFullHandsCarrying()
     {
         if (carryingAdult == null)
             return ModsConfig.BiotechActive ? "FAIL no carrying adult was set up" : "SKIP no Biotech, no carrying adult";
         Thing carried = carryingAdult.carryTracker.CarriedThing;
-        bool carrying = carried != null && carried == carriedBaby;
+        bool carrying = carryingAdult.carryTracker.innerContainer.Contains(carriedBaby);
         bool requested = HeldToyRequested(carryingAdult);
         return Verdict(carrying && !requested, $"adult {carryingAdult.LabelShort} carrying the baby {carrying} "
-            + $"(carried {carried?.LabelShort ?? "nothing"}), toy requested {requested}; "
+            + $"(CarriedThing {carried?.LabelShort ?? "nothing"}, baby in bare arms under Simple Baby Carry "
+            + $"{SimpleBabyCarryCompat.BabyInBareArms(carryingAdult)}), toy requested {requested}; "
             + $"baby {carriedBaby?.LabelShort ?? "none"}: toy requested {(carriedBaby == null ? "-" : HeldToyRequested(carriedBaby).ToString())}");
     }
 
