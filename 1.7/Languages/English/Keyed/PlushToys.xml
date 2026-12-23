@@ -168,6 +168,18 @@
   <PLT_ToyLearning>Learning rate bonus</PLT_ToyLearning>
   <PLT_ToyLearningDesc>How much faster a child holding a toy will learn. Below zero, the toy will distract the child and slow their learning.</PLT_ToyLearningDesc>
 
+  <!-- The section for what a toy takes to make at a workbench: two sliders. The work row
+       shows the number the game shows for the toy's "work to make" on its info card and for
+       the "work amount" of its bill ("100"), which has no unit. The cloth row shows how many
+       pieces of cloth one toy takes ("50"). The section's tooltip speaks of a toy's market
+       value, which the game works out from both. -->
+  <PLT_SectionCrafting>Crafting</PLT_SectionCrafting>
+  <PLT_SectionCraftingDesc>What a toy takes to make. A toy that takes more work or more cloth will also be worth more.</PLT_SectionCraftingDesc>
+  <PLT_ToyWork>Work to make a toy</PLT_ToyWork>
+  <PLT_ToyWorkDesc>The amount of work it takes to make a toy.</PLT_ToyWorkDesc>
+  <PLT_ToyCloth>Cloth to make a toy</PLT_ToyCloth>
+  <PLT_ToyClothDesc>The amount of cloth needed to make one toy.</PLT_ToyClothDesc>
+
   <!-- The section for what becomes of a toy whose holder is downed or dies. "Tainted" is
        the game's own word for apparel taken from a corpse. A downed pawn drops its weapon
        and fetches it again once it is back on its feet. The toy is only dropped, which the

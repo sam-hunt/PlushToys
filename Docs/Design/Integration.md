@@ -60,6 +60,8 @@ coloured DLC names).
 | Held toy effects: Mood of children holding a toy (Biotech, section 7) | -5 to +10 in steps of 1 | +5 |
 | Held toy effects: Mood of babies holding a toy (Biotech, section 7) | -5 to +10 in steps of 1 | +4 |
 | Held toy effects: Learning rate bonus (Biotech, section 7) | -10% to 30% in 5% steps | 5% |
+| Crafting: Work to make a toy (section 10) | 10 to 200 in steps of 5 | 100 |
+| Crafting: Cloth to make a toy (section 10) | 5 to 150 in steps of 5 | 50 |
 | Downed or dead holders: Taint toys on death (section 3.3) | toggle | on |
 | Downed or dead holders: Drop toys when downed (section 3.3) | toggle | off |
 | Downed or dead holders: Drop toys on death (section 3.3) | toggle | off |
@@ -96,6 +98,24 @@ The rows that need nothing but the game come first (Manipulation, rest, the adul
 and the three that need Biotech follow as one run.
 Biotech's name is soft blue (`ColorLibrary.BabyBlue`, the maintainer's pick, after its DLC
 icon).
+
+**Crafting settings (Decided 2026-12-24, the maintainer approved building them; the ranges
+and steps are Proposed).** Two sliders under "Crafting", below "Held toy effects", set what a
+toy takes to make (section 10): the work, 10 to 200 in steps of 5 and 100 by default, and the
+cloth, 5 to 150 in steps of 5 and 50 by default. Both are in the units the game shows the
+player. The work is shown as the game writes a work amount, a sixtieth of the `WorkToMake`
+stat, the number on the toy's info card and its bill, and stored as the stat (600 to 12000 in
+steps of 300). The cloth is never zero, because an empty cost list would switch the game's
+market value calculation to another path. Each row's default is read off the def, and the
+player's value is written onto the loaded defs at startup and when the window closes, with no
+restart. The work is one write, the toy def's `WorkToMake`, which the recipe reads on every
+call. The cloth is two, the def's `costList` count and the base count of the recipe's Cloth
+ingredient, which the game copied when it generated the recipe. The toy's market value follows
+both, toys already made included, since the game works it out from the cost list and the work
+on every call (at the defaults, 50 cloth at 1.5 and 6000 work at 0.0036 make 96.6). An
+unfinished toy keeps the work left and the cloth it was started with. The section header's
+tooltip tells the player that a toy that takes more work or more cloth is also worth more.
+`PlushToysSettings.Crafting.cs` holds the engine facts in its header.
 
 **Size settings (Decided 2026-12-20; the ranges and the 5% and 0.05 steps are Proposed).**
 Five sliders size a toy, four for a toy in a hand (section 5), one per age of holder, and
@@ -172,8 +192,8 @@ the only tile there. Their header comment in `HeldToyPreview.cs` holds the engin
 facts.
 
 **Changed:** the window is laid out as the warcasket family's settings windows are. The rows
-sit under six headers (Display, Toy types, Held toy effects, Downed or dead holders, Compatibility, Misc) in a
-list that scrolls, each row names its default (a slider beside its value while it is at it,
+sit under seven headers (Display, Toy types, Held toy effects, Crafting, Downed or dead
+holders, Compatibility, Misc) in a list that scrolls, each row names its default (a slider beside its value while it is at it,
 a box and the choice row in the tooltip), the chance slider is the family's shared
 `Tunable` row with its value beside it, and a line under Toy types counts the toy types the
 cells leave for new toys. The first cut was a plain list of rows with headers over the last

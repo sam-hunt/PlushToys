@@ -10,8 +10,8 @@ namespace PlushToys.Tests;
 
 // What the settings window needs of the defs and of the Keyed file, neither of which a build
 // or a boot fails on. The settings find the def fields they override at startup
-// (PlushToysSettings.Effects.cs): a missing field makes its row vanish with only a log
-// warning. A Tunable builds its label and tooltip keys from the name it is made with, and a
+// (PlushToysSettings.Effects.cs and PlushToysSettings.Crafting.cs): a missing field makes its
+// row vanish with only a log warning. A Tunable builds its label and tooltip keys from the name it is made with, and a
 // missing key shows as the raw key in the window.
 public class SettingsTargetTests
 {
@@ -40,6 +40,25 @@ public class SettingsTargetTests
     public void Toy_HasTheStatOffsetItsRowWrites(string stat)
     {
         Assert.NotNull(ToyDef().Element("equippedStatOffsets")?.Element(stat));
+    }
+
+    // The work row shows a sixtieth of the stat in steps of five, so the shipped default
+    // sits on a step when it is a multiple of 300 inside the row's range.
+    [Fact]
+    public void Toy_HasTheWorkItsRowWrites_OnAStepOfTheRow()
+    {
+        int work = (int)ToyDef().Element("statBases")!.Element("WorkToMake")!;
+        Assert.InRange(work, 600, 12000);
+        Assert.Equal(0, work % 300);
+    }
+
+    // The cloth row writes the one Cloth entry of the cost list, in steps of five.
+    [Fact]
+    public void Toy_HasTheClothCostItsRowWrites_OnAStepOfTheRow()
+    {
+        int cloth = (int)ToyDef().Element("costList")!.Element("Cloth")!;
+        Assert.InRange(cloth, 5, 150);
+        Assert.Equal(0, cloth % 5);
     }
 
     [Fact]
@@ -83,9 +102,9 @@ public class SettingsTargetTests
             string code = string.Join("\n", File.ReadLines(file).Where(line => !line.TrimStart().StartsWith("//")));
             rows.AddRange(Regex.Matches(code, @"Tunable\s+\w+\s*=\s*new\(""(\w+)""").Select(m => m.Groups[1].Value));
         }
-        Assert.True(rows.Count >= 13, $"found {rows.Count} Tunable rows");
+        Assert.True(rows.Count >= 15, $"found {rows.Count} Tunable rows");
 
-        IEnumerable<string> wanted = rows.Append("SectionHolding")
+        IEnumerable<string> wanted = rows.Append("SectionHolding").Append("SectionCrafting")
             .SelectMany(key => new[] { "PLT_" + key, "PLT_" + key + "Desc" });
         Assert.DoesNotContain(wanted, key => !keyed.Contains(key));
     }

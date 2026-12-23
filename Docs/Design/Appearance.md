@@ -596,7 +596,8 @@ toggle's two behaviours as a choice of "Editable" or "Random".)
   A toy that never had an unfinished thing (a trader's, a quest's, a visiting child's, one a
   mod makes outside a bill job) keeps its own roll.
   - How long the choice stays open is how long the toy takes to make, which is part of why
-    `WorkToMake` is 5000 (section 10): about two hours of a crafter's time at normal speed.
+    `WorkToMake` is 6000 (section 10): about two and a half hours of a crafter's time at
+    normal speed.
   - Rejected: leaving the animal undecided until the toy is finished unless the player picks
     one. It keeps the surprise, and the player who wants a say would then have to catch
     every toy on the bench, not only the rolls they dislike.

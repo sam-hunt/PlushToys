@@ -79,7 +79,7 @@ One def, `PLT_PlushToy`, `thingClass` `PlushToys.PlushToy` (a subclass of `Appar
 - `drawerType` `RealtimeOnly`, square `drawSize`, no `uiIconPath`.
 - `relicChance` 1 (section 9).
 - `statBases`: `MaxHitPoints` 60, `Flammability` 1.2, `Mass` 0.15, `Beauty` 0, `EquipDelay` 1
-  (dressing a baby waits this long), `WorkToMake` 5000 (section 10). No Biotech stat here
+  (dressing a baby waits this long), `WorkToMake` 6000 (section 10). No Biotech stat here
   (section 2).
 
 `apparel` block, each line neutralising a vanilla system that would otherwise misfire:
@@ -346,15 +346,17 @@ the manipulation factor in section 6. The toy is not drawn while the weapon is (
   supplies no `recipeMaker`, so all of it is written out.
 - No research prerequisite. Both benches need Complex clothing, which Lost Tribe starts without;
   the crafting spot is what lets a tribal colony make a toy from the start.
-- `costList`: **50 Cloth**, fixed (Decided 2026-12-21, **Changed**: the first cut had 35, and
-  it rose with the work below). Not stuff-based (stuff colour would tint the animal texture
-  and enable the human leather thought).
-- `WorkToMake` 5000 (Decided 2026-12-21, **Changed**; vanilla kid romper 2000, T-shirt 1600,
-  cowboy hat 1800; Thrumbo Plushie 3200). The first cut had 2500. What a toy gives sits on top
+- `costList`: **50 Cloth** (Decided 2026-12-21, **Changed**: the first cut had 35, and
+  it rose with the work below), the default of a settings row (section 12). Not stuff-based
+  (stuff colour would tint the animal texture and enable the human leather thought).
+- `WorkToMake` 6000 (Decided 2026-12-24, **Changed**; vanilla kid romper 2000, T-shirt 1600,
+  cowboy hat 1800; Thrumbo Plushie 3200), the default of a settings row (section 12). The
+  first cut had 2500, then it was 5000, and 6000 reads as a clean 100 in the unit the game
+  shows the player, a sixtieth of the stat rounded up. What a toy gives sits on top
   of anything vanilla apparel offers, so it costs more work than any of them, and the longer
   make is also how long the unfinished toy's animal can still be changed (section 8). The
-  toy's market value follows the work, as it has no `MarketValue` of its own. Quality from
-  the crafter.
+  toy's market value follows the work and the cloth, as it has no `MarketValue` of its own.
+  Quality from the crafter.
 - `unfinishedThingDef` `PLT_UnfinishedPlushToy` (**Changed**): our own def with no stuff and
   a texture of its own (a half-sewn toy on its cloth), as Core has one unfinished def per
   product family. With no stuff the label reads "unfinished" plus the product's label.

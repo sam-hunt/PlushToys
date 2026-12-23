@@ -30,6 +30,9 @@ namespace PlushToys;
 // off again. The bias is a constant and not the row's minimum, so a saved value means the
 // same if a range is ever moved.
 //
+// The rows for what a toy takes to make (PlushToysSettings.Crafting.cs) are def-backed too
+// and ride the same two calls.
+//
 // Lifecycle, as the family's def-backed settings run it (DeadlifeWarcasket for the stat and
 // capacity fields, PersonaWarcasketWeapons for the guard). Startup.Run calls
 // LoadDefaultsFromDefs and then ApplyToDefs on every play-data load; Apply calls ApplyToDefs
@@ -148,6 +151,8 @@ public partial class PlushToysSettings
             missing.Add("the holding thought's three stages");
         }
 
+        LoadCraftingDefaults(toyDef, missing);
+
         if (missing.Count > 0)
         {
             Log.Warning("[Plush Toys] The settings found no " + string.Join(", no ", missing)
@@ -176,6 +181,7 @@ public partial class PlushToysSettings
                 ? manipulationAsLoaded
                 : toyManipulation.Value / 100f;
         }
+        ApplyCraftingToDefs();
         ClearDescriptionCache(effectsReadFrom);
     }
 

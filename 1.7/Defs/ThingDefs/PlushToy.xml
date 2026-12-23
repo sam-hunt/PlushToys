@@ -85,9 +85,12 @@
        market-value pool then includes the toy at a low chance, and every such trader buys it.
        The bulk goods traders also stock it outright (Patches/TraderStock.xml).
 
-       Balance: 50 cloth, and 5000 work, well above a kid romper (2000 work): what a toy gives
+       Balance: 50 cloth, and 6000 work, well above a kid romper (2000 work): what a toy gives
        sits on top of anything vanilla apparel offers, and the longer make is also how long
-       the unfinished toy's animal can still be changed (Things/UnfinishedPlushToy.cs). Mass and
+       the unfinished toy's animal can still be changed (Things/UnfinishedPlushToy.cs). The
+       work is 100 as the game shows it, a sixtieth of the stat. Both are the defaults of
+       settings rows, which write the player's own onto this def and its recipe
+       (PlushToysSettings.Crafting.cs), so the stat and the cloth must stay named here. Mass and
        hit points are a small soft object's. No Biotech stat may be named here (a cross-ref
        error without Biotech); LearningRateFactor is patched in from the Biotech compat root. -->
   <ThingDef ParentName="ApparelBase">
@@ -111,7 +114,7 @@
       <Mass>0.15</Mass>
       <Beauty>0</Beauty>
       <EquipDelay>1</EquipDelay>
-      <WorkToMake>5000</WorkToMake>
+      <WorkToMake>6000</WorkToMake>
     </statBases>
     <equippedStatOffsets>
       <RestRateMultiplier>0.05</RestRateMultiplier>

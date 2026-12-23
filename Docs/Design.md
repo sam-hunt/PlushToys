@@ -126,7 +126,10 @@ What the design deliberately left out is in `TODOs.md`.
   the toy was finished and had a toggle, on by default, for a gizmo on finished toys.
 - **A toy's bill can name its animal** (section 8, Changed), in the bill's Details window.
   The first cut decided against a choice on the bill.
-- **A toy takes 5000 work and 50 cloth** (section 10, Changed). The first cut had 2500 and 35.
+- **A toy takes 6000 work and 50 cloth** (section 10, Changed). The first cut had 2500 and 35.
+- **Settings set what a toy takes to make** (sections 10 and 12, Changed): two sliders under
+  "Crafting", the work, 100 by default as the game shows it, and the cloth, 50 by default.
+  The first cut fixed both in XML.
 - **Every toy has a ribbon in a colour of its own, and a dye colours the ribbon** (section
   4.8). The first cut had none: a dyed toy looked unchanged, and the styling station showed
   the def's stand-in icon for a toy.

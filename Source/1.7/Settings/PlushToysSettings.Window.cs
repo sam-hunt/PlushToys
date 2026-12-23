@@ -28,15 +28,19 @@ namespace PlushToys;
 //
 // Order. Within a section the boxes that default to enabled come before those that default
 // to disabled. Display leads, with how toys are drawn and whether their animal can be
-// changed. Toy types sits above what holding a toy does and the downed-or-dead section,
-// whose defaults fewer players are expected to change, then the rows that need other mods,
-// and Misc, the rows no other section takes, comes last.
+// changed. Toy types sits above the balance rows, what holding a toy does and then what a
+// toy takes to make, and the downed-or-dead section, whose defaults fewer players are
+// expected to change, then the rows that need other mods, and Misc, the rows no other
+// section takes, comes last.
 //
 // Held toy effects. Six sliders for what a held toy does to its holder
 // (PlushToysSettings.Effects.cs). The rows that need nothing but the game come first, the
 // Manipulation kept, the rest stat and the adult's mood, and the rows that need Biotech
 // follow as one run: the child's and the baby's mood, the ages from the oldest down as the
 // held sizes run, and the learning stat.
+//
+// Crafting. Two sliders for what a toy takes to make, its work and its cloth
+// (PlushToysSettings.Crafting.cs), in the game's own numbers for them.
 //
 // Rows that need Biotech. Those three, and in the Display section the held sizes of a
 // preteen, a child and a baby: Biotech brings every holder younger than an adult. They stay
@@ -167,6 +171,7 @@ public partial class PlushToysSettings
         DrawDisplaySection(listing);
         DrawToyTypesSection(listing);
         DrawHoldingSection(listing);
+        DrawCraftingSection(listing);
         DrawDownedOrDeadSection(listing);
         DrawCompatibilitySection(listing);
         DrawMiscSection(listing);
@@ -316,6 +321,20 @@ public partial class PlushToysSettings
             ChildSliderRow(listing, slider, live);
         else
             LockedSliderRow(listing, key, ChildIndent);
+    }
+
+    // What a toy takes to make (PlushToysSettings.Crafting.cs). A row whose def field is gone
+    // is left out, as a held toy effect's is, and so is the section when both are.
+    private void DrawCraftingSection(Listing_Standard listing)
+    {
+        if (!WorkTunable && !ClothTunable)
+            return;
+        BeginSection(listing, "PLT_SectionCrafting", "PLT_SectionCraftingDesc");
+        if (WorkTunable)
+            toyWork.DoRow(listing);
+        if (ClothTunable)
+            toyCloth.DoRow(listing);
+        EndSection(listing);
     }
 
     // What becomes of a toy whose holder is downed or dies.
