@@ -58,7 +58,8 @@ by eye):
   ground and sit at the hand like the rest, where the thrumbo sat up by the holder's chin.
   With the toy shader the large animals carry an outline as bold
   as the small ones' and their interiors are not darkened. All three shaders compile and draw
-  with no error in the log.
+  with no error in the log. A ground toy of 1.35 cells and a held one at 52.5%
+  of an adult's body were seen once in the ladder, ribbons in place.
 - The outlines by eye, with the amount measured from the art (4.6; on 1.7.5041 rev1065): the
   piglet and the grown pig carry one outline, as do the two ostriches; the hare, the guinea
   pig and the cat are outlined about as boldly as the husky and the deer; the rat is no
@@ -140,6 +141,13 @@ Proved by the probe's checks:
   bare arms, has one within a few frames of a sling going on, and drops it again when the
   sling comes off. The carried holder checks above are skipped in that run, since the baby's
   tree is not asked, and every other check passes as without the mod.
+- The Vanilla Expanded Framework (sections 2 and 5; its VEF.dll 1.1.7.0 with Vanilla Armour
+  Expanded on 1.7.5041 rev1065, with `visual-probe.py --extra-mod
+  OskarPotocki.VanillaFactionsExpanded.Core --extra-mod VanillaExpanded.VARME`): the game
+  starts with no error from any of the three mods. A drafted adult with a toy, a riot shield
+  and no weapon has no request for its toy, and the lineup shot shows the shield with no toy
+  over it. Undrafted, the request is back within a few frames, and drafted again it is gone.
+  Every other check passes as without the mods.
 - A selected toy on the ground offers exactly one toy gizmo, Choose animal, and so does a toy
   selected on an outfit stand, where it is not spawned. A selected holder offers none.
 - A new toy has a nickname from its animal's namer and is labelled with it ("Name, plush
@@ -223,69 +231,5 @@ Proved by the probe's checks:
   wooden crib with the green sheets a crib has on the map, the toys are gone in the second
   shot and at 80% in the third they still fit their tiles.
 
-Still to verify:
-
-- Hand offsets, sizes and layering by eye, as a matter of taste.
-- The held toy previews outside the probe (12): the muted line that stands in their place
-  from the main menu, the old adult alone without Biotech, a slider dragged by hand, and
-  the tiles beside other mods that patch pawn rendering.
-- The two Display rows under the previews (12), "Size of toys not being held" and "Ribbons
-  on toys not being held": they open below the window's foot, so the settings shots do not
-  show them, and they are reached by scrolling.
-- The ribbon's size in play (4.8, 12): the slider dragged with the previews in view, and
-  how the bow reads at 30% and at 60%, where its outline is lightest and heaviest.
-- The size settings in play (12): the sliders moved in a colony, the greyed rows
-  refusing a drag, and how toys read at the ends of the range, on a shelf and in a baby's
-  hand most of all. A ground toy of 1.35 cells and a held one at 52.5% of an adult's body
-  were seen once in the size ladder, ribbons in place.
-- "Show toys held by carried pawns" in play (5): a baby or a downed pawn carried by a pawn
-  doing a real job, and a corpse hauled to a grave, with the setting off. The probe moves
-  them by hand, in a paused game.
-- Full hands in play: the toy going and coming back as a holder hauls, picks up a baby, is
-  drafted, hunts or fires undrafted (an aiming stance shows the weapon only for the shot), and
-  whether that flicker reads well.
-- The Vanilla Expanded Framework (sections 2 and 5; its VEF.dll 1.1.7.0 with Vanilla Armour
-  Expanded on 1.7.5041 rev1065, with `visual-probe.py --extra-mod
-  OskarPotocki.VanillaFactionsExpanded.Core --extra-mod VanillaExpanded.VARME`): the game
-  starts with no error from any of the three mods. A drafted adult with a toy, a riot shield
-  and no weapon has no request for its toy, and the lineup shot shows the shield with no toy
-  over it. Undrafted, the request is back within a few frames, and drafted again it is gone.
-  Every other check passes as without the mods.
-- The mood thoughts, toy play, baby play and the show-off interaction over time in a colony:
-  the probe proves each works when started, not how often they come up or how they feel.
-- A save and load of a show-off log entry.
-- Behaviour with alien race frameworks and animals using unusual graphic classes.
-- The toy shader on modded animals, and what a player sees if it fails to compile (4.6). The
-  unsupported-animals setting has only met stand-ins, never a real modded animal, and no
-  modded kind drawn in parts has been tried. The test for a part a mod draws in code (4.1)
-  was read against the installed mods' defs and art and has not been run with any of them:
-  New Anomaly Threats' rusted soldiers are the ones to try.
-- The ribbon's size and place by eye, again once the commissioned art is in, and the dye
-  job in play: a pawn recolouring a held toy at a styling station (the probe sets colours
-  directly and opens the station's window; no pawn has spent dye on a toy).
-- Toddlers in play (2): a toddler crawling and wobbling with a toy, which the probe cannot
-  show, since both animations run only while the pawn moves. Crawling east or west the
-  toy should lean with the body; crawling south it is not drawn. Also a baby's toy through
-  a change of Toddlers' "Baby apparel" setting made in its own window, which the probe
-  makes by calling the method behind it.
-- Simple Baby Carry in play (2, 5): a colonist with a toy carrying a baby through real
-  work, with and without a sling, and how the toy reads over the sling, where the mod draws
-  its cloth and the baby's head. A baby with a toy in each of its slings and carriers and in
-  its pod, which the probe has not set up: the sling and pod drawing is read from its
-  assembly. Plush play offered to a carrier for the baby it carries, and what the carer
-  does afterwards. The probe puts the sling on by hand, in a paused game.
-- The Vanilla Expanded Framework in play (2, 5): a shield wearer with a toy aiming a blow
-  with no weapon, and on a job, duty or lord that shows the weapon, which the probe does not
-  set up (it drafts). A holder its cosmetic size genes scale: the patch resizes the body and
-  head nodes of a humanlike alone, so the toy should keep its size and place on a larger or
-  smaller body, which is read from its source and not seen. Whether any mod has its verb
-  drawing (MVCF's, which a mod switches on) put something in a hand with no weapon drawn.
-- The toy in a storage mod's building (4.4): Adaptive Storage Framework has no 1.7 build
-  yet, so its scale reaching the toy and the ribbon together is read from its source, not
-  seen.
-- The three settings for a downed or dead holder in play (3.3): a raider child's toy
-  beside its body, forbidden, and a downed colonist child taking a toy up again through
-  the apparel optimiser.
-- A tainted toy in play: the label, its icon in the gear tab and in trade, the thought on an
-  adult and a child and none on a baby, a child swapping it for a clean one, and a
-  resurrected holder's toy coming clean (3.3).
+What the probe cannot show is still to be checked by eye in a colony. That list is a
+to-do list, so it is kept in `TODOs.md`, under "Before release", not here.
