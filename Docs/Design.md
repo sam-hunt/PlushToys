@@ -218,6 +218,10 @@ What the design deliberately left out is in `TODOs.md`.
   near the baby.
 - **Bulk goods traders stock toys outright, at every tech tier** (section 3.7, Changed). The
   first cut had the two exotic goods traders stock them.
+- **A child at toy play moves** (section 7, Changed). It potters from spot to spot in the
+  room, and at each stop it turns to a side the toy shows from and hops or sways. The first
+  cut had it stand at one spot for the whole play, facing whichever way it had walked in,
+  and a child that had come in heading north had no toy drawn.
 
 ## Engine facts
 

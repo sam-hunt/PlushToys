@@ -141,10 +141,22 @@ no apparel that gives mood to every wearer. What changed, each under its item be
      vanilla activities: `CanGiveDesire` stays true. Holding a toy does not make it active.
    - `CanDo`: base checks, and the child holds a toy or an allowed toy is reachable in storage.
      `TryGiveJob`: if not holding one, a Wear job for the nearest toy; otherwise the play job.
-   - The driver follows the sky dreaming driver: `FailOnChildLearningConditions()`, then one
-     toil calling `LearningUtility.LearningTickCheckEnd(pawn, delta)` for
-     `job.def.learningDuration`. Growth points follow the Learning need level, so no further
+   - The driver feeds `LearningUtility.LearningTickCheckEnd(pawn, delta)` under
+     `FailOnChildLearningConditions()`, for `job.def.learningDuration` of play at most, the
+     length of a sky dreaming. Growth points follow the Learning need level, so no further
      hook is needed. The job ends if the toy leaves the child's hand.
+   - **Play in motion (Changed 2026-12-24, by the maintainer).** The play is a loop, the one
+     vanilla's nature running has: a stop of 300 to 600 ticks, a walk to another spot no
+     more than about 5 cells off in the same room, and round again, with the need fed
+     through both. At each stop the child turns east, south or west at random, never north,
+     since the toy is not drawn on a holder seen from behind, and hops on the spot or sways
+     from side to side (`ForcedBodyOffset`, as vanilla's dance and its walking play with a
+     baby move a pawn). Outdoors or in a huge room there is no next spot and the child plays
+     on where it stands, turning and moving the same. No sound, no motes: vanilla gives a
+     child's activities none of the latter, and its play sound was left for another day.
+     The first cut was one toil at one spot, sky dreaming's without the lying down: nothing
+     moved, nothing set the facing, and a child that had walked in heading north played
+     for hours with no toy drawn.
    - **The toy's learning bonus (Changed 2026-12-23, by the maintainer).** Toy play fills
      the Learning need 0.15 x the toy's quality factor faster than a plain activity (15%
      at normal; `ToyUtility.QualityFactor`), on top of the child's learning rate, which
@@ -158,7 +170,8 @@ no apparel that gives mood to every wearer. What changed, each under its item be
      toy play was worth what sky dreaming is.
    - **Where (Proposed).** Before playing the child walks to a random free cell of its own
      bedroom, or failing that of the room it is in; outdoors or in a huge room it plays where it
-     stands. Nothing is reserved, as with sky dreaming.
+     stands. Nothing is reserved, as with sky dreaming. The spots after the first are in
+     whichever room the child is then standing in (Play in motion, above).
    - **Play follows the fetch (Proposed).** When the giver sends the child for a stored toy it
      also puts the play job at the head of the child's job queue, which the think tree serves
      before anything else, so the child plays as soon as the toy is in hand. Without that the

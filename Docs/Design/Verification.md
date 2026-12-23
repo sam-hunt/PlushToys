@@ -102,6 +102,10 @@ Proved by the probe's checks:
   playing. A child with a bedroom walks into it and plays there.
 - Toy play fills the Learning need faster by the toy's bonus: one interval of the play toil
   with a legendary toy gains 1.225 times what the child's learning rate gives alone.
+- A child at toy play in its bedroom moves from spot to spot without leaving the room, and
+  never faces north at a stop. Over four stops it faced west and south and both hopped and
+  swayed, drawn off its cell only while stopped, and its Learning need rose through the
+  walks as through the stops.
 - A relic toy is legendary, takes a venerated animal, is labelled with the precept's name
   ("Archo-Toy, relic") and offers no toy gizmos.
 - The mood thought has the right stage for a baby, a child and an adult and scales with
