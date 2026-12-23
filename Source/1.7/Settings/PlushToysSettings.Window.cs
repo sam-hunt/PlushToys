@@ -359,11 +359,13 @@ public partial class PlushToysSettings
         EndSection(listing);
     }
 
-    // The rows no other section takes: how toys are handed out.
+    // The rows no other section takes: how toys are handed out. The chance row needs Biotech,
+    // since no child or baby is generated without it.
     private void DrawMiscSection(Listing_Standard listing)
     {
         BeginSection(listing, "PLT_SectionMisc", null);
-        childToyChance.DoRow(listing);
+        BiotechSliderRow(listing, childToyChance, "ChildToyChance",
+            ModDetection.IsActive(ModContentPack.BiotechModPackageId));
         EndSection(listing);
     }
 
