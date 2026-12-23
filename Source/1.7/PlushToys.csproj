@@ -74,9 +74,9 @@
        type-checks injected parameters (__instance, __result, ...) against the patched
        method at PatchAll time, so a mismatch is a startup HarmonyException, not a
        silent no-op; the boot log is the proof for every patch.
-       Pinned to the build the Steam Workshop's Harmony mod ships as its latest, release
-       candidate or not, so compile time and run time agree; re-pin when that mod
-       updates. The build is the informational version inside that mod's own
+       Pinned to the build the Steam Workshop's Harmony mod ships for this game version,
+       release candidate or not, so compile time and run time agree; re-pin when that
+       mod updates. The build is the informational version inside that mod's own
        1.7/Assemblies/0Harmony.dll (Workshop item 2009463077). -->
   <ItemGroup>
     <PackageReference Include="Lib.Harmony" Version="3.0.0-rc.11">
