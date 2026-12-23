@@ -139,7 +139,7 @@ Tests/1.7/       - Headless xunit tests (repo structure, pure logic)
 Scripts/         - Translation checker, refresh and smoke-test shims over l10n/
 l10n/            - rimworld-l10n toolkit (git submodule, pinned to a release tag)
 .steamworkshop/  - Workshop title and description per language
-Docs/            - Design.md (design index) and Design/ (its sections)
+Docs/            - Design.md (design index), Design/ (its sections), Specs/ (features specified, not built)
 ProbeShots/      - Visual probe screenshots per run (gitignored)
 LoadFolders.xml  - Tells RimWorld which folders to load per game version
 CHANGELOG.md     - Keep a Changelog format; load-bearing for releases (see below)

@@ -208,7 +208,8 @@ full-width row each with the box at the row's end, and sat 12 px in.
 - Interaction symbol for showing off (**Changed**; it was cut from the placeholder): the
   def's picture, scaled to stay inside the speech bubble. The game draws a symbol on a
   square 0.64 of the bubble's quad, and the bubble's inside is an ellipse within it, so art
-  in the square's corners crosses the bubble's outline.
+  in the square's corners crosses the bubble's outline. A symbol made per show-off from the
+  toy really held is specified in `Docs/Specs/DynamicShowOffBubble.md`, not built.
 - Preview image (not made yet, `TODOs.md`) and Workshop text.
 - Mod-shipped textures are re-resolved through getters, never held in plain statics.
 - Player-facing text follows `l10n/languages/English.md`.

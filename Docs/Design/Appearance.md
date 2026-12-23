@@ -522,6 +522,13 @@ dyed toy looked no different.
   maintainer).** The two ways there are a patch on `Widgets.ThingIcon` (rejected once for
   the toy shader, 4.6) and an icon baked per toy and handed over as `UIIconOverride`, which
   would carry the outline, the fit and the centre into the game's icons too and reverses 4.4.
+  - The patch misses the two gizmos that select a stored or a carried thing: they take the
+    icon from `Widgets.GetIconFor` and draw it themselves
+    (`ContainingSelectionUtility`, 1.7.5041 rev1065). `UIIconOverride` is read in
+    `GetIconFor`, so it reaches them and every `ThingIcon` caller.
+  - The baked icon is the picture `Docs/Specs/DynamicShowOffBubble.md` specifies for the
+    show-off bubble, at another fit, so the two are to be built together (the spec's
+    section 9 has what the icon adds).
 - **Two settings say where it is drawn (Decided), both on by default** (section 12):
   ribbons on held toys, a
   child row of "Show held toys" since a hidden toy has no ribbon, and
