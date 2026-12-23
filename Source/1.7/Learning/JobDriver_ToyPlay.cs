@@ -13,7 +13,8 @@ namespace PlushToys;
 // dreaming. The loop is JobDriver_NatureRunning's (1.7.5041 rev1065): a wait of 300 to 600
 // ticks, then a jump back to the walk, with the need fed during both. Only the first walk,
 // to the room, feeds nothing, as sky dreaming's does not. Outdoors or in a huge room there is
-// no next spot (ToyPlaySpot.Next) and the child plays on where it stands.
+// no next spot (ToyPlaySpot.Next) and the child plays on where it stands. At a toy box
+// (target B, which ToyPlaySpot also picks) the spots are the cells around the box.
 //
 // Each tick interval feeds LearningUtility.LearningTickCheckEnd the elapsed ticks. That call
 // adds to the Learning need at the child's LearningRateFactor, which is where the held toy's
@@ -32,6 +33,13 @@ namespace PlushToys;
 // legendary toy's 1.32 stays under two blackboards' 1.4. The bonus is a constant with no
 // settings row, as the baby play bonus is (JobDriver_PlayPlush).
 //
+// The toy box's bonus: while the child is at play beside the job's toy box
+// (ToyPlaySpot.AtToyBox) another 0.1 is added to that share, whatever the toy's quality and
+// however many boxes the room holds. That is half a blackboard for a thing that needs no
+// teacher, and it brings play at a box to about 1.31 with a normal toy and 1.42 with a
+// legendary one, either side of two blackboards. The box's own inspect line tells the
+// player (CompToyBoxInspect).
+//
 // What shows the play. The toy is not drawn on a holder seen from behind (the node's
 // visibleFacing, PlushToy.xml), and a pawn standing on its job's target keeps the facing it
 // walked in with (Pawn_RotationTracker.UpdateRotation faces target A, and FaceCell does
@@ -42,6 +50,13 @@ namespace PlushToys;
 // JobDriver_PlayWalking), which shifts the whole drawn pawn, the toy with it. The phase
 // comes from the game tick offset by the pawn's id, so it holds still while the game is
 // paused and two children do not move in step.
+//
+// At a toy box the toys come out. Each stop there puts down two of the toy motes vanilla
+// lays round a baby at a toy box (JobDriver_PlayToys, Mote_Toy), on cells beside the child
+// in its room, and the play keeps the latest six of them: a mote of that def fades as soon as a
+// tick passes without Maintain, so every interval of the play maintains the ones it has and
+// the ones let go fade on their own, as all do when the play ends. They are not saved, as
+// vanilla's are not, and come back stop by stop after a load.
 //
 // The toil list is the same whatever the job holds, so the saved toil index means the same
 // toil after a load: a job without a valid target A (one a dev tool made) is given the
@@ -64,11 +79,19 @@ public class JobDriver_ToyPlay : JobDriver
     public const float HopHeight = 0.1f;
     public const float SwayWidth = 0.05f;
 
+    public const float ToyBoxBonus = 0.1f;
+    public const int ToyMotesPerStop = 2;
+    public const int MaxToyMotes = 6;
+    private static readonly FloatRange ToyMoteJitter = new FloatRange(-0.15f, 0.15f);
+
     private static readonly Rot4[] ToyFacings = { Rot4.East, Rot4.South, Rot4.West };
 
     private int playedTicks;
     private bool swaying;
     private Toil stop;
+    private readonly List<Mote> toyMotes = new List<Mote>();
+
+    private Thing ToyBox => job.targetB.Thing;
 
     public override Vector3 ForcedBodyOffset
     {
@@ -118,6 +141,8 @@ public class JobDriver_ToyPlay : JobDriver
             pawn.Rotation = ToyFacings.RandomElement();
             swaying = Rand.Bool;
             job.locomotionUrgency = LocomotionUrgency.Walk;
+            if (ToyPlaySpot.AtToyBox(pawn, ToyBox))
+                ScatterToys();
         };
         stop.handlingFacing = true;
         stop.tickIntervalAction = Play;
@@ -127,7 +152,7 @@ public class JobDriver_ToyPlay : JobDriver
 
         yield return Toils_General.DoAtomic(() =>
         {
-            IntVec3 next = ToyPlaySpot.Next(pawn);
+            IntVec3 next = ToyPlaySpot.Next(pawn, ToyBox);
             job.SetTarget(TargetIndex.A, next.IsValid ? next : pawn.Position);
         });
         Toil walk = Toils_Goto.GotoCell(TargetIndex.A, PathEndMode.OnCell);
@@ -136,20 +161,66 @@ public class JobDriver_ToyPlay : JobDriver
         yield return Toils_Jump.Jump(stop);
     }
 
-    // One tick interval of play, walking or stopped: the toy's bonus share, vanilla's plain
-    // share with its end check, and the end of the play's own length.
+    // One tick interval of play, walking or stopped: the bonus share of the toy and the toy
+    // box, vanilla's plain share with its end check, and the end of the play's own length.
     private void Play(int delta)
     {
+        for (int i = toyMotes.Count - 1; i >= 0; i--)
+        {
+            if (toyMotes[i].Destroyed)
+                toyMotes.RemoveAt(i);
+            else
+                toyMotes[i].Maintain();
+        }
         PlushToy toy = pawn.HeldToy();
-        if (toy != null)
+        float bonus = toy == null ? 0f : ToyBonusPerQuality * toy.QualityFactor();
+        if (ToyPlaySpot.AtToyBox(pawn, ToyBox))
+            bonus += ToyBoxBonus;
+        if (bonus != 0f)
         {
             pawn.needs.learning.Learn(LearningUtility.NeedSatisfiedPerTick * LearningUtility.LearningRateFactor(pawn)
-                * ToyBonusPerQuality * toy.QualityFactor() * delta);
+                * bonus * delta);
         }
         if (LearningUtility.LearningTickCheckEnd(pawn, delta))
             return;
         playedTicks += delta;
         if (playedTicks >= job.def.learningDuration)
             EndJobWith(JobCondition.Succeeded);
+    }
+
+    // Two more toys on the floor, each on a cell of its own beside the child: in its room,
+    // free to stand on (so not under the box or other furniture) and not holding one of this
+    // play's toys already. A toy sits near the middle of its cell, clear of any wall.
+    private void ScatterToys()
+    {
+        Map map = pawn.Map;
+        Room room = pawn.GetRoom();
+        int made = 0;
+        foreach (IntVec3 offset in GenAdj.AdjacentCells.InRandomOrder())
+        {
+            if (made >= ToyMotesPerStop)
+                break;
+            IntVec3 cell = pawn.Position + offset;
+            if (!cell.InBounds(map) || !cell.Standable(map) || cell.GetRoom(map) != room || HasToyMote(cell))
+                continue;
+            Vector3 loc = cell.ToVector3Shifted() + new Vector3(ToyMoteJitter.RandomInRange, 0f, ToyMoteJitter.RandomInRange);
+            Mote mote = MoteMaker.MakeStaticMote(loc, map, ThingDefOf.Mote_Toy);
+            if (mote == null)
+                break;
+            toyMotes.Add(mote);
+            made++;
+        }
+        while (toyMotes.Count > MaxToyMotes)
+            toyMotes.RemoveAt(0);
+    }
+
+    private bool HasToyMote(IntVec3 cell)
+    {
+        for (int i = 0; i < toyMotes.Count; i++)
+        {
+            if (!toyMotes[i].Destroyed && toyMotes[i].Position == cell)
+                return true;
+        }
+        return false;
     }
 }

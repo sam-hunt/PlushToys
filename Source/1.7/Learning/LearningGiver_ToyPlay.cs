@@ -19,7 +19,8 @@ namespace PlushToys;
 // starts as soon as the toy is in hand instead of the child re-rolling its activity
 // (ThinkNode_QueuedJob runs ahead of the colonist subtree, and starting a job from the think
 // tree leaves the queue alone). Once a toy is held the play job is given directly. Either way
-// the job's target A is the spot ToyPlaySpot chose. The queue is checked first so repeated
+// the job's target A is the spot ToyPlaySpot chose and its target B the toy box that spot is
+// at, if there is one. The queue is checked first so repeated
 // calls never stack play jobs; a queued job whose fetch failed ends at once in the driver
 // (no toy held) and is not requeued.
 // Only children pass the base check, and a child is the one age that picks a toy up unasked
@@ -47,7 +48,8 @@ public class LearningGiver_ToyPlay : LearningGiver
 
     private Job MakePlayJob(Pawn pawn)
     {
-        Job job = JobMaker.MakeJob(def.jobDef, ToyPlaySpot.Choose(pawn));
+        IntVec3 spot = ToyPlaySpot.Choose(pawn, out Thing toyBox);
+        Job job = toyBox != null ? JobMaker.MakeJob(def.jobDef, spot, toyBox) : JobMaker.MakeJob(def.jobDef, spot);
         job.isLearningDesire = true;
         return job;
     }

@@ -68,7 +68,7 @@
     },
     "LearningDesireDef": {
       "PLT_ToyPlay.description": {
-        "english": "Play pretend with a plush toy. The toy increases the child's learning rate during play. Requires a plush toy.",
+        "english": "Play pretend with a plush toy. The toy increases the child's learning rate during play, and a toy box nearby increases it further. Requires a plush toy.",
         "required": true
       },
       "PLT_ToyPlay.label": {

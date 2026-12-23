@@ -222,6 +222,10 @@ What the design deliberately left out is in `TODOs.md`.
   room, and at each stop it turns to a side the toy shows from and hops or sways. The first
   cut had it stand at one spot for the whole play, facing whichever way it had walked in,
   and a child that had come in heading north had no toy drawn.
+- **Toy play is drawn to a toy box** (section 7, Decided 2026-12-24). A child plays beside
+  a toy box when it can reach one, its own bedroom's first, learns 10% faster there, and
+  lays toys on the floor round it as it goes. The first cut left the toy box to babies, as
+  vanilla does.
 
 ## Engine facts
 

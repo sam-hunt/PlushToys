@@ -106,6 +106,11 @@ Proved by the probe's checks:
   never faces north at a stop. Over four stops it faced west and south and both hopped and
   swayed, drawn off its cell only while stopped, and its Learning need rose through the
   walks as through the stops.
+- With a toy box in another room the same child is sent there with the box as the job's
+  second target, makes its stops within reach of the box, keeps six toy motes on the floor
+  of that room and no more, and gains 1.25 times the plain rate with a normal toy. The
+  selected box shows "Toy play learning rate: +10%". A second box in the child's bedroom
+  wins the choice. Shot as `PLT_probe_toy_box`.
 - A relic toy is legendary, takes a venerated animal, is labelled with the precept's name
   ("Archo-Toy, relic") and offers no toy gizmos.
 - The mood thought has the right stage for a baby, a child and an adult and scales with

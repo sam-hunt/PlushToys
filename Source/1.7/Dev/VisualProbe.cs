@@ -59,7 +59,8 @@ namespace PlushToys;
 // outside every close-up frame, it sets up more: a caravan holder losing both hands, a relic
 // toy, a toy on an outfit stand, the mood thoughts and the show-off interaction, baby play and
 // the room boost in small walled rooms, and a child walking to its own bedroom to play and
-// moving about it as it does (Probe_ToyPlayMotion.cs); the
+// moving about it as it does (Probe_ToyPlayMotion.cs), then drawn to a toy box in a room
+// built at the end, shot as PLT_probe_toy_box (Probe_ToyBoxPlay.cs); the
 // nickname rules are checked there too, on toys that are never placed. The pool's looks are
 // checked beside the lineup ("looks": counts and shapes for a few vanilla kinds, a face for
 // every look, the roll, the picker's list). After the map shots it opens the animal picker (as
@@ -214,8 +215,10 @@ public class VisualProbe : GameComponent
 
     public override void GameComponentTick()
     {
-        if (active)
-            Probe_ToyPlayMotion.Tick();
+        if (!active)
+            return;
+        Probe_ToyPlayMotion.Tick();
+        Probe_ToyBoxPlay.Tick();
     }
 
     public override void GameComponentUpdate()
@@ -624,8 +627,34 @@ public class VisualProbe : GameComponent
                     Advance();
                 }
                 break;
-            // The toy shaders' GPU cost (Probe_ShaderCost.cs), many frames long, when asked for.
+            // Toy play at a toy box (Probe_ToyBoxPlay.cs), in a room built for it now: a box on
+            // the map any sooner would draw the other children at play to it.
             case 63:
+                if (Probe_ToyBoxPlay.SetUp(Find.CurrentMap, bedroomChild, bedroomInterior,
+                    new CellRect(mapCenter.x + 10, mapCenter.z - 17, 4, 3), South(12, -14), BuildRoom))
+                {
+                    Frame(Probe_ToyBoxPlay.Center, 5f);
+                    Find.TickManager.CurTimeSpeed = TimeSpeed.Ultrafast;
+                }
+                Advance();
+                break;
+            case 64:
+                if (Probe_ToyBoxPlay.Done || stageFrames > PlayWaitFrames)
+                {
+                    Find.TickManager.CurTimeSpeed = TimeSpeed.Paused;
+                    Advance(TransitionGapFrames);
+                }
+                break;
+            case 65:
+                Shot("PLT_probe_toy_box");
+                Advance();
+                break;
+            case 66:
+                Check("toy box play", Probe_ToyBoxPlay.Check);
+                Advance();
+                break;
+            // The toy shaders' GPU cost (Probe_ShaderCost.cs), many frames long, when asked for.
+            case 67:
                 if (!GenCommandLine.CommandLineArgPassed("pltshadercost") || Probe_ShaderCost.Step())
                     Advance();
                 break;

@@ -7,8 +7,8 @@
        workwatching and lessontaking drivers read it, and the play driver learns through
        LearningUtility.LearningTickCheckEnd at the child's learning rate, which is where the
        toy's own +0.05 applies, and adds the toy's play bonus on top, 15% at normal quality
-       (Source/1.7/Learning/JobDriver_ToyPlay.cs). The description tells the player of it in
-       the words vanilla's blackboard uses for its own. Nothing gates the draw on owning a
+       (Source/1.7/Learning/JobDriver_ToyPlay.cs), and 10% more beside a toy box. The
+       description tells the player of both in the words vanilla's blackboard uses for its own. Nothing gates the draw on owning a
        toy; the activity simply cannot start until a toy is held or in reach.
 
        iconPath is read by the learning need bar, so it must exist. It is drawn there at 20
@@ -17,7 +17,7 @@
   <LearningDesireDef>
     <defName>PLT_ToyPlay</defName>
     <label>toy play</label>
-    <description>Play pretend with a plush toy. The toy increases the child's learning rate during play. Requires a plush toy.</description>
+    <description>Play pretend with a plush toy. The toy increases the child's learning rate during play, and a toy box nearby increases it further. Requires a plush toy.</description>
     <workerClass>PlushToys.LearningGiver_ToyPlay</workerClass>
     <iconPath>PlushToys/UI/ToyPlay</iconPath>
     <jobDef>PLT_ToyPlay</jobDef>

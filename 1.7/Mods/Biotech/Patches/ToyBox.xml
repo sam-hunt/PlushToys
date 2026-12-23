@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Patch>
+
+  <!-- A toy box speeds up a child's toy play beside it (Design.md section 7, item 3), and this
+       comp says so on the box, as the blackboard's own inspect line does for lessons
+       (Source/1.7/Learning/CompToyBoxInspect.cs). Biotech's def has no comps node of its
+       own, and patches run before a def inherits its parent's, so the node is made here when
+       no other mod has made it first. -->
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/ThingDef[defName="ToyBox"]/comps</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/ThingDef[defName="ToyBox"]</xpath>
+      <value>
+        <comps>
+          <li>
+            <compClass>PlushToys.CompToyBoxInspect</compClass>
+          </li>
+        </comps>
+      </value>
+    </nomatch>
+    <match Class="PatchOperationAdd">
+      <xpath>/Defs/ThingDef[defName="ToyBox"]/comps</xpath>
+      <value>
+        <li>
+          <compClass>PlushToys.CompToyBoxInspect</compClass>
+        </li>
+      </value>
+    </match>
+  </Operation>
+
+</Patch>

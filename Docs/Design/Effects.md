@@ -171,7 +171,35 @@ no apparel that gives mood to every wearer. What changed, each under its item be
    - **Where (Proposed).** Before playing the child walks to a random free cell of its own
      bedroom, or failing that of the room it is in; outdoors or in a huge room it plays where it
      stands. Nothing is reserved, as with sky dreaming. The spots after the first are in
-     whichever room the child is then standing in (Play in motion, above).
+     whichever room the child is then standing in (Play in motion, above). A toy box comes
+     before all of that (next).
+   - **Toy boxes (Decided 2026-12-24, by the maintainer).** Vanilla has no use for a toy
+     box once a baby has grown; toy play gives it one, so that a playroom is worth keeping.
+     - *Where.* A child plays at a toy box if it can reach one: a box in its own bedroom,
+       else the nearest reachable box anywhere, and only with no box its bedroom or the room
+       it is in, as above. Vanilla's own activities send a child as far (the nearest comms
+       console or school desk, a spot outside the colony). The spots are the cells within
+       about 4 of the box, in the box's room. The box is the job's target B. It is not
+       reserved, so any number of children share one, and it must not be forbidden or
+       burning, as vanilla's baby play at a toy box asks.
+     - *Bonus.* While the child is in the box's room and within 9.9 cells of it (vanilla's
+       distance for a baby decoration), toy play fills the Learning need another 10% faster:
+       0.1 added to the toy's bonus share, whatever the toy's quality and however many
+       boxes there are. Play at a box runs at about 1.31 with a normal toy and 1.42 with a
+       legendary one, either side of a lesson with two blackboards (1.4), which needs a
+       teacher. A constant with no settings row. The activity's description tells the
+       player, and so does a line on the selected box, "Toy play learning rate: +10%",
+       after the blackboard's own "Learning rate: +20%" (a comp added to Biotech's def by a
+       patch from the Biotech root).
+     - *Toys on the floor.* Each stop at a box lays two of vanilla's toy motes (the ones
+       round a baby at a toy box) on cells beside the child, and the play keeps the latest
+       six, so the toys trail the child round the box and fade when the play ends. Biotech
+       art, drawn by the game, none shipped.
+     - **Rejected: blackboard-style stacking** (0.2 a box, up to three) and **the box's own
+       `BabyPlayGainFactor`** (1.25) as the multiplier: either lets a child alone with a toy
+       out-learn a taught lesson.
+     - Skill experience from play was left for later (`TODOs.md`): vanilla's solo activities
+       give none.
    - **Play follows the fetch (Proposed).** When the giver sends the child for a stored toy it
      also puts the play job at the head of the child's job queue, which the think tree serves
      before anything else, so the child plays as soon as the toy is in hand. Without that the
