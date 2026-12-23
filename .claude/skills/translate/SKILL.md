@@ -2,7 +2,7 @@
 name: translate
 description: Generate, update, or audit mod localization for a target language, grounded in vanilla Core, Biotech and Ideology terminology for Plush Toys. Use ONLY when explicitly asked to add a language, update translations, or check translation freshness; never start a pass on your own initiative.
 disable-model-invocation: true
-argument-hint: "[language, e.g. French | update | check]"
+argument-hint: "[language, e.g. German | update | check]"
 ---
 
 # Translate
