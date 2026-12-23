@@ -22,7 +22,7 @@ namespace PlushToys;
 // size over the face's drawSize, which leaves the ribbon's share of the def's node size,
 // the proportion the ribbon has to a toy on the ground. The share is the "Size of ribbons"
 // setting, or its default for a statue, which no setting resizes
-// (PlushToysSettings.RibbonShare). A blank toy's node has no face and no such scale.
+// (PlushToysSettings.RibbonShare). A blank toy has no ribbon to size (PawnRenderNode_ToyRibbon).
 //
 // Place. The node's offset is applied inside the parent's matrix, after its tilt and its
 // scale (PawnRenderTree.ComputeMatrix, 1.7.5041 rev1065), so an offset down z is down the

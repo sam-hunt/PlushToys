@@ -9,7 +9,9 @@
        toy's own +0.10 applies. Nothing gates the draw on owning a toy; the activity simply
        cannot start until a toy is held or in reach.
 
-       iconPath is read by the learning need bar, so it must exist. -->
+       iconPath is read by the learning need bar, so it must exist. It is drawn there at 20
+       pixels beside vanilla's icons, which are white glyphs in a black outline, so the art is
+       the toy's bow alone, untinted (Need_Learning.DrawOnGUI, 1.7.5041 rev1065). -->
   <LearningDesireDef>
     <defName>PLT_ToyPlay</defName>
     <label>toy play</label>

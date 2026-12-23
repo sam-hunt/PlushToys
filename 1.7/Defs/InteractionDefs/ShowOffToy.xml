@@ -5,7 +5,11 @@
        draw like chitchat, at weight 0.02 against chitchat's 1 (InteractionWorker_ShowOffToy),
        so a holder does it a few times a season at most. Babies never start it: the life stage's
        canInitiateSocialInteraction flag keeps them out of the random draw, and the worker
-       checks again. The symbol is a placeholder cut from the toy item art.
+       checks again.
+       The symbol is the toy def's picture, the thrumbo silhouette with its bow, scaled to stay
+       inside the speech bubble: the game draws a symbol on a square 0.64 of the bubble's quad
+       about its middle (MoteBubble.DrawAt, 1.7.5041 rev1065), and the bubble's inside is an
+       ellipse within that square, so art in the corners would cross the bubble's outline.
 
        The log names the toy's animal and, for a toy that has one, its nickname: "her husky
        plush toy Bella". The entry is a plain vanilla one; GameComponent_ShowOffLog

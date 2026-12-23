@@ -177,6 +177,11 @@ What the design deliberately left out is in `TODOs.md`.
   filter of any apparel a child can wear, the toy included, so with it a baby or a toddler
   could not hold a toy; the toy's filter is now put back whenever Toddlers rewrites it. The
   first cut named no other mod.
+- **The def's picture, the mod icon and the two activity icons are drawn art** (section 13,
+  Changed): a white thrumbo silhouette with a lavender bow for the def, the mod icon and
+  the show-off symbol, and the bow alone for toy play. The first cut had a teddy bear made
+  by script in each place and no mod icon. A blank toy, which is drawn with the def's
+  picture, gets no ribbon of its own over the one in that art (section 4.8).
 - **Simple Baby Carry is supported** (sections 2 and 5). It draws a baby in its carry
   itself, which put the baby's toy over the baby at the baby's size, and it keeps that baby
   out of what the game says the carrier carries, which left the carrier's own toy drawn

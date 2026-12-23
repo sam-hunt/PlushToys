@@ -18,7 +18,12 @@
 
        graphicData is the def-level icon (bill list, filters, relic precept) and the fallback
        when a toy has no valid animal. Each toy overrides Graphic with its animal (PlushToy.cs),
-       which needs RealtimeOnly drawing.
+       which needs RealtimeOnly drawing. The art is a white silhouette of a thrumbo with a
+       lavender bow, a silhouette so that it does not read as the one animal a toy can be. The
+       bow is part of the art, so a toy drawn with it gets no ribbon of its own
+       (PawnRenderNode_ToyRibbon.cs, ToyGraphics.DrawIcon). No uiIconPath: Widgets.GetIconFor
+       would then show that icon for every toy in place of its animal (1.7.5041 rev1065).
+       About/ModIcon.png is the same picture.
 
        bodyPartGroups Hands: no vanilla apparel uses the group. On our own layer it means a
        pawn needs a hand or finger left to hold a toy (HasPartsToWear), and the toy takes part

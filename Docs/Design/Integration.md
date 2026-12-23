@@ -187,13 +187,28 @@ full-width row each with the box at the row's end, and sat 12 px in.
 
 ## 13. Art and text needed
 
-- Generic plush texture (def icon and fallback). A placeholder is enough until step 3.
+- The def's picture (**Changed**; the first cut had a teddy bear made by script as a
+  placeholder): a white silhouette of a thrumbo in a black outline with a lavender bow, the
+  bow at 60% of a typical toy. It is the def icon (bill list, filters, relic precept), what
+  a blank toy is drawn with, and `About/ModIcon.png`.
+  - A silhouette, so that the icon does not read as the one animal a toy can be, and so
+    that it holds at the 24 to 32 pixels it is mostly seen at.
+  - The shape is traced from Core's thrumbo. Art that ships in the mod is never drawn from
+    a DLC's art: that would hand a DLC's content to players who do not own it.
+  - It is the def's `graphicData`, not a `uiIconPath`: with one set, `Widgets.GetIconFor`
+    shows that icon for every toy in place of its animal (section 4.4).
 - The ribbon (section 4.8): one texture, a white or grey body in a pure black outline,
   centred on its canvas and symmetric. The commissioned one is in, its outer outline
   thickened (section 4.8).
 - No gizmo icons (**Changed**): Choose animal draws the toy itself and Rename uses vanilla's
   own icon. The first cut shipped a texture for Choose animal.
-- Learning desire icon for Toy play; interaction symbol for showing off.
+- Learning desire icon for Toy play (**Changed**; it was cut from the placeholder): the bow
+  alone, untinted. The learning need row draws it at 20 pixels beside vanilla's icons, which
+  are white glyphs in a black outline, and a toy with its bow is a smudge at that size.
+- Interaction symbol for showing off (**Changed**; it was cut from the placeholder): the
+  def's picture, scaled to stay inside the speech bubble. The game draws a symbol on a
+  square 0.64 of the bubble's quad, and the bubble's inside is an ellipse within it, so art
+  in the square's corners crosses the bubble's outline.
 - Preview image (not made yet, `TODOs.md`) and Workshop text.
 - Mod-shipped textures are re-resolved through getters, never held in plain statics.
 - Player-facing text follows `l10n/languages/English.md`.

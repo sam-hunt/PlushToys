@@ -32,7 +32,8 @@ the DLCs.
 The in-hand drawing and the new features are checked through the visual probe (Debugging);
 nothing has been played in a colony yet. Design.md section 15 lists what was seen, and
 `TODOs.md` what is left to check by eye. The ribbon and the unfinished toy have commissioned
-art; the rest is placeholder (TODOs.md).
+art; the def's picture, the mod icon and the two activity icons are made from that ribbon and a
+thrumbo's silhouette (Design.md 13).
 
 **1.7-only by design.** One `1.7/` content tree and one net10 assembly for the Waylith runtime,
 with no 1.6 fallback: a net10 DLL cannot load on 1.6's Mono. A 1.6 game would still pick up the

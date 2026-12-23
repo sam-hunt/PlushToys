@@ -514,6 +514,8 @@ dyed toy looked no different.
   - on the styling station's apparel colour tab, where the row's icon is the toy with its
     ribbon in the colour being picked (section 11). Vanilla draws the def's icon there,
     whole in that colour.
+- **Not drawn on a blank toy** (no valid animal; **Changed**), in the hand or in the mod's
+  icons: it is drawn with the def's picture, whose art has a bow of its own (section 13).
 - **Not drawn** in the icons the game draws for a toy (a Gear tab or trade row, the inspect
   pane): `Widgets.ThingIcon` draws one material. **Deferred (2026-12-19, by the
   maintainer).** The two ways there are a patch on `Widgets.ThingIcon` (rejected once for

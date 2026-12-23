@@ -391,10 +391,11 @@ public static class ToyGraphics
     // The toy's ribbon is drawn over it where loose toys show one (ToyRibbon.OnLooseToys),
     // grey on a greyed-out icon. ribbon names a colour to show in place of the toy's own,
     // whatever the setting says: the colour picker's preview (Widgets_ColorSelector_Patch).
+    // A blank toy gets none: the def's icon, which is what it shows, has a bow in its art.
     public static void DrawIcon(Rect rect, PlushToy toy, float scale = 1f, bool grayscale = false, Color? ribbon = null)
     {
         DrawToy(rect, toy, scale, grayscale);
-        if (ribbon == null && !ToyRibbon.OnLooseToys)
+        if (!toy.Look.IsValid || (ribbon == null && !ToyRibbon.OnLooseToys))
             return;
         Color color = ribbon ?? toy.RibbonColor;
         if (grayscale)
