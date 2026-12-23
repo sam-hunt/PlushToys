@@ -93,6 +93,9 @@ What the design deliberately left out is in `TODOs.md`.
   (section 4.1, Changed). The first cut used the youngest life stage alone, so an elk toy
   never had antlers. With it came a third toy shader, for `CutoutSkin` (section 4.6), which
   the grown pig's art needs.
+- **A settings change keeps the toy faces and their materials** (sections 4.6 and 5,
+  Changed). The first cut dropped and destroyed them whenever the settings window closed,
+  and redrew every statue on a map so that none drew with a dead material.
 - **The picker shows one cell per look in a single grid** (section 8, Changed). The first
   cut had one cell per kind and a strip of variants under the grid.
 - **The toy's art in the rename window opens the picker** (section 4.5, Changed). The first

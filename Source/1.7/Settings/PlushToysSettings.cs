@@ -257,8 +257,8 @@ public partial class PlushToysSettings : ModSettings
     }
 
     // Makes the game match the stored values after they change: the pool is re-filtered, every
-    // cached toy graphic is dropped, the ground graphic with its size and its ribbon
-    // included, every holder is redrawn (the "Show held toys" toggle, the held ribbon's, the
+    // toy takes its ground graphic again, with its size and its ribbon (the faces stay, since
+    // no setting changes one), every holder is redrawn (the "Show held toys" toggle, the held ribbon's, the
     // carried holders', the held sizes and the ribbon's size are read by the render workers)
     // and has its capacities worked out again, the toy def is told whether a death taints,
     // and the defs take what holding a toy does and what a toy takes to make (ApplyToDefs). Cheap enough to run
@@ -268,7 +268,7 @@ public partial class PlushToysSettings : ModSettings
         ApplyToDefs();
         ToyUtility.ApplyTaintSetting();
         ToyPool.RefreshEnabled();
-        ToyGraphics.Invalidate();
+        ToyGraphics.NotifySettingsChanged();
         ToyUtility.DirtyAllHolders();
     }
 }

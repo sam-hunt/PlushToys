@@ -195,13 +195,13 @@ the ribbon follows because a child node is drawn inside its parent's scale.
   any state outside the draw parms that the toy's visibility depends on needs a watch on the
   main thread that requests the recache and dirties the frames, as the weapon has, or a node
   whose `RecacheRequested` reports it, as a carried holder has.
-- "Every holder" includes corpses, which no `PawnsFinder` list holds while they are on a map,
-  and statues, whose fake pawns are in no list at all:
-  `ToyUtility.DirtyAllHolders` sweeps each map's corpses and statues itself. A node keeps its graphic until
-  its tree is dirtied, and a settings change destroys the toy shader materials (section 4.6),
-  so a holder that is missed would draw with dead materials; `Graphic_ToyFace` falls back to
-  its pooled material for that case (the animal's own, or the plain cutout of a tainted
-  toy or a statue's).
+- "Every holder" includes corpses, which no `PawnsFinder` list holds while they are on a map:
+  `ToyUtility.DirtyAllHolders` sweeps each map's corpses itself. A statue's fake pawn is in
+  no list at all and is not swept (**Changed**): no setting changes how a statue's toy is
+  drawn, and the toy shader materials last through a settings change (section 4.6). A node
+  keeps its graphic until its tree is dirtied, so should a face's toy material ever be
+  destroyed under one, `Graphic_ToyFace` falls back to its pooled material (the animal's
+  own, or the plain cutout of a tainted toy or a statue's).
 - `Pawn_ApparelTracker` dirties the render tree on wear and remove, and the tree is rebuilt on a
   life-stage change, so equip, unequip and growing up need no code.
 

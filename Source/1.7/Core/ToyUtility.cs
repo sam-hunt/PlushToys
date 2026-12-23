@@ -150,8 +150,6 @@ public static class ToyUtility
 
     private static readonly List<Corpse> tmpCorpses = new List<Corpse>();
 
-    private static readonly List<Thing> tmpArt = new List<Thing>();
-
     // Redraws every pawn that holds a toy, after a setting that changes how held toys look,
     // and has its capacities and situational thoughts worked out again (DirtyIfHolder).
     // SetAllGraphicsDirty is the only thing that refreshes the atlas frame a zoomed-out pawn
@@ -160,15 +158,10 @@ public static class ToyUtility
     // FOOTGUN: PawnsFinder's "alive or dead" lists hold the world's dead and no corpse on a
     // map, so corpses are swept here by hand, the ones inside a grave or being carried too.
     //
-    // A statue's fake pawn is in neither sweep and private to its CompStatue, and its toy is
-    // drawn with a toy shader material that ToyGraphics.Invalidate destroys, so every statue
-    // on a map is redrawn too, a minified one included (it draws its statue as it lies).
-    // CompStatue.Notify_ColorChanged is the game's own way to redraw one: it dirties the
-    // fake pawn's graphics and builds them again (1.7.5041 rev1065). It cannot be asked
-    // whether the statue holds a toy, so each one is redrawn; the Art group keeps the search
-    // to things with a CompArt. A statue that is on no map (in a caravan's packs) is missed
-    // and draws its toy with the face's pooled material, the plain cutout, until the game is
-    // loaded again or the statue is painted.
+    // A statue is in neither sweep and needs none: no setting changes how a statue's toy is
+    // drawn (the show and size settings leave a statue alone: PawnRenderNodeWorker_HeldToy,
+    // PawnRenderNodeWorker_ToyRibbon), and the face its node holds outlives a settings change
+    // with its material (ToyGraphics).
     public static void DirtyAllHolders()
     {
         if (Current.ProgramState != ProgramState.Playing)
@@ -180,12 +173,8 @@ public static class ToyUtility
             ThingOwnerUtility.GetAllThingsRecursively(map, ThingRequest.ForGroup(ThingRequestGroup.Corpse), tmpCorpses);
             foreach (Corpse corpse in tmpCorpses)
                 DirtyIfHolder(corpse.InnerPawn);
-            ThingOwnerUtility.GetAllThingsRecursively(map, ThingRequest.ForGroup(ThingRequestGroup.Art), tmpArt);
-            foreach (Thing art in tmpArt)
-                art.TryGetComp<CompStatue>()?.Notify_ColorChanged();
         }
         tmpCorpses.Clear();
-        tmpArt.Clear();
     }
 
     // The capacities and the situational thoughts too: the holding hediff's Manipulation

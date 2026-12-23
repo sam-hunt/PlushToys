@@ -39,7 +39,7 @@ namespace PlushToys;
 // comes back through ToySnapshot (the CompStatue_*_HookForMods patches), and the node's graphic
 // is the toy's StatueGraphic. The "Show held toys" setting hides the node only, and only on a
 // pawn: a statue's toy is part of the sculpture. The settings window redraws every holder
-// when it closes, statues too (PlushToysSettings.Apply).
+// when it closes (PlushToysSettings.Apply), and no statue, which no setting changes.
 //
 // The worker never chooses a material or a colour. A tainted toy is drawn rotten on any
 // holder, a corpse at any rot stage included, because the node's graphic is then the toy's

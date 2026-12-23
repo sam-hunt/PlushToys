@@ -158,9 +158,9 @@ mirrored when the holder faces west (section 5).
   - The one departure from vanilla apparel is the mask. A masked shader tints only where the
     mask is red, which on an animal's art would leave most of it clean, so the Tainted face is
     the same art under `Cutout`, tinted whole, as a rotting animal's own body is drawn.
-- Toys do not hold a graphic for good: `ToyGraphics.Version` goes up when a settings change
-  drops the cached graphics or play data reloads, and each toy re-resolves when its own
-  version is behind.
+- Toys do not hold a graphic for good: `ToyGraphics.Version` goes up on a settings change
+  and when play data reloads, and each toy re-resolves when its own version is behind. Only
+  the reload drops the cached faces (**Changed**, section 4.6).
 - Do **not** override `UIIconOverride`. `Widgets.GetIconFor(Thing)` falls through to
   `thing.Graphic` and applies the UI shader with masks, so gear tab, trade, info card and float
   menus all show the right animal with no extra code.
@@ -364,14 +364,12 @@ to the texture filtering and reads as a pale, finely detailed miniature beside i
     replaces the material's colour with the statue's, the toy shader tints its art whole
     by it as `Cutout` does, and the added rim is black under any tint, as the dark lines of
     the statue's own body are. No mask or second colour shows through.
-  - **The cost is the redraw.** A toy shader material is destroyed with the graphics cache
-    (below), and a statue's fake pawn is in none of the game's pawn lists, so a settings
-    change redraws every statue on a map through the statue's own `Notify_ColorChanged`,
-    which is how the game redraws one that is painted (`ToyUtility.DirtyAllHolders`). A
-    statue cannot be asked whether it holds a toy without reading a private field, so all
-    of them are redrawn, once, when the settings window closes.
-  - A statue that is on no map then (in a caravan's packs) is missed, and draws its toy as
-    the first cut did until the game is next loaded.
+  - **No statue is redrawn for it** (**Changed**). A statue's fake pawn is in none of the
+    game's pawn lists, so a material destroyed under one could only be put right by
+    redrawing every statue on every map, and one in a caravan's packs would be missed. The
+    toy shader materials now last through a settings change (below), and no setting
+    changes how a statue's toy is drawn, so a statue is left alone. It replaced a redraw
+    of every statue on a map when the settings window closed.
   - Each look on a statue has one material more, made when a statue first draws it, and
     the statue's toy is drawn by the toy shader's 25 texture reads a fragment in place of
     one, as every other toy in the world is (the cost is measured below).
@@ -382,9 +380,14 @@ to the texture filtering and reads as a pale, finely detailed miniature beside i
   the kind of face (plain, tainted, statue) and the animal's own shader. A new shader path or
   draw path starts there.
 - The toy shader materials are made per animal and destroyed when the graphics cache is
-  dropped (a settings change, a play-data reload). They are not `MaterialPool` materials, so
-  they can never be the material the game's own icons start from, and nothing may hold one
-  across a drop (section 5).
+  dropped, which is on a play-data reload alone (**Changed**): the game reloads play data
+  only from the main menu, where no holder or statue is left to draw with one. A settings
+  change keeps the faces and their materials, since no setting changes a face, and only
+  has each toy take its ground graphic again. It replaced a drop on every settings change,
+  which had every holder and statue found and redrawn so that none drew with a dead
+  material, and left an entry in vanilla's `InvisibilityMatPool` for each held look every
+  time. They are not `MaterialPool` materials, so they can never be the material the game's
+  own icons start from, and nothing may hold one across a drop (section 5).
 - **What the toy shaders cost the GPU (measured 2026-12-23 on 1.7.5041 rev1065, an RTX
   4080 at 3840 by 2160; `visual-probe.py --shader-cost`, `Probe_ShaderCost.cs`).** A toy
   shader reads its texture 25 times a fragment (26 with a mask) where the shader it mirrors

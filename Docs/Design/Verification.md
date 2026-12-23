@@ -89,7 +89,7 @@ Proved by the probe's checks:
 - A statue's toy has the subject's look and nickname (both `CompStatue` hook patches run),
   for a named husky and for an unnamed thrumbo. Each is drawn with its Statue face's
   `PLT_ToyCutout` material in the statue's colour, and after a settings change each
-  statue's node holds the new face. Each statue's description ends with a sentence that
+  statue's node still holds that face, its material live. Each statue's description ends with a sentence that
   names the animal, and the nickname for the husky, the same on every read.
 - The first-load allowance ticks the toy in the Anything and Nudist policies, a default
   stockpile and a shelf, and leaves an edited stockpile alone.
@@ -128,7 +128,7 @@ Proved by the probe's checks:
   dessicated corpse the node draws the toy's Tainted face, an unmasked material in the rotten
   mix of the art's colour, and the toy's `DrawColor` is that colour. The same holds for a
   tainted toy in a living hand and on the ground. After a settings change each corpse's node
-  holds the toy's new graphic.
+  holds the toy's current graphic.
 - Full hands (section 5): a drafted holder with a rifle has no draw request for the toy and
   a drafted holder with no weapon has one; an adult carrying a baby has none while the baby's
   own tree keeps its toy's. Undrafting the rifle holder brings the request back within a few

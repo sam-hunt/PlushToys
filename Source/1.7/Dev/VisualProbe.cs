@@ -459,12 +459,12 @@ public class VisualProbe : GameComponent
                 break;
             // A shot is captured at the end of its frame, so whatever it shows is undone one
             // stage later, never in the shot's own frame.
-            // The measurements are dropped with the graphics here, so the picker measures
-            // the art of the rows in view while it draws them, as its first opening in a
-            // game does ("fit in the picker").
+            // The measurements and the faces are dropped here, so the picker builds the faces
+            // of the rows in view and measures their art while it draws them, as its first
+            // opening in a game does ("fit in the picker").
             case 36:
                 PlushToysMod.Settings.showHeldToys = true;
-                ToyFit.Clear();
+                DropToyArt();
                 PlushToysMod.Settings.Apply();
                 OpenWindow(() => new Dialog_ChooseAnimal(PickerToy()));
                 Advance();
@@ -1090,12 +1090,28 @@ public class VisualProbe : GameComponent
             + $"(masked {masked}), drawn {drawn}, DrawColor {toy.DrawColor} (expected {rotten})";
     }
 
+    // Drops every measurement and every face in the middle of a game, which play never does
+    // (ToyGraphics.Invalidate is for a play-data reload, from the main menu). It destroys the
+    // toy materials under whatever draws with them, so everything that does is redrawn: the
+    // statues here, as the game redraws one that is painted, since no settings change
+    // reaches a statue, and the holders and corpses by the Apply the caller follows with.
+    private static void DropToyArt()
+    {
+        ToyFit.Clear();
+        ToyGraphics.Invalidate();
+        foreach (Map map in Find.Maps)
+        {
+            foreach (Thing art in map.listerThings.ThingsInGroup(ThingRequestGroup.Art))
+                art.TryGetComp<CompStatue>()?.Notify_ColorChanged();
+        }
+    }
+
     // The lineup corpse that holds a toy and has not rotted.
     private Pawn FreshCorpseHolder() => corpseHolders.FirstOrDefault(c => c.mode == RotDrawMode.Fresh).pawn;
 
-    // A settings change drops every cached toy graphic, so each corpse's node must have taken
-    // the toy's new one (ToyUtility.DirtyAllHolders has to reach corpses). Run with the corpses
-    // in view, a few frames after a settings change.
+    // A settings change redraws every holder (ToyUtility.DirtyAllHolders has to reach
+    // corpses), and each corpse's node must then hold the graphic its toy has now. Run with
+    // the corpses in view, a few frames after a settings change.
     private string CheckCorpsesRedrawn()
     {
         bool pass = true;
@@ -1251,9 +1267,9 @@ public class VisualProbe : GameComponent
             && drawn.IndistinguishableFrom(statueColor.Value);
     }
 
-    // A settings change drops every cached toy graphic and destroys the toy materials, so each
-    // statue's node must have taken the new Statue face (ToyUtility.DirtyAllHolders has to reach
-    // statues). Run a few frames after a settings change.
+    // A settings change redraws no statue, so it must leave each statue's node with the Statue
+    // face of its toy's look and that face with a live toy material (ToyGraphics keeps its
+    // faces through one). Run a few frames after a settings change.
     private string CheckStatuesRedrawn()
     {
         if (!ModsConfig.OdysseyActive)

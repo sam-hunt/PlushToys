@@ -229,17 +229,23 @@ public enum ToyFaceKind
 // Shader on every call (1.7.5028 rev893).
 //
 // FOOTGUN: the toy shader materials are ours, not MaterialPool's (a pooled request cannot
-// carry the per-animal amounts), so Invalidate destroys them and nothing may keep one past
-// it: whoever calls Invalidate must also redraw every holder, statues included
-// (PlushToysSettings.Apply, ToyUtility.DirtyAllHolders), and Graphic_ToyFace falls back to
-// its pooled material for a holder that was missed. They
-// also have no MaterialPool request, so they can never be the material Widgets.GetIconFor
-// starts from (mat in the tables).
+// carry the per-animal amounts), so they last as long as their faces do and Invalidate
+// destroys them with the faces. Invalidate is for a play-data reload alone (Startup.Run),
+// which replaces the defs a look names and kills mod-shipped textures; the game reloads play
+// data only from the main menu (Dialog_Options turns a language change away in a game,
+// 1.7.5041 rev1065), where no holder or statue is left to draw with a face. A settings
+// change must not call it: no setting changes a face (Size, above), a render node keeps its
+// graphic until its tree is next dirtied and a statue's fake pawn is in no list to dirty it
+// from, and vanilla keeps an invisible variant of every material a node has drawn with for
+// good (InvisibilityMatPool). Graphic_ToyFace still falls back to its pooled material
+// should its toy material ever be destroyed under it. The toy materials also have no
+// MaterialPool request, so they can never be the material Widgets.GetIconFor starts from
+// (mat in the tables).
 //
-// Version goes up whenever a cached graphic may be stale: a settings change dropped them
-// (Invalidate), or play data was reloaded, which replaces defs and kills mod-shipped
-// textures. Toys compare it against the version they resolved at, so every toy refreshes
-// itself wherever it is.
+// Version goes up whenever what a toy resolved may be stale: a settings change
+// (NotifySettingsChanged: a toy's ground graphic holds the ground size and the ribbon the
+// settings give), or a play-data reload (Invalidate). Toys compare it against the version
+// they resolved at, so every toy refreshes itself wherever it is.
 public static class ToyGraphics
 {
     // Ground size of the longer side of a quad whose art has a fit of 1 (ToyFit), in cells.
@@ -273,6 +279,8 @@ public static class ToyGraphics
         shader == ShaderDatabase.Cutout || shader == ShaderDatabase.CutoutComplex
         || shader == ShaderDatabase.CutoutWithOverlay || shader == ShaderDatabase.CutoutSkin;
 
+    // Drops every face and destroys the toy materials. For a play-data reload alone (the
+    // header's FOOTGUN).
     public static void Invalidate()
     {
         faces.Clear();
@@ -281,6 +289,10 @@ public static class ToyGraphics
         toyMaterials.Clear();
         Version++;
     }
+
+    // Has every toy resolve its graphics again, which is where the ground size and the ribbon
+    // the settings give are taken. The faces and their materials stay.
+    public static void NotifySettingsChanged() => Version++;
 
     // The toy graphic for a look, sized for the ground, or null when the look cannot be
     // resolved (no kind, or art that failed to load). Faces are built on demand, so only a
