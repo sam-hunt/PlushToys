@@ -1,3 +1,6 @@
+using System;
+using Verse;
+
 namespace PlushToys;
 
 // Everything this mod derives from the loaded defs at startup: the pool of animals a toy can be
@@ -14,20 +17,47 @@ namespace PlushToys;
 // reload (a main-menu language switch), which replaces every def instance and kills mod-shipped
 // textures, so both caches would otherwise point at dead objects and the new StatDefs would
 // lack the part.
+//
+// Each step runs in its own try/catch, as ModInit patches each class: a step that throws costs
+// the mod that step and an error in the log, and the later ones still run. Some steps read
+// other mods' defs or call their code (SimpleBabyCarryCompat). Nothing may escape Run either
+// way: from the CallAll postfix an exception would leave StaticConstructorOnStartupUtility
+// through PlayDataLoader's own delegate and skip what the game does there after the call
+// (1.7.5041 rev1065).
 public static class Startup
 {
     public static void Run()
     {
-        ToyPool.Rebuild();
-        ToyFit.Clear();
-        ToyGraphics.Invalidate();
-        StatPart_ToyQuality.Install(PLT_DefOf.PLT_PlushToy);
+        Step(ToyPool.Rebuild);
+        Step(ToyFit.Clear);
+        Step(ToyGraphics.Invalidate);
+        Step(InstallQualityPart);
+        Step(ApplySettingsToDefs);
+        Step(ToyUtility.ApplyTaintSetting);
+        Step(CombatExtendedCompat.Resolve);
+        Step(VanillaExpandedFrameworkCompat.Resolve);
+        Step(ToddlersCompat.Resolve);
+        Step(SimpleBabyCarryCompat.Resolve);
+    }
+
+    private static void InstallQualityPart() => StatPart_ToyQuality.Install(PLT_DefOf.PLT_PlushToy);
+
+    // One step, so that defaults that failed to read are never written back onto the defs.
+    private static void ApplySettingsToDefs()
+    {
         PlushToysMod.Settings.LoadDefaultsFromDefs();
         PlushToysMod.Settings.ApplyToDefs();
-        ToyUtility.ApplyTaintSetting();
-        CombatExtendedCompat.Resolve();
-        VanillaExpandedFrameworkCompat.Resolve();
-        ToddlersCompat.Resolve();
-        SimpleBabyCarryCompat.Resolve();
+    }
+
+    private static void Step(Action step)
+    {
+        try
+        {
+            step();
+        }
+        catch (Exception e)
+        {
+            Log.Error($"[Plush Toys] Startup step {step.Method.DeclaringType?.Name}.{step.Method.Name} failed and was skipped: {e}");
+        }
     }
 }

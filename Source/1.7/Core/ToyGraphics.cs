@@ -256,6 +256,9 @@ public static class ToyGraphics
 
     public static int Version { get; private set; }
 
+    // Log.ErrorOnce key of a kind whose face could not be built, under the kind's short hash.
+    private const int FaceErrorKey = 0x504D0000;
+
     // The longest art, in cells, that a toy still shows at about the size it was authored
     // for: a little over what a typical toy's quad comes to in an adult's hand (the def's
     // node size of the 1.5 cell body mesh), where a toy is drawn smallest.
@@ -282,13 +285,26 @@ public static class ToyGraphics
     // The toy graphic for a look, sized for the ground, or null when the look cannot be
     // resolved (no kind, or art that failed to load). Faces are built on demand, so only a
     // look that ends up tainted or on a statue ever builds those materials.
+    // A build runs a modded animal's own graphic class, so one that throws is caught here and
+    // kept as null like any other look that cannot be resolved: asked for again on every
+    // frame by the picker, it would otherwise throw out of the window on each. One error per
+    // kind, whatever the number of its looks and however often the faces are dropped.
     public static Graphic_ToyFace FaceFor(ToyLook look, ToyFaceKind kind = ToyFaceKind.Plain)
     {
         if (!look.IsValid)
             return null;
         if (!faces.TryGetValue((look, kind), out Graphic_ToyFace face))
         {
-            face = Build(look, kind);
+            try
+            {
+                face = Build(look, kind);
+            }
+            catch (System.Exception e)
+            {
+                face = null;
+                Log.ErrorOnce($"[Plush Toys] Could not build the toy art of {look.kind.defName}, so its toys are drawn "
+                    + $"with the plain toy art: {e}", FaceErrorKey ^ look.kind.shortHash);
+            }
             faces[(look, kind)] = face;
         }
         return face;

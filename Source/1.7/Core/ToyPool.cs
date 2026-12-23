@@ -27,6 +27,12 @@ public enum ToyCategory
 // on demand if something asks first. Main thread only, as the graphics are: DrawsUnstyled
 // resolves a ShaderTypeDef's shader through ShaderDatabase's unguarded lookup.
 //
+// A build reads every modded kind's defs, so each kind is read in its own try/catch: one whose
+// defs throw (a null entry in its life stages or alternate skins, say) is left out with an
+// error naming it, and the rest of the pool is built. The build fills lists of its own and
+// the pool takes them only when it is done, so nothing ever reads a pool that is half built;
+// no step of it may ask the pool for anything (EnsureBuilt would start it again).
+//
 // Category order matters (RaceProperties, 1.7.5028 rev893): Animal is true for every organic
 // non-tool-user that is not an Anomaly entity, which takes in insectoids and dryads, so the
 // narrower flags are tested first. A non-humanlike kind that fits no category (a modded
@@ -172,37 +178,48 @@ public static class ToyPool
 
     public static void Rebuild()
     {
-        all = new List<PawnKindDef>();
-        categories = new Dictionary<PawnKindDef, ToyCategory>();
+        var kinds = new List<PawnKindDef>();
+        var kindCategories = new Dictionary<PawnKindDef, ToyCategory>();
+        var kindLooks = new Dictionary<PawnKindDef, List<ToyLook>>();
+        var poorLooks = new HashSet<ToyLook>();
         treesWithParts.Clear();
         foreach (PawnKindDef kind in DefDatabase<PawnKindDef>.AllDefsListForReading)
         {
-            if (TryClassify(kind, out ToyCategory category))
+            try
             {
-                all.Add(kind);
-                categories[kind] = category;
+                if (!TryClassify(kind, out ToyCategory category))
+                    continue;
+                List<ToyLook> looks = BuildLooks(kind);
+                List<ToyLook> poor = looks.FindAll(Unsupported);
+                // Kept only once all of it is worked out, so a kind that throws leaves nothing.
+                kinds.Add(kind);
+                kindCategories[kind] = category;
+                kindLooks[kind] = looks;
+                poorLooks.UnionWith(poor);
+            }
+            catch (Exception e)
+            {
+                Log.Error($"[Plush Toys] {kind.defName} is left out of the toy pool, since its defs could not be read: {e}");
             }
         }
-        all.Sort(CompareKinds);
+        kinds.Sort(CompareKinds);
 
-        looksByKind = new Dictionary<PawnKindDef, List<ToyLook>>();
-        allLooks = new List<ToyLook>();
-        unsupportedLooks = new HashSet<ToyLook>();
-        unsupported = new List<PawnKindDef>();
-        foreach (PawnKindDef kind in all)
+        var looksInOrder = new List<ToyLook>();
+        var poorKinds = new List<PawnKindDef>();
+        foreach (PawnKindDef kind in kinds)
         {
-            List<ToyLook> looks = BuildLooks(kind);
-            looksByKind[kind] = looks;
-            allLooks.AddRange(looks);
-            int before = unsupportedLooks.Count;
-            foreach (ToyLook look in looks)
-            {
-                if (Unsupported(look))
-                    unsupportedLooks.Add(look);
-            }
-            if (unsupportedLooks.Count > before)
-                unsupported.Add(kind);
+            List<ToyLook> looks = kindLooks[kind];
+            looksInOrder.AddRange(looks);
+            if (looks.Exists(poorLooks.Contains))
+                poorKinds.Add(kind);
         }
+
+        all = kinds;
+        categories = kindCategories;
+        looksByKind = kindLooks;
+        allLooks = looksInOrder;
+        unsupportedLooks = poorLooks;
+        unsupported = poorKinds;
         RefreshEnabled();
     }
 
