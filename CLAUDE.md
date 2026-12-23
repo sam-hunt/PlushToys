@@ -8,11 +8,13 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 a real animal in the game (modded ones included), held in one hand by a pawn of any age, with
 mood, learning, play and social benefits that are strongest for children and babies, at a cost
 to Manipulation. Requires Harmony (bootstrapped in `ModInit.cs`). Biotech, Ideology, Anomaly and
-Odyssey are soft dependencies, gated by compat load roots (see Localization and Optional-Content
-Gating). Combat Extended is supported the same way, from `1.7/Mods/Combat Extended/` and
-`Source/1.7/Compat/`, with no reference to its assembly (Design.md section 2). The Vanilla
-Expanded Framework, Toddlers and Simple Baby Carry are supported from `Source/1.7/Compat/`
-alone, with no load root.
+Odyssey are soft dependencies. Biotech's content is gated by a compat load root (see Localization
+and Optional-Content Gating); the other three have no root, only code that matters with them:
+their animals join the pool, and the relic and statue patches target vanilla code that runs
+only with Ideology and Odyssey. Combat Extended is supported as Biotech is, from
+`1.7/Mods/Combat Extended/` and `Source/1.7/Compat/`, with no reference to its assembly
+(Design.md section 2). The Vanilla Expanded Framework, Toddlers and Simple Baby Carry are
+supported from `Source/1.7/Compat/` alone, with no load root.
 
 **Design:** `Docs/Design.md` is the index of the scoped design: its status, the markers
 (Decided / Proposed / Changed / Rejected / Verify) and a map from section number to the file

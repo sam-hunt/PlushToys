@@ -22,15 +22,20 @@ engine.REPO_ROOT = Path(__file__).resolve().parent.parent
 
 engine.PACKAGE_ID = "shunter.plushtoys"
 
-# RATIONALE: the l10n CANONICAL_ACTIVE_MODS (Harmony, Core; the refresh shim
-# explains them) plus Biotech, so the gated 1.7/Mods/Biotech/ root loads and its
-# defs, patch and C# seams run. Ideology, Anomaly and Odyssey are not
-# integrated yet; add one here with its first compat root. Probe last
-# (auto-quit).
+# RATIONALE: Harmony, Core and every DLC, the list the visual probe's "full"
+# boot uses, so one boot reaches each DLC seam: the gated 1.7/Mods/Biotech/
+# root with its defs, patch and C#, the DLC animals in the toy pool, and the
+# relic and statue patches, whose vanilla targets run only with Ideology and
+# Odyssey. This list is wider than the refresh shim's on purpose: the sidecar
+# needs only the DLCs whose roots ship text. Probe last (auto-quit).
 engine.SMOKE_ACTIVE_MODS = [
     "brrainz.harmony",
     "ludeon.rimworld",
+    "ludeon.rimworld.royalty",
+    "ludeon.rimworld.ideology",
     "ludeon.rimworld.biotech",
+    "ludeon.rimworld.anomaly",
+    "ludeon.rimworld.odyssey",
     "shunter.plushtoys",
     "shunter.l10nprobe",
 ]
@@ -39,7 +44,10 @@ engine.SMOKE_ACTIVE_MODS = [
 # name, which the engine derives and appends itself), and the def prefix.
 engine.OWN_PATTERNS = ["PlushToys", "[Plush Toys]", "PLT_"]
 
-# No integration seams yet.
+# No integration mod is on the list above, so there is no seam to attribute
+# to one. The supported mods (Combat Extended, the Vanilla Expanded Framework,
+# Toddlers, Simple Baby Carry) are booted through the visual probe's
+# --extra-mod instead.
 engine.INTEGRATION_PATTERNS = {}
 
 raise SystemExit(engine.main())

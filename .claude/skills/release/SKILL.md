@@ -189,12 +189,16 @@ python3 Scripts/integration-smoke-test.py
 ```
 
 - Boots the freshly deployed build once on a pinned list of Plush Toys plus
-  its dependencies (Harmony) (graphical boot, ~1-2 min, auto-quits),
+  Harmony and every DLC (graphical boot, ~1-2 min, auto-quits),
   then classifies every Player.log error by origin and fails on anything
   attributed to Plush Toys. It boots whatever Steam branch is installed;
-  this mod is 1.7-only, so the 1.7 branch must be the installed one. There is
-  no optional integration yet; when one lands, its mod joins the smoke list
-  (`Scripts/integration-smoke-test.py`) and gets a bullet here. It exists
+  this mod is 1.7-only, so the 1.7 branch must be the installed one. Every
+  DLC is on the list because the DLC seams are code, not load roots: the
+  Biotech root, the DLC animals in the toy pool, and the relic and statue
+  patches that only run with Ideology and Odyssey. The supported mods
+  (Combat Extended, the Vanilla Expanded Framework, Toddlers, Simple Baby
+  Carry) are not on the list; boot one with
+  `python3 Scripts/visual-probe.py --extra-mod <packageId>`. It exists
   because the BetterTradersGuild v1.1.0 CWTL regression showed a load-time
   problem can be invisible until the game actually boots with the mod (see
   this repo's CLAUDE.md patch-timing note).

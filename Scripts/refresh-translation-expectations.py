@@ -24,8 +24,9 @@ engine.PACKAGE_ID = "shunter.plushtoys"
 # main-tree def, so one list with Biotech pinned covers every key (the engine's
 # membership rule), and the checker demands those keys' translations from that
 # root. If a gated root ever patches a [MustTranslate] field onto a main-tree
-# def, switch to the engine's WORLDS. Ideology, Anomaly and Odyssey are not
-# used yet. No family sibling rides along. See the engine's header for the
+# def, switch to the engine's WORLDS. Ideology, Anomaly and Odyssey have no
+# compat root, so they add no key; pin one here, and in the checker shim, with
+# its first root that ships text. No family sibling rides along. See the engine's header for the
 # lowercase-id warning and the pinning rationale; order is load order, the
 # probe last.
 engine.CANONICAL_ACTIVE_MODS = [

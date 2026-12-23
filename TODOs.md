@@ -12,17 +12,9 @@
     - A pawn recolouring a held toy at a styling station, spending dye (4.8).
   - **With other mods**
     - Simple Baby Carry: plush play offered to a carrier for the baby it carries, and what the carer does afterwards (2, 5).
-- The smoke test and sidecar pin Biotech only. Ideology, Odyssey and Anomaly have no compat root, but their kinds reach the pool, the relic patch only runs with Ideology and the statue patches only with Odyssey. The visual probe boots with every DLC; run it before release.
 - full review of player-facing English text copy
 - rewrite the english workshop description by hand and rederive the readme description from it
 - bump the l10n submodule pin and run a full grounded translation pass in all planned languages
-
-## Repo setup follow-ups
-
-- `Lib.Harmony` stays on the family pin `3.0.0-rc.6` (rc.11 is out); bump family-wide at 3.0 final.
-- Add each further `1.7/Mods/<DLC>/` root and its `IfModActive` line with its first file, and
-  pin that DLC in the refresh, smoke and checker shims as Biotech is.
-- CI runs only on release tags and never runs `dotnet test` (family norm; consider a test step). can we run this now for 1.7 builds that no longer need unity? From memory, that was the main blocker of running tests in CI? Is that still true across the mod family's releases?
 
 ## Future ideas
 

@@ -15,14 +15,17 @@ import check_translations as engine  # noqa: E402  (import after sys.path edit)
 
 engine.REPO_ROOT = Path(__file__).resolve().parent.parent
 
-# No [TranslationCanChangeCount]-style matching-token fields in this repo:
-# it has no defs with text fields yet.
+# Nothing is exempt from cross-language parity. The two rulesStrings lists
+# (the show-off log rules and the statue rule pack) may change count per
+# language in the game, and the sidecar marks them fullListAllowed, but parity
+# still holds every language to the longest translation of them. Exempt
+# "rulesStrings" here if a language needs rules the others do not.
 engine.PARITY_EXEMPT_FIELDS = set()
 
 # RATIONALE: no DLC is a hard dependency (About.xml's modDependencies lists
 # only Harmony). Biotech is soft but its gated root ships defs with text, so
 # the sidecar must have been generated with it. Ideology, Anomaly and Odyssey
-# are not used yet.
+# have no compat root, so they ship no text and the sidecar does not need them.
 engine.REQUIRED_DLCS = {"Biotech"}
 
 # No def subclasses rolled into a base-type database.
