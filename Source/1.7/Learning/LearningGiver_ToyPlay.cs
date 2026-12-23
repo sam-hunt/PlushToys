@@ -67,7 +67,9 @@ public class LearningGiver_ToyPlay : LearningGiver
 
     // The nearest toy the child may take: in a storage place, allowed by the child's apparel
     // policy, not forbidden or burning, wearable by this child (hands left, life stage), and
-    // reachable and unreserved. The filters mirror JobGiver_OptimizeApparel's candidate checks.
+    // reachable and unreserved. The filters mirror JobGiver_OptimizeApparel's candidate checks,
+    // its limit on the danger of the way there included (Pawn.NormalMaxDanger, where a search's
+    // own default lets a pawn through fire or vacuum).
     private static PlushToy FindStoredToy(Pawn pawn)
     {
         Map map = pawn.MapHeld;
@@ -79,7 +81,7 @@ public class LearningGiver_ToyPlay : LearningGiver
             map,
             ThingRequest.ForDef(PLT_DefOf.PLT_PlushToy),
             PathEndMode.ClosestTouch,
-            TraverseParms.For(pawn),
+            TraverseParms.For(pawn, pawn.NormalMaxDanger()),
             9999f,
             t => t is PlushToy toy
                 && policy.filter.Allows(toy)
