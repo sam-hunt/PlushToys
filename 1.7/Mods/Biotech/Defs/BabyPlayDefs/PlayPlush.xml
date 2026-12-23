@@ -6,8 +6,9 @@
        and toy box play with equal odds whenever a toy is held. The job multiplies the Play need
        gain by 1 + 0.2 * the toy's quality factor, so 1.2 at normal quality. That sits just under the
        toy box's BabyPlayGainFactor of 1.25, a built object tied to a room, and above plain static
-       play, which has no bonus. The room boost for a toy lying nearby (1.1, the same as a baby
-       decoration) is a separate patch and stacks with it. -->
+       play, which has no bonus. The room boost for a toy near the baby (1.1, the same as a baby
+       decoration) is a separate patch for every other play, and this job leaves it out, so
+       one toy counts once. -->
   <BabyPlayDef>
     <defName>PLT_PlayPlush</defName>
     <workerClass>PlushToys.BabyPlayGiver_PlayPlush</workerClass>

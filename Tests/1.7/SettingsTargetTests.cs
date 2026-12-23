@@ -38,7 +38,6 @@ public class SettingsTargetTests
 
     [Theory]
     [InlineData("RestRateMultiplier")]
-    [InlineData("MentalBreakThreshold")]
     public void Toy_HasTheStatOffsetItsRowWrites(string stat)
     {
         Assert.NotNull(ToyDef().Element("equippedStatOffsets")?.Element(stat));
@@ -88,7 +87,7 @@ public class SettingsTargetTests
             string code = string.Join("\n", File.ReadLines(file).Where(line => !line.TrimStart().StartsWith("//")));
             rows.AddRange(Regex.Matches(code, @"Tunable\s+\w+\s*=\s*new\(""(\w+)""").Select(m => m.Groups[1].Value));
         }
-        Assert.True(rows.Count >= 14, $"found {rows.Count} Tunable rows");
+        Assert.True(rows.Count >= 13, $"found {rows.Count} Tunable rows");
 
         IEnumerable<string> wanted = rows.Append("SectionHolding")
             .SelectMany(key => new[] { "PLT_" + key, "PLT_" + key + "Desc" });

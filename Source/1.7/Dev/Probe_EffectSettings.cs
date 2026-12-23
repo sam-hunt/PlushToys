@@ -16,12 +16,12 @@ namespace PlushToys;
 //
 // What Check proves, on a holder of a normal-quality toy (a child with Biotech, else an adult):
 //   - With every row unset the toy def's offsets are what the holder's gear gives.
-//   - With values on both sides of zero and Apply run, the three gear offsets and the holder's
-//     rest rate and break threshold follow, Manipulation follows without the check dirtying
+//   - With values on both sides of zero and Apply run, the gear offsets and the holder's
+//     rest rate follow, Manipulation follows without the check dirtying
 //     the capacity cache, the holding hediff at 100% is not Visible, the mood of the
 //     holder's age is the row's, below zero, and the toy's description is rebuilt.
 //   - A mood of zero leaves no holding thought, and a Manipulation over 100% shows the hediff.
-//   - Putting the rows back leaves the seven def fields bit for bit as an unset row does.
+//   - Putting the rows back leaves the six def fields bit for bit as an unset row does.
 //
 // Engine facts relied on (1.7.5041 rev1065, decompile-verified):
 //   - StatWorker.StatOffsetFromGear reads the def's list on every call, and GetStatValue
@@ -52,7 +52,7 @@ public static class Probe_EffectSettings
         Tunable[] rows =
         {
             settings.toyMoodAdult, settings.toyMoodChild, settings.toyMoodBaby, settings.toyRest,
-            settings.toyBreakThreshold, settings.toyLearning, settings.toyManipulation,
+            settings.toyLearning, settings.toyManipulation,
         };
         float[] was = rows.Select(row => Value(row)).ToArray();
         bool allWereUnset = was.All(v => v == Unset);
@@ -84,7 +84,6 @@ public static class Probe_EffectSettings
             var offsetStats = new List<(StatDef stat, float set)>
             {
                 (StatDefOf.RestRateMultiplier, 0.2f),
-                (StatDefOf.MentalBreakThreshold, 0.05f),
             };
             if (ModsConfig.BiotechActive)
                 offsetStats.Add((StatDefOf.LearningRateFactor, -0.1f));
@@ -106,14 +105,13 @@ public static class Probe_EffectSettings
             float factor = manipulation.postFactor;
             float level = pawn.health.capacities.GetLevel(PawnCapacityDefOf.Manipulation);
             float rest = pawn.GetStatValue(StatDefOf.RestRateMultiplier);
-            float breakAt = pawn.GetStatValue(StatDefOf.MentalBreakThreshold);
             Hediff holding = pawn.health.hediffSet.GetFirstHediffOfDef(PLT_DefOf.PLT_HoldingToy);
             if (holding == null)
                 return "FAIL the holder has no PLT_HoldingToy hediff";
             bool visible = holding.Visible;
             float? mood = HoldingMood(pawn);
             string description = toy.DescriptionDetailed;
-            notes.Add($"unset: factor {factor:0.####}, manipulation {level:0.####}, rest {rest:0.####}, break {breakAt:0.####}, "
+            notes.Add($"unset: factor {factor:0.####}, manipulation {level:0.####}, rest {rest:0.####}, "
                 + $"hediff visible {visible}, mood {mood?.ToString("0.##") ?? "absent"}");
             if (!visible)
                 problems.Add("unset: the hediff is not visible");
@@ -122,7 +120,6 @@ public static class Probe_EffectSettings
 
             // Both sides of zero.
             Value(settings.toyRest) = 120f;
-            Value(settings.toyBreakThreshold) = 105f;
             Value(settings.toyLearning) = 90f;
             Value(settings.toyManipulation) = 100f;
             Value(moodRow) = 97f;
@@ -136,16 +133,12 @@ public static class Probe_EffectSettings
                     problems.Add($"{stat.defName}: the gear offset is not {set}");
             }
             float restSet = pawn.GetStatValue(StatDefOf.RestRateMultiplier);
-            float breakSet = pawn.GetStatValue(StatDefOf.MentalBreakThreshold);
             float levelFree = pawn.health.capacities.GetLevel(PawnCapacityDefOf.Manipulation);
             float? moodSet = HoldingMood(pawn);
-            notes.Add($"set: rest {restSet:0.####}, break {breakSet:0.####}, manipulation {levelFree:0.####}, "
+            notes.Add($"set: rest {restSet:0.####}, manipulation {levelFree:0.####}, "
                 + $"hediff visible {holding.Visible}, mood {moodSet?.ToString("0.##") ?? "absent"}");
             if (restSet <= rest + Close)
                 problems.Add("the holder's rest rate did not go up");
-            // A holder already at the stat's ceiling has no room to show it.
-            if (breakAt < StatDefOf.MentalBreakThreshold.maxValue - Close && breakSet <= breakAt + Close)
-                problems.Add("the holder's break threshold did not go up");
             CheckLevel(problems, "at 100%", levelFree, level, factor, 1f);
             if (holding.Visible)
                 problems.Add("at 100% the hediff is visible");

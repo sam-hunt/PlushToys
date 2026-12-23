@@ -12,8 +12,7 @@ reference to "section N" may point into another file.
 | `Pawn_ApparelTracker.Notify_LostBodyPart` | prefix | drop the toy when the last hand is lost |
 | `ApparelUtility.HasPartsToWear` | postfix | a hand inside an artificial arm holds a toy (section 3.2) |
 | `Pawn.DropAndForbidEverything` | postfix | drop the toy when its holder dies or is downed, each under its setting (section 3.3) |
-| `Pawn.Notify_AddBedThoughts` | postfix | "slept with plush toy" memory |
-| `BabyPlayUtility.GetRoomPlayGainFactors` | postfix | toy near a baby boosts play (Biotech) |
+| `BabyPlayUtility.GetRoomPlayGainFactors` | postfix | toy near a baby boosts play, toy play itself left out (Biotech, section 7) |
 | `Precept_Relic.GenerateRelic` | postfix | venerated animal for relics (Ideology) |
 | `StaticConstructorOnStartupUtility.CallAll` | postfix | rebuild the pool per play-data load |
 | `CompStatue.CreateSnapshotOfPawn_HookForMods` | postfix | a statue remembers the held toy's look and nickname (Odyssey) |
@@ -58,8 +57,7 @@ coloured DLC names).
 | Holding a toy: Mood of children holding a toy (Biotech, section 7) | -5 to +10 in steps of 1 | +5 |
 | Holding a toy: Mood of babies holding a toy (Biotech, section 7) | -5 to +10 in steps of 1 | +4 |
 | Holding a toy: Rest rate bonus (section 7) | -10% to 25% in 1% steps | 5% |
-| Holding a toy: Mental break threshold (section 7) | -10% to +5% in 1% steps | -2% |
-| Holding a toy: Learning rate bonus (Biotech, section 7) | -10% to 30% in 5% steps | 10% |
+| Holding a toy: Learning rate bonus (Biotech, section 7) | -10% to 30% in 5% steps | 5% |
 | Holding a toy: Manipulation while holding a toy (section 6) | 50% to 110% in 5% steps | 70% |
 | Downed or dead holders: Taint toys on death (section 3.3) | toggle | on |
 | Downed or dead holders: Drop toys when downed (section 3.3) | toggle | off |
@@ -79,10 +77,11 @@ vanilla's options window lays out its own such rows (the autosave interval's). I
 says what each option does.
 
 **Effect settings (Decided 2026-12-23, asked for by the maintainer; the stat and
-Manipulation ranges and steps are Proposed, the mood range is the maintainer's).** Seven
+Manipulation ranges and steps are Proposed, the mood range is the maintainer's).** Six
 sliders under "Holding a toy", below Toy types, tune what a held toy does to its holder: the
-mood for adults, children and babies (section 7, item 1), the three stat offsets (item 2)
-and the Manipulation factor (section 6). Every row is in the units the game shows the
+mood for adults, children and babies (section 7, item 1), the two stat offsets (item 2)
+and the Manipulation factor (section 6). A seventh, for the mental break threshold, went
+with its offset (section 7, **Changed**). Every row is in the units the game shows the
 player: mood points, the stats' percentages, the share of Manipulation. Each row's default
 is the shipped number and each range reaches a little past zero onto the other side, so a
 player can also make a toy a distraction or a burden. Every row is written onto its def
@@ -228,4 +227,5 @@ full-width row each with the box at the row's end, and sat 12 px in.
 5. Mood thought and stat offsets.
 6. Settings, picker window, rename.
 7. Biotech: Toy play, baby play, room boost.
-8. Bonded and venerated thought, relic patch, interaction, slept-with memory.
+8. Relic patch and interaction. The bonded and venerated thought and the slept-with memory
+   were built in this step too and later removed (section 7).

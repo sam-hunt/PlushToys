@@ -68,7 +68,7 @@
     },
     "LearningDesireDef": {
       "PLT_ToyPlay.description": {
-        "english": "Play pretend with a plush toy. Requires a plush toy.",
+        "english": "Play pretend with a plush toy. The toy increases the child's learning rate during play. Requires a plush toy.",
         "required": true
       },
       "PLT_ToyPlay.label": {
@@ -135,16 +135,6 @@
       }
     },
     "ThoughtDef": {
-      "PLT_HoldingKindredToy.stages.holding_a_toy_of_a_favorite_animal.description": {
-        "english": "My plush toy looks just like an animal I care about.",
-        "required": true,
-        "normalized": "PLT_HoldingKindredToy.stages.0.description"
-      },
-      "PLT_HoldingKindredToy.stages.holding_a_toy_of_a_favorite_animal.label": {
-        "english": "holding a toy of a favorite animal",
-        "required": true,
-        "normalized": "PLT_HoldingKindredToy.stages.0.label"
-      },
       "PLT_HoldingToyMood.stages.holding_a_plush_toy-0.description": {
         "english": "My toy is soft. I like to squeeze it.",
         "required": true,
@@ -179,16 +169,6 @@
         "english": "shown a plush toy",
         "required": true,
         "normalized": "PLT_ShownToy.stages.0.label"
-      },
-      "PLT_SleptWithToy.stages.slept_with_a_plush_toy.description": {
-        "english": "I slept with my plush toy close by.",
-        "required": true,
-        "normalized": "PLT_SleptWithToy.stages.0.description"
-      },
-      "PLT_SleptWithToy.stages.slept_with_a_plush_toy.label": {
-        "english": "slept with a plush toy",
-        "required": true,
-        "normalized": "PLT_SleptWithToy.stages.0.label"
       }
     }
   }

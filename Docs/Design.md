@@ -140,10 +140,10 @@ What the design deliberately left out is in `TODOs.md`.
   the hand, on the ground and in the mod's icons alike. The ribbon was a fixed 0.367 of a
   typical toy, tuned on the placeholder bow and about a tenth smaller than that once the
   commissioned bow, which fills less of its canvas, replaced it.
-- **Settings tune what holding a toy does** (sections 6, 7 and 12, Changed): seven sliders
-  under "Holding a toy" for the mood of adults, children and babies, the rest, mental break
-  and learning offsets and the share of Manipulation kept, each defaulting to the shipped
-  number and reaching a little onto the opposite side. The first cut fixed them all in XML.
+- **Settings tune what holding a toy does** (sections 6, 7 and 12, Changed): six sliders
+  under "Holding a toy" for the mood of adults, children and babies, the rest and learning
+  offsets and the share of Manipulation kept, each defaulting to the shipped number and
+  reaching a little onto the opposite side. The first cut fixed them all in XML.
 - **The settings window is laid out as the warcasket family's are** (section 12, Changed):
   headed sections in a scrolling list, a default named on every row, the family's slider row
   and a line counting the toy types new toys can be, over a three-per-row grid of
@@ -202,6 +202,12 @@ What the design deliberately left out is in `TODOs.md`.
 - **A statue keeps its toy's nickname, and its description names the toy** (section 3.4,
   Changed): "The statue holds a husky plush toy named Bella in one hand." The first cut
   dropped the nickname, and no text of a statue mentioned the toy.
+- **What a toy gives was trimmed** (section 7, Changed), after a review of the benefits
+  taken together. The thought for a bonded or venerated animal, the slept-with memory and
+  the mental break threshold offset are gone, which leaves one mood thought and two stat
+  offsets. Learning is +5% while holding and +15% more during toy play, where the first
+  cut had +10% while holding. Toy play with a baby no longer also takes the boost of a toy
+  near the baby.
 
 ## Engine facts
 

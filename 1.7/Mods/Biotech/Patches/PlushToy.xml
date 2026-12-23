@@ -1,14 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Patch>
 
-  <!-- A held toy raises its holder's learning rate by 0.10 (Design.md section 7.2). The stat is
+  <!-- A held toy raises its holder's learning rate by 0.05 (Design.md section 7.2). The stat is
        a Biotech def, so naming it in the main tree's equippedStatOffsets would be a
        cross-reference error without Biotech; the node itself exists in the main def.
 
        Balance: LearningRateFactor is 1 for a child. A school desk adds 0.2 per connected
-       blackboard (up to 0.6), so a toy is worth half a blackboard, carried everywhere and not
-       tied to a desk. That is at normal quality: like the other offsets it is multiplied by the
-       toy's quality factor (Source/1.7/Stats/StatPart_ToyQuality.cs).
+       blackboard (up to 0.6), and only for a lesson at that desk; the one vanilla offset that
+       holds everywhere is 0.2 from a precept. The toy's offset holds everywhere too, in every
+       learning activity, and the toy's Manipulation cost does not touch learning, so it is kept
+       small: a quarter of a blackboard. The larger share of what a toy does for learning is in
+       toy play, which costs the child the time (Source/1.7/Learning/JobDriver_ToyPlay.cs). That
+       is at normal quality: like the other offset it is multiplied by the toy's quality factor
+       (Source/1.7/Stats/StatPart_ToyQuality.cs).
 
        The value is the default of the settings' learning row, which writes the player's own
        onto it. Without Biotech that row's tooltip takes its default from
@@ -16,7 +20,7 @@
   <Operation Class="PatchOperationAdd">
     <xpath>/Defs/ThingDef[defName="PLT_PlushToy"]/equippedStatOffsets</xpath>
     <value>
-      <LearningRateFactor>0.1</LearningRateFactor>
+      <LearningRateFactor>0.05</LearningRateFactor>
     </value>
   </Operation>
 

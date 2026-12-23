@@ -14,6 +14,11 @@ namespace PlushToys.Patches;
 // same room list (contained and adjacent things) and distance test. The two never stack with
 // each other, and a decoration's factor is left alone.
 //
+// Play with the toy itself has a factor of its own for the toy (JobDriver_PlayPlush), so that
+// job asks through WithoutToyBoost, which runs the patched method with this postfix standing
+// down: vanilla's value and any other mod's postfix come through, and a toy counts once.
+// Jobs tick on the main thread, so a plain static flag is enough.
+//
 // Without Biotech nothing calls the method, so the patch never runs.
 [HarmonyPatch(typeof(BabyPlayUtility), nameof(BabyPlayUtility.GetRoomPlayGainFactors))]
 public static class BabyPlayUtility_GetRoomPlayGainFactors_Patch
@@ -21,10 +26,25 @@ public static class BabyPlayUtility_GetRoomPlayGainFactors_Patch
     private const float ToyNearbyFactor = 1.1f;
     private const float MaxToyDistance = 9.9f;
 
+    private static bool standDown;
+
     public static void Postfix(Pawn baby, ref float __result)
     {
-        if (baby.HeldToy() != null || ToyNearby(baby))
+        if (!standDown && (baby.HeldToy() != null || ToyNearby(baby)))
             __result *= ToyNearbyFactor;
+    }
+
+    public static float WithoutToyBoost(Pawn baby)
+    {
+        standDown = true;
+        try
+        {
+            return BabyPlayUtility.GetRoomPlayGainFactors(baby);
+        }
+        finally
+        {
+            standDown = false;
+        }
     }
 
     private static bool ToyNearby(Pawn baby)

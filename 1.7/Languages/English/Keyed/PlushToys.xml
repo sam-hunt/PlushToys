@@ -128,17 +128,16 @@
   <PLT_ToyTypeEntitiesDesc>When enabled, new toys can look like Anomaly entities. When disabled, they will not. Default: {0}.</PLT_ToyTypeEntitiesDesc>
   <PLT_ToyTypeDrones>Drones</PLT_ToyTypeDrones>
   <PLT_ToyTypeDronesDesc>When enabled, new toys can look like drones. When disabled, they will not. Default: {0}.</PLT_ToyTypeDronesDesc>
-  <!-- The section for what a toy does to the pawn holding it: seven sliders. The first
+  <!-- The section for what a toy does to the pawn holding it: six sliders. The first
        three are the mood the toy gives, one row for each age of holder, shown as the game
-       writes a mood ("+4"). A teenager counts as an adult. The next three are stats of the
-       game, named as the game names them ("rest rate multiplier", "mental break
-       threshold", "learning rate factor"), and each row shows how much a held toy changes
-       its stat. A lower mental break threshold is the good side: the pawn breaks later.
-       The last is the share of the game's Manipulation capacity a pawn keeps while one
-       hand holds the toy. Every row can also be set a little the other way, so that a toy
-       slows rest or learning, or upsets its holder. {0} is the default as the row shows
-       it ("+2", "+5", "+4", "5%", "-2%", "10%", "70%"). The section's tooltip speaks of
-       the toy's quality, which scales the mood and the three stats and leaves the
+       writes a mood ("+4"). A teenager counts as an adult. The next two are stats of the
+       game, named as the game names them ("rest rate multiplier", "learning rate factor"),
+       and each row shows how much a held toy changes its stat. The last is the share of
+       the game's Manipulation capacity a pawn keeps while one hand holds the toy. Every
+       row can also be set a little the other way, so that a toy slows rest or learning, or
+       upsets its holder. {0} is the default as the row shows it ("+2", "+5", "+4", "5%",
+       "5%", "70%"). The section's tooltip speaks of
+       the toy's quality, which scales the mood and the two stats and leaves the
        manipulation row alone. The children's and babies' mood rows and the learning row
        need Biotech, and without it their labels end on the "(requires ...)" suffix
        further down. -->
@@ -152,8 +151,6 @@
   <PLT_ToyMoodBabyDesc>The mood a baby will get from holding a toy. Default: {0}.</PLT_ToyMoodBabyDesc>
   <PLT_ToyRest>Rest rate bonus</PLT_ToyRest>
   <PLT_ToyRestDesc>How much faster a pawn holding a toy will rest. Default: {0}.</PLT_ToyRestDesc>
-  <PLT_ToyBreakThreshold>Mental break threshold</PLT_ToyBreakThreshold>
-  <PLT_ToyBreakThresholdDesc>How much holding a toy will move a pawn's mental break threshold. A lower threshold lets their mood fall further before they break. Default: {0}.</PLT_ToyBreakThresholdDesc>
   <PLT_ToyLearning>Learning rate bonus</PLT_ToyLearning>
   <PLT_ToyLearningDesc>How much faster a child holding a toy will learn. Below zero, the toy will distract the child and slow their learning. Default: {0}.</PLT_ToyLearningDesc>
   <PLT_ToyManipulation>Manipulation while holding a toy</PLT_ToyManipulation>

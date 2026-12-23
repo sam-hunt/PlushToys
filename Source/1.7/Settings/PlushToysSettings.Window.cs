@@ -30,9 +30,9 @@ namespace PlushToys;
 // whose defaults fewer players are expected to change, then the rows that need other mods,
 // and Misc, the rows no other section takes, comes last.
 //
-// Holding a toy. Seven sliders for what a held toy does to its holder
+// Holding a toy. Six sliders for what a held toy does to its holder
 // (PlushToysSettings.Effects.cs), the reward first and the cost last: the mood for each
-// age of holder, from the oldest down as the held sizes run, the three stats and the
+// age of holder, from the oldest down as the held sizes run, the two stats and the
 // Manipulation kept. The child's and the baby's mood and the learning row need Biotech,
 // which brings children, and stay visible without it (Settings/CLAUDE.md rule 1), each as a
 // greyed label with the requirement and no slider (LockedSliderRow): Tunable draws its own
@@ -251,7 +251,7 @@ public partial class PlushToysSettings
         EndSection(listing);
     }
 
-    // What a held toy does to its holder: the mood by age, the three stat offsets and the
+    // What a held toy does to its holder: the mood by age, the two stat offsets and the
     // share of Manipulation kept. A row whose def field is gone (another mod's patch took it
     // out) is left out, since it would write nothing; that is no gated row under
     // Settings/CLAUDE.md. The rows that need Biotech are: without it they show locked.
@@ -267,8 +267,6 @@ public partial class PlushToysSettings
         }
         if (RestTunable)
             toyRest.DoRow(listing);
-        if (BreakThresholdTunable)
-            toyBreakThreshold.DoRow(listing);
         if (LearningTunable || !biotech)
             BiotechSliderRow(listing, toyLearning, "ToyLearning", Signed(toyLearning.DefaultValue), biotech);
         if (ManipulationTunable)

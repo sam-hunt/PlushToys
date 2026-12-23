@@ -672,12 +672,12 @@ The idea: a "Make memorial" gizmo gives a toy the look and name of a dead animal
 bonded to, and the colonists bonded to it get a lasting thought (+4) while holding it. Do not
 build it:
 
-- **It rewards the animal's death.** A living bonded animal is worth +2 to its colonist through
-  the toy (section 7, item 5), and vanilla adds +5 only for the assigned master of a
-  guard-trained one (`ThoughtWorker_BondedAnimalMaster`), which most farm animals cannot
-  learn. A dead one would cost one -8 memory for 20 days and then pay +4 for good, with no feed
-  and no risk. A memorial thought above the living animal's +2 makes the dead animal the
-  better one to have, and at +2 or below the feature adds nothing worth its mechanics.
+- **It rewards the animal's death.** A living bonded animal is worth nothing to its colonist
+  through the toy (the +2 thought it once gave is gone, section 7, item 5), and vanilla adds
+  +5 only for the assigned master of a guard-trained one
+  (`ThoughtWorker_BondedAnimalMaster`), which most farm animals cannot learn. A dead one
+  would cost one -8 memory for 20 days and then pay +4 for good, with no feed and no risk:
+  the dead animal would be the better one to have.
 - **It is not how the game treats loss.** Vanilla answers a death with a memory that fades, a
   grave and, with Ideology, a funeral. Nothing turns a death into a permanent mood bonus.
 - **The mechanics do not fit either.** The change is free and instant, the toy has to save a

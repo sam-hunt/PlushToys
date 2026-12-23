@@ -41,7 +41,7 @@ public static class Probe_QualityAndLog
         return pawn;
     }
 
-    // A holder's three stats and the gear explanation with a Legendary toy against a Normal one.
+    // A holder's stats and the gear explanation with a Legendary toy against a Normal one.
     public static string CheckQualityStats(Map map)
     {
         // A child where Biotech is on, so LearningRateFactor is a stat the holder really uses.
@@ -53,7 +53,8 @@ public static class Probe_QualityAndLog
             return "FAIL the toy has no CompQuality";
 
         List<StatModifier> offsets = PLT_DefOf.PLT_PlushToy.equippedStatOffsets ?? new List<StatModifier>();
-        bool pass = offsets.Count >= 2;
+        // Rest, and with Biotech the learning offset its patch adds.
+        bool pass = offsets.Count >= (ModsConfig.BiotechActive ? 2 : 1);
         var details = new List<string> { $"{stage}, {offsets.Count} offsets" };
         foreach (StatModifier modifier in offsets)
         {

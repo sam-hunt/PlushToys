@@ -8,7 +8,7 @@ using Verse;
 namespace PlushToys;
 
 // What a held toy does to its holder, as the player tunes it (Design.md sections 6, 7 and 12):
-// the mood for each age of holder, the three stat offsets and the Manipulation factor, one
+// the mood for each age of holder, the two stat offsets and the Manipulation factor, one
 // slider each, in the units the game shows the player. The fields the rows override are where
 // the family's Tunables keep theirs: on the defs, which stay the record of the shipped tuning.
 //
@@ -17,7 +17,6 @@ namespace PlushToys;
 //   toyMoodChild        PLT_HoldingToyMood stage 1 baseMoodEffect             mood + SignedBias
 //   toyMoodBaby         PLT_HoldingToyMood stage 0 baseMoodEffect             mood + SignedBias
 //   toyRest             PLT_PlushToy equippedStatOffsets RestRateMultiplier   offset x 100 + SignedBias
-//   toyBreakThreshold   PLT_PlushToy equippedStatOffsets MentalBreakThreshold offset x 100 + SignedBias
 //   toyLearning         the same list's LearningRateFactor (Biotech's patch)  offset x 100 + SignedBias
 //   toyManipulation     PLT_HoldingToy capMods Manipulation postFactor        factor x 100
 //
@@ -42,8 +41,7 @@ namespace PlushToys;
 //
 // What a write reaches (1.7.5041 rev1065, decompile-verified):
 //   - StatWorker.StatOffsetFromGear reads the def's list on every call. Need_Rest and
-//     LearningUtility ask for their stat uncached and MentalBreaker caches its threshold for
-//     5 ticks, so the three offsets are live at once.
+//     LearningUtility ask for their stat uncached, so both offsets are live at once.
 //   - ThingDef.DescriptionDetailed lists each equippedStatOffsets value of an apparel def and
 //     keeps the text in the private descriptionDetailedCached, which nothing clears. It is
 //     the toy's description in the inspect pane, in trade rows and in filter tooltips, so
@@ -68,7 +66,7 @@ public partial class PlushToysSettings
     // What the learning row's tooltip gives as its default while Biotech is missing and there
     // is no def field to read: the value of the Biotech root's patch as a percentage, which
     // Tests/1.7/SettingsTargetTests.cs holds it to.
-    public const float LearningDefaultWithoutBiotech = 10f;
+    public const float LearningDefaultWithoutBiotech = 5f;
 
     // The mood a held toy gives at normal quality, one row for each stage of the thought, in
     // mood points. At zero the thought is not given at all.
@@ -76,11 +74,8 @@ public partial class PlushToysSettings
     public readonly Tunable toyMoodChild = new("ToyMoodChild", SignedBias - 5f, SignedBias + 10f, 1f, Mood);
     public readonly Tunable toyMoodBaby = new("ToyMoodBaby", SignedBias - 5f, SignedBias + 10f, 1f, Mood);
 
-    // The three stat offsets at normal quality, as percentages in the stat's own sense. A
-    // lower mental break threshold is the good side of that row, so its range runs the
-    // other way, and its value keeps its sign as the game shows the offset.
+    // The two stat offsets at normal quality, as percentages in the stat's own sense.
     public readonly Tunable toyRest = new("ToyRest", SignedBias - 10f, SignedBias + 25f, 1f, Signed);
-    public readonly Tunable toyBreakThreshold = new("ToyBreakThreshold", SignedBias - 10f, SignedBias + 5f, 1f, SignedOffset);
     public readonly Tunable toyLearning = new("ToyLearning", SignedBias - 10f, SignedBias + 30f, 5f, Signed);
 
     // The share of Manipulation a holder keeps. Over 100 the toy adds to it.
@@ -96,11 +91,9 @@ public partial class PlushToysSettings
     private float moodChildAsLoaded;
     private float moodBabyAsLoaded;
     private StatModifier restOffset;
-    private StatModifier breakOffset;
     private StatModifier learningOffset;
     private PawnCapacityModifier manipulationMod;
     private float restAsLoaded;
-    private float breakAsLoaded;
     private float learningAsLoaded;
     private float manipulationAsLoaded;
 
@@ -111,7 +104,6 @@ public partial class PlushToysSettings
     // mood rows stand or fall together.
     public bool MoodTunable => moodAdultStage != null;
     public bool RestTunable => restOffset != null;
-    public bool BreakThresholdTunable => breakOffset != null;
     public bool LearningTunable => learningOffset != null;
     public bool ManipulationTunable => manipulationMod != null;
 
@@ -131,12 +123,6 @@ public partial class PlushToysSettings
             toyRest.DefaultValue = SignedBias + (restAsLoaded = restOffset.value) * 100f;
         else
             missing.Add("the toy's RestRateMultiplier offset");
-
-        breakOffset = FindOffset(toyDef, StatDefOf.MentalBreakThreshold);
-        if (breakOffset != null)
-            toyBreakThreshold.DefaultValue = SignedBias + (breakAsLoaded = breakOffset.value) * 100f;
-        else
-            missing.Add("the toy's MentalBreakThreshold offset");
 
         // The stat is null without Biotech, and so is no finding.
         learningOffset = FindOffset(toyDef, StatDefOf.LearningRateFactor);
@@ -191,8 +177,6 @@ public partial class PlushToysSettings
         }
         if (restOffset != null)
             restOffset.value = OffsetOf(toyRest, restAsLoaded);
-        if (breakOffset != null)
-            breakOffset.value = OffsetOf(toyBreakThreshold, breakAsLoaded);
         if (learningOffset != null)
             learningOffset.value = OffsetOf(toyLearning, learningAsLoaded);
         if (manipulationMod != null)
@@ -210,7 +194,6 @@ public partial class PlushToysSettings
         toyMoodChild.ExposeData();
         toyMoodBaby.ExposeData();
         toyRest.ExposeData();
-        toyBreakThreshold.ExposeData();
         toyLearning.ExposeData();
         toyManipulation.ExposeData();
     }
@@ -221,7 +204,6 @@ public partial class PlushToysSettings
         toyMoodChild.Reset();
         toyMoodBaby.Reset();
         toyRest.Reset();
-        toyBreakThreshold.Reset();
         toyLearning.Reset();
         toyManipulation.Reset();
     }
@@ -272,13 +254,4 @@ public partial class PlushToysSettings
     // A signed row's value as a percentage, the bias taken off: "5%", "-10%".
     private static string Signed(float v) => Mathf.RoundToInt(v - SignedBias) + "%";
 
-    // The same with a plus on a value over zero, as the game writes a stat offset: "-2%",
-    // "+5%". Only for a row whose values over zero are one digit, since the value column is
-    // measured for three digits and a percent sign (Tunable.WidestValues) and a plus is a
-    // little wider than a digit.
-    private static string SignedOffset(float v)
-    {
-        int percent = Mathf.RoundToInt(v - SignedBias);
-        return (percent > 0 ? "+" : "") + percent + "%";
-    }
 }

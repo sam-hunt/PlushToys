@@ -58,10 +58,26 @@ Implementation:
   it was not designed for. A pawn's capacities are cached, so a change dirties every
   holder's when the settings window closes.
 
-## 7. Benefits (all Decided in scope)
+## 7. Benefits (all Decided in scope; trimmed 2026-12-23, Changed)
 
 Children have no recreation need in 1.7 (`Joy` is Adult only). Children are served by the
 Biotech Learning need, babies by the Biotech Play need. Numbers are first-cut proposals.
+
+**Changed (2026-12-23, by the maintainer after a balance review): the stack was trimmed.**
+The first cut balanced each benefit against vanilla on its own and none against the
+others. Together a child at normal quality had +7 mood at all times (+9 with a bonded or
+venerated animal), a lower break threshold worth about two more, and +10% learning, for a
+Manipulation cost that touches a child's chores and nothing a baby does; and vanilla has
+no apparel that gives mood to every wearer. What changed, each under its item below:
+
+- The bonded or venerated animal thought (item 5) and the slept-with memory (item 7) are
+  gone, which leaves one mood thought: +5 for a child, +4 for a baby, +2 for an adult.
+- The break threshold offset (item 2) is gone. It was mood under another name, and in
+  vanilla only traits and hediffs move that stat.
+- Learning is +5% while holding and +15% more during toy play (items 2 and 3), where it
+  was +10% while holding. A child's toy now trades chores for learning.
+- Toy play with a baby no longer also takes the boost of a toy near the baby (items 4
+  and 8).
 
 | # | Mechanic | Needs | Build |
 |---|---|---|---|
@@ -69,9 +85,9 @@ Biotech Learning need, babies by the Biotech Play need. Numbers are first-cut pr
 | 2 | Stat offsets while holding | Core, Biotech for learning | XML |
 | 3 | "Toy play" learning activity | Biotech | 3 defs, 2 classes |
 | 4 | Baby play with the toy | Biotech | 2 defs, 2 classes |
-| 5 | Bonded or venerated animal bonus | Core, Ideology for venerated | `ThoughtDef` + worker |
+| 5 | Bonded or venerated animal bonus (**Rejected** 2026-12-23) | | removed |
 | 6 | "Showed off plush toy" interaction | Core | 2 defs, 1 class |
-| 7 | "Slept with plush toy" memory | Core | Harmony postfix + def |
+| 7 | "Slept with plush toy" memory (**Rejected** 2026-12-23) | | removed |
 | 8 | Toy near a baby boosts play | Biotech | Harmony postfix |
 
 1. **Mood.** Situational thought, stages baby +4, child +5, adult +2.
@@ -90,8 +106,15 @@ Biotech Learning need, babies by the Biotech Play need. Numbers are first-cut pr
      the thought is a bad one, and at zero it is not given
      (`ThoughtWorker_HoldingToy`). Quality still multiplies the row.
 2. **Stats.** `equippedStatOffsets` (applied to worn apparel by `StatWorker`):
-   `RestRateMultiplier` +0.05, `MentalBreakThreshold` -0.02. `LearningRateFactor` +0.10 is a
-   Biotech stat, so add it with a patch from the Biotech compat root.
+   `RestRateMultiplier` +0.05. `LearningRateFactor` +0.05 is a Biotech stat, so add it with
+   a patch from the Biotech compat root.
+   - **Changed (2026-12-23, by the maintainer): no break threshold offset, and learning
+     +0.05.** The first cut also had `MentalBreakThreshold` -0.02, and `LearningRateFactor`
+     +0.10. The threshold offset did what two points of mood do, out of sight, and vanilla
+     moves that stat by traits and hediffs alone, never by apparel. Half of the learning
+     moved into toy play (item 3): vanilla ties its own learning bonuses to an activity
+     (a school desk's blackboards count only for a lesson at that desk), and the offset
+     while holding is the one benefit the toy's Manipulation cost never touches.
    - **Quality (Proposed).** Each offset is multiplied by the toy's quality factor
      (`ToyUtility.QualityFactor`, 0.6 awful to 1.5 legendary, the factor the mood thought
      uses). `StatWorker.StatOffsetFromGear` passes a gear item's offset through the stat's
@@ -99,18 +122,17 @@ Biotech Learning need, babies by the Biotech Play need. Numbers are first-cut pr
      scales the holder's value, the gear line in the holder's stat explanation and the toy's
      own info card together, and the card explains it with vanilla's quality multiplier line.
      `Startup.Run` adds the part to every stat the def offsets, so the Biotech stat needs no
-     gated XML. The bonded or venerated animal thought stays flat: it is about the animal, not
-     the sewing.
+     gated XML.
    - **Changed (2026-12-23, asked for by the maintainer; the ranges are Proposed): a setting
      moves each offset** (section 12). The XML values are the rows' defaults, read off the
      def when defs load and written back onto it, as the family's def-backed settings are
      (`PlushToysSettings.Effects.cs` holds the lifecycle and the engine facts). Rest runs
-     from -10% to +25% and the break threshold from -10% to +5%, in steps of 1, and learning
-     from -10% to +30% in steps of 5. Each range reaches a little onto the side the toy was
-     not designed for (a toy that distracts a child from learning). The good ends sit under
-     vanilla's own: Quick sleeper is +50% rest, Steadfast -9% and Iron-willed -18% on the
-     threshold, and a blackboard or the child labor precept +20% learning. Quality still
-     multiplies whatever the row says, a value below zero included.
+     from -10% to +25% in steps of 1, and learning from -10% to +30% in steps of 5. Each
+     range reaches a little onto the side the toy was not designed for (a toy that
+     distracts a child from learning). The good ends sit under vanilla's own: Quick sleeper
+     is +50% rest, and a blackboard or the child labor precept +20% learning. Quality still
+     multiplies whatever the row says, a value below zero included. The break threshold
+     had a row too, which went with its offset.
 3. **Toy play** (name Decided). `LearningDesireDef` `PLT_ToyPlay` + `JobDef` + a
    `LearningGiver` subclass + a `JobDriver`.
    - **How often (Decided: a plain random activity).** A child has two active desires, redrawn
@@ -123,6 +145,17 @@ Biotech Learning need, babies by the Biotech Play need. Numbers are first-cut pr
      toil calling `LearningUtility.LearningTickCheckEnd(pawn, delta)` for
      `job.def.learningDuration`. Growth points follow the Learning need level, so no further
      hook is needed. The job ends if the toy leaves the child's hand.
+   - **The toy's learning bonus (Changed 2026-12-23, by the maintainer).** Toy play fills
+     the Learning need 0.15 x the toy's quality factor faster than a plain activity (15%
+     at normal; `ToyUtility.QualityFactor`), on top of the child's learning rate, which
+     holds the toy's own +5% (item 2). The two multiply to about 1.21, a lesson at a school
+     desk with one blackboard (1.2), and a legendary toy's 1.32 stays under two (1.4). A
+     desk needs a room and an adult to teach; the toy needs 50 cloth and the hand the child
+     would work with. The driver adds the bonus share to the need itself, before vanilla's
+     call adds the plain share and checks for the end, so none of the vanilla body is
+     restated. It is a constant with no settings row, as the baby play bonus is (item 4),
+     and the activity's description tells the player. The first cut had no bonus here:
+     toy play was worth what sky dreaming is.
    - **Where (Proposed).** Before playing the child walks to a random free cell of its own
      bedroom, or failing that of the room it is in; outdoors or in a huge room it plays where it
      stands. Nothing is reserved, as with sky dreaming.
@@ -142,14 +175,19 @@ Biotech Learning need, babies by the Biotech Play need. Numbers are first-cut pr
      in random order, so toy play is one option among the vanilla ones. No patch.
    - **The toy's gain factor (Proposed).** The play factor is multiplied by 1 + 0.2 x the
      toy's quality factor (1.2 at normal; `ToyUtility.QualityFactor`), and no `playSource` is
-     passed. Putting `BabyPlayGainFactor` on the def instead would need a Biotech patch,
+     passed. **Changed (2026-12-23):** the room factor it multiplies is vanilla's alone,
+     without the boost of a toy near the baby (item 8), so one toy counts once: 1.2 just
+     under the toy box's 1.25. The first cut multiplied both in, 1.32 for a baby playing
+     with the toy it holds. Putting `BabyPlayGainFactor` on the def instead would need a Biotech patch,
      cannot scale with quality (the stat has no quality part), scales the adult's recreation by
      quality as a side effect, and makes every toy lying in a room count +8 toward the Playroom
      role. The price is that the factor is not shown as a stat; the description states it.
-5. **Bonded or venerated animal.** A second small thought (+2) when the toy's race matches a
-   living bonded animal of the pawn (`PawnRelationDefOf.Bond`) or
-   `pawn.Ideo.IsVeneratedAnimal(kind.race)` (the overload takes the race `ThingDef` and is false
-   without Ideology).
+5. **Bonded or venerated animal (Rejected 2026-12-23, by the maintainer; it was built).** A
+   second small thought (+2) when the toy's race matched a living bonded animal of the pawn
+   or an animal its ideoligion venerates. It added little: with Ideology the venerated
+   animal is the whole ideoligion's and the player picks a toy's animal (section 8), so
+   it was +2 for every holder and no personal tie, and it cost a second thought worker
+   polled for every pawn. A relic still takes a venerated animal (section 9).
 6. **Showed off.** A custom `InteractionWorker` with `RandomSelectionWeight` 0.02 when the
    initiator holds a toy (chitchat is 1); the recipient gets a small `Thought_MemorySocial`
    (+opinion). Babies cannot initiate. The def needs a `symbol` texture and rule pack text.
@@ -179,12 +217,16 @@ Biotech Learning need, babies by the Biotech Play need. Numbers are first-cut pr
      play log never drops nulls, and a null entry throws in `PlayLog.Notify_PawnDiscarded`
      (so in world pawn GC) and in every log tab. With the side table a removed mod costs two
      load errors for the component and nothing stays behind.
-7. **Slept with (Proposed: a postfix, not a comp).** `Pawn.Notify_AddBedThoughts()` runs once
-   the pawn has slept a while. A Harmony postfix on it grants a one-day +2 memory when the pawn
-   holds a toy. This replaces the earlier plan of a comp patched onto the Human race def, and
-   covers every humanlike race.
+7. **Slept with (Rejected 2026-12-23, by the maintainer; it was built).** A one-day +2
+   memory for a pawn that slept holding a toy, from a postfix on
+   `Pawn.Notify_AddBedThoughts()`. The game gives bed memories once a day to a sleeper, so
+   for anyone who keeps a toy the memory never lapsed: it was a second holding thought
+   that the holding thought's numbers did not count.
 8. **Toy near a baby (Decided: in, since Harmony is already required).** Postfix on
    `BabyPlayUtility.GetRoomPlayGainFactors` (`static float (Pawn baby)`): if the baby holds a
    toy (checked on `baby.apparel`; worn things are not in the room's list), or one lies in the
    room within 9.9 cells, multiply once by 1.1. Vanilla hard-codes this bonus to
    `BabyDecoration`; ours stacks with it. Each play job reads the value once, at its start.
+   - **Changed (2026-12-23): not for toy play itself.** The toy play job of item 4 reads
+     the room factor without this boost, since its own factor is already the toy's. The
+     boost is for every other play: 1.1, the same as a baby decoration.

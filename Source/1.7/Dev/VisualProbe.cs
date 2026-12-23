@@ -117,8 +117,6 @@ namespace PlushToys;
 //     trait leaves a situational thought active with Thought.MoodOffset 0; MoodOffset is the
 //     stage's baseMoodEffect times ThoughtWorker.MoodMultiplier. MemoryThoughtHandler
 //     .TryGainMemory checks CanGetThought without the nullified test.
-//   - Pawn.Notify_AddBedThoughts has no preconditions of its own (Toils_LayDown
-//     .ApplyBedThoughts makes them).
 //   - Pawn_InteractionsTracker.TryInteractWith needs CanInteractNowWith (no interaction in the
 //     last 120 ticks, recipient spawned within 6 cells in line of sight, both awake and able to
 //     talk), never reads RandomSelectionWeight, gives the recipientThought and adds a
@@ -258,7 +256,6 @@ public class VisualProbe : GameComponent
                     Check("baby play after settling", BabyPlayAfterSettling);
                     Check("bedroom play after settling", BedroomPlayAfterSettling);
                     Check("holding toy mood", () => CheckHoldingToyMood(Find.CurrentMap));
-                    Check("slept with toy", CheckSleptWithToy);
                     Check("show off", () => CheckShowOff(Find.CurrentMap));
                     Check("tainted toys", CheckTaintedToys);
                     Check("drop on downed", () => Probe_DownedAndDead.CheckDropOnDowned(Find.CurrentMap, Probe_DownedAndDead.Testbed(mapCenter)));
@@ -1388,9 +1385,36 @@ public class VisualProbe : GameComponent
             return "SKIP not set up";
         JobDef playDef = DefDatabase<JobDef>.GetNamed("PLT_ToyPlay");
         bool pass = fetcher.HeldToy() != null && fetcher.CurJobDef == playDef && player.CurJobDef == playDef;
-        return Verdict(pass, $"fetcher holds {fetcher.HeldToy() != null}, fetcher job {fetcher.CurJobDef?.defName ?? "none"}, "
+        string bonus = ToyPlayBonus(player, playDef, out bool bonusOk);
+        return Verdict(pass && bonusOk, $"fetcher holds {fetcher.HeldToy() != null}, fetcher job {fetcher.CurJobDef?.defName ?? "none"}, "
             + $"fetcher learning {fetcher.needs.learning.CurLevel:0.00}, holder job {player.CurJobDef?.defName ?? "none"}, "
-            + $"holder learning {player.needs.learning.CurLevel:0.00}");
+            + $"holder learning {player.needs.learning.CurLevel:0.00}, {bonus}");
+    }
+
+    private static readonly System.Reflection.PropertyInfo CurToilProperty = AccessTools.Property(typeof(JobDriver), "CurToil");
+
+    // One interval of the play toil, run by hand on a child at play with a Legendary toy:
+    // the Learning need must rise by the plain share, vanilla's rate for the interval, plus
+    // the toy's bonus share of it (JobDriver_ToyPlay).
+    private static string ToyPlayBonus(Pawn child, JobDef playDef, out bool ok)
+    {
+        ok = false;
+        PlushToy toy = child.HeldToy();
+        if (toy == null || child.CurJobDef != playDef)
+            return "bonus not measured (no child at play)";
+        var toil = CurToilProperty?.GetValue(child.jobs.curDriver) as Toil;
+        if (toil?.tickIntervalAction == null)
+            return "bonus not measured (the child is not in the play toil)";
+        toy.TryGetComp<CompQuality>()?.SetQuality(QualityCategory.Legendary, null);
+        const int Ticks = 100;
+        child.needs.learning.CurLevel = 0.2f;
+        float before = child.needs.learning.CurLevel;
+        float plain = LearningUtility.NeedSatisfiedPerTick * LearningUtility.LearningRateFactor(child) * Ticks;
+        toil.tickIntervalAction(Ticks);
+        float gained = child.needs.learning.CurLevel - before;
+        float expected = plain * (1f + JobDriver_ToyPlay.ToyBonusPerQuality * toy.QualityFactor());
+        ok = Mathf.Abs(gained - expected) < 0.00001f && gained > plain * 1.1f;
+        return $"one {Ticks}-tick interval with a legendary toy gained {gained:0.######} (plain {plain:0.######}, expected {expected:0.######})";
     }
 
     // ----- Cases south of the lineup and beds (z from c.z - 17 to c.z - 10) -----
@@ -1422,7 +1446,6 @@ public class VisualProbe : GameComponent
         Check("ribbon", Probe_Ribbon.Check);
         Check("size settings", Probe_Size.Check);
         Check("toy nicknames", CheckToyNicknames);
-        Check("kindred toy", CheckKindredToy);
         Check("baby room boost", () => CheckBabyRoomBoost(map, husky));
         Check("baby play giver", () => CheckBabyPlayGiver(map, husky));
         Check("bedroom play job", () => CheckBedroomPlayJob(map, husky));
@@ -1740,41 +1763,9 @@ public class VisualProbe : GameComponent
         }
     }
 
-    // The kindred thought is on for a holder bonded to a living animal of the toy's kind and
-    // off once that animal is dead.
-    private static string CheckKindredToy()
-    {
-        ThoughtDef def = DefDatabase<ThoughtDef>.GetNamed("PLT_HoldingKindredToy");
-        Pawn holder = null;
-        for (int i = 0; i < 10 && holder == null; i++)
-        {
-            Pawn candidate = ToyLineup.MakePawn(DevelopmentalStage.Adult, false);
-            if (!ThoughtUtility.ThoughtNullified(candidate, def))
-                holder = candidate;
-        }
-        if (holder == null)
-            return "SKIP ten generated adults all had the thought nullified";
-        PawnKindDef kind = new[] { "Husky", "Cat", "LabradorRetriever", "YorkshireTerrier", "Horse" }
-            .Select(n => DefDatabase<PawnKindDef>.GetNamedSilentFail(n))
-            .Concat(ToyPool.AllKinds)
-            .FirstOrDefault(k => k != null && ToyPool.Contains(k) && k.RaceProps.Animal && !k.RaceProps.Dryad
-                && !(holder.Ideo?.IsVeneratedAnimal(k.race) ?? false));
-        if (kind == null)
-            return "SKIP no toy animal the holder does not venerate";
-        ToyLineup.GiveToy(holder, ToyPool.RandomLookFor(kind));
-        bool unbonded = def.Worker.CurrentState(holder).Active;
-        Pawn animal = PawnGenerator.GeneratePawn(kind);
-        holder.relations.AddDirectRelation(PawnRelationDefOf.Bond, animal);
-        bool bonded = def.Worker.CurrentState(holder).Active;
-        animal.Kill(null);
-        bool afterDeath = def.Worker.CurrentState(holder).Active;
-        bool pass = !unbonded && bonded && animal.Dead && !afterDeath;
-        return Verdict(pass, $"toy {kind.defName}, active without a bond {unbonded}, with a living bonded {animal.def.defName} {bonded}, "
-            + $"animal dead {animal.Dead}, after its death {afterDeath}");
-    }
-
     // A baby holding a toy, or a toy lying in its room within range, raises the room play
-    // factor by 1.1, and the two together still by 1.1.
+    // factor by 1.1, and the two together still by 1.1. The factor the toy play job asks for
+    // leaves the boost out.
     private string CheckBabyRoomBoost(Map map, ToyLook look)
     {
         if (!ModsConfig.BiotechActive)
@@ -1792,10 +1783,13 @@ public class VisualProbe : GameComponent
         float nearby = BabyPlayUtility.GetRoomPlayGainFactors(baby);
         ToyLineup.GiveToy(baby, look);
         float both = BabyPlayUtility.GetRoomPlayGainFactors(baby);
+        float withoutBoost = Patches.BabyPlayUtility_GetRoomPlayGainFactors_Patch.WithoutToyBoost(baby);
+        float after = BabyPlayUtility.GetRoomPlayGainFactors(baby);
         bool pass = room != null && room == built && !room.IsHuge && Near(holding, bare * 1.1f) && Near(nearby, bare * 1.1f)
-            && Near(both, bare * 1.1f);
+            && Near(both, bare * 1.1f) && Near(withoutBoost, bare) && Near(after, both);
         return Verdict(pass, $"{RoomText(room)} (built {built?.ID.ToString() ?? "none"}), no toy {bare:0.####}, holding {holding:0.####}, "
-            + $"toy on the floor {nearby:0.####}, both {both:0.####}");
+            + $"toy on the floor {nearby:0.####}, both {both:0.####}, asked without the boost {withoutBoost:0.####}, "
+            + $"asked plainly again {after:0.####}");
     }
 
     // The baby play giver needs a toy on either side, gives PLT_PlayPlush, and the job is
@@ -1849,12 +1843,12 @@ public class VisualProbe : GameComponent
             ? (float)RoomPlayGainFactorField.GetValue(driver)
             : float.NaN;
         PlushToy toy = babyPlayBaby.HeldToy() ?? babyPlayAdult.HeldToy();
-        float room = BabyPlayUtility.GetRoomPlayGainFactors(babyPlayBaby);
+        float room = Patches.BabyPlayUtility_GetRoomPlayGainFactors_Patch.WithoutToyBoost(babyPlayBaby);
         float expected = room * (toy == null ? 1f : 1f + 0.2f * toy.QualityFactor());
         float play = babyPlayBaby.needs.play?.CurLevel ?? -1f;
         bool pass = doing && play > babyPlayStartLevel + 0.01f && Near(cached, expected);
         return Verdict(pass, $"adult job {babyPlayAdult.CurJobDef?.defName ?? "none"}, baby job {babyPlayBaby.CurJobDef?.defName ?? "none"}, "
-            + $"baby play {babyPlayStartLevel:0.00} -> {play:0.00}, cached factor {cached:0.####}, room factor {room:0.####}, "
+            + $"baby play {babyPlayStartLevel:0.00} -> {play:0.00}, cached factor {cached:0.####}, room factor without the toy's boost {room:0.####}, "
             + $"toy quality factor {toy?.QualityFactor().ToString("0.##") ?? "no toy"}, expected {expected:0.####}");
     }
 
@@ -1958,20 +1952,6 @@ public class VisualProbe : GameComponent
         var thoughts = new List<Thought>();
         pawn.needs?.mood?.thoughts?.GetAllMoodThoughts(thoughts);
         return thoughts.FirstOrDefault(t => t.def == def);
-    }
-
-    // The bed hook gives a sleeping holder the slept-with-toy memory.
-    private string CheckSleptWithToy()
-    {
-        Pawn sleeper = sleepers.FirstOrDefault(p => p.Spawned && p.HeldToy() != null && p.needs?.mood != null);
-        if (sleeper == null)
-            return "FAIL no sleeper holding a toy";
-        MemoryThoughtHandler memories = sleeper.needs.mood.thoughts.memories;
-        memories.RemoveMemoriesOfDef(PLT_DefOf.PLT_SleptWithToy);
-        sleeper.Notify_AddBedThoughts();
-        Thought_Memory memory = memories.GetFirstMemoryOfDef(PLT_DefOf.PLT_SleptWithToy);
-        return Verdict(memory != null, $"sleeper {sleeper.LabelShort} ({sleeper.DevelopmentalStage}), in bed {sleeper.InBed()}, "
-            + $"memory {(memory == null ? "absent" : "gained, offset " + memory.MoodOffset().ToString("0.##"))}");
     }
 
     // Show-off weights by age and toy, then one forced interaction between two fresh adults:

@@ -1,12 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Defs>
 
-  <!-- The mood from holding a toy, the mod's main reward. Situational, so it lasts exactly as
+  <!-- The mood from holding a toy, the mod's main reward and the only mood a toy gives its
+       holder, so the numbers here are the whole of it. Situational, so it lasts exactly as
        long as the toy is in hand (Defs/HediffDefs/HoldingToy.xml is the price).
 
        Stage index follows the holder's developmental stage (ThoughtWorker_HoldingToy): baby 0,
        child 1, adult 2. Balanced against vanilla's comfort thoughts: an adult's +2 is below a
-       fine meal's +5 and equal to a middling bedroom, which is not worth a 30% manipulation
+       fine meal's +5 and equal to a decent bedroom, which is not worth a 30% manipulation
        loss on its own, so adults only gain from a toy when they have no work to do. A child's
        +5 equals a fine meal and makes up for the child's lack of a recreation need. A baby's
        mood drives its crying and giggling, so its +4 is felt by the whole colony. Quality
