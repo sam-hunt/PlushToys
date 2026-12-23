@@ -67,8 +67,19 @@ Run:
 ```bash
 dotnet build PlushToys.sln -c Release
 dotnet test Tests/1.7/PlushToys.Tests.csproj
+grep -o 'Lib.Harmony" Version="[^"]*"' Source/1.7/PlushToys.csproj
+strings -el "$RIMWORLD_PATH/../../workshop/content/294100/2009463077/1.7/Assemblies/0Harmony.dll" \
+  | grep -m1 -E '^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+[-+]'
 ```
 
+- The last two lines are the Harmony pin check (CLAUDE.md "Package pins"): the
+  csproj's `Lib.Harmony` version against the build inside the Steam Workshop
+  Harmony mod, which is what players run. They must name the same build; the
+  DLL prints four parts and a commit, so its `3.0.0.0-rc.11+<commit>` is the
+  package's `3.0.0-rc.11`. If the mod is ahead, re-pin the csproj and rerun
+  this step. Steam updates the Workshop copy only while its client runs, so
+  the DLL is the latest only on a machine that has synced; if the file is
+  missing, say so and ask rather than skip.
 - The csproj sets `TreatWarningsAsErrors`, so the build is also the lint
   gate: any compiler or analyzer warning fails it, and a passing build means
   there is nothing warnings-only left in the log to read out.
