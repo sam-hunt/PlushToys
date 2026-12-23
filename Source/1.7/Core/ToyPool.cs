@@ -55,7 +55,9 @@ public enum ToyCategory
 // the listed look that draws the same art.
 //
 // AlternateGraphic keeps what it overrides private (texPath, color, colorTwo; 1.7.5028
-// rev893), so its art is told apart through field references.
+// rev893), so its art is told apart through field references. A game that has lost one of
+// the three leaves the pool standing: no alternate skin can then be told from another, so
+// each is listed as a look of its own.
 //
 // Kinds drawn in parts. A kind's body art is the whole animal only while its race's render
 // tree draws nothing else. Some trees name art of their own on further nodes (the revenant's
@@ -65,12 +67,15 @@ public enum ToyCategory
 //   - Any node that names a texture. The trees of the game's other kinds name none: their
 //     wound, firefoam, pack and carried nodes take their art from code, and a mechanoid's
 //     turret node comes from a comp, not the tree (1.7.5041 rev1065).
+//     Never on Core's own trees, the two that every ordinary kind shares (Animal and Misc):
+//     the game names no texture there, so one that does is a node a mod patched on (a
+//     collar, a saddle), an addition to animals that are whole without it, and counting it
+//     would take every animal sharing that tree.
 //   - On a mod's tree, any graphic node other than the body whose node class is a mod's own:
 //     a part whose art that class picks in code, so the tree names no texture for it (a head
 //     chosen per pawn, a tail and wings assembled from a pawn's traits). The body is the node
 //     tagged Body, as PawnRenderTree.BodyGraphic finds it (1.7.5041 rev1065). Only on a mod's
-//     tree: a node a mod patches onto one of the game's own trees is an addition to animals
-//     that are whole without it, and counting it would take every animal sharing that tree.
+//     tree, for the same reason: a node patched onto one of the game's own is an addition.
 //
 // A mod's node class on the body node alone does not make a kind drawn in parts. Such a class
 // swaps the whole body for another state of the animal (armour lost to damage, blades grown
@@ -109,12 +114,10 @@ public static class ToyPool
     private static readonly Dictionary<PawnRenderTreeDef, bool> treesWithParts = new Dictionary<PawnRenderTreeDef, bool>();
     private static readonly List<ToyLook> tmpLooks = new List<ToyLook>();
 
-    private static readonly AccessTools.FieldRef<AlternateGraphic, string> AltTexPath =
-        AccessTools.FieldRefAccess<AlternateGraphic, string>("texPath");
-    private static readonly AccessTools.FieldRef<AlternateGraphic, Color?> AltColor =
-        AccessTools.FieldRefAccess<AlternateGraphic, Color?>("color");
-    private static readonly AccessTools.FieldRef<AlternateGraphic, Color?> AltColorTwo =
-        AccessTools.FieldRefAccess<AlternateGraphic, Color?>("colorTwo");
+    // Null when the game no longer has the field as named and typed here (AltField).
+    private static readonly AccessTools.FieldRef<AlternateGraphic, string> AltTexPath = AltField<string>("texPath");
+    private static readonly AccessTools.FieldRef<AlternateGraphic, Color?> AltColor = AltField<Color?>("color");
+    private static readonly AccessTools.FieldRef<AlternateGraphic, Color?> AltColorTwo = AltField<Color?>("colorTwo");
 
     // Every eligible kind, whatever the settings say.
     public static IReadOnlyList<PawnKindDef> AllKinds
@@ -258,7 +261,7 @@ public static class ToyPool
 
     // True when the kind's race draws art beyond the body: some node of its render tree names
     // a texture, or is a part a mod's node class draws (the header has both tests and what
-    // they leave out). Reads def data alone.
+    // they leave out, Core's own trees among it). Reads def data alone.
     public static bool DrawnInParts(PawnKindDef kind)
     {
         PawnRenderTreeDef tree = kind?.race?.race?.renderTree;
@@ -266,7 +269,8 @@ public static class ToyPool
             return false;
         if (!treesWithParts.TryGetValue(tree, out bool parts))
         {
-            parts = DrawsParts(tree.root, tree.modContentPack is { IsOfficialMod: false });
+            parts = tree.modContentPack is not { IsCoreMod: true }
+                && DrawsParts(tree.root, tree.modContentPack is { IsOfficialMod: false });
             treesWithParts[tree] = parts;
         }
         return parts;
@@ -316,7 +320,8 @@ public static class ToyPool
 
     // Every distinct look of a kind, the youngest stage's normal art first (the header has
     // the order). Never empty for a kind; a kind outside the pool has its looks worked out
-    // when first asked for.
+    // when first asked for, and has the one plain look when its defs cannot be read, as a
+    // saved toy's kind may be that the pool build left out for throwing.
     public static IReadOnlyList<ToyLook> LooksOf(PawnKindDef kind)
     {
         EnsureBuilt();
@@ -324,7 +329,15 @@ public static class ToyPool
             return Array.Empty<ToyLook>();
         if (!looksByKind.TryGetValue(kind, out List<ToyLook> looks))
         {
-            looks = BuildLooks(kind);
+            try
+            {
+                looks = BuildLooks(kind);
+            }
+            catch (Exception e)
+            {
+                Log.Error($"[Plush Toys] {kind.defName} has one plain look, since its defs could not be read: {e}");
+                looks = new List<ToyLook> { new ToyLook(kind) };
+            }
             looksByKind[kind] = looks;
         }
         return looks;
@@ -413,7 +426,7 @@ public static class ToyPool
         if (look.kind == null)
             return default;
         if (look.lifeStageIndex < 0 || look.lifeStageIndex >= (look.kind.lifeStages?.Count ?? 0)
-            || !Borrowable(look.kind.lifeStages[look.lifeStageIndex].bodyGraphicData))
+            || !Borrowable(look.kind.lifeStages[look.lifeStageIndex]?.bodyGraphicData))
             look.lifeStageIndex = 0;
         if (look.altIndex < -1 || look.altIndex >= (look.kind.alternateGraphics?.Count ?? 0))
             look.altIndex = -1;
@@ -554,7 +567,8 @@ public static class ToyPool
     // The same for a look. An alternate skin is its stage's body with the texture and colours
     // the skin overrides, which is how AlternateGraphic.GetGraphic builds it. Every look of a
     // kind that borrows its whole art has that picture's key. False when the kind has no art
-    // for the look.
+    // for the look, and for every alternate skin when the game's fields for one cannot be
+    // read, which leaves each skin a look of its own.
     private static bool TryKeyOf(ToyLook look, out (string, string, ShaderTypeDef, Color, Color, Type) key)
     {
         key = default;
@@ -572,6 +586,8 @@ public static class ToyPool
         {
             if (look.altIndex >= (look.kind.alternateGraphics?.Count ?? 0))
                 return false;
+            if (AltTexPath == null || AltColor == null || AltColorTwo == null)
+                return false;
             AlternateGraphic alt = look.kind.alternateGraphics[look.altIndex];
             string texPath = AltTexPath(alt);
             if (!texPath.NullOrEmpty())
@@ -580,6 +596,23 @@ public static class ToyPool
             key.Item5 = AltColorTwo(alt) ?? key.Item5;
         }
         return true;
+    }
+
+    // A reference to one of AlternateGraphic's private fields, or null with a warning when
+    // the game has none of that name and type. Run from the type initializer, where a throw
+    // would take the whole pool with it for the session.
+    private static AccessTools.FieldRef<AlternateGraphic, T> AltField<T>(string name)
+    {
+        try
+        {
+            return AccessTools.FieldRefAccess<AlternateGraphic, T>(name);
+        }
+        catch (Exception e)
+        {
+            Log.Warning($"[Plush Toys] AlternateGraphic.{name} could not be read, so every alternate skin of an animal is "
+                + $"listed as a toy of its own, alike or not: {e.Message}");
+            return null;
+        }
     }
 
     private static bool TryClassify(PawnKindDef kind, out ToyCategory category)
