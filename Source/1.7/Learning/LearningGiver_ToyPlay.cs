@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using RimWorld;
 using Verse;
 using Verse.AI;
@@ -14,15 +15,17 @@ namespace PlushToys;
 //
 // CanDo adds one condition to the base checks (Biotech active, a conscious child with a
 // Learning need below 0.9): the child already holds a toy, or an allowed, unforbidden toy sits
-// in storage within reach. TryGiveJob sends the child to wear that toy first (a vanilla Wear
-// job, the same one the apparel optimiser issues) and queues the play job behind it, so play
-// starts as soon as the toy is in hand instead of the child re-rolling its activity
-// (ThinkNode_QueuedJob runs ahead of the colonist subtree, and starting a job from the think
-// tree leaves the queue alone). Once a toy is held the play job is given directly. Either way
-// the job's target A is the spot ToyPlaySpot chose and its target B the toy box that spot is
-// at, if there is one. The queue is checked first so repeated
-// calls never stack play jobs; a queued job whose fetch failed ends at once in the driver
-// (no toy held) and is not requeued.
+// in storage within reach. A toy on an outfit stand (Odyssey) counts when the stand lets items
+// be taken, which is off until the player turns it on
+// (Building_OutfitStand.allowRemovingItems). TryGiveJob sends the child to wear that toy first
+// (a vanilla Wear job, the same one the apparel optimiser issues) and queues the play job
+// behind it, so play starts as soon as the toy is in hand instead of the child re-rolling its
+// activity (ThinkNode_QueuedJob runs ahead of the colonist subtree, and starting a job from
+// the think tree leaves the queue alone). Once a toy is held the play job is given directly.
+// Either way the job's target A is the spot ToyPlaySpot chose and its target B the toy box
+// that spot is at, if there is one. The queue is checked first so repeated calls never stack
+// play jobs; a queued job whose fetch failed ends at once in the driver (no toy held) and is
+// not requeued.
 // Only children pass the base check, and a child is the one age that picks a toy up unasked
 // (JobGiver_OptimizeApparel_ApparelScoreGain_Patch), so the two never fight over it.
 public class LearningGiver_ToyPlay : LearningGiver
@@ -70,13 +73,20 @@ public class LearningGiver_ToyPlay : LearningGiver
     // reachable and unreserved. The filters mirror JobGiver_OptimizeApparel's candidate checks,
     // its limit on the danger of the way there included (Pawn.NormalMaxDanger, where a search's
     // own default lets a pawn through fire or vacuum).
+    //
+    // A toy in an apparel source that lets items be taken (an outfit stand) is not spawned, so
+    // no search of the map's things finds it. As that job giver does (1.7.5041 rev1065), the
+    // haul sources are walked, the stand is what is reserved and reached, and the Wear job
+    // still targets the toy: JobDriver_Wear takes it off the stand. The stand is also tested
+    // for fire and for being forbidden, on which that driver fails. Distance to the stand is
+    // compared with that to the nearest loose toy.
     private static PlushToy FindStoredToy(Pawn pawn)
     {
         Map map = pawn.MapHeld;
         if (map == null || !pawn.Spawned || pawn.outfits == null)
             return null;
         ApparelPolicy policy = pawn.outfits.CurrentApparelPolicy;
-        return GenClosest.ClosestThingReachable(
+        PlushToy best = GenClosest.ClosestThingReachable(
             pawn.Position,
             map,
             ThingRequest.ForDef(PLT_DefOf.PLT_PlushToy),
@@ -84,12 +94,40 @@ public class LearningGiver_ToyPlay : LearningGiver
             TraverseParms.For(pawn, pawn.NormalMaxDanger()),
             9999f,
             t => t is PlushToy toy
-                && policy.filter.Allows(toy)
-                && toy.IsInAnyStorage()
-                && !toy.IsForbidden(pawn)
+                && MayTake(pawn, policy, toy)
                 && !toy.IsBurning()
-                && toy.def.apparel.developmentalStageFilter.Has(pawn.DevelopmentalStage)
-                && ApparelUtility.HasPartsToWear(pawn, toy.def)
                 && pawn.CanReserve(toy)) as PlushToy;
+        int bestDistance = best == null ? int.MaxValue : best.Position.DistanceToSquared(pawn.Position);
+
+        List<IHaulSource> sources = map.haulDestinationManager.AllHaulSourcesListForReading;
+        for (int i = 0; i < sources.Count; i++)
+        {
+            if (sources[i] is not IApparelSource { ApparelSourceEnabled: true } source || source is not Thing stand)
+                continue;
+            int distance = stand.Position.DistanceToSquared(pawn.Position);
+            if (distance >= bestDistance || stand.IsForbidden(pawn) || stand.IsBurning())
+                continue;
+            ThingOwner held = source.GetDirectlyHeldThings();
+            for (int j = 0; j < held.Count; j++)
+            {
+                if (held[j] is PlushToy toy
+                    && MayTake(pawn, policy, toy)
+                    && pawn.CanReserveAndReach(stand, PathEndMode.OnCell, pawn.NormalMaxDanger()))
+                {
+                    best = toy;
+                    bestDistance = distance;
+                    break;
+                }
+            }
+        }
+        return best;
     }
+
+    // The checks a toy passes wherever it is stored.
+    private static bool MayTake(Pawn pawn, ApparelPolicy policy, PlushToy toy) =>
+        policy.filter.Allows(toy)
+        && toy.IsInAnyStorage()
+        && !toy.IsForbidden(pawn)
+        && toy.def.apparel.developmentalStageFilter.Has(pawn.DevelopmentalStage)
+        && ApparelUtility.HasPartsToWear(pawn, toy.def);
 }

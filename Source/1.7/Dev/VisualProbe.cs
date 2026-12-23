@@ -1512,6 +1512,7 @@ public class VisualProbe : GameComponent
         Check("lost hands in a caravan", () => CheckLostHandsInCaravan(map, husky));
         Check("relic", () => CheckRelic(map, husky));
         Check("toy on an outfit stand", () => CheckToyOnOutfitStand(map, husky));
+        Check("toy fetched from an outfit stand", () => CheckFetchFromOutfitStand(map));
         Check("ribbon", Probe_Ribbon.Check);
         Check("size settings", Probe_Size.Check);
         Check("toy nicknames", CheckToyNicknames);
@@ -1698,9 +1699,47 @@ public class VisualProbe : GameComponent
             PlushToysMod.Settings.animalChange = animalChange;
             Find.Selector.ClearSelection();
         }
+        outfitStand = stand;
+        standToy = toy;
         bool pass = !toy.Spawned && single && labels.Count == 1;
         return Verdict(pass, $"stand accepted the toy {added} (can ever store {canStore}), in the stand "
             + $"{stand.HeldItems.Contains(toy)}, spawned {toy.Spawned}, selected alone {single}, toy gizmos [{string.Join(", ", labels)}]");
+    }
+
+    // The stand of the check above and the toy on it, for the check below.
+    private Building_OutfitStand outfitStand;
+    private PlushToy standToy;
+
+    // The toy play giver's own search (LearningGiver_ToyPlay.FindStoredToy) passes over a toy
+    // on a stand that keeps its items, which is how a stand is built, and finds it once the
+    // stand lets them be taken. The Wear job the giver makes of it then takes the stand as its
+    // second target, which is where JobDriver_Wear takes the toy from (1.7.5041 rev1065). The
+    // taker stands on the stand's interaction cell, so no loose toy is nearer.
+    private string CheckFetchFromOutfitStand(Map map)
+    {
+        if (outfitStand == null || standToy == null)
+            return ModsConfig.OdysseyActive ? "FAIL no outfit stand with a toy on it" : "SKIP no Odyssey";
+        System.Reflection.MethodInfo find = AccessTools.Method(typeof(LearningGiver_ToyPlay), "FindStoredToy");
+        System.Reflection.MethodInfo allow = AccessTools.Method(typeof(Building_OutfitStand), "SetAllowHauling");
+        if (find == null || allow == null)
+            return $"FAIL FindStoredToy found {find != null}, SetAllowHauling found {allow != null}";
+        Pawn taker = ToyLineup.MakePawn(ModsConfig.BiotechActive ? DevelopmentalStage.Child : DevelopmentalStage.Adult, false);
+        taker.HeldToy()?.Destroy();
+        GenSpawn.Spawn(taker, outfitStand.InteractionCell, map);
+        var kept = find.Invoke(null, new object[] { taker }) as PlushToy;
+        allow.Invoke(outfitStand, new object[] { true });
+        var offered = find.Invoke(null, new object[] { taker }) as PlushToy;
+        Thing takenFrom = null;
+        if (offered == standToy)
+        {
+            taker.jobs.StartJob(JobMaker.MakeJob(JobDefOf.Wear, offered), JobCondition.InterruptForced);
+            takenFrom = taker.CurJobDef == JobDefOf.Wear ? taker.CurJob.targetB.Thing : null;
+        }
+        taker.Destroy();
+        allow.Invoke(outfitStand, new object[] { false });
+        bool pass = kept != standToy && offered == standToy && takenFrom == outfitStand;
+        return Verdict(pass, $"found while the stand keeps its items {kept == standToy}, found once it lets them be taken "
+            + $"{offered == standToy}, the Wear job takes it from the stand {takenFrom == outfitStand}");
     }
 
     // The Choose animal label, if a thing offers it, while it alone is selected.
