@@ -19,7 +19,7 @@ engine.REPO_ROOT = Path(__file__).resolve().parent.parent
 engine.PACKAGE_ID = "shunter.plushtoys"
 
 # RATIONALE: Harmony is the only hard dependency. Biotech is soft: its learning
-# and baby play defs and their DefInjected live in the gated compat root
+# defs and their DefInjected live in the gated compat root
 # 1.7/Mods/Biotech/, which only ADDS defs and adds no translatable field to a
 # main-tree def, so one list with Biotech pinned covers every key (the engine's
 # membership rule), and the checker demands those keys' translations from that

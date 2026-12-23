@@ -12,7 +12,7 @@ reference to "section N" may point into another file.
 | `Pawn_ApparelTracker.Notify_LostBodyPart` | prefix | drop the toy when the last hand is lost |
 | `ApparelUtility.HasPartsToWear` | postfix | a hand inside an artificial arm holds a toy (section 3.2) |
 | `Pawn.DropAndForbidEverything` | postfix | drop the toy when its holder dies or is downed, each under its setting (section 3.3) |
-| `BabyPlayUtility.GetRoomPlayGainFactors` | postfix | toy near a baby boosts play, toy play itself left out (Biotech, section 7) |
+| `BabyPlayUtility.GetRoomPlayGainFactors` | postfix | toy near a baby boosts play (Biotech, section 7) |
 | `Precept_Relic.GenerateRelic` | postfix | venerated animal for relics (Ideology) |
 | `StaticConstructorOnStartupUtility.CallAll` | postfix | rebuild the pool per play-data load |
 | `CompStatue.CreateSnapshotOfPawn_HookForMods` | postfix | a statue remembers the held toy's look and nickname (Odyssey) |
@@ -255,6 +255,6 @@ full-width row each with the box at the row's end, and sat 12 px in.
 4. Manipulation hediff, the auto-pickup patch and the lost-hand patch.
 5. Mood thought and stat offsets.
 6. Settings, picker window, rename.
-7. Biotech: Toy play, baby play, room boost.
+7. Biotech: Toy play, baby play (later removed, section 7), room boost.
 8. Relic patch and interaction. The bonded and venerated thought and the slept-with memory
    were built in this step too and later removed (section 7).

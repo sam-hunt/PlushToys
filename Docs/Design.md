@@ -222,6 +222,9 @@ What the design deliberately left out is in `TODOs.md`.
   room, and at each stop it turns to a side the toy shows from and hops or sways. The first
   cut had it stand at one spot for the whole play, facing whichever way it had walked in,
   and a child that had come in heading north had no toy drawn.
+- **Play with a baby using the toy is gone** (section 7, Rejected 2026-12-24). It was
+  vanilla's static play with a faster fill and nothing to tell it by. A toy held by a baby
+  or lying near it still makes any play with the baby 10% better.
 - **Toy play is drawn to a toy box** (section 7, Decided 2026-12-24). A child plays beside
   a toy box when it can reach one, its own bedroom's first, learns 10% faster there, and
   lays toys on the floor round it as it goes. The first cut left the toy box to babies, as
@@ -310,7 +313,7 @@ XML only, one def:
   no load root and no reference to its assembly. The break and its fix are in section 3.3
   (the stage filter); who gives a baby or a toddler a toy is in section 3.5. Everything else
   already works: a toddler is the Baby stage with a baby's body, so the baby size setting,
-  the baby mood stage and baby play all apply to it, and the toy's node hangs off the tree
+  the baby mood stage and the play boost all apply to it, and the toy's node hangs off the tree
   root, which Toddlers' crawl and wobble animations turn. A toddler's own play gets the
   held toy's room bonus (section 7, item 8), since Toddlers reads the same room factor.
   `Scripts/visual-probe.py --extra-mod cyanobot.toddlers` is the test bed.
@@ -329,16 +332,12 @@ XML only, one def:
   its assembly), with no load root, no reference to its assembly and no patch on it. Both
   changes are to drawing and are in section 5: a baby in its carry has no toy drawn, and a
   baby in bare arms is a full hand for the carrier. Everything else already works: a sling
-  and a toy share no layer, a baby keeps its toy through a pickup, a hand-over and its pod,
-  and a carrier is offered plush play for the baby it carries, since the mod asks vanilla's
-  work giver. `Scripts/visual-probe.py --extra-mod b4ttl3m3ds.simplebabycarry` is the test
-  bed.
-  - **Rejected (2026-12-23, by the maintainer): counting plush play among its play jobs.**
-    The mod's care after a play (the carer keeping the baby, a feed chained on, the walk
-    back to a baby that was put down to play with another) goes to the play jobs it names
-    by defName, one other mod's among them, and `PLT_PlayPlush` is not one. Joining them
-    from here means a patch on an internal test of its assembly, which is too fragile a
-    thing to lean on; after plush play a carer does what vanilla has it do.
+  and a toy share no layer, and a baby keeps its toy through a pickup, a hand-over and its
+  pod. `Scripts/visual-probe.py --extra-mod b4ttl3m3ds.simplebabycarry` is the test bed.
+  - A play of the toy's own for a baby (section 7, item 4, since removed) was offered to a
+    carrier but was not among the play jobs the mod names by defName for its care after a
+    play (the carer keeping the baby, a feed chained on, the walk back to a baby that was
+    put down to play with another). A new one would meet the same list.
   - Putting on a toy has a carrier set its baby down and take it up again, as the mod has
     it do for any apparel. Left alone.
 - Without Biotech every pawn is the Adult stage, so the toy is an adult comfort item with the mood

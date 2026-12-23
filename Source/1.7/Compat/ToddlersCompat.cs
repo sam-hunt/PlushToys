@@ -43,10 +43,8 @@ namespace PlushToys;
 //     (feed itself, dress itself) on the hediff's stage, never on the capacity. The one thing
 //     it scales by a toddler's Manipulation is the mess of feeding itself, so a toddler that
 //     eats with a toy in its hand spills more.
-//   - Baby play with a toy is a JobDriver_PlayStatic, so Toddlers' patches on that driver and
-//     on ChildcareUtility.MakeBabyPlayJob reach it as they reach vanilla's (the baby's paired
-//     job, a toddler's loneliness). A toddler's own play reads
-//     BabyPlayUtility.GetRoomPlayGainFactors, so a held toy helps it as it helps any play.
+//   - A toddler's own play reads BabyPlayUtility.GetRoomPlayGainFactors, so a held toy helps
+//     it as it helps any play.
 //   - A toddler's "remove clothes" mental state can pick the toy among what it wears and
 //     drops it unforbidden at its feet.
 //   - Nobody fetches a toy for a baby or a toddler: Toddlers' own optimiser for babies

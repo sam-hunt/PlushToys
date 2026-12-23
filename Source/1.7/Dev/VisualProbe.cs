@@ -125,8 +125,7 @@ namespace PlushToys;
 //     last 120 ticks, recipient spawned within 6 cells in line of sight, both awake and able to
 //     talk), never reads RandomSelectionWeight, gives the recipientThought and adds a
 //     PlayLogEntry_Interaction at index 0 of PlayLog.AllEntries.
-//   - JobDriver_BabyPlay keeps the play factor in the protected field roomPlayGainFactor;
-//     BabyPlayUtility.GetRoomPlayGainFactors returns 1 for a baby in no room or a huge one, so
+//   - BabyPlayUtility.GetRoomPlayGainFactors returns 1 for a baby in no room or a huge one, so
 //     the nearby-toy boost is tried in a walled, roofed room. Room.ContainedAndAdjacentThings is
 //     rebuilt on every read, and a cell's room is rebuilt on demand after walls go up
 //     (RegionGrid.GetValidRegionAt).
@@ -266,7 +265,6 @@ public class VisualProbe : GameComponent
                     ReapplyFacings();
                     Check("quiet map", () => Probe_QuietMap.Check(Find.CurrentMap));
                     Check("toy play after settling", ToyPlayAfterSettling);
-                    Check("baby play after settling", BabyPlayAfterSettling);
                     Check("bedroom play after settling", BedroomPlayAfterSettling);
                     Check("holding toy mood", () => CheckHoldingToyMood(Find.CurrentMap));
                     Check("show off", () => CheckShowOff(Find.CurrentMap));
@@ -1481,20 +1479,14 @@ public class VisualProbe : GameComponent
     // ----- Cases south of the lineup and beds (z from c.z - 17 to c.z - 10) -----
     //
     // The close-up frames reach about 6 cells either side of c.z, so nothing here shows in
-    // them. West to east along z = c.z - 17 .. c.z - 13: the baby play room, the room boost
-    // room and the child's bedroom (3 x 4 interiors with a door in the north wall); along
+    // them. West to east along z = c.z - 17 .. c.z - 13: the room boost room and the
+    // child's bedroom (3 x 4 interiors with a door in the north wall); along
     // z = c.z - 12: the relic and a plain toy, then (spawned after the settle) the show-off
     // pair and a Psychopath holder. The child starts at (c.x + 5, c.z - 10).
 
     private IntVec3 mapCenter;
-    private Pawn babyPlayAdult;
-    private Pawn babyPlayBaby;
-    private float babyPlayStartLevel;
     private Pawn bedroomChild;
     private CellRect bedroomInterior;
-
-    private static readonly System.Reflection.FieldInfo RoomPlayGainFactorField =
-        AccessTools.Field(typeof(JobDriver_BabyPlay), "roomPlayGainFactor");
 
     private IntVec3 South(int dx, int dz) => new IntVec3(mapCenter.x + dx, 0, mapCenter.z + dz);
 
@@ -1508,7 +1500,6 @@ public class VisualProbe : GameComponent
         Check("size settings", Probe_Size.Check);
         Check("toy nicknames", CheckToyNicknames);
         Check("baby room boost", () => CheckBabyRoomBoost(map, husky));
-        Check("baby play giver", () => CheckBabyPlayGiver(map, husky));
         Check("bedroom play job", () => CheckBedroomPlayJob(map, husky));
     }
 
@@ -1825,8 +1816,7 @@ public class VisualProbe : GameComponent
     }
 
     // A baby holding a toy, or a toy lying in its room within range, raises the room play
-    // factor by 1.1, and the two together still by 1.1. The factor the toy play job asks for
-    // leaves the boost out.
+    // factor by 1.1, and the two together still by 1.1.
     private string CheckBabyRoomBoost(Map map, ToyLook look)
     {
         if (!ModsConfig.BiotechActive)
@@ -1844,73 +1834,10 @@ public class VisualProbe : GameComponent
         float nearby = BabyPlayUtility.GetRoomPlayGainFactors(baby);
         ToyLineup.GiveToy(baby, look);
         float both = BabyPlayUtility.GetRoomPlayGainFactors(baby);
-        float withoutBoost = Patches.BabyPlayUtility_GetRoomPlayGainFactors_Patch.WithoutToyBoost(baby);
-        float after = BabyPlayUtility.GetRoomPlayGainFactors(baby);
         bool pass = room != null && room == built && !room.IsHuge && Near(holding, bare * 1.1f) && Near(nearby, bare * 1.1f)
-            && Near(both, bare * 1.1f) && Near(withoutBoost, bare) && Near(after, both);
+            && Near(both, bare * 1.1f);
         return Verdict(pass, $"{RoomText(room)} (built {built?.ID.ToString() ?? "none"}), no toy {bare:0.####}, holding {holding:0.####}, "
-            + $"toy on the floor {nearby:0.####}, both {both:0.####}, asked without the boost {withoutBoost:0.####}, "
-            + $"asked plainly again {after:0.####}");
-    }
-
-    // The baby play giver needs a toy on either side, gives PLT_PlayPlush, and the job is
-    // started here and looked at again after the settle time (BabyPlayAfterSettling).
-    private string CheckBabyPlayGiver(Map map, ToyLook look)
-    {
-        BabyPlayDef def = DefDatabase<BabyPlayDef>.GetNamedSilentFail("PLT_PlayPlush");
-        if (def == null)
-            return "SKIP no Biotech";
-        Room room = BuildRoom(map, new CellRect(mapCenter.x - 12, mapCenter.z - 16, 4, 3), South(-10, -13));
-        Pawn adult = ToyLineup.MakePawn(DevelopmentalStage.Adult, false);
-        adult.HeldToy()?.Destroy();
-        GenSpawn.Spawn(adult, South(-11, -15), map);
-        Pawn baby = ToyLineup.MakePawn(DevelopmentalStage.Baby, false);
-        baby.HeldToy()?.Destroy();
-        GenSpawn.Spawn(baby, South(-10, -15), map);
-        FillNeeds(adult);
-        FillNeeds(baby);
-
-        BabyPlayGiver giver = def.Worker;
-        bool neither = giver.CanDo(adult, baby);
-        PlushToy adultToy = ToyLineup.GiveToy(adult, look);
-        bool adultHolds = giver.CanDo(adult, baby);
-        adultToy.Destroy();
-        PlushToy babyToy = ToyLineup.GiveToy(baby, look);
-        babyToy.TryGetComp<CompQuality>()?.SetQuality(QualityCategory.Legendary, null);
-        bool babyHolds = giver.CanDo(adult, baby);
-
-        Job job = giver.TryGiveJob(adult, baby);
-        if (baby.needs.play != null)
-            baby.needs.play.CurLevel = 0.1f;
-        babyPlayStartLevel = baby.needs.play?.CurLevel ?? -1f;
-        if (job != null)
-            adult.jobs.StartJob(job, JobCondition.InterruptForced);
-        babyPlayAdult = adult;
-        babyPlayBaby = baby;
-
-        bool pass = !neither && adultHolds && babyHolds && job?.def == def.jobDef && adult.CurJob == job && baby.needs.play != null;
-        return Verdict(pass, $"{RoomText(room)}, can do with no toy {neither}, adult's toy {adultHolds}, baby's toy {babyHolds}, "
-            + $"job {job?.def?.defName ?? "none"} (def's {def.jobDef?.defName ?? "none"}), adult now doing {adult.CurJobDef?.defName ?? "none"}, "
-            + $"baby play {babyPlayStartLevel:0.00}");
-    }
-
-    private string BabyPlayAfterSettling()
-    {
-        if (babyPlayAdult == null || babyPlayBaby == null)
-            return "SKIP not set up";
-        JobDef playDef = DefDatabase<JobDef>.GetNamed("PLT_PlayPlush");
-        bool doing = babyPlayAdult.CurJobDef == playDef;
-        float cached = doing && babyPlayAdult.jobs.curDriver is JobDriver_BabyPlay driver
-            ? (float)RoomPlayGainFactorField.GetValue(driver)
-            : float.NaN;
-        PlushToy toy = babyPlayBaby.HeldToy() ?? babyPlayAdult.HeldToy();
-        float room = Patches.BabyPlayUtility_GetRoomPlayGainFactors_Patch.WithoutToyBoost(babyPlayBaby);
-        float expected = room * (toy == null ? 1f : 1f + 0.2f * toy.QualityFactor());
-        float play = babyPlayBaby.needs.play?.CurLevel ?? -1f;
-        bool pass = doing && play > babyPlayStartLevel + 0.01f && Near(cached, expected);
-        return Verdict(pass, $"adult job {babyPlayAdult.CurJobDef?.defName ?? "none"}, baby job {babyPlayBaby.CurJobDef?.defName ?? "none"}, "
-            + $"baby play {babyPlayStartLevel:0.00} -> {play:0.00}, cached factor {cached:0.####}, room factor without the toy's boost {room:0.####}, "
-            + $"toy quality factor {toy?.QualityFactor().ToString("0.##") ?? "no toy"}, expected {expected:0.####}");
+            + $"toy on the floor {nearby:0.####}, both {both:0.####}");
     }
 
     // A child holding a toy, with a bed of its own in a closed room a few cells away, is

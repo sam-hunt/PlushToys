@@ -31,7 +31,7 @@ namespace PlushToys;
 // only raises the level, capped at full. With the +0.05 the held toy gives the child's
 // learning rate, toy play runs at about 1.21, a lesson at a desk with one blackboard, and a
 // legendary toy's 1.32 stays under two blackboards' 1.4. The bonus is a constant with no
-// settings row, as the baby play bonus is (JobDriver_PlayPlush).
+// settings row.
 //
 // The toy box's bonus: while the child is at play beside the job's toy box
 // (ToyPlaySpot.AtToyBox) another 0.1 is added to that share, whatever the toy's quality and

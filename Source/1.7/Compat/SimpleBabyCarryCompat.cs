@@ -51,13 +51,6 @@ namespace PlushToys;
 //   - A sling and a toy share no layer, so a pawn wears both. The mod drops and destroys
 //     only apparel that is a sling or carrier, so a baby keeps its toy through a pickup, a
 //     hand-over and the pod.
-//   - Baby play with a toy is offered to a carrier for the baby it carries: the mod asks
-//     vanilla's WorkGiver_PlayWithBaby, which walks every BabyPlayDef. The baby is put down
-//     for it, as for vanilla's static play. What does not follow is the mod's care after a
-//     play (the carer keeping the baby, a feed chained on, the walk back to a baby that was
-//     put down to play with another), which it gives to the play jobs it names by defName
-//     (SCBJobSets.IsColonistPlayJob). Left alone: the fix would be a patch on that internal
-//     test.
 //   - Putting on a toy has a carrier set the baby down and take it up again, as putting on
 //     any apparel does (the mod's postfix on JobDriver_Wear.MakeNewToils).
 //   - It gates a carry on Manipulation being zero, never on its level, so the toy's cost

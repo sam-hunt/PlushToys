@@ -57,10 +57,6 @@
       }
     },
     "JobDef": {
-      "PLT_PlayPlush.reportString": {
-        "english": "playing with TargetA.",
-        "required": true
-      },
       "PLT_ToyPlay.reportString": {
         "english": "playing with a plush toy.",
         "required": true

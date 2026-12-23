@@ -120,10 +120,8 @@ Proved by the probe's checks:
   points of view. The play log holds a plain vanilla entry, the side table keeps the kind and
   the nickname after the toy is renamed, changed and destroyed, an entry without a record
   reads "plush toy", and a toy with no nickname is shown by its animal alone.
-- Baby play: the giver needs a toy on the adult or the baby, the job runs and raises the
-  baby's play, and the cached factor is the room's own times the toy's, without the boost
-  of a toy near the baby (1.3 for a legendary toy held in the room). For any other play the
-  room boost is 1.1 for a held toy, for a toy on the floor, and for both together.
+- Baby play: the room boost is 1.1 for a toy the baby holds, for a toy on the floor, and
+  for both together.
 - The stat offsets are 1.5 times larger for a legendary toy, in the holder's value, the
   gear line and the toy's info card.
 - A holder's death taints the toy and redraws the holder: on a fresh, a rotting and a

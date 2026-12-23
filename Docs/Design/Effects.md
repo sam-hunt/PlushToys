@@ -84,7 +84,7 @@ no apparel that gives mood to every wearer. What changed, each under its item be
 | 1 | Mood thought while holding | Core | `ThoughtDef` + `ThoughtWorker` |
 | 2 | Stat offsets while holding | Core, Biotech for learning | XML |
 | 3 | "Toy play" learning activity | Biotech | 3 defs, 2 classes |
-| 4 | Baby play with the toy | Biotech | 2 defs, 2 classes |
+| 4 | Baby play with the toy (**Rejected** 2026-12-24) | | removed |
 | 5 | Bonded or venerated animal bonus (**Rejected** 2026-12-23) | | removed |
 | 6 | "Showed off plush toy" interaction | Core | 2 defs, 1 class |
 | 7 | "Slept with plush toy" memory (**Rejected** 2026-12-23) | | removed |
@@ -165,7 +165,7 @@ no apparel that gives mood to every wearer. What changed, each under its item be
      desk needs a room and an adult to teach; the toy needs 50 cloth and the hand the child
      would work with. The driver adds the bonus share to the need itself, before vanilla's
      call adds the plain share and checks for the end, so none of the vanilla body is
-     restated. It is a constant with no settings row, as the baby play bonus is (item 4),
+     restated. It is a constant with no settings row,
      and the activity's description tells the player. The first cut had no bonus here:
      toy play was worth what sky dreaming is.
    - **Where (Proposed).** Before playing the child walks to a random free cell of its own
@@ -206,23 +206,15 @@ no apparel that gives mood to every wearer. What changed, each under its item be
      child would draw its next activity afresh. If the fetch fails the queued job ends at once
      (no toy held) and is not requeued.
    - `iconPath` is required (the need bar draws it).
-4. **Baby play.** `BabyPlayDef` `PLT_PlayPlush` + `BabyPlayGiver` subclass + a
-   `JobDriver_PlayStatic` subclass. The vanilla driver passes its cached, saved
-   `roomPlayGainFactor` as the play factor and only computes it while negative, so ours fills
-   it first (room factor times the toy's) and restates none of the vanilla body.
-   - `CanDo`: the adult or the baby holds a toy. An adult is always required; a baby cannot play
-     alone.
-   - **How often (Decided: random).** `WorkGiver_PlayWithBaby` takes the first doable play type
-     in random order, so toy play is one option among the vanilla ones. No patch.
-   - **The toy's gain factor (Proposed).** The play factor is multiplied by 1 + 0.2 x the
-     toy's quality factor (1.2 at normal; `ToyUtility.QualityFactor`), and no `playSource` is
-     passed. **Changed (2026-12-23):** the room factor it multiplies is vanilla's alone,
-     without the boost of a toy near the baby (item 8), so one toy counts once: 1.2 just
-     under the toy box's 1.25. The first cut multiplied both in, 1.32 for a baby playing
-     with the toy it holds. Putting `BabyPlayGainFactor` on the def instead would need a Biotech patch,
-     cannot scale with quality (the stat has no quality part), scales the adult's recreation by
-     quality as a side effect, and makes every toy lying in a room count +8 toward the Playroom
-     role. The price is that the factor is not shown as a stat; the description states it.
+4. **Baby play (Rejected 2026-12-24, by the maintainer; it was built).** A play type of
+   its own for a carer and a baby with a toy on either of them: a `BabyPlayDef`, a giver
+   and a subclass of vanilla's static play driver that multiplied the play gain by 1 + 0.2 x
+   the toy's quality factor, drawn at random among vanilla's play types. It was vanilla's
+   static play with one number changed: the same sound, bubble, log lines and report, so a
+   player could not tell it from the play beside it, and its 1.2 sat a step over the 1.1 a
+   toy near the baby gives any play (item 8). Vanilla's play types are narrow and closed,
+   and reusing one bought nothing to see. Item 8 is what a toy does for a baby's play now.
+   A play of the toy's own, built fresh as the child's toy play was, is in `TODOs.md`.
 5. **Bonded or venerated animal (Rejected 2026-12-23, by the maintainer; it was built).** A
    second small thought (+2) when the toy's race matched a living bonded animal of the pawn
    or an animal its ideoligion venerates. It added little: with Ideology the venerated
@@ -268,6 +260,5 @@ no apparel that gives mood to every wearer. What changed, each under its item be
    toy (checked on `baby.apparel`; worn things are not in the room's list), or one lies in the
    room within 9.9 cells, multiply once by 1.1. Vanilla hard-codes this bonus to
    `BabyDecoration`; ours stacks with it. Each play job reads the value once, at its start.
-   - **Changed (2026-12-23): not for toy play itself.** The toy play job of item 4 reads
-     the room factor without this boost, since its own factor is already the toy's. The
-     boost is for every other play: 1.1, the same as a baby decoration.
+   - The boost is 1.1, the same as a baby decoration, for every play a baby has. While
+     item 4 was in, its own play read the room factor without this boost.
