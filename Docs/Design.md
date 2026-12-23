@@ -149,7 +149,8 @@ What the design deliberately left out is in `TODOs.md`.
   they closed the section until the two rows for toys not being held moved under them).
   A baby, a child, a preteen and an old adult are drawn as the map draws pawns, holding a toy, and follow
   the held-toy rows above them. They need a loaded colony, and the main menu shows a note in
-  their place. The first cut had no previews, so the effect of a size setting on a hard body
+  their place. A last tile shows the toy not being held, for the two rows under the
+  previews, and needs no colony. The first cut had no previews, so the effect of a size setting on a hard body
   type had to be tried in a colony.
 - **A kind drawn in parts makes a toy of the whole animal** (sections 4.1, 4.2 and 4.6,
   Changed). Seven Anomaly kinds draw a head, spikes, tentacles or a shell on render nodes of

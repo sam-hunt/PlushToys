@@ -158,9 +158,10 @@ public partial class PlushToysSettings
     // first, so the four sliders stay one run. The ground size
     // and the ribbon off the hand are not, since a toy on the ground is drawn whatever that
     // toggle says, and nor is the ribbon's size, which is the same for a ribbon anywhere.
-    // The previews of held toys sit under every row they follow, the ribbon's size
-    // included, and the two rows for toys not being held, which they do not show, come
-    // after them: with those two above, the previews would open below the window's foot.
+    // The previews sit under every row for a held toy, the ribbon's size included, and the
+    // two rows for toys not being held come after them, right under the previews' last
+    // tile, which is the one that shows them: with those two above, the previews would
+    // open below the window's foot.
     private void DrawDisplaySection(Listing_Standard listing)
     {
         BeginSection(listing, "PLT_SectionDisplay", null, first: true);
@@ -183,22 +184,21 @@ public partial class PlushToysSettings
         EndSection(listing);
     }
 
-    // The held toy previews (HeldToyPreview), under the Display section's held rows: a row of
+    // The toy previews (HeldToyPreview), under the Display section's held rows: a row of
     // tiles centred in the window, not in the section's indented rows nor in what the
-    // scrollbar leaves of the list, so the old adult, who is the only tile without
-    // Biotech, sits on the window's centre line. With no colony loaded there is nothing
-    // to draw them with, and a muted line says so in their place. Where the tiles could
-    // not be built the row is left out.
+    // scrollbar leaves of the list, so the row sits on the window's centre line however
+    // many tiles it has. With no colony loaded there is nothing to draw the holders with:
+    // a muted line says so, and the toy that is not being held is the only tile under it.
+    // Where the holders could not be built that toy is the only tile too.
     private void PreviewRow(Listing_Standard listing)
     {
+        // The line ends in a gap of its own.
         if (!HeldToyPreview.InColony)
-        {
             SummaryRow(listing, "PLT_HeldToyPreviewNeedsColony".Translate());
-            return;
-        }
         if (!HeldToyPreview.Prepare())
             return;
-        listing.Gap(Tunable.RowGap);
+        if (HeldToyPreview.InColony)
+            listing.Gap(Tunable.RowGap);
         Rect row = listing.GetRect(HeldToyPreview.TileSize);
         HeldToyPreview.Draw(new Rect(0f, row.y, listWidth, row.height));
         listing.Gap(Tunable.RowGap);

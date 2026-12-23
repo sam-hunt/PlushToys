@@ -16,8 +16,10 @@ namespace PlushToys;
 //                                                     one must be pooled
 //   our own icons       ToyMat             ToyMat     ToyGraphics.DrawIcon (the picker's
 //                                                     cells, the rename window's art, the
-//                                                     Choose animal gizmo), which falls back
-//                                                     to mat as the game's icons draw it
+//                                                     Choose animal gizmo) and DrawInCells
+//                                                     (the settings window's toy that is
+//                                                     not being held), which fall back to
+//                                                     mat as the game's icons draw it
 //   on the ground       MatSingleFor       WorldMat   Graphic_ToyOnGround, a
 //                                                     Graphic_RandomRotated
 //   drawn directly      DrawWorker         WorldMat
@@ -300,11 +302,29 @@ public static class ToyGraphics
         Graphic_ToyFace face = FaceFor(look);
         if (face == null)
             return;
-        DrawFace(rect, face, scale);
+        DrawFace(rect, face, scale * face.IconScale);
         if (ribbon is Color color)
             ToyRibbon.DrawIcon(rect.center, ToySide(rect, face.drawSize, scale * face.IconScale), color);
     }
 
+    // Draws a look at a size given in cells, as a toy of that look is drawn lying upright
+    // in the world: its quad's middle at centre, a cell of the face's own size coming to
+    // pixelsPerCell, so whoever asks folds a size setting into that. With a ribbon colour,
+    // the ribbon is drawn over it as on a toy. The settings window's preview of a toy that
+    // is not being held (HeldToyPreview).
+    public static void DrawInCells(Vector2 centre, ToyLook look, float pixelsPerCell, Color? ribbon = null)
+    {
+        Graphic_ToyFace face = FaceFor(look);
+        if (face == null)
+            return;
+        Vector2 size = face.drawSize * pixelsPerCell;
+        DrawFace(new Rect(centre.x - size.x / 2f, centre.y - size.y / 2f, size.x, size.y), face, 1f);
+        if (ribbon is Color color)
+            ToyRibbon.DrawIcon(centre, GroundSize * pixelsPerCell, color);
+    }
+
+    // Draws a face fitted inside the rect and then scaled about its middle by scale, which
+    // is the whole of it: an icon's caller has put the face's IconScale in.
     private static void DrawFace(Rect rect, Graphic_ToyFace face, float scale)
     {
         if (DrawStyled(rect, face, scale))
@@ -322,19 +342,20 @@ public static class ToyGraphics
         }
         Color old = GUI.color;
         GUI.color = color;
-        Widgets.DrawTextureFitted(rect, mat.mainTexture, scale * face.IconScale, face.drawSize, texCoords, 0f, uiMat);
+        Widgets.DrawTextureFitted(rect, mat.mainTexture, scale, face.drawSize, texCoords, 0f, uiMat);
         GUI.color = old;
     }
 
     // Draws a face with its toy material, as the toy is drawn in the world, and says whether
     // it had one. The material holds the art's colour, so the vertex colour is the GUI's alone.
+    // scale is DrawFace's.
     private static bool DrawStyled(Rect rect, Graphic_ToyFace face, float scale)
     {
         Material toyMat = face.ToyMat;
         if (toyMat == null)
             return false;
         if (Event.current.type == EventType.Repaint)
-            Graphics.DrawTexture(Fitted(rect, face.drawSize, scale * face.IconScale), toyMat.mainTexture, TexCoords(face), 0, 0, 0, 0, GUI.color, toyMat);
+            Graphics.DrawTexture(Fitted(rect, face.drawSize, scale), toyMat.mainTexture, TexCoords(face), 0, 0, 0, 0, GUI.color, toyMat);
         return true;
     }
 
@@ -387,7 +408,7 @@ public static class ToyGraphics
 
     private static void DrawToy(Rect rect, PlushToy toy, float scale, bool grayscale)
     {
-        if (!grayscale && toy.HandGraphic is Graphic_ToyFace face && DrawStyled(rect, face, scale))
+        if (!grayscale && toy.HandGraphic is Graphic_ToyFace face && DrawStyled(rect, face, scale * face.IconScale))
             return;
         float defScale = GenUI.IconDrawScale(toy.def);
         Widgets.ThingIcon(rect, toy, 1f, null, stackOfOne: false, scale * toy.IconScale / (defScale > 0f ? defScale : 1f), grayscale);

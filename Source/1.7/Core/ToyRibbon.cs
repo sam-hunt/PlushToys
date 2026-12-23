@@ -38,6 +38,7 @@ namespace PlushToys;
 //   in the hand         PawnRenderNode_ToyRibbon, a child of the held-toy node   OnHeldToys
 //   on the ground       Graphic_ToyOnGround, after the toy and at its tilt       OnLooseToys
 //   our own icons       DrawIcon, from ToyGraphics.DrawIcon                      OnLooseToys
+//   the settings' toy   DrawIcon, from ToyGraphics.DrawInCells                   the window's box
 //   the colour picker   DrawIcon, from Widgets_ColorSelector_Patch               always
 //
 // Each of the three draws applies Share and Drop itself, in its own units: the node's worker

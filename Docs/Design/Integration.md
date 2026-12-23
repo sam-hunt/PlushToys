@@ -45,7 +45,7 @@ coloured DLC names).
 | Display: Size of toys held by children, under Show held toys (section 5) | 20% to 80% in 5% steps | 60% |
 | Display: Size of toys held by babies, under Show held toys (section 5) | 20% to 80% in 5% steps | 55% |
 | Display: Size of ribbons (section 4.8) | 30% to 60% in 5% steps | 40% |
-| Display: the held toy previews (below) | | |
+| Display: the toy previews (below) | | |
 | Display: Size of toys not being held (section 4.4) | 0.5 to 1.5 cells in 0.05 steps | 0.9 cells |
 | Display: Ribbons on toys not being held (section 4.8) | toggle | on |
 | Animals | toggle | on |
@@ -121,16 +121,25 @@ hard body types. **Changed** 2026-12-23: the tiles closed the section, under eve
 it, and with those rows the section filled the window exactly. The row for the ribbon's
 size made it a row taller, so the tiles opened cut off at the window's foot. Now the two
 rows the tiles do not show, "Size of toys not being held" and "Ribbons on toys not being
-held", come after them, and the tiles open in view with every row they follow above them. They are redrawn when the Show held toys toggle, the ribbon box, the
+held", come after them, and the tiles open in view with every row for a held toy above them. The holders are redrawn when the Show held toys toggle, the ribbon box, the
 ribbon's size or a held size slider changes. Left to right, youngest first, they are a baby in a wooden crib, a child
 in a synthread kid romper, a preteen in the same romper, and an old adult of the thin body
 type in grey hair, a synthread button-down shirt and synthread pants (a grandparent who
 might be retired and given a toy instead of a work schedule), all facing south. The baby,
-child and preteen need Biotech, so without it the old adult is the only tile and sits on the
-window's centre line. **Changed** 2026-12-21: the first cut put the child, the old adult and
-the baby in that order, with the old adult in the middle, and drew each tile in a frame. The previews exist only while a colony is loaded,
+child and preteen need Biotech, so without it the old adult is the only holder.
+**Changed** 2026-12-23: a last tile, after the old adult, shows the same husky toy not
+being held, since two rows of the section ("Size of toys not being held" and "Ribbons on
+toys not being held") and the ribbon's size change a toy the holders do not show. Those
+two rows sit right under it. It is drawn at the tiles' scale and at that size setting,
+upright, with the lavender ribbon while the ribbon row is ticked, where a toy lying in a
+standing holder's cell would be; it follows its rows as they move and stays when "Show
+held toys" is off. Nothing clips it, so at 1.5 cells the empty corners of its quad reach
+past its tile. The row is centred on the window however many tiles it has.
+**Changed** 2026-12-21: the first cut put the child, the old adult and
+the baby in that order, with the old adult in the middle, and drew each tile in a frame. The holders exist only while a colony is loaded,
 since pawns cannot be built or drawn with no game loaded, and from the main menu a muted
-line stands in their place. Their header comment in `HeldToyPreview.cs` holds the engine
+line stands in their place, over the toy that is not being held, which is no pawn and is
+the only tile there. Their header comment in `HeldToyPreview.cs` holds the engine
 facts.
 
 **Changed:** the window is laid out as the warcasket family's settings windows are. The rows

@@ -12,7 +12,10 @@ namespace PlushToys;
 // section (HeldToyPreview). Compiled only with -p:VisualProbe=true; VisualProbe calls them
 // while its settings window is open and logs the verdicts. The tiles themselves are seen
 // in the settings shots (PLT_probe_settings, PLT_probe_settings_held_off and
-// PLT_probe_settings_sizes, which SetSizes frames: every held size at its largest).
+// PLT_probe_settings_sizes, which SetSizes frames: every held size and the size of toys
+// not being held at their largest). The last tile, the toy that is not being held, is no
+// pawn and has nothing to check that the shots do not show: it stays in the second shot
+// and is at its largest in the third.
 //
 // What Check proves, of the tiles the open window has drawn:
 //   - There is one for the old adult, and with Biotech one each before it for the baby,
@@ -82,13 +85,15 @@ public static class Probe_Preview
         return problems.Count == 0 ? "PASS " + summary : "FAIL " + string.Join("; ", problems);
     }
 
-    // Sets every held size to its largest, or back to its default. In memory only.
+    // Sets every held size and the size of toys not being held to its largest, or back to
+    // its default. In memory only.
     public static void SetSizes(bool largest)
     {
         PlushToysSettings settings = PlushToysMod.Settings;
         foreach (Tunable row in new[] { settings.heldToySizeAdult, settings.heldToySizePreteen,
             settings.heldToySizeChild, settings.heldToySizeBaby })
             Value(row) = largest ? 80f : Unset;
+        Value(settings.groundToySize) = largest ? 1.5f : Unset;
     }
 }
 #endif

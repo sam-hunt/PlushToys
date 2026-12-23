@@ -229,7 +229,9 @@ Proved by the probe's checks:
   "Show held toys" off, so a tile follows the rows above it. In the three settings shots
   the row of tiles is centred on the window, the baby lies in a
   wooden crib with the green sheets a crib has on the map, the toys are gone in the second
-  shot and at 80% in the third they still fit their tiles.
+  shot and at 80% in the third they still fit their tiles. The last tile is the husky toy
+  on its own, upright with its ribbon: it stays in the second shot, and in the third, at
+  1.5 cells, it fills its tile and stops short of the scrollbar.
 
 What the probe cannot show is still to be checked by eye in a colony. That list is a
 to-do list, so it is kept in `TODOs.md`, under "Before release", not here.

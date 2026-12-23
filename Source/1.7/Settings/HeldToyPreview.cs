@@ -11,7 +11,9 @@ namespace PlushToys;
 // a baby in a crib, a child, a preteen and an old adult, from the youngest on the left,
 // one for each held size row, each holding a husky toy with a lavender ribbon and drawn as
 // the map draws a pawn, so the rows under "Show held toys" can be judged as they are
-// changed. The three young ones need Biotech; without it the old adult is the only tile.
+// changed. The three young ones need Biotech; without it the old adult is the only holder.
+// A last tile, after the old adult, shows the same toy not being held, for the two rows
+// under the previews ("The loose toy" below).
 //
 // The holders. Each is a pawn of its own that is never spawned, saved or given a faction,
 // built the way CompStatue.InitFakePawn builds a statue's (1.7.5041 rev1065): a bare Human
@@ -53,15 +55,27 @@ namespace PlushToys;
 // rendered when one of those seven values has changed since the last render, never per
 // frame.
 //
-// A colony only. With no game loaded there is no tick manager, and
-// PawnRenderer.GetDrawParms reads one through the damage flasher's colour, as
-// ThingMaker.MakeThing reads the game's id manager; the window shows a line of text in the
-// tiles' place (PlushToysSettings.Window.cs). The pawns are dropped and the textures
-// destroyed when the window closes (PlushToysMod.WriteSettings), and built again for
-// another game should one be loaded in between.
+// The loose toy. The last tile is a husky toy on its own, at the tiles' scale and at the
+// "Size of toys not being held" setting, with the lavender ribbon while "Ribbons on toys
+// not being held" is ticked. It is no thing and no render: ToyGraphics.DrawInCells draws
+// the look's face and the ribbon straight onto the window on every repaint, with the
+// materials a toy on the ground is drawn with, so it reads the two rows and the ribbon's
+// size as they stand and has nothing to refresh. Its middle is where a standing holder's
+// root is in its tile, which is where a toy lying in that holder's cell would be drawn,
+// and it is upright, as a toy on the ground is but for its tilt. Nothing clips it: at the
+// largest size the corners of its quad, which are empty, reach past the tile.
 //
-// Other mods patch pawn rendering freely, so a failure to build or draw is caught, logged
-// once and leaves the tiles out until the window is next opened.
+// A colony only, for the holders. With no game loaded there is no tick manager, and
+// PawnRenderer.GetDrawParms reads one through the damage flasher's colour, as
+// ThingMaker.MakeThing reads the game's id manager; the window shows a line of text in
+// their place (PlushToysSettings.Window.cs), over the loose toy, which needs neither. The
+// pawns are dropped and the textures destroyed when the window closes
+// (PlushToysMod.WriteSettings), and built again for another game should one be loaded in
+// between.
+//
+// Other mods patch pawn rendering freely, so a failure to build or draw a holder is caught,
+// logged once and leaves the holders out until the window is next opened. The loose toy
+// stays.
 public static class HeldToyPreview
 {
     // A tile's side in the window, and the gap between two.
@@ -109,17 +123,13 @@ public static class HeldToyPreview
     // True while pawns can be built and drawn at all: in a loaded game.
     public static bool InColony => Current.ProgramState == ProgramState.Playing && Current.Game != null;
 
-    // Builds the holders if this game has none yet, and says whether there are tiles to
-    // draw. Call it before laying the tiles out.
+    // Builds the holders if a game is loaded and has none yet, and says whether there are
+    // tiles to draw: the holders, the loose toy or both. Call it before laying the tiles out.
     public static bool Prepare()
     {
-        if (!InColony)
-            return false;
-        if (builtFor != Current.Game)
+        if (!InColony || builtFor != Current.Game)
             Release();
-        if (failed)
-            return false;
-        if (tiles == null)
+        if (InColony && !failed && tiles == null)
         {
             builtFor = Current.Game;
             Rand.PushState(Seed);
@@ -136,28 +146,43 @@ public static class HeldToyPreview
                 Rand.PopState();
             }
         }
-        return tiles != null && tiles.Count > 0;
+        return (tiles != null && tiles.Count > 0) || LooseLook().IsValid;
     }
 
     // Draws the tiles in a row, centred in the rect, each straight onto the window with no
-    // frame or fill of its own. Prepare must have said yes.
+    // frame or fill of its own: the holders, then the loose toy. Prepare must have said yes.
     public static void Draw(Rect row)
     {
-        if (tiles == null || Event.current.type != EventType.Repaint)
+        if (Event.current.type != EventType.Repaint)
             return;
-        try
+        if (tiles != null)
         {
-            Refresh();
+            try
+            {
+                Refresh();
+            }
+            catch (Exception ex)
+            {
+                Fail("drawn", ex);
+            }
         }
-        catch (Exception ex)
-        {
-            Fail("drawn", ex);
+        int holders = tiles?.Count ?? 0;
+        ToyLook loose = LooseLook();
+        int count = holders + (loose.IsValid ? 1 : 0);
+        if (count == 0)
             return;
-        }
-        float width = tiles.Count * TileSize + (tiles.Count - 1) * TileGap;
+        float width = count * TileSize + (count - 1) * TileGap;
         float x = Mathf.Round(row.x + (row.width - width) / 2f);
         float pixelsPerCell = TileSize / CellsShown;
-        for (int i = 0; i < tiles.Count; i++)
+        if (loose.IsValid)
+        {
+            PlushToysSettings settings = PlushToysMod.Settings;
+            var middle = new Vector2(x + holders * (TileSize + TileGap) + TileSize / 2f,
+                row.y + TileSize / 2f + StandingLift * pixelsPerCell);
+            ToyGraphics.DrawInCells(middle, loose, pixelsPerCell * settings.GroundToyScale,
+                settings.ribbonOnLooseToys ? ToyRibbon.Lavender : (Color?)null);
+        }
+        for (int i = 0; i < holders; i++)
         {
             Tile tile = tiles[i];
             var rect = new Rect(x + i * (TileSize + TileGap), row.y, TileSize, TileSize);
@@ -367,6 +392,18 @@ public static class HeldToyPreview
         if (stuff?.stuffProps == null || !stuff.stuffProps.CanMake(def))
             stuff = GenStuff.DefaultStuffFor(def);
         return (Apparel)ThingMaker.MakeThing(def, stuff);
+    }
+
+    // The look of the loose toy: the husky the holders have, or, where huskies are not
+    // loaded, whatever the first holder's toy rolled. Not valid where there is neither,
+    // and the tile is then left out. Looked up at every call: a play-data reload replaces
+    // the defs.
+    private static ToyLook LooseLook()
+    {
+        PawnKindDef husky = DefDatabase<PawnKindDef>.GetNamedSilentFail("Husky");
+        if (husky != null)
+            return new ToyLook(husky);
+        return tiles != null && tiles.Count > 0 && tiles[0].pawn.HeldToy() is PlushToy toy ? toy.Look : default;
     }
 
     // A husky toy with a lavender ribbon. Where huskies are not loaded it keeps the animal

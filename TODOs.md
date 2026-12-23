@@ -18,8 +18,8 @@
 - Run the visual probe with `--extra-mod cyanobot.toddlers` (the toddlers checks: the stage filter under each of its apparel settings, toddlers holding toys).
 - **Check by eye in a colony.** What `Scripts/visual-probe.py` cannot show; what it did show is in Design.md section 15. Numbers in brackets are Design.md sections.
   - **Settings window**
-    - Held toy previews from the main menu: the muted line stands in their place (12).
-    - Held toy previews without Biotech: the old adult alone (12).
+    - Toy previews from the main menu: the note, and under it the toy that is not being held alone, following its two rows and the ribbon's size (12).
+    - Toy previews without Biotech: the old adult and the toy that is not being held (12).
     - Held toy previews following a slider dragged by hand, the ribbon's size included (12, 4.8).
     - Held toy previews beside other mods that patch pawn rendering (12).
     - "Size of toys not being held" and "Ribbons on toys not being held", which open below the window's foot: reached by scrolling (12).
