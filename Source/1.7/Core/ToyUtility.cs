@@ -152,7 +152,8 @@ public static class ToyUtility
 
     private static readonly List<Thing> tmpArt = new List<Thing>();
 
-    // Redraws every pawn that holds a toy, after a setting that changes how held toys look.
+    // Redraws every pawn that holds a toy, after a setting that changes how held toys look,
+    // and has its capacities and situational thoughts worked out again (DirtyIfHolder).
     // SetAllGraphicsDirty is the only thing that refreshes the atlas frame a zoomed-out pawn
     // is drawn from, and the only thing that makes a render node take a new graphic.
     //
@@ -187,9 +188,18 @@ public static class ToyUtility
         tmpArt.Clear();
     }
 
+    // The capacities and the situational thoughts too: the holding hediff's Manipulation
+    // factor and the holding mood are settings rows (PlushToysSettings.Effects.cs). A pawn's
+    // capacity levels are cached until they are dirtied, and which situational thoughts are
+    // active is otherwise worked out again only on an interval, so a mood row at zero would
+    // leave its thought listed a while longer (PawnCapacitiesHandler,
+    // SituationalThoughtHandler, 1.7.5041 rev1065).
     private static void DirtyIfHolder(Pawn pawn)
     {
-        if (pawn.HeldToy() != null)
-            pawn.Drawer?.renderer?.SetAllGraphicsDirty();
+        if (pawn.HeldToy() == null)
+            return;
+        pawn.Drawer?.renderer?.SetAllGraphicsDirty();
+        pawn.health?.capacities?.Notify_CapacityLevelsDirty();
+        pawn.needs?.mood?.thoughts?.situational?.Notify_SituationalThoughtsDirty();
     }
 }

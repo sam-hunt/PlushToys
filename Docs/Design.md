@@ -140,6 +140,10 @@ What the design deliberately left out is in `TODOs.md`.
   the hand, on the ground and in the mod's icons alike. The ribbon was a fixed 0.367 of a
   typical toy, tuned on the placeholder bow and about a tenth smaller than that once the
   commissioned bow, which fills less of its canvas, replaced it.
+- **Settings tune what holding a toy does** (sections 6, 7 and 12, Changed): seven sliders
+  under "Holding a toy" for the mood of adults, children and babies, the rest, mental break
+  and learning offsets and the share of Manipulation kept, each defaulting to the shipped
+  number and reaching a little onto the opposite side. The first cut fixed them all in XML.
 - **The settings window is laid out as the warcasket family's are** (section 12, Changed):
   headed sections in a scrolling list, a default named on every row, the family's slider row
   and a line counting the toy types new toys can be, over a three-per-row grid of

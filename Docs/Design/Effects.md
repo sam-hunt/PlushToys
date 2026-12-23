@@ -4,7 +4,7 @@ Part of the [Plush Toys design](../Design.md), which explains the status markers
 every section number to its file. Section numbers run across the whole design, so a
 reference to "section N" may point into another file.
 
-## 6. The cost: one hand (Decided: Manipulation x0.7)
+## 6. The cost: one hand (Decided: Manipulation x0.7; a setting moves it, Changed 2026-12-23)
 
 Holding a toy multiplies **Manipulation by 0.7**.
 
@@ -49,6 +49,14 @@ Implementation:
   destroyed). The hediff is saved with the pawn, so loading needs nothing. The hediff class
   overrides `ShouldRemove` to true when the pawn wears no toy, so a missed removal heals itself.
 - The factor lives in XML and is the main balance dial.
+- **Changed (2026-12-23, asked for by the maintainer; the range is Proposed): a setting
+  moves the factor.** "Manipulation while holding a toy" (section 12) is the share a holder
+  keeps, 50% to 110% in steps of 5, and the XML's 0.7 is its default. It stays a factor, so
+  no setting can take a pawn to zero. At 100% the toy costs nothing and the hediff, which
+  stays on the holder, is hidden from the health tab (`Hediff_HoldingToy.Visible`); over
+  100% the toy adds to Manipulation, the small allowance every effect row has on the side
+  it was not designed for. A pawn's capacities are cached, so a change dirties every
+  holder's when the settings window closes.
 
 ## 7. Benefits (all Decided in scope)
 
@@ -74,6 +82,13 @@ Biotech Learning need, babies by the Biotech Play need. Numbers are first-cut pr
    in `ThoughtWorker.MoodMultiplier`. Side effects for free: a baby's mood drives the crying and
    giggling curves, and parents get the vanilla happy-child thoughts once a child's mood passes
    60%.
+   - **Changed (2026-12-23, asked for by the maintainer, who set the range): settings set
+     the mood.** Three rows (section 12), one for each stage of the thought, in mood points
+     as the game shows them: adults, children and babies, -5 to +10 in steps of 1, with the
+     XML's +2, +5 and +4 as their defaults. Each is written onto its stage's
+     `baseMoodEffect`, as the stat rows are written onto their def (item 2). Below zero
+     the thought is a bad one, and at zero it is not given
+     (`ThoughtWorker_HoldingToy`). Quality still multiplies the row.
 2. **Stats.** `equippedStatOffsets` (applied to worn apparel by `StatWorker`):
    `RestRateMultiplier` +0.05, `MentalBreakThreshold` -0.02. `LearningRateFactor` +0.10 is a
    Biotech stat, so add it with a patch from the Biotech compat root.
@@ -86,6 +101,16 @@ Biotech Learning need, babies by the Biotech Play need. Numbers are first-cut pr
      `Startup.Run` adds the part to every stat the def offsets, so the Biotech stat needs no
      gated XML. The bonded or venerated animal thought stays flat: it is about the animal, not
      the sewing.
+   - **Changed (2026-12-23, asked for by the maintainer; the ranges are Proposed): a setting
+     moves each offset** (section 12). The XML values are the rows' defaults, read off the
+     def when defs load and written back onto it, as the family's def-backed settings are
+     (`PlushToysSettings.Effects.cs` holds the lifecycle and the engine facts). Rest runs
+     from -10% to +25% and the break threshold from -10% to +5%, in steps of 1, and learning
+     from -10% to +30% in steps of 5. Each range reaches a little onto the side the toy was
+     not designed for (a toy that distracts a child from learning). The good ends sit under
+     vanilla's own: Quick sleeper is +50% rest, Steadfast -9% and Iron-willed -18% on the
+     threshold, and a blackboard or the child labor precept +20% learning. Quality still
+     multiplies whatever the row says, a value below zero included.
 3. **Toy play** (name Decided). `LearningDesireDef` `PLT_ToyPlay` + `JobDef` + a
    `LearningGiver` subclass + a `JobDriver`.
    - **How often (Decided: a plain random activity).** A child has two active desires, redrawn

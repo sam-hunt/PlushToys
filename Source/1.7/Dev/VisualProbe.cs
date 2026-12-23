@@ -23,7 +23,8 @@ namespace PlushToys;
 // tainted toys (held by a fresh, a rotting and a dessicated corpse and by a living pawn, and on
 // the ground; seen in the lineup shots too, and the corpses checked again for a redraw after a
 // settings change), the first-load allowance, generated children,
-// trader stock, a holder losing both hands, a holder with both arms replaced by artificial
+// trader stock, the settings rows for what a held toy does (Probe_EffectSettings.cs, which
+// destroys its one holder), a holder losing both hands, a holder with both arms replaced by artificial
 // ones (Probe_ReplacedArms.cs: kept under every kind of arm, put back on, let go of as the
 // arms are lost), the fetch-then-play job queue, the setting that skips unsupported animals
 // (Probe_UnsupportedAnimals.cs, which places nothing), the toys of
@@ -727,6 +728,7 @@ public class VisualProbe : GameComponent
         Check("trader stock", () => CheckTraderStock(map));
         Check("toy play jobs", () => CheckToyPlayJobs(map, husky));
         Check("quality stats", () => Probe_QualityAndLog.CheckQualityStats(map));
+        Check("effect settings", () => Probe_EffectSettings.Check(map));
         Check("show-off log", () => Probe_QualityAndLog.CheckShowOffLog(map));
         Check("unfinished toy", () => CheckUnfinishedToy(map));
         Check("unsupported animals", Probe_UnsupportedAnimals.Check);

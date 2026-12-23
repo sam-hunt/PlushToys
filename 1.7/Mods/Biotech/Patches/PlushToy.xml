@@ -8,7 +8,11 @@
        Balance: LearningRateFactor is 1 for a child. A school desk adds 0.2 per connected
        blackboard (up to 0.6), so a toy is worth half a blackboard, carried everywhere and not
        tied to a desk. That is at normal quality: like the other offsets it is multiplied by the
-       toy's quality factor (Source/1.7/Stats/StatPart_ToyQuality.cs). -->
+       toy's quality factor (Source/1.7/Stats/StatPart_ToyQuality.cs).
+
+       The value is the default of the settings' learning row, which writes the player's own
+       onto it. Without Biotech that row's tooltip takes its default from
+       PlushToysSettings.LearningDefaultWithoutBiotech, which a test holds to this value. -->
   <Operation Class="PatchOperationAdd">
     <xpath>/Defs/ThingDef[defName="PLT_PlushToy"]/equippedStatOffsets</xpath>
     <value>

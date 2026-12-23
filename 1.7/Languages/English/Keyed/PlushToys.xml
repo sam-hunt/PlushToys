@@ -128,6 +128,37 @@
   <PLT_ToyTypeEntitiesDesc>When enabled, new toys can look like Anomaly entities. When disabled, they will not. Default: {0}.</PLT_ToyTypeEntitiesDesc>
   <PLT_ToyTypeDrones>Drones</PLT_ToyTypeDrones>
   <PLT_ToyTypeDronesDesc>When enabled, new toys can look like drones. When disabled, they will not. Default: {0}.</PLT_ToyTypeDronesDesc>
+  <!-- The section for what a toy does to the pawn holding it: seven sliders. The first
+       three are the mood the toy gives, one row for each age of holder, shown as the game
+       writes a mood ("+4"). A teenager counts as an adult. The next three are stats of the
+       game, named as the game names them ("rest rate multiplier", "mental break
+       threshold", "learning rate factor"), and each row shows how much a held toy changes
+       its stat. A lower mental break threshold is the good side: the pawn breaks later.
+       The last is the share of the game's Manipulation capacity a pawn keeps while one
+       hand holds the toy. Every row can also be set a little the other way, so that a toy
+       slows rest or learning, or upsets its holder. {0} is the default as the row shows
+       it ("+2", "+5", "+4", "5%", "-2%", "10%", "70%"). The section's tooltip speaks of
+       the toy's quality, which scales the mood and the three stats and leaves the
+       manipulation row alone. The children's and babies' mood rows and the learning row
+       need Biotech, and without it their labels end on the "(requires ...)" suffix
+       further down. -->
+  <PLT_SectionHolding>Holding a toy</PLT_SectionHolding>
+  <PLT_SectionHoldingDesc>What a toy will do for the pawn holding it, and what it will cost them. The values are for a toy of normal quality, and a better toy will give more.</PLT_SectionHoldingDesc>
+  <PLT_ToyMoodAdult>Mood of adults holding a toy</PLT_ToyMoodAdult>
+  <PLT_ToyMoodAdultDesc>The mood an adult will get from holding a toy. Default: {0}.</PLT_ToyMoodAdultDesc>
+  <PLT_ToyMoodChild>Mood of children holding a toy</PLT_ToyMoodChild>
+  <PLT_ToyMoodChildDesc>The mood a child will get from holding a toy. Default: {0}.</PLT_ToyMoodChildDesc>
+  <PLT_ToyMoodBaby>Mood of babies holding a toy</PLT_ToyMoodBaby>
+  <PLT_ToyMoodBabyDesc>The mood a baby will get from holding a toy. Default: {0}.</PLT_ToyMoodBabyDesc>
+  <PLT_ToyRest>Rest rate bonus</PLT_ToyRest>
+  <PLT_ToyRestDesc>How much faster a pawn holding a toy will rest. Default: {0}.</PLT_ToyRestDesc>
+  <PLT_ToyBreakThreshold>Mental break threshold</PLT_ToyBreakThreshold>
+  <PLT_ToyBreakThresholdDesc>How much holding a toy will move a pawn's mental break threshold. A lower threshold lets their mood fall further before they break. Default: {0}.</PLT_ToyBreakThresholdDesc>
+  <PLT_ToyLearning>Learning rate bonus</PLT_ToyLearning>
+  <PLT_ToyLearningDesc>How much faster a child holding a toy will learn. Below zero, the toy will distract the child and slow their learning. Default: {0}.</PLT_ToyLearningDesc>
+  <PLT_ToyManipulation>Manipulation while holding a toy</PLT_ToyManipulation>
+  <PLT_ToyManipulationDesc>How much of their manipulation a pawn will keep while a toy is in their hand. At 100%, holding a toy will cost nothing. Default: {0}.</PLT_ToyManipulationDesc>
+
   <!-- The section for what becomes of a toy whose holder is downed or dies. "Tainted" is
        the game's own word for apparel taken from a corpse. A downed pawn drops its weapon
        and fetches it again once it is back on its feet. The toy is only dropped, which the
@@ -151,7 +182,8 @@
   <!-- Appended to the label of a category that comes from a DLC. {0} is the coloured DLC
        name. The first closes the label while the DLC is active, after the count
        ("Entities (14) (Anomaly)"). The second replaces both while it is missing
-       ("Entities (requires Anomaly)"). -->
+       ("Entities (requires Anomaly)"), and also closes the label of a slider that needs
+       Biotech while it is missing ("Learning rate bonus (requires Biotech)"). -->
   <PLT_DlcSuffix> ({0})</PLT_DlcSuffix>
   <PLT_RequiresSuffix> (requires {0})</PLT_RequiresSuffix>
 

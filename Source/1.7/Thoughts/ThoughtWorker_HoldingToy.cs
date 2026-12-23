@@ -10,7 +10,9 @@ namespace PlushToys;
 //   validWhileDespawned, nullifying traits), then CurrentStateInternal. The returned stage index
 //   is clamped to the def's stage count (ThoughtState.StageIndexFor).
 // - Thought.MoodOffset multiplies the stage's baseMoodEffect by Worker.MoodMultiplier, which is
-//   where a toy's quality comes in.
+//   where a toy's quality comes in. The stages' own numbers are settings rows
+//   (PlushToysSettings.Effects.cs), which can take one below zero, a bad thought, or to
+//   zero, where the thought is not given: it would sit in the Needs tab as a mood of nothing.
 // - Pawn.Inhumanized() returns false unless Anomaly is active, so it is safe to call always.
 //
 // Stage 0 is a baby, 1 a child, 2 anyone older.
@@ -21,7 +23,10 @@ public class ThoughtWorker_HoldingToy : ThoughtWorker
         if (p.HeldToy() == null || p.Inhumanized())
             return ThoughtState.Inactive;
         DevelopmentalStage stage = p.DevelopmentalStage;
-        return ThoughtState.ActiveAtStage(stage.Baby() ? 0 : stage.Child() ? 1 : 2);
+        int index = stage.Baby() ? 0 : stage.Child() ? 1 : 2;
+        if (index < def.stages.Count && def.stages[index].baseMoodEffect == 0f)
+            return ThoughtState.Inactive;
+        return ThoughtState.ActiveAtStage(index);
     }
 
     public override float MoodMultiplier(Pawn p)

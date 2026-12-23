@@ -54,6 +54,13 @@ coloured DLC names).
 | Dryads (Ideology) | toggle | on |
 | Entities (Anomaly) | toggle | off |
 | Drones (Odyssey) | toggle | off |
+| Holding a toy: Mood of adults holding a toy (section 7) | -5 to +10 in steps of 1 | +2 |
+| Holding a toy: Mood of children holding a toy (Biotech, section 7) | -5 to +10 in steps of 1 | +5 |
+| Holding a toy: Mood of babies holding a toy (Biotech, section 7) | -5 to +10 in steps of 1 | +4 |
+| Holding a toy: Rest rate bonus (section 7) | -10% to 25% in 1% steps | 5% |
+| Holding a toy: Mental break threshold (section 7) | -10% to +5% in 1% steps | -2% |
+| Holding a toy: Learning rate bonus (Biotech, section 7) | -10% to 30% in 5% steps | 10% |
+| Holding a toy: Manipulation while holding a toy (section 6) | 50% to 110% in 5% steps | 70% |
 | Downed or dead holders: Taint toys on death (section 3.3) | toggle | on |
 | Downed or dead holders: Drop toys when downed (section 3.3) | toggle | off |
 | Downed or dead holders: Drop toys on death (section 3.3) | toggle | off |
@@ -70,6 +77,21 @@ category rows.
 and at the row's end a button naming the option in force that opens a menu of the three, as
 vanilla's options window lays out its own such rows (the autosave interval's). Its tooltip
 says what each option does.
+
+**Effect settings (Decided 2026-12-23, asked for by the maintainer; the stat and
+Manipulation ranges and steps are Proposed, the mood range is the maintainer's).** Seven
+sliders under "Holding a toy", below Toy types, tune what a held toy does to its holder: the
+mood for adults, children and babies (section 7, item 1), the three stat offsets (item 2)
+and the Manipulation factor (section 6). Every row is in the units the game shows the
+player: mood points, the stats' percentages, the share of Manipulation. Each row's default
+is the shipped number and each range reaches a little past zero onto the other side, so a
+player can also make a toy a distraction or a burden. Every row is written onto its def
+field, whose XML value is the default, and all apply when the window closes, with no
+restart. The mood and the stat rows are at normal quality, which the section header's
+tooltip says once for them all. The children's and babies' mood rows and the learning row
+need Biotech: without it each is a greyed label ending "(requires Biotech)", with no slider.
+Biotech's name is soft blue (`ColorLibrary.BabyBlue`, the maintainer's pick, after its DLC
+icon).
 
 **Size settings (Decided 2026-12-20; the ranges and the 5% and 0.05 steps are Proposed).**
 Five sliders size a toy, four for a toy in a hand (section 5), one per age of holder, and
@@ -143,7 +165,7 @@ the only tile there. Their header comment in `HeldToyPreview.cs` holds the engin
 facts.
 
 **Changed:** the window is laid out as the warcasket family's settings windows are. The rows
-sit under five headers (Display, Toy types, Downed or dead holders, Compatibility, Misc) in a
+sit under six headers (Display, Toy types, Holding a toy, Downed or dead holders, Compatibility, Misc) in a
 list that scrolls, each row names its default, the chance slider is the family's shared
 `Tunable` row with its value beside it, and a line under Toy types counts the toy types the
 cells leave for new toys. The first cut was a plain list of rows with headers over the last

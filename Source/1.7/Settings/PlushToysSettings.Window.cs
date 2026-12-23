@@ -26,9 +26,18 @@ namespace PlushToys;
 //
 // Order. Within a section the boxes that default to enabled come before those that default
 // to disabled. Display leads, with how toys are drawn and whether their animal can be
-// changed. Toy types sits above the downed-or-dead section, whose defaults fewer players are
-// expected to change, then the rows that need other mods, and Misc, the rows no other
-// section takes, comes last.
+// changed. Toy types sits above what holding a toy does and the downed-or-dead section,
+// whose defaults fewer players are expected to change, then the rows that need other mods,
+// and Misc, the rows no other section takes, comes last.
+//
+// Holding a toy. Seven sliders for what a held toy does to its holder
+// (PlushToysSettings.Effects.cs), the reward first and the cost last: the mood for each
+// age of holder, from the oldest down as the held sizes run, the three stats and the
+// Manipulation kept. The child's and the baby's mood and the learning row need Biotech,
+// which brings children, and stay visible without it (Settings/CLAUDE.md rule 1), each as a
+// greyed label with the requirement and no slider (LockedSliderRow): Tunable draws its own
+// label from a plain string, which would strip the DLC name's colour, and the learning row
+// has no def field for a slider to stand on.
 //
 // Choice row. "Allow changing a toy's animal" picks one of three and is the one row with a
 // button (ChoiceRow). It leads the Display section, above the boxes.
@@ -96,6 +105,10 @@ public partial class PlushToysSettings
     // ExpansionDef.primaryColor (58, 62, 41), lifted to a pale tint.
     private static readonly Color AnomalyColor = GenColor.FromHex("d6e685");
 
+    // Biotech's name colour (Settings/CLAUDE.md table): the soft blue of its DLC icon, in
+    // the nearest pastel blue ColorLibrary has.
+    private static readonly Color BiotechColor = ColorLibrary.BabyBlue;
+
     // A box's state as its tooltip's default names it, "enabled" or "disabled", in the colours
     // of the box's states: pure green for the tick, vanilla's readable red for the cross.
     private static readonly Color EnabledColor = Color.green;
@@ -137,6 +150,7 @@ public partial class PlushToysSettings
         listing.Begin(viewRect);
         DrawDisplaySection(listing);
         DrawToyTypesSection(listing);
+        DrawHoldingSection(listing);
         DrawDownedOrDeadSection(listing);
         DrawCompatibilitySection(listing);
         DrawMiscSection(listing);
@@ -235,6 +249,46 @@ public partial class PlushToysSettings
             ModContentPack.OdysseyModPackageId, ColorLibrary.LightPurple);
         listing.Gap(Tunable.RowGap);
         EndSection(listing);
+    }
+
+    // What a held toy does to its holder: the mood by age, the three stat offsets and the
+    // share of Manipulation kept. A row whose def field is gone (another mod's patch took it
+    // out) is left out, since it would write nothing; that is no gated row under
+    // Settings/CLAUDE.md. The rows that need Biotech are: without it they show locked.
+    private void DrawHoldingSection(Listing_Standard listing)
+    {
+        bool biotech = ModDetection.IsActive(ModContentPack.BiotechModPackageId);
+        BeginSection(listing, "PLT_SectionHolding", "PLT_SectionHoldingDesc");
+        if (MoodTunable)
+        {
+            toyMoodAdult.DoRow(listing);
+            BiotechSliderRow(listing, toyMoodChild, "ToyMoodChild", Mood(toyMoodChild.DefaultValue), biotech);
+            BiotechSliderRow(listing, toyMoodBaby, "ToyMoodBaby", Mood(toyMoodBaby.DefaultValue), biotech);
+        }
+        if (RestTunable)
+            toyRest.DoRow(listing);
+        if (BreakThresholdTunable)
+            toyBreakThreshold.DoRow(listing);
+        if (LearningTunable || !biotech)
+            BiotechSliderRow(listing, toyLearning, "ToyLearning", Signed(toyLearning.DefaultValue), biotech);
+        if (ManipulationTunable)
+            toyManipulation.DoRow(listing);
+        EndSection(listing);
+    }
+
+    // A slider row that needs Biotech: the Tunable's own row with it, and without it the
+    // locked row, whose label and tooltip are built here from the row's key and its default
+    // as the row would show it, since Tunable builds them only inside its own row.
+    private static void BiotechSliderRow(Listing_Standard listing, Tunable slider, string key, string shownDefault, bool biotech)
+    {
+        if (biotech)
+        {
+            slider.DoRow(listing);
+            return;
+        }
+        string label = ("PLT_" + key).Translate().Resolve()
+            + "PLT_RequiresSuffix".Translate(ExpansionName(ModContentPack.BiotechModPackageId, BiotechColor)).Resolve();
+        LockedSliderRow(listing, label, ("PLT_" + key + "Desc").Translate(shownDefault).Resolve());
     }
 
     // What becomes of a toy whose holder is downed or dies.
@@ -455,6 +509,25 @@ public partial class PlushToysSettings
             Color fill = Widgets.WindowBGFillColor;
             Widgets.DrawBoxSolid(row, new Color(fill.r, fill.g, fill.b, ChildFade));
         }
+    }
+
+    // A slider row a missing DLC locks, laid out as a Tunable row is but for the slider and
+    // the value, which it has none of: its label with the requirement, in vanilla's inactive
+    // grey, and its tooltip. The DLC's name keeps its colour, since on 1.7 a colour tag
+    // replaces the draw colour.
+    private static void LockedSliderRow(Listing_Standard listing, string label, string tooltip)
+    {
+        Rect row = listing.GetRect(Tunable.RowHeight);
+        row.xMin += Tunable.RowIndent;
+        row.xMax -= Tunable.RowEndPad;
+        TooltipHandler.TipRegion(row, tooltip);
+        TextAnchor anchor = Text.Anchor;
+        Text.Anchor = TextAnchor.MiddleLeft;
+        GUI.color = Widgets.InactiveColor;
+        Widgets.Label(row, label);
+        GUI.color = Color.white;
+        Text.Anchor = anchor;
+        listing.Gap(Tunable.RowGap);
     }
 
     // A toy type category's cell: its box, then "<key>" with the count of toy types the

@@ -13,7 +13,9 @@
        A post-factor and not an offset: an offset of -0.3 could push an injured or frail pawn
        to zero Manipulation and make them incapable, a factor never reaches zero. 0.7 sits with
        vanilla's -30% conditions (frail, muscle parasites); a lost arm is -50%. This number is
-       the mod's main balance dial.
+       the mod's main balance dial, and the default of the settings row that writes the
+       player's own onto it (PlushToysSettings.Effects.cs). Hediff_HoldingToy hides the hediff
+       while that row leaves the factor at 1.
 
        Inert to every cure and health check: not bad, not curable by an item, not duplicated,
        no comps and no givers (which also keeps a world pawn holding a toy mothballable). -->

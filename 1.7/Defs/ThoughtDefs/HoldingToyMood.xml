@@ -10,7 +10,9 @@
        loss on its own, so adults only gain from a toy when they have no work to do. A child's
        +5 equals a fine meal and makes up for the child's lack of a recreation need. A baby's
        mood drives its crying and giggling, so its +4 is felt by the whole colony. Quality
-       scales all three through the worker (ToyUtility.QualityFactor).
+       scales all three through the worker (ToyUtility.QualityFactor). Each stage's number is
+       the default of a settings row, which writes the player's own onto it
+       (PlushToysSettings.Effects.cs), and a stage set to zero gives no thought.
 
        A baby has no traits, so the Psychopath nullifier only ever applies to older pawns.
        Baby must be listed in the stage filter, because the default leaves it out, and

@@ -25,9 +25,10 @@ public enum AnimalChange
 //
 // The sliders are the warcasket family's Tunable, which saves a value only once the player
 // has moved it off the default and resets by forgetting it, so each one's constant is read
-// once, as the Tunable's DefaultValue. That is set here, not read from a def as the family's
-// are. Never build a second instance of this class: each Tunable adds its label to a static
-// list the rows' shared label column is measured from.
+// once, as the Tunable's DefaultValue. That is set here for the rows below; the rows for what
+// holding a toy does (PlushToysSettings.Effects.cs) read theirs from the defs they write, as
+// the family's do. Never build a second instance of this class: each Tunable adds its label
+// to a static list the rows' shared label column is measured from.
 public partial class PlushToysSettings : ModSettings
 {
     private const bool ShowHeldToysDefault = true;
@@ -205,6 +206,7 @@ public partial class PlushToysSettings : ModSettings
         Scribe_Values.Look(ref showToysOfCarriedPawns, "showToysOfCarriedPawns", ShowToysOfCarriedPawnsDefault);
         Scribe_Values.Look(ref animalChange, "animalChange", AnimalChangeDefault);
         childToyChance.ExposeData();
+        ExposeEffects();
         Scribe_Values.Look(ref animals, "animals", AnimalsDefault);
         Scribe_Values.Look(ref dryads, "dryads", DryadsDefault);
         Scribe_Values.Look(ref insectoids, "insectoids", InsectoidsDefault);
@@ -231,6 +233,7 @@ public partial class PlushToysSettings : ModSettings
         showToysOfCarriedPawns = ShowToysOfCarriedPawnsDefault;
         animalChange = AnimalChangeDefault;
         childToyChance.Reset();
+        ResetEffects();
         animals = AnimalsDefault;
         dryads = DryadsDefault;
         insectoids = InsectoidsDefault;
@@ -246,11 +249,13 @@ public partial class PlushToysSettings : ModSettings
     // Makes the game match the stored values after they change: the pool is re-filtered, every
     // cached toy graphic is dropped, the ground graphic with its size and its ribbon
     // included, every holder is redrawn (the "Show held toys" toggle, the held ribbon's, the
-    // carried holders', the held sizes and the ribbon's size are read by the render workers),
-    // and the toy def is told whether a death taints. Cheap enough to run unconditionally
-    // when the settings window closes.
+    // carried holders', the held sizes and the ribbon's size are read by the render workers)
+    // and has its capacities worked out again, the toy def is told whether a death taints,
+    // and the defs take what holding a toy does (ApplyToDefs). Cheap enough to run
+    // unconditionally when the settings window closes.
     public void Apply()
     {
+        ApplyToDefs();
         ToyUtility.ApplyTaintSetting();
         ToyPool.RefreshEnabled();
         ToyGraphics.Invalidate();
