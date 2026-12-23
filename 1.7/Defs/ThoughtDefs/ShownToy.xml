@@ -5,7 +5,10 @@
        bonus: vanilla kind words and deep talk give +15 and slighted gives -5, and this fires
        about fifty times less often than chitchat, so +3 with a short memory and a low stack per
        person keeps a proud toy owner from buying friends. Psychopaths do not care, as with
-       chitchat. Inhumanized recipients are filtered in the interaction worker.
+       chitchat, nor do the Inhumanized (Anomaly): the interaction worker gives them no new
+       memory, and the nullifier here empties one gained before, as Core's own social memories
+       list it. The MayRequire is on a list item naming a hediff, not on a def, so nothing
+       here is translated or needs a load root of its own.
 
        Baby is allowed on both sides of the filter because vanilla allows babies to be spoken to
        and to receive social memories. -->
@@ -21,6 +24,9 @@
     <nullifyingTraits>
       <li>Psychopath</li>
     </nullifyingTraits>
+    <nullifyingHediffs>
+      <li MayRequire="Ludeon.RimWorld.Anomaly">Inhumanized</li>
+    </nullifyingHediffs>
     <stages>
       <li>
         <label>shown a plush toy</label>

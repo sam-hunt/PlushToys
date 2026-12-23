@@ -96,6 +96,9 @@ What the design deliberately left out is in `TODOs.md`.
 - **A settings change keeps the toy faces and their materials** (sections 4.6 and 5,
   Changed). The first cut dropped and destroyed them whenever the settings window closed,
   and redrew every statue on a map so that none drew with a dead material.
+- **Inhumanized empties a shown-toy memory**, through a `MayRequire` list item on the def,
+  the one such item in the main tree (sections 2 and 7, Changed). The first cut left it to
+  the interaction worker alone, which stops a new memory and not one already held.
 - **Vanilla builds a show-off's log sentence** (section 7, Changed), from a grammar request
   that a postfix gives the toy's rules. The first cut built the sentence itself, in a prefix
   that skipped vanilla's method for those entries.
@@ -286,6 +289,10 @@ XML only, one def:
   `IfModActive` in `LoadFolders.xml`), never `MayRequire` in the main tree. A main-tree def must
   not name a DLC def either (a Biotech `StatDef` in `statBases` is a cross-reference error
   without Biotech); such values are added by a patch in the compat root.
+  - **One exception (Changed):** a `MayRequire` list item that names a DLC def where vanilla's
+    own defs carry the same item. `PLT_ShownToy` lists Anomaly's Inhumanized among its
+    `nullifyingHediffs`, as Core's social memories do (section 7). A list item is not a def,
+    so it has no DefInjected entry to gate. The first cut allowed none.
 - **Combat Extended (Decided 2026-12-21).** Supported through a compat load root of its own
   (`1.7/Mods/Combat Extended/`), gated as the DLC roots are, and with no reference to its
   assembly: the def side is a patch (section 3.2) and the code tells a shield by its class

@@ -223,7 +223,9 @@ no apparel that gives mood to every wearer. What changed, each under its item be
    polled for every pawn. A relic still takes a venerated animal (section 9).
 6. **Showed off.** A custom `InteractionWorker` with `RandomSelectionWeight` 0.02 when the
    initiator holds a toy (chitchat is 1); the recipient gets a small `Thought_MemorySocial`
-   (+opinion). Babies cannot initiate. The def needs a `symbol` texture and rule pack text.
+   (+opinion). Babies cannot initiate. The worker refuses an Inhumanized pawn on either side,
+   and the memory lists Inhumanized among its `nullifyingHediffs` under a `MayRequire` list
+   item (**Changed**, section 2), which empties a memory gained before the hediff. The def needs a `symbol` texture and rule pack text.
    - **The log names the animal (Proposed):** "Ann showed off her husky plush toy to Bob."
      `TryInteractWith` builds a plain `PlayLogEntry_Interaction` itself, and what a worker can
      hand back is saved as def references, so nothing per interaction survives a save. The

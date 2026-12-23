@@ -263,7 +263,10 @@ assembly attributes stay `X.Y.Z.0`); `release.yml` treats any suffixed tag as a 
 - A compat root's language files must never reuse a main-tree file's language-relative path (`DefInjected/<Type>/<File>.xml`, `Keyed/<File>.xml`): the game dedups language files per mod by that path and silently skips one whole file, in an enumeration order that is not LoadFolders order. Suffix compat-root filenames with the gate's name (`WeaponTraits_Royalty.xml`).
 - No two load roots may share a root-relative path under `Defs/` or `Patches/` (`Patches/ApparelStats.xml` in two compat roots): the game loads one XML file per such path per mod, the later-listed root's, and silently drops the other (`DirectXmlLoader.XmlAssetsInModFolder`, 1.6 and 1.7). Name each compat root's files for what they patch. A mod with a test suite can hold the rule mechanically: HemophageWarcasket's `Tests/1.6/CompatPatchTests.cs` (`NoTwoLoadRoots_ShareADefOrPatchPath`) is the model.
 - **Soft DLC content (Decided in Design.md section 2):** Biotech, Ideology, Anomaly and Odyssey
-  content goes in `1.7/Mods/<Name>/` compat roots, never `MayRequire` in the main tree. Add each
+  content goes in `1.7/Mods/<Name>/` compat roots, never `MayRequire` in the main tree. The one
+  exception is a `MayRequire` list item naming a DLC def where vanilla's own defs carry the same
+  item (`Inhumanized` in a thought's `nullifyingHediffs`): a list item is not a def and has no
+  DefInjected entry to gate. Add each
   root's `IfModActive` entry to `LoadFolders.xml` with its first file. `Tests/1.7/LoadFolderTests.cs`
   holds the shared-path rule above mechanically.
 

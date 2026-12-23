@@ -18,8 +18,8 @@
        A baby has no traits, so the Psychopath nullifier only ever applies to older pawns.
        Baby must be listed in the stage filter, because the default leaves it out, and
        validWhileDespawned keeps the thought on a baby carried by an adult.
-       Inhumanized (Anomaly) is checked in the worker, not here, because a hediff reference in
-       this file would need a DLC gate. -->
+       Inhumanized (Anomaly) is checked in the worker, not here: the worker gives no thought
+       at all, where a nullifier would leave it in the Needs tab at a mood of nothing. -->
   <ThoughtDef>
     <defName>PLT_HoldingToyMood</defName>
     <workerClass>PlushToys.ThoughtWorker_HoldingToy</workerClass>
