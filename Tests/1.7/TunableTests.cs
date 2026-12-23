@@ -6,7 +6,9 @@ namespace PlushToys.Tests;
 // stops of a banded row (Stops) and which stop a stored value sits on (Nearest). Pure functions
 // over floats, so the suite needs no game context beyond loading the type. Tunable is the
 // warcasket family's shared file and these are its tests as the family runs them, so they
-// cover the scaled and banded rows this mod has none of.
+// cover the scaled and banded rows this mod has none of. Loading the type loads the game's
+// assemblies, hence the trait (see the Tests csproj).
+[Trait("Needs", "GameAssemblies")]
 public class TunableTests
 {
     // Stored hours per real second at normal speed (sixty ticks a second, 2500 an hour), which

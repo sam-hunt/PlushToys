@@ -69,6 +69,16 @@ jobs:
       - name: Build
         run: dotnet build PlushToys.sln -c Release
 
+      # The runner has no game install, so the test output holds the Krafs reference
+      # assemblies, which the CLR refuses to execute. Only the tests that load no game
+      # assembly can run here: the repo-structure checks and the pure logic that names
+      # no engine type. The rest carry the trait filtered out below and run locally
+      # (the /release build gate); see Tests/1.7/PlushToys.Tests.csproj.
+      - name: Test
+        run: >
+          dotnet test PlushToys.sln -c Release --no-build
+          --filter "Needs!=GameAssemblies"
+
       - name: Stage mod files
         # Reuse the .csproj's StageMod target — the single source of truth for what
         # files constitute the mod — so the release zip can never drift from the

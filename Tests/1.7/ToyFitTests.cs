@@ -7,6 +7,8 @@ namespace PlushToys.Tests;
 // that picks the point of a texture drawn at the middle of its quad, both with no engine
 // calls. The bodies below are the measured shares of real textures (bounds width, bounds
 // height, filled area; or, along one axis, the bounds' edges and the centre of mass).
+// Loading ToyFit loads the game's assemblies, hence the trait (see the Tests csproj).
+[Trait("Needs", "GameAssemblies")]
 public class ToyFitTests
 {
     private const float Close = 0.005f;

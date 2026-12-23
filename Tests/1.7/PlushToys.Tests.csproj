@@ -9,7 +9,12 @@
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <!-- Headless: no live RimWorld game context, no maps, no Find.*. The tests cover repo
          structure (LoadFolders.xml and the Defs/Patches layout) and any pure logic in the mod
-         that never touches the engine. -->
+         that never touches the engine.
+         A test class whose code loads a game assembly, even just for a Mathf call or a type
+         with a Vector2 member, carries [Trait("Needs", "GameAssemblies")]: the release
+         workflow has no game install and runs the suite with that trait filtered out
+         (.github/workflows/release.yml), so an unmarked class of that kind fails the
+         release. A local `dotnet test` runs everything. -->
   </PropertyGroup>
 
   <!-- ===== Where the game's runtime assemblies come from =====
@@ -67,7 +72,8 @@
        transitively); the framework copies (System.*, Microsoft.*, netstandard, mscorlib)
        and the host/runtime natives are excluded so the SDK's shared runtime stays in
        charge. Fall back to Krafs's ref/ folder only when no install is found: that mode
-       keeps `dotnet build` green on CI without the game but cannot run the tests. -->
+       keeps `dotnet build` green on CI without the game, where only the tests that load
+       no game assembly can run (the CLR refuses to execute a reference assembly). -->
   <Target Name="CopyRimWorldAssembliesToTestOutput" AfterTargets="Build">
     <ItemGroup Condition="'$(UseRuntimeAssemblies)' == 'true'">
       <_RimWorldAssemblies Include="$(RimWorldRuntimePath)/*.dll"

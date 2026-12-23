@@ -71,7 +71,7 @@ every diff and owns every commit. Never copy decompiled game source or game XML 
 # Build (outputs to 1.7/Assemblies/ AND atomically redeploys to the RimWorld Mods folder)
 dotnet build PlushToys.sln -c Release
 
-# Unit tests (headless xunit, on the .NET 10 runtime)
+# Unit tests (headless xunit, on the .NET 10 runtime; the full suite needs the game install)
 dotnet test PlushToys.sln
 
 # Stage the mod into an arbitrary folder (used by CI; same manifest as the local deploy)
@@ -96,6 +96,11 @@ candidate or not: that mod's DLL is what runs, so re-pin whenever it updates (th
 says where to read its build). A `Krafs.Rimworld.Ref` pin that is a pre-release carries a
 `PRE-RELEASE PIN` marker in the csproj comment and must be bumped to the final before the
 pinning branch merges to `main`.
+
+**Tests that load the game.** CI has no game install, so the release workflow runs only the
+tests that load no game assembly. A test class whose code does load one (a `Mathf` call or a
+mod type with a `Vector2` member is enough) carries `[Trait("Needs", "GameAssemblies")]`; an
+unmarked one fails the release. The Tests csproj header has the mechanics.
 
 **WSL setup:** `RIMWORLD_PATH` in `~/.bashrc` pointing at the Windows install, e.g.
 `/mnt/c/Program Files (x86)/Steam/steamapps/common/RimWorld`.
@@ -208,7 +213,7 @@ TODOs.md         - Ledger of what the design deliberately left out
 **Releases:** run the `/release` skill, or by hand: add the version's `## [X.Y.Z]` section to
 `CHANGELOG.md`, bump `About/About.xml` `<modVersion>` and `Source/1.7/Properties/AssemblyInfo.cs`,
 then push a `v*.*.*` tag. The GitHub Actions workflow (`.github/workflows/release.yml`) runs the
-translation checker, builds,
+translation checker, builds, runs the tests that need no game install,
 stages via `StageMod`, lifts the tag's CHANGELOG section into the release body — and **fails the
 release if that section is missing**. Release candidates are `X.Y.Z-rc.N` tags: CHANGELOG-less and
 Workshop-less, with the suffix only in `modVersion` and `AssemblyInformationalVersion` (the numeric
