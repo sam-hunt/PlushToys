@@ -69,7 +69,9 @@ tentacle arm (`Hediffs_BodyParts_Prosthetic.xml`: `childScale`, per-facing flip)
     the shield can be used (two hands, a weapon that suits a shield) is left out: with such
     a weapon the weapon rule hides the toy anyway, and a one-handed wearer with no weapon
     loses the drawn toy while drafted though no shield is drawn
-    (`VanillaExpandedFrameworkCompat` has why).
+    (`VanillaExpandedFrameworkCompat` has why). The pictures the framework draws for a
+    verb (a shoulder turret, a drone) are not in a hand and are not a full hand
+    (section 2).
   - **A baby in bare arms under Simple Baby Carry is a full hand too (Decided 2026-12-23).**
     That mod keeps a baby in its carry out of `Pawn_CarryTracker.CarriedThing`, so that the
     carrier's weapon is still drawn, and the draw parms take their carried thing from

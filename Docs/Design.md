@@ -280,6 +280,13 @@ XML only, one def:
   do. `Scripts/visual-probe.py --extra-mod OskarPotocki.VanillaFactionsExpanded.Core
   --extra-mod VanillaExpanded.VARME` is the test bed: Vanilla Armour Expanded is defs and
   art alone, and its riot shield is the probe's.
+  - The framework's verb drawing (its second assembly, `MVCF.dll`) needs no rule. It draws a
+    verb's picture on the pawn outside the render tree; in every mod found that is a turret
+    or a drone placed by the def's own offsets (a shoulder, the back), not in a hand, and
+    the toy stays drawn. One mode, `drawAsEquipment`, would put the picture where a carried
+    weapon goes with no weapon held, over the toy facing south. No mod found sets it, among
+    the installed mods and in a search of public repositories, so it has no rule; one that
+    does would want the full-hand treatment of section 5.
 - **Toddlers (`cyanobot.toddlers`; Proposed 2026-12-22).** Supported from code alone
   (`Source/1.7/Compat/ToddlersCompat.cs`, which has the facts as read from its assembly), with
   no load root and no reference to its assembly. The break and its fix are in section 3.3

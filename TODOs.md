@@ -12,7 +12,6 @@
     - A pawn recolouring a held toy at a styling station, spending dye (4.8).
   - **With other mods**
     - Simple Baby Carry: plush play offered to a carrier for the baby it carries, and what the carer does afterwards (2, 5).
-    - Vanilla Expanded Framework: whether any mod's verb drawing (MVCF) puts something in a hand with no weapon drawn (2, 5).
 - The smoke test and sidecar pin Biotech only. Ideology, Odyssey and Anomaly have no compat root, but their kinds reach the pool, the relic patch only runs with Ideology and the statue patches only with Odyssey. The visual probe boots with every DLC; run it before release.
 - full review of player-facing English text copy
 - rewrite the english workshop description by hand and rederive the readme description from it

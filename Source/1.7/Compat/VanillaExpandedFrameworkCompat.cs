@@ -10,8 +10,8 @@ namespace PlushToys;
 // (OskarPotocki.VanillaFactionsExpanded.Core), with no reference to its assembly and no load
 // root: it needs no def of ours and we need none of its.
 //
-// Read on the framework's 1.7 build (VEF.dll 1.1.7.0, the Workshop copy of 2026-12-13),
-// against RimWorld 1.7.5041 rev1065.
+// Read on the framework's 1.7 build (VEF.dll 1.1.7.0 and MVCF.dll 2.0.0.1, the Workshop copy
+// of 2026-12-13), against RimWorld 1.7.5041 rev1065.
 //
 // The one thing that clashes. The framework's shield is apparel of the class
 // VEF.Apparels.Apparel_Shield, which draws itself from DrawWornExtras with no render node,
@@ -52,6 +52,18 @@ namespace PlushToys;
 //     a hit to a hand then reaches the toy as it does without the framework.
 //   - Its patches on every worn apparel or every render node act on its own classes, comps
 //     and def extensions, or on the head and body nodes; the toy's node hangs off the root.
+//   - Its verb framework (MVCF.dll, a second assembly) draws a verb's picture on the pawn
+//     from a postfix on PawnRenderUtility.DrawEquipmentAndApparelExtras, outside the render
+//     tree, once a mod turns its Drawing feature on. The postfix runs after the loop over
+//     worn apparel that the toy's watch lives in (PlushToy.DrawWornExtras), and the
+//     framework leaves vanilla's weapon test alone (ToyUtility.WeaponDrawn). In the mods
+//     read (Vanilla Apparel Expanded Accessories, Eventide Warcasket) the picture is a
+//     turret placed by the def's own offsets, at a shoulder facing south and behind the
+//     wearer side-on: not in a hand, so the toy stays drawn.
+//   - One mode of that drawing would clash, and has no rule here: drawAsEquipment puts the
+//     picture where a carried weapon goes, with no weapon needed, which facing south is
+//     over the toy. No mod found sets it. A rule for it would have to read the framework's
+//     per-pawn verb manager by reflection, in the parallel pre-draw.
 //   - The animals whose art its node classes choose are in Design.md section 4.1.
 public static class VanillaExpandedFrameworkCompat
 {
