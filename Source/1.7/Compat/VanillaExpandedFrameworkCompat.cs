@@ -37,8 +37,9 @@ namespace PlushToys;
 // drawn toy while drafted though the shield is not drawn either.
 //
 // A shield is told by its class, looked up by name once per load (Startup.Run) and null
-// without the framework, which makes ShieldDrawn a single null check there. With Combat
-// Extended as well, a shield that mod's patches turn into its own class is a
+// without the framework, which makes ShieldDrawn a single null check there. With the
+// framework active and no such class, Resolve says so in the log and the rule is off. With
+// Combat Extended as well, a shield that mod's patches turn into its own class is a
 // CombatExtendedCompat shield and none of this one's.
 //
 // What needs nothing, for whoever reads this next:
@@ -73,8 +74,10 @@ public static class VanillaExpandedFrameworkCompat
 
     private static Type shieldType;
 
+    // Run on every play-data load (Startup.Run).
     public static void Resolve() =>
-        shieldType = ModDetection.IsActive(PackageId) ? GenTypes.GetTypeInAnyAssembly(ShieldTypeName) : null;
+        shieldType = ModDetection.ModType(PackageId, "Vanilla Expanded Framework", ShieldTypeName,
+            "A plush toy stays drawn in the hand of a pawn whose shield from that framework is drawn.");
 
     public static bool IsShield(Apparel apparel) => shieldType != null && shieldType.IsInstanceOfType(apparel);
 

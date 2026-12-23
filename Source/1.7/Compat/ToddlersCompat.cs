@@ -63,6 +63,8 @@ public static class ToddlersCompat
     // build of it that has moved the method).
     public static MethodInfo ApplyApparelSettingsMethod()
     {
+        if (!ModDetection.IsActive(PackageId))
+            return null;
         System.Type type = GenTypes.GetTypeInAnyAssembly(ApparelSettingsTypeName);
         return type == null ? null : AccessTools.Method(type, ApplyMethodName, System.Type.EmptyTypes);
     }
@@ -70,16 +72,17 @@ public static class ToddlersCompat
     // Run on every play-data load (Startup.Run), after the patches are applied.
     public static void Resolve()
     {
+        if (!ModDetection.IsActive(PackageId))
+            return;
         KeepToyForBabies();
-        if (ModDetection.IsActive(PackageId) && ApplyApparelSettingsMethod() == null)
+        if (ApplyApparelSettingsMethod() == null)
         {
             Log.Warning($"[Plush Toys] Toddlers is active but {ApparelSettingsTypeName}.{ApplyMethodName} was not found. "
                 + "Changing its baby apparel setting may stop babies and toddlers from holding a plush toy until the game is restarted.");
         }
     }
 
-    // A baby can hold a toy, whatever has been done to the def's stage filter. Without
-    // Toddlers this restates the def's own value.
+    // A baby can hold a toy, whatever has been done to the def's stage filter.
     public static void KeepToyForBabies() =>
         PLT_DefOf.PLT_PlushToy.apparel.developmentalStageFilter |= DevelopmentalStage.Baby;
 }

@@ -20,6 +20,7 @@ namespace PlushToys;
 // A shield is told by its class: every CE shield, and every other mod's built on CE, is a
 // CombatExtended.Apparel_Shield. The type is looked up by name once per load
 // (Startup.Run) and is null without CE, which makes ShieldDrawn a single null check there.
+// With CE active and no such class, Resolve says so in the log and the rule is off.
 //
 // Read on Combat Extended 16.7.4.0; its 1.7 branch has the same class and test.
 public static class CombatExtendedCompat
@@ -32,8 +33,10 @@ public static class CombatExtendedCompat
 
     public static bool Active => shieldType != null;
 
+    // Run on every play-data load (Startup.Run).
     public static void Resolve() =>
-        shieldType = ModDetection.IsActive(PackageId) ? GenTypes.GetTypeInAnyAssembly(ShieldTypeName) : null;
+        shieldType = ModDetection.ModType(PackageId, "Combat Extended", ShieldTypeName,
+            "A plush toy stays drawn in the hand of a pawn whose Combat Extended shield is drawn.");
 
     public static bool IsShield(Apparel apparel) => shieldType != null && shieldType.IsInstanceOfType(apparel);
 
