@@ -22,7 +22,7 @@ reference to "section N" may point into another file.
 | `PlayLog.Add` | postfix | tie a show-off's log entry to the toy's animal and nickname |
 | `PlayLogEntry_Interaction.ToGameStringFromPOV_Worker` | prefix | the show-off sentence names the animal and the toy |
 | `RenameUIUtility.DrawRenameButton(Rect, IRenameable)` | prefix | the inspect pane's rename button opens the toy's rename window |
-| `Widgets.ColorSelector` | prefix | the styling station's colour row shows the toy with its ribbon in the picked colour (Ideology) |
+| `Widgets.ColorSelector` | prefix | the styling station's colour row shows the toy with its ribbon in the picked colour, and offers it the pastels (Ideology, section 4.8) |
 | `GenRecipe.PostProcessProduct` | postfix | a toy finished at a bench takes the animal and ribbon colour of its unfinished toy (section 8) |
 | `BillUtility.MakeNewBill` | postfix | the toy's recipe makes our bill, which can name the animal (section 8) |
 
@@ -47,6 +47,7 @@ coloured DLC names).
 | Display: the toy previews (below) | | |
 | Display: Size of toys not being held (section 4.4) | 0.5 to 1.5 cells in 0.05 steps | 0.9 cells |
 | Display: Ribbons on toys not being held (section 4.8) | toggle | on |
+| Display: Pastel ribbon colors at styling stations (Ideology, section 4.8) | toggle | on |
 | Animals | toggle | on |
 | Insectoids | toggle | off |
 | Mechanoids | toggle | off |

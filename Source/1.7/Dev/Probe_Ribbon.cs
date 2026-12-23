@@ -29,8 +29,10 @@ namespace PlushToys;
 // (PawnRenderer.EnsureGraphicsInitialized) and no frame has to pass between the steps.
 //
 // CheckStylingStation proves the styling station dialog opens on its apparel colour tab with
-// the toy among the colours it previews; the shot shows the row and the three portraits in
-// the colour set for the toy. StylingDialog builds the dialog.
+// the toy among the colours it previews, and that the toy's row was handed the pastels after
+// the station's own colours (Widgets_ColorSelector_Patch, with its setting at the default);
+// the shot shows the row and the three portraits in the colour set for the toy.
+// StylingDialog builds the dialog.
 //
 // Engine facts relied on (1.7.5041 rev1065, decompile-verified):
 //   - CompColorable.Color is the comp's colour once it is active and the def's graphic colour
@@ -216,7 +218,8 @@ public static class Probe_Ribbon
         }
     }
 
-    // Run while the dialog is open.
+    // Run while the dialog is open and has been drawn, which is when the toy's row is handed
+    // its colours.
     public static string CheckStylingStation(Window window, Pawn pawn, string error)
     {
         if (error != null)
@@ -228,9 +231,15 @@ public static class Probe_Ribbon
             return "FAIL the holder has no toy";
         bool listed = ApparelColors(dialog).TryGetValue(toy, out Color previewed);
         bool onTab = CurTab.GetValue(dialog) is Dialog_StylingStation.StylingTab.ApparelColor;
-        return (listed && onTab && previewed.IndistinguishableFrom(Picked) ? "PASS " : "FAIL ")
+        IReadOnlyList<Color> row = Patches.Widgets_ColorSelector_Patch.RowColors;
+        int pastels = ToyRibbon.Pastels.Count;
+        bool offered = row.Count > pastels;
+        for (int i = 0; offered && i < pastels; i++)
+            offered = row[row.Count - pastels + i].IndistinguishableFrom(ToyRibbon.Pastels[i]);
+        return (listed && onTab && previewed.IndistinguishableFrom(Picked) && offered ? "PASS " : "FAIL ")
             + $"dialog open, on the apparel colour tab {onTab}, toy listed {listed}"
-            + (listed ? $", previewed {previewed}, own colour {toy.RibbonColor}" : "");
+            + (listed ? $", previewed {previewed}, own colour {toy.RibbonColor}" : "")
+            + $", the toy's row has {row.Count} colours, the pastels last {offered}";
     }
 }
 #endif

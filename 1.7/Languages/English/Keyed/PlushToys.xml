@@ -100,6 +100,15 @@
   <PLT_RibbonSize>Size of ribbons</PLT_RibbonSize>
   <PLT_RibbonSizeDesc>How large a toy's ribbon will appear, relative to the toy.</PLT_RibbonSizeDesc>
 
+  <!-- A pawn holding a toy can recolour its ribbon at a styling station (Ideology), on the
+       same tab as its clothes and from the same list of colours. A new toy is made with a
+       ribbon in one of five pastel colours (pink, blue, yellow, green, lavender), and that
+       list has none of them. This toggle adds the five to the toy's row there. It is the
+       last row of the Display section. Without Ideology its label ends on the
+       "(requires ...)" suffix further down. -->
+  <PLT_PastelRibbonColors>Pastel ribbon colors at styling stations</PLT_PastelRibbonColors>
+  <PLT_PastelRibbonColorsDesc>When enabled, a styling station will also offer the pastel ribbon colors that new toys are made with. When disabled, a toy will only be offered the same colors as clothing. Default: {0}.</PLT_PastelRibbonColorsDesc>
+
   <!-- Under the Display section's rows for held toys the window shows small pictures of
        pawns holding a toy, which follow the rows above as they are changed, and after
        them one of a toy that is not being held. The pawns can only be drawn while a
@@ -184,7 +193,8 @@
        ("Entities (14) (Anomaly)"). The second replaces both while it is missing
        ("Entities (requires Anomaly)"), and also closes the label of a slider that needs
        Biotech while it is missing ("Learning rate bonus (requires Biotech)", "Size of toys
-       held by babies (requires Biotech)"). -->
+       held by babies (requires Biotech)") and of the pastel ribbon colors toggle while
+       Ideology is missing. -->
   <PLT_DlcSuffix> ({0})</PLT_DlcSuffix>
   <PLT_RequiresSuffix> (requires {0})</PLT_RequiresSuffix>
 

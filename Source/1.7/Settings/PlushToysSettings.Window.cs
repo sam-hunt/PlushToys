@@ -45,6 +45,12 @@ namespace PlushToys;
 // string, which would strip the DLC name's colour, and the learning row has no def field
 // for a slider to stand on.
 //
+// The row that needs Ideology. "Pastel ribbon colors at styling stations" closes the Display
+// section, after the rows that need nothing but the game: the styling station is
+// Ideology's. Without it the row stays visible (Settings/CLAUDE.md rule 1), greyed and
+// unticked with the requirement in its label, and its stored value is left alone
+// (ToggleRow's forced).
+//
 // Choice row. "Allow changing a toy's animal" picks one of three and is the one row with a
 // button (ChoiceRow). It leads the Display section, above the boxes. Its tooltip has a
 // paragraph for each option, opening on the option's name in OptionColor.
@@ -185,10 +191,12 @@ public partial class PlushToysSettings
     // The previews sit under every row for a held toy, the ribbon's size included, and the
     // two rows for toys not being held come after them, right under the previews' last
     // tile, which is the one that shows them: with those two above, the previews would
-    // open below the window's foot.
+    // open below the window's foot. The styling station's pastels come last: no tile shows
+    // them, and theirs is the one row here that needs Ideology.
     private void DrawDisplaySection(Listing_Standard listing)
     {
         bool biotech = ModDetection.IsActive(ModContentPack.BiotechModPackageId);
+        bool ideology = ModDetection.IsActive(ModContentPack.IdeologyModPackageId);
         BeginSection(listing, "PLT_SectionDisplay", null, first: true);
         ChoiceRow(listing, "PLT_AnimalChange".Translate(), AnimalChangeTip(),
             animalChange, AnimalChangeLabel, chosen => animalChange = chosen);
@@ -205,6 +213,11 @@ public partial class PlushToysSettings
         PreviewRow(listing);
         groundToySize.DoRow(listing);
         ToggleRow(listing, "PLT_RibbonOnLooseToys".Translate(), ToggleTip("PLT_RibbonOnLooseToysDesc", RibbonOnLooseToysDefault), ref ribbonOnLooseToys);
+        string pastels = "PLT_PastelRibbonColors".Translate().Resolve();
+        if (!ideology)
+            pastels += "PLT_RequiresSuffix".Translate(ExpansionName(ModContentPack.IdeologyModPackageId, ColorLibrary.Salmon)).Resolve();
+        ToggleRow(listing, pastels, ToggleTip("PLT_PastelRibbonColorsDesc", PastelRibbonColorsDefault), ref pastelRibbonColors,
+            ideology ? null : false);
         EndSection(listing);
     }
 
@@ -417,14 +430,27 @@ public partial class PlushToysSettings
 
     // A checkbox row laid out as a Tunable row is, the box at the row's end; a click anywhere
     // on the row flips it.
-    private static void ToggleRow(Listing_Standard listing, string label, string tooltip, ref bool value)
+    // forced: null for a live row, or the value a locked row shows whatever is stored (false
+    // for one a missing DLC locks, Settings/CLAUDE.md rule 2). A locked row is drawn in
+    // vanilla's inactive grey, label and box alike, and takes no click, so the stored value
+    // is never written and comes back with the DLC. Its tooltip still reads.
+    private static void ToggleRow(Listing_Standard listing, string label, string tooltip, ref bool value, bool? forced = null)
     {
         Rect row = listing.GetRect(Tunable.RowHeight);
         row.xMin += Tunable.RowIndent;
         row.xMax -= Tunable.RowEndPad;
-        Widgets.DrawHighlightIfMouseover(row);
         TooltipHandler.TipRegion(row, tooltip);
-        Widgets.CheckboxLabeled(row, label, ref value);
+        if (forced is bool shown)
+        {
+            GUI.color = Widgets.InactiveColor;
+            Widgets.CheckboxLabeled(row, label, ref shown, disabled: true);
+            GUI.color = Color.white;
+        }
+        else
+        {
+            Widgets.DrawHighlightIfMouseover(row);
+            Widgets.CheckboxLabeled(row, label, ref value);
+        }
         listing.Gap(Tunable.RowGap);
     }
 

@@ -35,6 +35,7 @@ public partial class PlushToysSettings : ModSettings
     private const bool RibbonOnHeldToysDefault = true;
     private const bool ShowToysOfCarriedPawnsDefault = true;
     private const bool RibbonOnLooseToysDefault = true;
+    private const bool PastelRibbonColorsDefault = true;
     private const float RibbonSizeDefault = 40f;
     private const AnimalChange AnimalChangeDefault = AnimalChange.WhileUnfinished;
     private const float ChildToyChanceDefault = 25f;
@@ -99,6 +100,11 @@ public partial class PlushToysSettings : ModSettings
     // toys" in the window, as the held sizes do, and does nothing while that is off.
     public bool ribbonOnHeldToys = RibbonOnHeldToysDefault;
     public bool ribbonOnLooseToys = RibbonOnLooseToysDefault;
+
+    // While true the styling station offers a toy's ribbon the pastels a new toy's is rolled
+    // from, after its own colours (Widgets_ColorSelector_Patch). Does nothing without
+    // Ideology, whose station it is, and the window locks its row then.
+    public bool pastelRibbonColors = PastelRibbonColorsDefault;
 
     // How large a toy's ribbon is drawn (Design.md section 4.8, ToyRibbon): the side of its
     // quad as a percentage of a typical toy's, in steps of five, the same in the hand, on
@@ -202,6 +208,7 @@ public partial class PlushToysSettings : ModSettings
         groundToySize.ExposeData();
         Scribe_Values.Look(ref ribbonOnHeldToys, "ribbonOnHeldToys", RibbonOnHeldToysDefault);
         Scribe_Values.Look(ref ribbonOnLooseToys, "ribbonOnLooseToys", RibbonOnLooseToysDefault);
+        Scribe_Values.Look(ref pastelRibbonColors, "pastelRibbonColors", PastelRibbonColorsDefault);
         ribbonSize.ExposeData();
         Scribe_Values.Look(ref showToysOfCarriedPawns, "showToysOfCarriedPawns", ShowToysOfCarriedPawnsDefault);
         Scribe_Values.Look(ref animalChange, "animalChange", AnimalChangeDefault);
@@ -229,6 +236,7 @@ public partial class PlushToysSettings : ModSettings
         groundToySize.Reset();
         ribbonOnHeldToys = RibbonOnHeldToysDefault;
         ribbonOnLooseToys = RibbonOnLooseToysDefault;
+        pastelRibbonColors = PastelRibbonColorsDefault;
         ribbonSize.Reset();
         showToysOfCarriedPawns = ShowToysOfCarriedPawnsDefault;
         animalChange = AnimalChangeDefault;

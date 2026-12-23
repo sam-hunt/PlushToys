@@ -140,6 +140,11 @@ What the design deliberately left out is in `TODOs.md`.
   the hand, on the ground and in the mod's icons alike. The ribbon was a fixed 0.367 of a
   typical toy, tuned on the placeholder bow and about a tenth smaller than that once the
   commissioned bow, which fills less of its canvas, replaced it.
+- **The styling station offers a toy's ribbon the pastels** (sections 4.8, 11 and 12,
+  Changed): the five colours a new toy rolls are added to the toy's row on the apparel
+  colour tab, after the station's own, behind the Display toggle "Pastel ribbon colors at
+  styling stations", on by default and locked without Ideology. The station's colours have
+  no pastel among them, so a toy dyed once could not be dyed back.
 - **Settings tune what holding a toy does** (sections 6, 7 and 12, Changed): six sliders
   under "Held toy effects" for the mood of adults, children and babies, the rest and learning
   offsets and the share of Manipulation kept, each defaulting to the shipped number and

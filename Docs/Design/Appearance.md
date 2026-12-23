@@ -504,6 +504,17 @@ dyed toy looked no different.
   `PostMake`. **Rejected: a `colorGenerator` on the def**, vanilla's own way to roll one:
   `ThingDef.ResolveIcon` tints the def's icon with it, which suits a garment that takes its
   colour all over and not an icon of the whole toy.
+- **The styling station offers a toy the five pastels (Changed 2026-12-24).** Its colours
+  are one list for all apparel (`Dialog_StylingStation.AllColors`: the pawn's ideoligion
+  colour and every `ColorDef` of type `Ideo` or `Misc`), with nothing near a pastel in it,
+  so a toy dyed once could not be dyed back. The `Widgets.ColorSelector` prefix that draws
+  the toy's row (section 11) hands that row the station's colours with the pastels after
+  them, so every colour keeps the place it has on the rows of the pawn's clothes. A Display
+  toggle, on by default, switches it (section 12).
+  - **Rejected: the pastels as `ColorDef`s of type `Misc`**, which needs no code. The
+    station would list them for every garment, pawn generation picks favourite colours
+    from the same defs (about one pawn in eight would favour a pastel), the hair colours
+    take any `ColorDef` that does not opt out, and each def needs a translated label.
 - **Where it is drawn:**
   - in the hand, by a child of the held-toy node (section 5);
   - on the ground, a shelf or carried, by the toy's ground graphic, after the toy and at

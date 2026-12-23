@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using HarmonyLib;
 using RimWorld;
 using UnityEngine;
@@ -6,7 +7,7 @@ using Verse;
 namespace PlushToys.Patches;
 
 // Shows a toy as itself on the styling station's apparel colour tab, with its ribbon in the
-// colour being picked.
+// colour being picked, and offers it the pastels a new toy's ribbon is rolled from.
 //
 // Dialog_StylingStation.DrawApparelColor (1.7.5041 rev1065) lists every worn apparel that has
 // a CompColorable, the toy included, and for each calls
@@ -25,6 +26,24 @@ namespace PlushToys.Patches;
 // free. A relic whose style has an icon of its own is not matched and keeps vanilla's row,
 // and so does any other caller that passes the def's icon. The row vanilla draws for
 // apparel the pawn may not recolour (locked by a quest) does not come through here.
+//
+// The pastels. The list every row is handed is the station's one list for all apparel
+// (Dialog_StylingStation.AllColors: the pawn's ideoligion colour and every ColorDef of type
+// Ideo or Misc, sorted), and no colour in the game's own is near a pastel, so a toy dyed
+// once could never be dyed back. The prefix hands the toy's row a list of its own, the
+// station's with ToyRibbon.Pastels after it, while the "Pastel ribbon colors at styling
+// stations" setting is on. After and not before, so every colour the station has stays in
+// the place it has on the rows of the pawn's clothes above and below. ColorSelector wraps
+// its boxes to the row's width, 17 to a line in the station's window, and the station's
+// row has room for three lines, so the game's 36 colours and the five pastels end part way
+// along the third. The list is refilled on every call, cheaper than knowing when the
+// station's has changed, and is one list for every caller: main thread only, as all GUI
+// is.
+//
+// Rejected: the pastels as ColorDefs of type Misc, which the station would list with no
+// code. It lists them for every garment, pawn generation picks favourite colours from the
+// same defs (PawnGenerator, Pawn_StoryTracker), and the hair colours take any ColorDef that
+// does not opt out.
 [HarmonyPatch(typeof(Widgets), nameof(Widgets.ColorSelector))]
 public static class Widgets_ColorSelector_Patch
 {
@@ -34,7 +53,13 @@ public static class Widgets_ColorSelector_Patch
     private static readonly AccessTools.FieldRef<Dialog_StylingStation, Pawn> StationPawn =
         AccessTools.FieldRefAccess<Dialog_StylingStation, Pawn>("pawn");
 
-    public static void Prefix(Rect rect, ref Color color, ref Texture icon, int colorSize)
+    // The colours the toy's row was last handed: the station's, then the pastels. Public for
+    // the visual probe's check (Probe_Ribbon).
+    private static readonly List<Color> rowColors = new List<Color>();
+
+    public static IReadOnlyList<Color> RowColors => rowColors;
+
+    public static void Prefix(Rect rect, ref Color color, ref List<Color> colors, ref Texture icon, int colorSize)
     {
         if (icon == null || icon != PLT_DefOf.PLT_PlushToy.uiIcon)
             return;
@@ -45,5 +70,29 @@ public static class Widgets_ColorSelector_Patch
         float side = colorSize * 4;
         ToyGraphics.DrawIcon(new Rect(rect.x + IconInset, rect.y + IconInset, side, side), toy, ribbon: color);
         icon = BaseContent.ClearTex;
+        if (colors != null && PlushToysMod.Settings.pastelRibbonColors)
+            colors = WithPastels(colors);
+    }
+
+    // The station's colours with every pastel it does not already have after them.
+    private static List<Color> WithPastels(List<Color> station)
+    {
+        rowColors.Clear();
+        rowColors.AddRange(station);
+        foreach (Color pastel in ToyRibbon.Pastels)
+        {
+            bool listed = false;
+            foreach (Color known in station)
+            {
+                if (known.IndistinguishableFrom(pastel))
+                {
+                    listed = true;
+                    break;
+                }
+            }
+            if (!listed)
+                rowColors.Add(pastel);
+        }
+        return rowColors;
     }
 }

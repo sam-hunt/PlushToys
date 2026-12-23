@@ -33,7 +33,9 @@ by eye):
   being changed, and the rename window's art and the Choose animal gizmo the toy's own.
 - The styling station's apparel colour tab lists the toy as itself with its ribbon in the
   colour picked for it, in place of the def's icon, and the station's portraits show the
-  held toy's ribbon in that colour.
+  held toy's ribbon in that colour. The toy's row ends on the five pastels, part way along
+  its third line, and the rows of the holder's clothes above it have the station's colours
+  alone, box for box under the toy's.
 - A statue of a holder shows the same animal in the statue's stone colour, with the outline
   the toys beside it have, and a statue's thrumbo toy has its body and its ribbon in the
   hand as a holder's has.
@@ -196,7 +198,8 @@ Proved by the probe's checks:
   drops that graphic, and on a held toy gives the ribbon's node a new one once the tree is
   built again. The node is the held-toy node's one child. With "Ribbons on held toys" off
   the ribbon's node does not draw and the toy's still does. The styling station opens on
-  its apparel colour tab with the toy among the colours it previews.
+  its apparel colour tab with the toy among the colours it previews, and the toy's row is
+  handed the station's colours with the pastels after them.
 - The toy's recipe leaves our own unfinished thing with no stuff, labelled "Unfinished plush
   toy" and untinted, drawing our own texture. In the lineup shot it is a white half-sewn toy
   on its cloth.

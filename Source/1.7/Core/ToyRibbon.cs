@@ -16,6 +16,8 @@ namespace PlushToys;
 // station's portraits preview a colour by setting the comp around the render
 // (PawnRenderer.RenderCache). PlushToy.RibbonColor reads it through Apparel.DrawColor, which
 // also turns it rotten on a tainted toy. A new toy rolls one of Pastels (PlushToy.PostMake).
+// The station's colours are the game's own for all apparel and have no pastel among them, so
+// Widgets_ColorSelector_Patch adds Pastels to the toy's row there.
 // The def has no colorGenerator, vanilla's own way to roll a colour, on purpose:
 // ThingDef.ResolveIcon would tint the def's icon with it, and that icon shows the whole toy.
 //
@@ -82,7 +84,8 @@ public static class ToyRibbon
     public static readonly Color Lavender = new Color(0.80f, 0.72f, 0.94f);
 
     // The colours a new toy's ribbon is rolled from: pink, blue, yellow, green and lavender.
-    private static readonly Color[] Pastels =
+    // The styling station offers them for a toy too (Widgets_ColorSelector_Patch).
+    public static readonly IReadOnlyList<Color> Pastels = new[]
     {
         new Color(0.98f, 0.71f, 0.78f),
         new Color(0.66f, 0.82f, 0.96f),
