@@ -12,12 +12,13 @@ namespace PlushToys;
 // shipped tuning and another mod's XML patch moves the default too. Only an override is saved;
 // a slider landing within half a step of the default (on a banded row, on the stop nearest it)
 // clears it, and a saved override outside the slider's range (saved before the range moved)
-// reads as its nearest end.
+// reads as its nearest end. A row's range may go below zero: a row with no override holds
+// float.MinValue, which is no row's value.
 // The file is shared across the warcasket family and must stay byte-identical between the mods
 // but for the namespace and the key prefix; change it in one and copy it to the others.
 public sealed class Tunable
 {
-    private const float Unset = -1f;
+    private const float Unset = float.MinValue;
 
     // A row is the label, the slider and the value side by side, as a vanilla SliderLabeled row
     // is, with a gap below it so neighbouring rows read apart, indented so it sits under its
@@ -112,7 +113,7 @@ public sealed class Tunable
         }
     }
 
-    public float Value => value < 0f ? DefaultValue : Mathf.Clamp(value, min, max);
+    public float Value => value == Unset ? DefaultValue : Mathf.Clamp(value, min, max);
 
     public int IntValue => Mathf.RoundToInt(Value);
 
@@ -182,7 +183,7 @@ public sealed class Tunable
         TooltipHandler.TipRegion(row, Tooltip());
 
         string shown = Format(Value);
-        if (value < 0f)
+        if (value == Unset)
             shown += "PLT_DefaultSuffix".Translate();
         TextAnchor anchor = Text.Anchor;
         Text.Anchor = TextAnchor.MiddleLeft;

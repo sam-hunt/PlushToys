@@ -29,11 +29,11 @@ namespace PlushToys;
 //     every setting. It moves neither the ground graphic, the face nor any held scale.
 //
 // The settings are changed in memory only and put back, never saved. A Tunable keeps its
-// value private, so the check writes the field: -1 is the Tunable's "unset", which reads as
-// the default.
+// value private, so the check writes the field: float.MinValue is the Tunable's "unset",
+// which reads as the default.
 public static class Probe_Size
 {
-    private const float Unset = -1f;
+    private const float Unset = float.MinValue;
     private const float Close = 0.001f;
 
     // The held rows' ages, in the order of Rows, and the stage each row's holder is

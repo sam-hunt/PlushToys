@@ -34,7 +34,7 @@ namespace PlushToys;
 // a Tunable's value (Probe_Size).
 public static class Probe_Preview
 {
-    private const float Unset = -1f;
+    private const float Unset = float.MinValue;
 
     private static readonly int InkId = Shader.PropertyToID("_PLT_Ink");
 

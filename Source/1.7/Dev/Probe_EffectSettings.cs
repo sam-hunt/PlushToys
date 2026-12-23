@@ -34,11 +34,11 @@ namespace PlushToys;
 //     Thought's MoodOffset reads its stage's baseMoodEffect and asks its worker on every call.
 //
 // The settings are changed in memory only and put back, never saved. A Tunable keeps its
-// value private, so the check writes the field: -1 is the Tunable's "unset", which reads as
-// the default. The signed rows store 100 over the mood or the percentage.
+// value private, so the check writes the field: float.MinValue is the Tunable's "unset",
+// which reads as the default.
 public static class Probe_EffectSettings
 {
-    private const float Unset = -1f;
+    private const float Unset = float.MinValue;
     private const float Close = 0.0001f;
 
     private static readonly AccessTools.FieldRef<Tunable, float> Value =
@@ -119,10 +119,10 @@ public static class Probe_EffectSettings
                 problems.Add("unset: no holding mood");
 
             // Both sides of zero.
-            Value(settings.toyRest) = 120f;
-            Value(settings.toyLearning) = 90f;
+            Value(settings.toyRest) = 20f;
+            Value(settings.toyLearning) = -10f;
             Value(settings.toyManipulation) = 100f;
-            Value(moodRow) = 97f;
+            Value(moodRow) = -3f;
             settings.Apply();
 
             foreach ((StatDef stat, float set) in offsetStats)
@@ -148,7 +148,7 @@ public static class Probe_EffectSettings
                 problems.Add("the toy's description did not change");
 
             // No mood, and a toy that adds to Manipulation.
-            Value(moodRow) = 100f;
+            Value(moodRow) = 0f;
             settings.Apply();
             float? moodNone = HoldingMood(pawn);
             notes.Add($"mood 0: {moodNone?.ToString("0.##") ?? "absent"}");

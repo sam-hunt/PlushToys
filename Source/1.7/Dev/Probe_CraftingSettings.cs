@@ -32,11 +32,11 @@ namespace PlushToys;
 //     so a thing's work is kept from the first read until the stat's cache is cleared.
 //
 // The settings are changed in memory only and put back, never saved. A Tunable keeps its
-// value private, so the check writes the field: -1 is the Tunable's "unset", which reads as
-// the default.
+// value private, so the check writes the field: float.MinValue is the Tunable's "unset",
+// which reads as the default.
 public static class Probe_CraftingSettings
 {
-    private const float Unset = -1f;
+    private const float Unset = float.MinValue;
     private const float Close = 0.01f;
     private const float SetWork = 3000f;
     private const int SetCloth = 20;

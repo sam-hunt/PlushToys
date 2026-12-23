@@ -13,22 +13,18 @@ namespace PlushToys;
 // the family's Tunables keep theirs: on the defs, which stay the record of the shipped tuning.
 //
 //   row                 def field                                             stored as
-//   toyMoodAdult        PLT_HoldingToyMood stage 2 baseMoodEffect             mood + SignedBias
-//   toyMoodChild        PLT_HoldingToyMood stage 1 baseMoodEffect             mood + SignedBias
-//   toyMoodBaby         PLT_HoldingToyMood stage 0 baseMoodEffect             mood + SignedBias
-//   toyRest             PLT_PlushToy equippedStatOffsets RestRateMultiplier   offset x 100 + SignedBias
-//   toyLearning         the same list's LearningRateFactor (Biotech's patch)  offset x 100 + SignedBias
+//   toyMoodAdult        PLT_HoldingToyMood stage 2 baseMoodEffect             mood
+//   toyMoodChild        PLT_HoldingToyMood stage 1 baseMoodEffect             mood
+//   toyMoodBaby         PLT_HoldingToyMood stage 0 baseMoodEffect             mood
+//   toyRest             PLT_PlushToy equippedStatOffsets RestRateMultiplier   offset x 100
+//   toyLearning         the same list's LearningRateFactor (Biotech's patch)  offset x 100
 //   toyManipulation     PLT_HoldingToy capMods Manipulation postFactor        factor x 100
 //
 // The thought's stages are a baby's, a child's and anyone older's, in that order
 // (ThoughtWorker_HoldingToy), and the rows run from the oldest down as the held size rows do.
 //
 // Signed rows. Each row reaches a little past zero, onto the side the toy was not designed
-// for (a toy that distracts a child, a toy that upsets its holder). The family's Tunable
-// keeps -1 for "not moved" and reads any negative as that, and its file is shared, so a row
-// that can go below zero stores its value SignedBias higher and its format takes the bias
-// off again. The bias is a constant and not the row's minimum, so a saved value means the
-// same if a range is ever moved.
+// for (a toy that distracts a child, a toy that upsets its holder).
 //
 // The rows for what a toy takes to make (PlushToysSettings.Crafting.cs) are def-backed too
 // and ride the same two calls.
@@ -63,18 +59,15 @@ namespace PlushToys;
 // baby's mood, whose fields are there but whose holders are not.
 public partial class PlushToysSettings
 {
-    // What a row that can go below zero stores above its value.
-    private const float SignedBias = 100f;
-
     // The mood a held toy gives at normal quality, one row for each stage of the thought, in
     // mood points. At zero the thought is not given at all.
-    public readonly Tunable toyMoodAdult = new("ToyMoodAdult", SignedBias - 5f, SignedBias + 10f, 1f, Mood);
-    public readonly Tunable toyMoodChild = new("ToyMoodChild", SignedBias - 5f, SignedBias + 10f, 1f, Mood);
-    public readonly Tunable toyMoodBaby = new("ToyMoodBaby", SignedBias - 5f, SignedBias + 10f, 1f, Mood);
+    public readonly Tunable toyMoodAdult = new("ToyMoodAdult", -5f, 10f, 1f, Mood);
+    public readonly Tunable toyMoodChild = new("ToyMoodChild", -5f, 10f, 1f, Mood);
+    public readonly Tunable toyMoodBaby = new("ToyMoodBaby", -5f, 10f, 1f, Mood);
 
     // The two stat offsets at normal quality, as percentages in the stat's own sense.
-    public readonly Tunable toyRest = new("ToyRest", SignedBias - 10f, SignedBias + 25f, 1f, Signed);
-    public readonly Tunable toyLearning = new("ToyLearning", SignedBias - 10f, SignedBias + 30f, 5f, Signed);
+    public readonly Tunable toyRest = new("ToyRest", -10f, 25f, 1f, Signed);
+    public readonly Tunable toyLearning = new("ToyLearning", -10f, 30f, 5f, Signed);
 
     // The share of Manipulation a holder keeps. Over 100 the toy adds to it.
     public readonly Tunable toyManipulation = new("ToyManipulation", 50f, 110f, 5f, Percent);
@@ -118,14 +111,14 @@ public partial class PlushToysSettings
 
         restOffset = FindOffset(toyDef, StatDefOf.RestRateMultiplier);
         if (restOffset != null)
-            toyRest.DefaultValue = SignedBias + (restAsLoaded = restOffset.value) * 100f;
+            toyRest.DefaultValue = (restAsLoaded = restOffset.value) * 100f;
         else
             missing.Add("the toy's RestRateMultiplier offset");
 
         // The stat is null without Biotech, and so is no finding.
         learningOffset = FindOffset(toyDef, StatDefOf.LearningRateFactor);
         if (learningOffset != null)
-            toyLearning.DefaultValue = SignedBias + (learningAsLoaded = learningOffset.value) * 100f;
+            toyLearning.DefaultValue = (learningAsLoaded = learningOffset.value) * 100f;
         else if (StatDefOf.LearningRateFactor != null)
             missing.Add("the toy's LearningRateFactor offset");
 
@@ -141,9 +134,9 @@ public partial class PlushToysSettings
             moodBabyStage = stages[0];
             moodChildStage = stages[1];
             moodAdultStage = stages[2];
-            toyMoodBaby.DefaultValue = SignedBias + (moodBabyAsLoaded = moodBabyStage.baseMoodEffect);
-            toyMoodChild.DefaultValue = SignedBias + (moodChildAsLoaded = moodChildStage.baseMoodEffect);
-            toyMoodAdult.DefaultValue = SignedBias + (moodAdultAsLoaded = moodAdultStage.baseMoodEffect);
+            toyMoodBaby.DefaultValue = moodBabyAsLoaded = moodBabyStage.baseMoodEffect;
+            toyMoodChild.DefaultValue = moodChildAsLoaded = moodChildStage.baseMoodEffect;
+            toyMoodAdult.DefaultValue = moodAdultAsLoaded = moodAdultStage.baseMoodEffect;
         }
         else
         {
@@ -208,11 +201,11 @@ public partial class PlushToysSettings
     // The stat offset a signed row stands for: the value as loaded while the row is at its
     // default, and the row's percentage otherwise.
     private static float OffsetOf(Tunable row, float asLoaded) =>
-        row.Value == row.DefaultValue ? asLoaded : (row.Value - SignedBias) / 100f;
+        row.Value == row.DefaultValue ? asLoaded : row.Value / 100f;
 
     // The mood a mood row stands for, by the same rule.
     private static float MoodOf(Tunable row, float asLoaded) =>
-        row.Value == row.DefaultValue ? asLoaded : row.Value - SignedBias;
+        row.Value == row.DefaultValue ? asLoaded : row.Value;
 
     private static StatModifier FindOffset(ThingDef def, StatDef stat) =>
         stat == null ? null : def.equippedStatOffsets?.Find(m => m.stat == stat);
@@ -245,10 +238,10 @@ public partial class PlushToysSettings
         descriptionCache?.SetValue(def, null);
     }
 
-    // A mood row's value as the game writes a mood, the bias taken off: "+4", "-2", "0".
-    private static string Mood(float v) => Mathf.RoundToInt(v - SignedBias).ToStringWithSign();
+    // A mood row's value as the game writes a mood: "+4", "-2", "0".
+    private static string Mood(float v) => Mathf.RoundToInt(v).ToStringWithSign();
 
-    // A signed row's value as a percentage, the bias taken off: "5%", "-10%".
-    private static string Signed(float v) => Mathf.RoundToInt(v - SignedBias) + "%";
+    // A signed row's value as a percentage: "5%", "-10%".
+    private static string Signed(float v) => Mathf.RoundToInt(v) + "%";
 
 }
