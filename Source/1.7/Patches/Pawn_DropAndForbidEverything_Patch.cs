@@ -18,9 +18,11 @@ namespace PlushToys.Patches;
 //                                    rememberPrimary                    rememberPrimary
 //   Pawn_GuestTracker (capture)      neither: a prisoner keeps the toy, as it keeps its
 //   Pawn.PreTraded                   clothes
+//   DistressCallUtility.SpawnCorpses a pawn killed while unspawned, after its corpse is
+//                                    spawned                            __instance.Dead
 //
 // So a pawn that dies or is downed off a map (a caravan, a container) keeps the toy, as it
-// keeps its weapon.
+// keeps its weapon, save where SpawnCorpses then lays its corpse on one.
 //
 // Death. Apparel.Notify_PawnKilled has run by then (Pawn.PreDeathPawnModifications), so the
 // toy is tainted or not as the "Taint toys on death" setting has it, and the two settings

@@ -73,9 +73,10 @@ namespace PlushToys;
 // (PlushToysMod.WriteSettings), and built again for another game should one be loaded in
 // between.
 //
-// Other mods patch pawn rendering freely, so a failure to build or draw a holder is caught,
-// logged once and leaves the holders out until the window is next opened. The loose toy
-// stays.
+// Other mods patch pawn rendering freely, so a failure to build a holder, or one that
+// escapes the render call, is caught, logged once and leaves the holders out until the
+// window is next opened. An error inside the draw itself is caught and logged by
+// PawnRenderer.RenderCache, and may leave a tile blank or partial. The loose toy stays.
 public static class HeldToyPreview
 {
     // A tile's side in the window, and the gap between two.

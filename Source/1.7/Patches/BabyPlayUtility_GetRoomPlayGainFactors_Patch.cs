@@ -6,8 +6,10 @@ namespace PlushToys.Patches;
 
 // A toy near a baby raises its play gain by 10%, whatever play it is doing.
 //
-// Every baby play driver reads BabyPlayUtility.GetRoomPlayGainFactors(baby) once per job (the
-// result is cached in roomPlayGainFactor; 1.7.5028 rev893). Vanilla's version multiplies in the
+// Every baby play driver reads BabyPlayUtility.GetRoomPlayGainFactors(baby) and keeps the
+// result in roomPlayGainFactor (1.7.5041 rev1065): JobDriver_PlayStatic and JobDriver_PlayToys
+// ask once per job, JobDriver_PlayWalking at its start and every 300 ticks. Each ask computes
+// the result anew, so the toy's factor never compounds. Vanilla's version multiplies in the
 // stat of the first BabyDecoration within 9.9 cells in the baby's room and returns 1 for a baby
 // in no room or a huge one. This postfix multiplies the result once by 1.1 when the baby holds
 // a toy, or a PLT_PlushToy lies spawned in the same room within the same 9.9 cells, using the

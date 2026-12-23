@@ -275,6 +275,10 @@ public partial class PlushToy : Apparel
     // The wear hooks (virtual on Thing; Pawn_ApparelTracker calls them for every add and every
     // removal, destruction included, and never when a save loads: the hediff is saved with the
     // pawn). pawn.health is null while a pawn is being destroyed.
+    //
+    // Not vanilla's CompCauseHediff_Apparel: that comp adds nothing while the hediff is still
+    // there and leaves removal to a later health tick, so a swap made in one call
+    // (JobDriver_UseOutfitStand's) would end with a toy in hand and no hediff.
     public override void Notify_Equipped(Pawn pawn)
     {
         base.Notify_Equipped(pawn);
