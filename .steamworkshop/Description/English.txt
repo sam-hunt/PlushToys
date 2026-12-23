@@ -12,20 +12,20 @@ Toys are meant for children and for adults with no work to do. Holding one takes
 [list]
 [*][b]Plush toys[/b] made from cloth at a crafting spot or a tailoring bench.
 [*][b]A mood boost[/b] while holding a toy, largest for children and babies.
-[*][b]Toy play[/b], a new learning activity for children.
-[*][b]Baby play[/b] with a toy, which babies will enjoy more.
+[*][b]Toy play[/b], a new learning activity for children, who will learn faster when they play beside a toy box.
+[*][b]Baby play[/b] that will fill a baby's need for play faster when the baby holds a toy or one is lying nearby.
 [*][b]Ribbons[/b] on every toy, which can be dyed at a styling station (Ideology).
 [*][b]Relics[/b] modeled on the ideoligion's venerated animals.
-[*][b]Toys out in the world[/b] at exotic goods traders, and in the hands of some visiting children.
+[*][b]Toys out in the world[/b] at bulk goods traders, and in the hands of some children and babies who arrive from outside the colony.
 [/list]
 
 [hr][/hr]
 [h1]Settings[/h1]
-The mod settings let you pick which types of toy can appear, how large toys are drawn, how held toys and their ribbons are shown, how much holding a toy helps and costs, how much work and cloth a toy takes to make, and how often visiting children arrive with one.
+The mod settings let you pick which types of toy can appear, when a toy's animal can be changed, how large toys are drawn, how held toys and their ribbons are shown, how much holding a toy helps and costs, how much work and cloth a toy takes to make, what happens to the toy of a person who is downed or dies, and how often children from outside the colony arrive with one.
 
 [hr][/hr]
 [h1]Adding to a saved game[/h1]
-The mod can be added to a game in progress. The first time the save is loaded, plush toys will be allowed in the apparel policies and stockpiles that already allow ordinary clothing, so children will fetch toys on their own.
+The mod can be added to a game in progress. The first time the save is loaded, plush toys will be allowed in the apparel policies that allow all apparel and in the stockpiles that already allow ordinary clothing, so children will fetch toys on their own.
 
 [hr][/hr]
 [h1]Mod Compatibility[/h1]
