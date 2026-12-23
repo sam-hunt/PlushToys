@@ -229,10 +229,12 @@ no apparel that gives mood to every wearer. What changed, each under its item be
      hand back is saved as def references, so nothing per interaction survives a save. The
      kind is kept in a side table instead, `GameComponent_ShowOffLog` (log entry id to
      `PawnKindDef`, pruned on save): the worker's `Interacted` leaves the kind pending, a
-     postfix on `PlayLog.Add` maps the entry added next, and a prefix on
-     `PlayLogEntry_Interaction.ToGameStringFromPOV_Worker` writes the sentence for an entry
-     with a record, from the def's rules plus the kind's `ANIMAL_` rules and the constant
-     `TOY_hasAnimal`. The def's `toykind` rule has a branch for the constant being absent, so
+     prefix on `PlayLog.Add` maps the entry added next, and a postfix on
+     `LogEntry.GenerateGrammarRequest` adds the kind's `ANIMAL_` rules and the constant
+     `TOY_hasAnimal` to the request of an entry with a record, so vanilla builds the
+     sentence from the def's rules with them (**Changed**: it replaced a prefix on
+     `PlayLogEntry_Interaction.ToGameStringFromPOV_Worker` that built the sentence itself in
+     place of vanilla). The def's `toykind` rule has a branch for the constant being absent, so
      any miss (an entry from before, a social fight skipping `Interacted`, a kind whose mod
      is gone) reads "plush toy".
    - **Changed: the log names the toy too**, where it has a nickname: "Ann showed off her

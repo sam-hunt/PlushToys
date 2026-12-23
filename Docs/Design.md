@@ -96,6 +96,9 @@ What the design deliberately left out is in `TODOs.md`.
 - **A settings change keeps the toy faces and their materials** (sections 4.6 and 5,
   Changed). The first cut dropped and destroyed them whenever the settings window closed,
   and redrew every statue on a map so that none drew with a dead material.
+- **Vanilla builds a show-off's log sentence** (section 7, Changed), from a grammar request
+  that a postfix gives the toy's rules. The first cut built the sentence itself, in a prefix
+  that skipped vanilla's method for those entries.
 - **The picker shows one cell per look in a single grid** (section 8, Changed). The first
   cut had one cell per kind and a strip of variants under the grid.
 - **The toy's art in the rename window opens the picker** (section 4.5, Changed). The first

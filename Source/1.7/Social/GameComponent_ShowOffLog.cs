@@ -2,7 +2,6 @@ using System.Collections.Generic;
 using System.Linq;
 using RimWorld;
 using Verse;
-using Verse.Grammar;
 
 namespace PlushToys;
 
@@ -14,13 +13,13 @@ namespace PlushToys;
 // component is a side table from a log entry's id (LogEntry.LogID) to the toy's PawnKindDef,
 // with a second one to its nickname for a toy that had one:
 //   - InteractionWorker_ShowOffToy.Interacted stashes the initiator, the kind and the nickname
-//     as pending; the postfix on PlayLog.Add (Patches/PlayLog_Add_Patch.cs) maps the entry
+//     as pending; the prefix on PlayLog.Add (Patches/PlayLog_Add_Patch.cs) maps the entry
 //     TryInteractWith adds next to them and clears the pending record either way.
-//   - The prefix on PlayLogEntry_Interaction.ToGameStringFromPOV_Worker
-//     (Patches/PlayLogEntry_Interaction_ToGameStringFromPOV_Worker_Patch.cs) calls BuildText for
-//     a show-off entry with a record, which resolves the def's rules with the toy's rules and
-//     constants (ToyGrammar). Any entry without a record falls through to vanilla, and the def's
-//     rules read "plush toy" (Defs/InteractionDefs/ShowOffToy.xml).
+//   - The postfix on LogEntry.GenerateGrammarRequest
+//     (Patches/LogEntry_GenerateGrammarRequest_Patch.cs) adds the toy's rules and constants
+//     (ToyGrammar) to the request of a show-off entry with a record, and vanilla resolves
+//     the def's rules with them. Any entry without a record gets none, and the def's rules
+//     read "plush toy" (Defs/InteractionDefs/ShowOffToy.xml).
 //
 // A nickname is only kept beside a kind: an entry has a name record only if it has a kind
 // record. A relic has no nickname (PlushToy), so its show-off names the animal alone.
@@ -41,8 +40,9 @@ namespace PlushToys;
 //     the save loads as null.
 //   - PlayLog.AllEntries is the live list (newest first, capped at 150 by ReduceToCapacity), so
 //     ids no longer in it are pruned when saving.
-//   - LogEntry.ToGameStringFromPOV seeds Rand with logID around the worker and caches the text
-//     per point of view; BuildText seeds it again so the sentence is stable on every read.
+//   - PlayLogEntry_Interaction.ToGameStringFromPOV_Worker seeds Rand with logID, so the
+//     sentence is the same on every read, and LogEntry.ToGameStringFromPOV caches it per
+//     point of view.
 //   - A nickname is recorded only if the resolver would leave it as it is
 //     (ToyGrammar.Resolvable).
 public class GameComponent_ShowOffLog : GameComponent
@@ -160,50 +160,5 @@ public class GameComponent_ShowOffLog : GameComponent
             kindsByLogId.Remove(id);
         foreach (int id in namesByLogId.Keys.Where(id => !live.Contains(id)).ToList())
             namesByLogId.Remove(id);
-    }
-
-    // The entry's sentence from the initiator's or the recipient's point of view, with the
-    // toy's animal and, where name is not null, its nickname. The caller has checked the pawns
-    // and the point of view.
-    public static string BuildText(int logId, InteractionDef intDef, Pawn initiator, Pawn recipient,
-        List<RulePackDef> extraSentencePacks, PawnKindDef kind, string name, Thing pov, bool forceLog)
-    {
-        Rand.PushState();
-        try
-        {
-            Rand.Seed = logId;
-            RulePack pack = pov == recipient && intDef.logRulesRecipient != null
-                ? intDef.logRulesRecipient
-                : intDef.logRulesInitiator;
-            GrammarRequest request = default;
-            request.IncludesBare.Add(pack);
-            AddCommonRules(ref request, initiator, recipient, kind, name);
-            string text = GrammarResolver.Resolve("r_logentry", request, "show off plush toy", forceLog);
-
-            if (extraSentencePacks != null)
-            {
-                foreach (RulePackDef extra in extraSentencePacks)
-                {
-                    GrammarRequest extraRequest = default;
-                    extraRequest.Includes.Add(extra);
-                    AddCommonRules(ref extraRequest, initiator, recipient, kind, name);
-                    text += " " + GrammarResolver.Resolve(extra.FirstRuleKeyword, extraRequest, "extraSentencePack",
-                        forceLog, extra.FirstUntranslatedRuleKeyword);
-                }
-            }
-            return text;
-        }
-        finally
-        {
-            Rand.PopState();
-        }
-    }
-
-    private static void AddCommonRules(ref GrammarRequest request, Pawn initiator, Pawn recipient, PawnKindDef kind,
-        string name)
-    {
-        request.Rules.AddRange(GrammarUtility.RulesForPawn("INITIATOR", initiator, request.Constants));
-        request.Rules.AddRange(GrammarUtility.RulesForPawn("RECIPIENT", recipient, request.Constants));
-        ToyGrammar.AddToyRules(ref request, kind, name);
     }
 }

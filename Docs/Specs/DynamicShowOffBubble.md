@@ -177,8 +177,8 @@ in, a `Texture2D` comes out, or null where none can be made.
     kind's mod is gone, as a kind record is.
 - The postfix: for an entry of exactly `PlayLogEntry_Interaction` whose def is
   `PLT_ShowOffToy` and that has a record, the result is the toy's picture, or left alone
-  when that is null. The existing prefix on `ToGameStringFromPOV_Worker` is the model for
-  the type test and the injected protected field.
+  when that is null. The existing postfix on `LogEntry.GenerateGrammarRequest` is the model for
+  the type test and the record lookup.
 - It runs on every repaint for every row in view, so past the first call it must be a
   dictionary read. The first call for a toy may make the picture **during a GUI repaint**:
   the render target and the GUI's transform must be exactly as they were afterwards.
