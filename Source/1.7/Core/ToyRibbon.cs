@@ -275,8 +275,14 @@ public class Graphic_ToyOnGround : Graphic_RandomRotated
         }
     }
 
-    public override Mesh MeshAt(Rot4 rot) =>
-        shrunk ? MeshPool.GridPlane(drawSize * SharedCellScale) : base.MeshAt(rot);
+    // Mirrored where the face is (art that ships only a west side), as the hand and the
+    // previews draw it. Graphic's own choice of mesh goes by the facing, and an item lying
+    // about has none to speak of (always north), so it would never mirror.
+    public override Mesh MeshAt(Rot4 rot)
+    {
+        Vector2 size = shrunk ? drawSize * SharedCellScale : drawSize;
+        return SubGraphic is Graphic_ToyFace { mirrored: true } ? MeshPool.GridPlaneFlip(size) : MeshPool.GridPlane(size);
+    }
 }
 
 // The ribbon of a toy lying at its tilt. Graphic_RandomRotated.DrawWorker draws whatever

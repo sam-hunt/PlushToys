@@ -29,10 +29,7 @@ public class ToySnapshot : IExposable
 
     public void ExposeData()
     {
-        Scribe_Defs.Look(ref look.kind, "toyKind");
-        Scribe_Values.Look(ref look.lifeStageIndex, "toyLifeStage", 0);
-        Scribe_Values.Look(ref look.female, "toyFemale", false);
-        Scribe_Values.Look(ref look.altIndex, "toyAlt", -1);
+        ToyLook.Expose(ref look);
         Scribe_Values.Look(ref nickname, "toyName");
     }
 }
