@@ -46,7 +46,7 @@ namespace PlushToys;
 // (GroundMesh, at whatever scale the toy under it is drawn) and an icon in pixels (DrawIcon).
 // None of them reads the graphic's drawSize, so one graphic per colour serves every size.
 //
-// The icons the game draws for a toy (a Gear tab or trade row, the inspect pane) show no
+// The icons the game draws for a toy (a Gear tab or trade row, the info card) show no
 // ribbon: Widgets.ThingIcon draws one material. A statue's toy has one, in the statue's
 // stone colour like the rest of it (PawnRenderNodeWorker_ToyRibbon).
 //

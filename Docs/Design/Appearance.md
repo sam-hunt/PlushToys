@@ -162,7 +162,7 @@ mirrored when the holder faces west (section 5).
   drops the cached graphics or play data reloads, and each toy re-resolves when its own
   version is behind.
 - Do **not** override `UIIconOverride`. `Widgets.GetIconFor(Thing)` falls through to
-  `thing.Graphic` and applies the UI shader with masks, so gear tab, trade, inspector and float
+  `thing.Graphic` and applies the UI shader with masks, so gear tab, trade, info card and float
   menus all show the right animal with no extra code.
 - On a change of animal: clear the toy's cache, call `Notify_ColorChanged()`, and if worn call
   `wearer.Drawer.renderer.SetAllGraphicsDirty()`. On a settings change: bump the version and
@@ -349,7 +349,7 @@ to the texture filtering and reads as a pale, finely detailed miniature beside i
   rename window's art and the Choose animal gizmo now draw the toy shader's material too.
   It was a second material with a soft edge in place of the cutout until the world draws
   took the soft edge themselves (above); now it is the one material.
-  - The icons the game draws for a toy (Gear tab, trade, inspect pane, float menus, all
+  - The icons the game draws for a toy (Gear tab, trade, info card, float menus, all
     through `Widgets.ThingIcon`) use the animal's own material as before.
     **Rejected (2026-12-17, by the maintainer):** restyling the game's icons too. It would
     take a Harmony patch on `Widgets.ThingIcon`, which every icon in the game passes
@@ -516,8 +516,9 @@ dyed toy looked no different.
     whole in that colour.
 - **Not drawn on a blank toy** (no valid animal; **Changed**), in the hand or in the mod's
   icons: it is drawn with the def's picture, whose art has a bow of its own (section 13).
-- **Not drawn** in the icons the game draws for a toy (a Gear tab or trade row, the inspect
-  pane): `Widgets.ThingIcon` draws one material. **Deferred (2026-12-19, by the
+- **Not drawn** in the icons the game draws for a toy (a Gear tab or trade row, the info
+  card): `Widgets.ThingIcon` draws one material. The inspect pane draws no icon of the
+  selected thing. **Deferred (2026-12-19, by the
   maintainer).** The two ways there are a patch on `Widgets.ThingIcon` (rejected once for
   the toy shader, 4.6) and an icon baked per toy and handed over as `UIIconOverride`, which
   would carry the outline, the fit and the centre into the game's icons too and reverses 4.4.

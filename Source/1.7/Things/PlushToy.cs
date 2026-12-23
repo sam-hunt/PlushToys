@@ -21,7 +21,7 @@ namespace PlushToys;
 // def's own graphic is so a toy on the ground lies at a slight random angle; the def graphic is
 // the fallback when the look cannot be resolved. UIIconOverride is deliberately left alone:
 // Widgets.GetIconFor falls through to Graphic and applies the UI shader with masks, so the gear
-// tab, trade, inspector and float menus all show the right animal. DrawColor follows the art's
+// tab, trade, info card and float menus all show the right animal. DrawColor follows the art's
 // tint for the icon paths that have no UI shader, so the toy's own colour never reaches the
 // animal's art. HandGraphic is the same art unwrapped, for the in-hand render node;
 // StatueGraphic is that art in plain white, for the node when the holder is a statue
