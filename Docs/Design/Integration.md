@@ -23,7 +23,7 @@ reference to "section N" may point into another file.
 | `PlayLogEntry_Interaction.ToGameStringFromPOV_Worker` | prefix | the show-off sentence names the animal and the toy |
 | `RenameUIUtility.DrawRenameButton(Rect, IRenameable)` | prefix | the inspect pane's rename button opens the toy's rename window |
 | `Widgets.ColorSelector` | prefix | the styling station's colour row shows the toy with its ribbon in the picked colour, and offers it the pastels (Ideology, section 4.8) |
-| `GenRecipe.PostProcessProduct` | postfix | a toy finished at a bench takes the animal and ribbon colour of its unfinished toy (section 8) |
+| `GenRecipe.PostProcessProduct` | prefix | a toy finished at a bench takes the animal and ribbon colour of its unfinished toy, before the method's own craft letter names it (section 8) |
 | `BillUtility.MakeNewBill` | postfix | the toy's recipe makes our bill, which can name the animal (section 8) |
 
 Patch from `ModInit`'s static constructor, each class in its own try/catch (template pattern).

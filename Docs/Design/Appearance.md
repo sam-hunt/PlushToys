@@ -591,7 +591,7 @@ toggle's two behaviours as a choice of "Editable" or "Random".)
   The unfinished toy rolls its animal and its ribbon's colour when the crafter starts it,
   names the animal in its label ("unfinished deer plush toy") and shows it as the gizmo's
   icon, so the player sees what is coming and acts only on a roll they do not want. The
-  finished toy takes both from it (a postfix on `GenRecipe.PostProcessProduct`, section 11:
+  finished toy takes both from it (a prefix on `GenRecipe.PostProcessProduct`, section 11:
   vanilla hands nothing of an unfinished thing to its product). A finished toy has no gizmo.
   A toy that never had an unfinished thing (a trader's, a quest's, a visiting child's, one a
   mod makes outside a bill job) keeps its own roll.
