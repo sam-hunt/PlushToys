@@ -6,7 +6,7 @@ using Verse;
 
 namespace PlushToys;
 
-// Probe checks for "Show toys held by carried pawns" (PlushToysSettings.showToysOfCarriedPawns,
+// Probe checks for "Show toys held by carried people" (PlushToysSettings.showToysOfCarriedPawns,
 // ToyUtility.HiddenAsCarried). Compiled only with -p:VisualProbe=true; VisualProbe calls them,
 // one stage apart with drawn frames between, and logs the verdicts. Both parts change the
 // setting in memory only, with no PlushToysSettings.Apply and no redraw asked for, and put it

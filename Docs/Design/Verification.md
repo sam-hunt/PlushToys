@@ -125,7 +125,7 @@ Proved by the probe's checks:
   own tree keeps its toy's. Undrafting the rifle holder brings the request back within a few
   frames and drafting again removes it, close up (the tree draws) and zoomed out past the
   atlas threshold (the frame is baked again).
-- A carried holder (section 5; on 1.7.5041 rev1065): with "Show toys held by carried pawns"
+- A carried holder (section 5; on 1.7.5041 rev1065): with "Show toys held by carried people"
   on, the carried baby's tree asks for its toy. Switched off with nothing redrawn, the
   request goes within a few frames, comes back when the adult puts the baby down and goes
   again when it picks the baby up, and the shot shows the baby in the adult's arms with no
@@ -136,7 +136,7 @@ Proved by the probe's checks:
   `visual-probe.py --extra-mod b4ttl3m3ds.simplebabycarry`): the game starts with no error
   from either mod. The probe's carrying adult ends up with the baby in that mod's carry, in
   bare arms. Asked the way the mod asks, each alone, the workers of the baby's toy and
-  ribbon nodes say no facing south, east and west, with "Show toys held by carried pawns" on
+  ribbon nodes say no facing south, east and west, with "Show toys held by carried people" on
   and off, and the toy's says yes for a portrait; the shots show the baby with no toy and
   no ribbon over it. The adult's tree has no request for its own toy while the baby is in
   bare arms, has one within a few frames of a sling going on, and drops it again when the

@@ -127,7 +127,7 @@ public static class ToyUtility
         _ => false,
     };
 
-    // True while the "Show toys held by carried pawns" setting keeps this holder's toy from
+    // True while the "Show toys held by carried people" setting keeps this holder's toy from
     // being drawn (PawnRenderNodeWorker_HeldToy). The setting is part of the answer so that
     // the watches that follow it (PlushToy, "Carried holder") see the setting change as they
     // see a pickup, and do nothing at all while the setting shows the toy.

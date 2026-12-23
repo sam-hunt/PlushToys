@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
@@ -44,16 +43,13 @@ public class SettingsTargetTests
     }
 
     [Fact]
-    public void BiotechPatch_AddsTheLearningOffsetTheSettingsNameAsDefault()
+    public void BiotechPatch_AddsTheLearningOffsetItsRowWrites()
     {
         const string Target = "/Defs/ThingDef[defName=\"PLT_PlushToy\"]/equippedStatOffsets";
         XElement add = XDocument.Load(RepoPath("1.7", "Mods", "Biotech", "Patches", "PlushToy.xml")).Root!
             .Elements("Operation")
             .Single(o => (string)o.Attribute("Class") == "PatchOperationAdd" && (string)o.Element("xpath") == Target);
-        XElement learning = add.Element("value")!.Element("LearningRateFactor");
-        Assert.NotNull(learning);
-        float offset = float.Parse(learning.Value, CultureInfo.InvariantCulture);
-        Assert.Equal(PlushToysSettings.LearningDefaultWithoutBiotech, offset * 100f, 0.0001f);
+        Assert.NotNull(add.Element("value")!.Element("LearningRateFactor"));
     }
 
     [Fact]

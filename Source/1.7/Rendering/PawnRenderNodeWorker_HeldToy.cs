@@ -24,7 +24,7 @@ namespace PlushToys;
 // out of it and nothing redraws a portrait when they change.
 //
 // A holder that another pawn carries (a baby in an adult's arms, a downed pawn, a hauled
-// corpse) keeps its toy unless the "Show toys held by carried pawns" setting is off
+// corpse) keeps its toy unless the "Show toys held by carried people" setting is off
 // (ToyUtility.HiddenAsCarried), outside portraits as the rules above. Being carried is not in
 // the draw parms, and a pickup changes them only by chance (the bed, the lying facing), so
 // CanDrawNow hands each answer's carried state to the toy before anything else, and the toy

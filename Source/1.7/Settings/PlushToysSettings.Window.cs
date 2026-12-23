@@ -21,8 +21,10 @@ namespace PlushToys;
 // needs. The reset button sits below the list. The headers carry no icon, where the family's
 // carry an ability's.
 //
-// Defaults. Every row names its default. A slider's value carries "(default)", and the
-// tooltip of a slider or a box says "Default:" with the value, which for a box is StateWord.
+// Defaults. Every row names its default, once. A slider's value carries "(default)" while it
+// is at it, so its tooltip says nothing more. A box and the choice row show no such mark, so
+// their tooltips say "Default:" with the value, which for a box is StateWord and for the
+// choice row the option's name.
 //
 // Order. Within a section the boxes that default to enabled come before those that default
 // to disabled. Display leads, with how toys are drawn and whether their animal can be
@@ -30,17 +32,22 @@ namespace PlushToys;
 // whose defaults fewer players are expected to change, then the rows that need other mods,
 // and Misc, the rows no other section takes, comes last.
 //
-// Holding a toy. Six sliders for what a held toy does to its holder
-// (PlushToysSettings.Effects.cs), the reward first and the cost last: the mood for each
-// age of holder, from the oldest down as the held sizes run, the two stats and the
-// Manipulation kept. The child's and the baby's mood and the learning row need Biotech,
-// which brings children, and stay visible without it (Settings/CLAUDE.md rule 1), each as a
-// greyed label with the requirement and no slider (LockedSliderRow): Tunable draws its own
-// label from a plain string, which would strip the DLC name's colour, and the learning row
-// has no def field for a slider to stand on.
+// Held toy effects. Six sliders for what a held toy does to its holder
+// (PlushToysSettings.Effects.cs). The rows that need nothing but the game come first, the
+// Manipulation kept, the rest stat and the adult's mood, and the rows that need Biotech
+// follow as one run: the child's and the baby's mood, the ages from the oldest down as the
+// held sizes run, and the learning stat.
+//
+// Rows that need Biotech. Those three, and in the Display section the held sizes of a
+// preteen, a child and a baby: Biotech brings every holder younger than an adult. They stay
+// visible without it (Settings/CLAUDE.md rule 1), each as a greyed label with the
+// requirement and no slider (LockedSliderRow): Tunable draws its own label from a plain
+// string, which would strip the DLC name's colour, and the learning row has no def field
+// for a slider to stand on.
 //
 // Choice row. "Allow changing a toy's animal" picks one of three and is the one row with a
-// button (ChoiceRow). It leads the Display section, above the boxes.
+// button (ChoiceRow). It leads the Display section, above the boxes. Its tooltip has a
+// paragraph for each option, opening on the option's name in OptionColor.
 //
 // Child rows. A row that does nothing while the toggle above it is off sits under that
 // toggle, ChildIndent further in, and is greyed and dead to the mouse while it is off, its
@@ -114,6 +121,9 @@ public partial class PlushToysSettings
     private static readonly Color EnabledColor = Color.green;
     private static readonly Color DisabledColor = ColorLibrary.RedReadable;
 
+    // An option of the choice row as its tooltip names it.
+    private static readonly Color OptionColor = ColorLibrary.Cyan;
+
     private Vector2 scrollPosition;
     private float contentHeight;
 
@@ -178,9 +188,9 @@ public partial class PlushToysSettings
     // open below the window's foot.
     private void DrawDisplaySection(Listing_Standard listing)
     {
+        bool biotech = ModDetection.IsActive(ModContentPack.BiotechModPackageId);
         BeginSection(listing, "PLT_SectionDisplay", null, first: true);
-        ChoiceRow(listing, "PLT_AnimalChange".Translate(),
-            "PLT_AnimalChangeDesc".Translate(AnimalChangeLabel(AnimalChangeDefault)),
+        ChoiceRow(listing, "PLT_AnimalChange".Translate(), AnimalChangeTip(),
             animalChange, AnimalChangeLabel, chosen => animalChange = chosen);
         ToggleRow(listing, "PLT_ShowHeldToys".Translate(), ToggleTip("PLT_ShowHeldToysDesc", ShowHeldToysDefault), ref showHeldToys);
         ChildToggleRow(listing, "PLT_RibbonOnHeldToys".Translate(), ToggleTip("PLT_RibbonOnHeldToysDesc", RibbonOnHeldToysDefault),
@@ -188,9 +198,9 @@ public partial class PlushToysSettings
         ChildToggleRow(listing, "PLT_ShowToysOfCarriedPawns".Translate(),
             ToggleTip("PLT_ShowToysOfCarriedPawnsDesc", ShowToysOfCarriedPawnsDefault), ref showToysOfCarriedPawns, showHeldToys);
         ChildSliderRow(listing, heldToySizeAdult, showHeldToys);
-        ChildSliderRow(listing, heldToySizePreteen, showHeldToys);
-        ChildSliderRow(listing, heldToySizeChild, showHeldToys);
-        ChildSliderRow(listing, heldToySizeBaby, showHeldToys);
+        BiotechChildSliderRow(listing, heldToySizePreteen, "HeldToySizePreteen", biotech, showHeldToys);
+        BiotechChildSliderRow(listing, heldToySizeChild, "HeldToySizeChild", biotech, showHeldToys);
+        BiotechChildSliderRow(listing, heldToySizeBaby, "HeldToySizeBaby", biotech, showHeldToys);
         ribbonSize.DoRow(listing);
         PreviewRow(listing);
         groundToySize.DoRow(listing);
@@ -251,42 +261,48 @@ public partial class PlushToysSettings
         EndSection(listing);
     }
 
-    // What a held toy does to its holder: the mood by age, the two stat offsets and the
-    // share of Manipulation kept. A row whose def field is gone (another mod's patch took it
-    // out) is left out, since it would write nothing; that is no gated row under
-    // Settings/CLAUDE.md. The rows that need Biotech are: without it they show locked.
+    // What a held toy does to its holder: the share of Manipulation kept, the two stat
+    // offsets and the mood by age, the rows that need Biotech last. A row whose def field is
+    // gone (another mod's patch took it out) is left out, since it would write nothing; that
+    // is no gated row under Settings/CLAUDE.md. The rows that need Biotech are: without it
+    // they show locked.
     private void DrawHoldingSection(Listing_Standard listing)
     {
         bool biotech = ModDetection.IsActive(ModContentPack.BiotechModPackageId);
         BeginSection(listing, "PLT_SectionHolding", "PLT_SectionHoldingDesc");
+        if (ManipulationTunable)
+            toyManipulation.DoRow(listing);
+        if (RestTunable)
+            toyRest.DoRow(listing);
         if (MoodTunable)
         {
             toyMoodAdult.DoRow(listing);
-            BiotechSliderRow(listing, toyMoodChild, "ToyMoodChild", Mood(toyMoodChild.DefaultValue), biotech);
-            BiotechSliderRow(listing, toyMoodBaby, "ToyMoodBaby", Mood(toyMoodBaby.DefaultValue), biotech);
+            BiotechSliderRow(listing, toyMoodChild, "ToyMoodChild", biotech);
+            BiotechSliderRow(listing, toyMoodBaby, "ToyMoodBaby", biotech);
         }
-        if (RestTunable)
-            toyRest.DoRow(listing);
         if (LearningTunable || !biotech)
-            BiotechSliderRow(listing, toyLearning, "ToyLearning", Signed(toyLearning.DefaultValue), biotech);
-        if (ManipulationTunable)
-            toyManipulation.DoRow(listing);
+            BiotechSliderRow(listing, toyLearning, "ToyLearning", biotech);
         EndSection(listing);
     }
 
     // A slider row that needs Biotech: the Tunable's own row with it, and without it the
-    // locked row, whose label and tooltip are built here from the row's key and its default
-    // as the row would show it, since Tunable builds them only inside its own row.
-    private static void BiotechSliderRow(Listing_Standard listing, Tunable slider, string key, string shownDefault, bool biotech)
+    // locked row.
+    private static void BiotechSliderRow(Listing_Standard listing, Tunable slider, string key, bool biotech)
     {
         if (biotech)
-        {
             slider.DoRow(listing);
-            return;
-        }
-        string label = ("PLT_" + key).Translate().Resolve()
-            + "PLT_RequiresSuffix".Translate(ExpansionName(ModContentPack.BiotechModPackageId, BiotechColor)).Resolve();
-        LockedSliderRow(listing, label, ("PLT_" + key + "Desc").Translate(shownDefault).Resolve());
+        else
+            LockedSliderRow(listing, key);
+    }
+
+    // The same for a slider under a toggle (ChildSliderRow): locked by Biotech it is the
+    // locked row at the child rows' indent, whatever the toggle says.
+    private static void BiotechChildSliderRow(Listing_Standard listing, Tunable slider, string key, bool biotech, bool live)
+    {
+        if (biotech)
+            ChildSliderRow(listing, slider, live);
+        else
+            LockedSliderRow(listing, key, ChildIndent);
     }
 
     // What becomes of a toy whose holder is downed or dies.
@@ -414,12 +430,25 @@ public partial class PlushToysSettings
 
     private static string AnimalChangeLabel(AnimalChange option) => ("PLT_AnimalChange" + option).Translate();
 
+    // The choice row's tooltip: what the row decides with its default, then a paragraph for
+    // each option. Every option's name is the menu's own label, coloured and handed to the
+    // translation as an argument, so the tooltip cannot name an option the menu does not and
+    // translators never touch the markup.
+    private static string AnimalChangeTip() =>
+        "PLT_AnimalChangeDesc".Translate(OptionName(AnimalChangeDefault), OptionName(AnimalChange.Never),
+            OptionName(AnimalChange.WhileUnfinished), OptionName(AnimalChange.AnyTime)).Resolve();
+
+    private static string OptionName(AnimalChange option) => AnimalChangeLabel(option).Colorize(OptionColor);
+
     // A row that picks one of an enum's options, laid out as a Tunable row is: its label, and
     // at the row's end a button naming the option in force, which opens a menu of them all,
     // as the rows of vanilla's options window that pick from a list do
     // (Listing_Standard.ButtonTextLabeledPct, the autosave interval's in Dialog_Options;
     // 1.7.5041 rev1065). The button is as wide as its widest option, so it does not change
-    // size with the choice.
+    // size with the choice. The tooltip explains the options, so it stands aside once the
+    // player is choosing one: it is not shown while the mouse is on the button, nor while
+    // a menu is open (WindowStack.FloatMenu, any float menu: only this row opens one here),
+    // where it would cover the options it describes.
     private static void ChoiceRow<T>(Listing_Standard listing, string label, string tooltip, T value,
         Func<T, string> optionLabel, Action<T> choose) where T : struct, Enum
     {
@@ -429,7 +458,6 @@ public partial class PlushToysSettings
         row.xMin += Tunable.RowIndent;
         row.xMax -= Tunable.RowEndPad;
         Widgets.DrawHighlightIfMouseover(row);
-        TooltipHandler.TipRegion(row, tooltip);
 
         T[] options = Enum.GetValues<T>();
         float buttonWidth = 0f;
@@ -437,6 +465,8 @@ public partial class PlushToysSettings
             buttonWidth = Mathf.Max(buttonWidth, Text.CalcSize(optionLabel(option)).x);
         buttonWidth += 2f * buttonPad;
         var button = new Rect(row.xMax - buttonWidth, row.y + buttonInset, buttonWidth, row.height - 2f * buttonInset);
+        if (!Mouse.IsOver(button) && Find.WindowStack.FloatMenu == null)
+            TooltipHandler.TipRegion(row, tooltip);
 
         TextAnchor anchor = Text.Anchor;
         Text.Anchor = TextAnchor.MiddleLeft;
@@ -509,14 +539,18 @@ public partial class PlushToysSettings
         }
     }
 
-    // A slider row a missing DLC locks, laid out as a Tunable row is but for the slider and
-    // the value, which it has none of: its label with the requirement, in vanilla's inactive
-    // grey, and its tooltip. The DLC's name keeps its colour, since on 1.7 a colour tag
-    // replaces the draw colour.
-    private static void LockedSliderRow(Listing_Standard listing, string label, string tooltip)
+    // A slider row that missing Biotech locks, laid out as a Tunable row is but for the
+    // slider and the value, which it has none of: its label with the requirement, in
+    // vanilla's inactive grey, and its tooltip, both built here from the row's key since
+    // Tunable builds them only inside its own row. The DLC's name keeps its colour, since on
+    // 1.7 a colour tag replaces the draw colour. indent is a child row's (Tunable.Indent).
+    private static void LockedSliderRow(Listing_Standard listing, string key, float indent = 0f)
     {
+        string label = ("PLT_" + key).Translate().Resolve()
+            + "PLT_RequiresSuffix".Translate(ExpansionName(ModContentPack.BiotechModPackageId, BiotechColor)).Resolve();
+        string tooltip = ("PLT_" + key + "Desc").Translate();
         Rect row = listing.GetRect(Tunable.RowHeight);
-        row.xMin += Tunable.RowIndent;
+        row.xMin += Tunable.RowIndent + indent;
         row.xMax -= Tunable.RowEndPad;
         TooltipHandler.TipRegion(row, tooltip);
         TextAnchor anchor = Text.Anchor;

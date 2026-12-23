@@ -63,11 +63,6 @@ public partial class PlushToysSettings
     // What a row that can go below zero stores above its value.
     private const float SignedBias = 100f;
 
-    // What the learning row's tooltip gives as its default while Biotech is missing and there
-    // is no def field to read: the value of the Biotech root's patch as a percentage, which
-    // Tests/1.7/SettingsTargetTests.cs holds it to.
-    public const float LearningDefaultWithoutBiotech = 5f;
-
     // The mood a held toy gives at normal quality, one row for each stage of the thought, in
     // mood points. At zero the thought is not given at all.
     public readonly Tunable toyMoodAdult = new("ToyMoodAdult", SignedBias - 5f, SignedBias + 10f, 1f, Mood);
@@ -128,12 +123,8 @@ public partial class PlushToysSettings
         learningOffset = FindOffset(toyDef, StatDefOf.LearningRateFactor);
         if (learningOffset != null)
             toyLearning.DefaultValue = SignedBias + (learningAsLoaded = learningOffset.value) * 100f;
-        else
-        {
-            toyLearning.DefaultValue = SignedBias + LearningDefaultWithoutBiotech;
-            if (StatDefOf.LearningRateFactor != null)
-                missing.Add("the toy's LearningRateFactor offset");
-        }
+        else if (StatDefOf.LearningRateFactor != null)
+            missing.Add("the toy's LearningRateFactor offset");
 
         manipulationMod = FindManipulation(PLT_DefOf.PLT_HoldingToy);
         if (manipulationMod != null)

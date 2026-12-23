@@ -93,7 +93,7 @@
   <ThingDef ParentName="ApparelBase">
     <defName>PLT_PlushToy</defName>
     <label>plush toy</label>
-    <description>A soft cloth toy, stuffed and sewn in the shape of an animal. Anyone can hold one in a hand.\n\nHolding a plush toy is comforting, most of all for children and babies. The hand that holds it is not free for other things, so the holder's manipulation will be lower.</description>
+    <description>A soft cloth toy, stuffed and sewn in the shape of an animal. It can be held in one hand by people of any age.\n\nHolding a plush toy is comforting, most of all for children and babies. It takes up one hand, so the holder's manipulation will be lower.</description>
     <thingClass>PlushToys.PlushToy</thingClass>
     <techLevel>Neolithic</techLevel>
     <drawerType>RealtimeOnly</drawerType>

@@ -81,7 +81,7 @@ tentacle arm (`Hediffs_BodyParts_Prosthetic.xml`: `childScale`, per-facing flip)
     of which apparel those are. Nothing in the draw parms changes at the pickup, so the
     same watch covers it.
 - **A carried holder (Changed on 2026-12-21, asked for by the maintainer; the first cut always
-  drew a carried holder's toy).** The "Show toys held by carried pawns" setting (section 12),
+  drew a carried holder's toy).** The "Show toys held by carried people" setting (section 12),
   on by default, says if a holder that another pawn is carrying is drawn with its toy. Off
   hides the node only, as "Show held toys" does. Carried means in a pawn's arms (a baby, a
   downed pawn being rescued or captured) or hauled as a corpse; a hauled corpse's pawn is held
@@ -226,4 +226,4 @@ the ribbon follows because a child node is drawn inside its parent's scale.
 - Fallback if the node path disappoints: `Apparel.DrawWornExtras()` is virtual and called every
   frame, but not in portraits and not for a carried baby.
 - Setting "Show held toys" (default on). Off hides the node only; all effects still apply.
-- Setting "Show toys held by carried pawns" (default on), under it ("A carried holder" above).
+- Setting "Show toys held by carried people" (default on), under it ("A carried holder" above).

@@ -15,8 +15,7 @@
        (Source/1.7/Stats/StatPart_ToyQuality.cs).
 
        The value is the default of the settings' learning row, which writes the player's own
-       onto it. Without Biotech that row's tooltip takes its default from
-       PlushToysSettings.LearningDefaultWithoutBiotech, which a test holds to this value. -->
+       onto it. -->
   <Operation Class="PatchOperationAdd">
     <xpath>/Defs/ThingDef[defName="PLT_PlushToy"]/equippedStatOffsets</xpath>
     <value>

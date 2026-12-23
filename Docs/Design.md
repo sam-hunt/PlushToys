@@ -84,7 +84,7 @@ What the design deliberately left out is in `TODOs.md`.
   the holder's weapon (section 5, Changed). The first cut drew the toy beside both.
 - **A setting can hide the toy of a holder that is being carried** (sections 5 and 12,
   Changed): a carried baby, a downed pawn in a rescuer's arms and a hauled corpse keep their
-  toys unless "Show toys held by carried pawns", on by default, is switched off. The first
+  toys unless "Show toys held by carried people", on by default, is switched off. The first
   cut always drew them.
 - **The unfinished toy is its own def, with art of its own** (section 10, Changed). The
   first cut borrowed Core's unfinished mask, a cut piece of cloth that is named a mask in the
@@ -141,7 +141,7 @@ What the design deliberately left out is in `TODOs.md`.
   typical toy, tuned on the placeholder bow and about a tenth smaller than that once the
   commissioned bow, which fills less of its canvas, replaced it.
 - **Settings tune what holding a toy does** (sections 6, 7 and 12, Changed): six sliders
-  under "Holding a toy" for the mood of adults, children and babies, the rest and learning
+  under "Held toy effects" for the mood of adults, children and babies, the rest and learning
   offsets and the share of Manipulation kept, each defaulting to the shipped number and
   reaching a little onto the opposite side. The first cut fixed them all in XML.
 - **The settings window is laid out as the warcasket family's are** (section 12, Changed):

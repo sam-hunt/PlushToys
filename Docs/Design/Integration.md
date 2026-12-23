@@ -38,11 +38,11 @@ coloured DLC names).
 | Display: Allow changing a toy's animal (section 8) | Never, While unfinished or Any time | While unfinished |
 | Display: Show held toys | toggle | on |
 | Display: Ribbons on held toys, under Show held toys (section 4.8) | toggle | on |
-| Display: Show toys held by carried pawns, under Show held toys (section 5) | toggle | on |
+| Display: Show toys held by carried people, under Show held toys (section 5) | toggle | on |
 | Display: Size of toys held by adults, under Show held toys (section 5) | 20% to 80% in 5% steps | 50% |
-| Display: Size of toys held by preteens, under Show held toys (section 5) | 20% to 80% in 5% steps | 60% |
-| Display: Size of toys held by children, under Show held toys (section 5) | 20% to 80% in 5% steps | 60% |
-| Display: Size of toys held by babies, under Show held toys (section 5) | 20% to 80% in 5% steps | 55% |
+| Display: Size of toys held by preteens, under Show held toys (Biotech, section 5) | 20% to 80% in 5% steps | 60% |
+| Display: Size of toys held by children, under Show held toys (Biotech, section 5) | 20% to 80% in 5% steps | 60% |
+| Display: Size of toys held by babies, under Show held toys (Biotech, section 5) | 20% to 80% in 5% steps | 55% |
 | Display: Size of ribbons (section 4.8) | 30% to 60% in 5% steps | 40% |
 | Display: the toy previews (below) | | |
 | Display: Size of toys not being held (section 4.4) | 0.5 to 1.5 cells in 0.05 steps | 0.9 cells |
@@ -53,12 +53,12 @@ coloured DLC names).
 | Dryads (Ideology) | toggle | on |
 | Entities (Anomaly) | toggle | off |
 | Drones (Odyssey) | toggle | off |
-| Holding a toy: Mood of adults holding a toy (section 7) | -5 to +10 in steps of 1 | +2 |
-| Holding a toy: Mood of children holding a toy (Biotech, section 7) | -5 to +10 in steps of 1 | +5 |
-| Holding a toy: Mood of babies holding a toy (Biotech, section 7) | -5 to +10 in steps of 1 | +4 |
-| Holding a toy: Rest rate bonus (section 7) | -10% to 25% in 1% steps | 5% |
-| Holding a toy: Learning rate bonus (Biotech, section 7) | -10% to 30% in 5% steps | 5% |
-| Holding a toy: Manipulation while holding a toy (section 6) | 50% to 110% in 5% steps | 70% |
+| Held toy effects: Manipulation while holding a toy (section 6) | 50% to 110% in 5% steps | 70% |
+| Held toy effects: Rest rate bonus (section 7) | -10% to 25% in 1% steps | 5% |
+| Held toy effects: Mood of adults holding a toy (section 7) | -5 to +10 in steps of 1 | +2 |
+| Held toy effects: Mood of children holding a toy (Biotech, section 7) | -5 to +10 in steps of 1 | +5 |
+| Held toy effects: Mood of babies holding a toy (Biotech, section 7) | -5 to +10 in steps of 1 | +4 |
+| Held toy effects: Learning rate bonus (Biotech, section 7) | -10% to 30% in 5% steps | 5% |
 | Downed or dead holders: Taint toys on death (section 3.3) | toggle | on |
 | Downed or dead holders: Drop toys when downed (section 3.3) | toggle | off |
 | Downed or dead holders: Drop toys on death (section 3.3) | toggle | off |
@@ -74,11 +74,13 @@ category rows.
 "Allow changing a toy's animal" is the window's one row that picks from a list: its label,
 and at the row's end a button naming the option in force that opens a menu of the three, as
 vanilla's options window lays out its own such rows (the autosave interval's). Its tooltip
-says what each option does.
+says what the row decides, with its default, and then what each option does, a paragraph
+each that opens on the option's name in cyan, the menu's own label. The tooltip is not shown
+while the mouse is on the button or the menu is open, where it would cover the options.
 
 **Effect settings (Decided 2026-12-23, asked for by the maintainer; the stat and
 Manipulation ranges and steps are Proposed, the mood range is the maintainer's).** Six
-sliders under "Holding a toy", below Toy types, tune what a held toy does to its holder: the
+sliders under "Held toy effects", below Toy types, tune what a held toy does to its holder: the
 mood for adults, children and babies (section 7, item 1), the two stat offsets (item 2)
 and the Manipulation factor (section 6). A seventh, for the mental break threshold, went
 with its offset (section 7, **Changed**). Every row is in the units the game shows the
@@ -89,6 +91,8 @@ field, whose XML value is the default, and all apply when the window closes, wit
 restart. The mood and the stat rows are at normal quality, which the section header's
 tooltip says once for them all. The children's and babies' mood rows and the learning row
 need Biotech: without it each is a greyed label ending "(requires Biotech)", with no slider.
+The rows that need nothing but the game come first (Manipulation, rest, the adults' mood),
+and the three that need Biotech follow as one run.
 Biotech's name is soft blue (`ColorLibrary.BabyBlue`, the maintainer's pick, after its DLC
 icon).
 
@@ -118,7 +122,7 @@ kept. Vanilla greys a slider under its toggle the same way (the fixed wealth mod
 held" is a plain row, since a toy on the ground is drawn whatever that toggle says. "Ribbons
 on held toys" (section 4.8) is a child row of the same toggle for the same reason, above the
 sizes: a toggle's child boxes come before its child sliders, so the four sliders stay one
-run. "Show toys held by carried pawns" (section 5) is the second such box, under the
+run. "Show toys held by carried people" (section 5) is the second such box, under the
 ribbon's. A box cannot show its
 stored value greyed without reading as still in effect, so while the toggle is off it
 shows unticked, as the family's locked boxes do, and the stored value comes back with the
@@ -128,6 +132,9 @@ is a sixth slider, the side of the bow's quad as a share of a typical toy's, 30%
 40% by default. It is one plain row under the held sizes, just above the previews, for a
 ribbon anywhere, in the hand, on the ground and in the mod's icons, and it moves no toy's
 size.
+The preteens', children's and babies' held rows need Biotech, which brings those ages:
+without it each is a greyed label ending "(requires Biotech)", with no slider, as the effect
+rows that need it are.
 A statue's toy keeps each held row's default share and its ribbon the ribbon row's, as it
 keeps its toy and its ribbon whatever the display toggles say. The pool's test for an unsupported animal (section 4.6)
 stays at the mod's own sizes, so a size setting never changes which animals new toys can be.
@@ -164,8 +171,9 @@ the only tile there. Their header comment in `HeldToyPreview.cs` holds the engin
 facts.
 
 **Changed:** the window is laid out as the warcasket family's settings windows are. The rows
-sit under six headers (Display, Toy types, Holding a toy, Downed or dead holders, Compatibility, Misc) in a
-list that scrolls, each row names its default, the chance slider is the family's shared
+sit under six headers (Display, Toy types, Held toy effects, Downed or dead holders, Compatibility, Misc) in a
+list that scrolls, each row names its default (a slider beside its value while it is at it,
+a box and the choice row in the tooltip), the chance slider is the family's shared
 `Tunable` row with its value beside it, and a line under Toy types counts the toy types the
 cells leave for new toys. The first cut was a plain list of rows with headers over the last
 two groups only, and wrote the chance into the slider's label.

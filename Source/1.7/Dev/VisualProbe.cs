@@ -317,7 +317,7 @@ public class VisualProbe : GameComponent
                 Check("full hands carrying", CheckFullHandsCarrying);
                 Advance();
                 break;
-            // The carried baby's toy and "Show toys held by carried pawns" (Probe_CarriedHolder.cs),
+            // The carried baby's toy and "Show toys held by carried people" (Probe_CarriedHolder.cs),
             // still with the beds in frame. The setting is changed in memory only, with no Apply
             // and no redraw asked for, and the stage after the checks puts it back.
             case 12:

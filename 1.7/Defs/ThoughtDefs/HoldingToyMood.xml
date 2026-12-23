@@ -41,7 +41,7 @@
       </li>
       <li>
         <label>holding a plush toy</label>
-        <description>It is a little silly, but holding it makes me feel better.</description>
+        <description>It's a little silly, but holding it makes me feel better.</description>
         <baseMoodEffect>2</baseMoodEffect>
       </li>
     </stages>

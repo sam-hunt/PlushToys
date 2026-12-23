@@ -53,7 +53,7 @@ namespace PlushToys;
 // node decides from the pawn itself, not from handsFull, which only remembers what the watch
 // last saw and is not saved.
 //
-// Carried holder. With "Show toys held by carried pawns" off the in-hand node is not drawn
+// Carried holder. With "Show toys held by carried people" off the in-hand node is not drawn
 // while another pawn carries the holder (ToyUtility.HiddenAsCarried), and nothing tells a
 // render tree that its pawn was picked up or put down. hiddenAsCarried is what the node's
 // worker last answered for, written by the worker each time the tree asks, and there are two

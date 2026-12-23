@@ -22,7 +22,7 @@
 
   <!-- Settings window. Each toggle's tooltip follows "When enabled, ... When disabled, ...
        Default: {0}.", where {0} is one of the two coloured words below. A slider's tooltip
-       ends the same way, with the default as its row shows it ("25%"). -->
+       names no default: its row shows the suffix below beside the value while it is at it. -->
   <PLT_Enabled>enabled</PLT_Enabled>
   <PLT_Disabled>disabled</PLT_Disabled>
   <!-- Appended to a slider's value while it is at its default. -->
@@ -35,51 +35,55 @@
        shows one of the three options below and opens a list of them. A toy is unfinished
        while a crafter is still working on it at a workbench, and a bill is the order at the
        workbench that toys are made from. The button the tooltip speaks of is "Choose animal"
-       (PLT_ChooseAnimal below). {0} is the default option as the row shows it ("While
-       unfinished"). -->
+       (PLT_ChooseAnimal below). The tooltip is four paragraphs: what the row decides, then
+       one for each option, opening on the option's name. The names are filled in, coloured,
+       from the three strings below, so they always match the list: {0} is the default
+       option ("While unfinished"), {1} is "Never", {2} "While unfinished" and {3} "Any
+       time". -->
   <PLT_AnimalChange>Allow changing a toy's animal</PLT_AnimalChange>
-  <PLT_AnimalChangeDesc>Choose when the animal a toy looks like can be chosen. With "Never", every toy will be made as a random animal and will keep it. With "While unfinished", a bill can name the animal its toys will be made as, and a toy that is still being made will have a button for changing its animal. It will keep its animal once it is finished. With "Any time", finished toys will have the button too. Default: {0}.</PLT_AnimalChangeDesc>
+  <PLT_AnimalChangeDesc>Choose when a toy's animal can be changed. Default: {0}.\n\n{1}: Every toy will be made as a random animal.\n\n{2}: A bill can name the animal for its toys, and a toy that is still being made will have a button for changing its animal.\n\n{3}: Finished toys will have the button too.</PLT_AnimalChangeDesc>
   <PLT_AnimalChangeNever>Never</PLT_AnimalChangeNever>
   <PLT_AnimalChangeWhileUnfinished>While unfinished</PLT_AnimalChangeWhileUnfinished>
   <PLT_AnimalChangeAnyTime>Any time</PLT_AnimalChangeAnyTime>
 
   <PLT_ShowHeldToys>Show held toys</PLT_ShowHeldToys>
-  <PLT_ShowHeldToysDesc>When enabled, a pawn holding a toy will be drawn with it in one hand. When disabled, the toy will not be drawn, but it will still give its benefits and its cost. Default: {0}.</PLT_ShowHeldToysDesc>
+  <PLT_ShowHeldToysDesc>When enabled, a toy will be visible in the hand of the person holding it. When disabled, held toys will be hidden, but they will still have all of their effects. Default: {0}.</PLT_ShowHeldToysDesc>
 
   <!-- Every toy has a ribbon tied on it, a bow in the toy's own colour. Two toggles say
        where it is drawn: this one on a toy in a pawn's hand, and the one further down on a
        toy anywhere else. This one sits indented under "Show held toys", above the held
        sizes, and is greyed out while that is disabled. -->
   <PLT_RibbonOnHeldToys>Ribbons on held toys</PLT_RibbonOnHeldToys>
-  <PLT_RibbonOnHeldToysDesc>When enabled, a toy in a pawn's hand will be drawn with its ribbon. When disabled, it will be drawn without one. Default: {0}.</PLT_RibbonOnHeldToysDesc>
+  <PLT_RibbonOnHeldToysDesc>When enabled, a held toy's ribbon will be visible. When disabled, it will be hidden. Default: {0}.</PLT_RibbonOnHeldToysDesc>
 
   <!-- A pawn can be carried by another pawn: a baby in an adult's arms, a downed pawn
        being rescued. This toggle says if the carried pawn's own toy is drawn meanwhile. It
        sits indented under "Show held toys", below the ribbon toggle and above the held
        sizes, and is greyed out while that is disabled. -->
-  <PLT_ShowToysOfCarriedPawns>Show toys held by carried pawns</PLT_ShowToysOfCarriedPawns>
-  <PLT_ShowToysOfCarriedPawnsDesc>When enabled, a baby or any other pawn being carried will be drawn with the toy it holds. When disabled, the toy will not be drawn until the pawn is put down. Default: {0}.</PLT_ShowToysOfCarriedPawnsDesc>
+  <PLT_ShowToysOfCarriedPawns>Show toys held by carried people</PLT_ShowToysOfCarriedPawns>
+  <PLT_ShowToysOfCarriedPawnsDesc>When enabled, the toy of a baby or anyone else being carried will be visible. When disabled, it will be hidden until they are put down. Default: {0}.</PLT_ShowToysOfCarriedPawnsDesc>
 
   <!-- The size sliders of a toy in a hand, one for each age of holder. Each row shows a
-       percentage beside its slider: how large the toy is against the pawn holding it. {0}
-       is the default ("50%"). The four sit indented under "Show held toys" and are greyed
-       out while that is disabled. A teenager counts as an adult. A preteen is a child of 9
-       to 12, the game's own name for that life stage (its label in the game's files is
-       "preteen"), and the children's row is then for a child younger than that. -->
+       percentage beside its slider: how large the toy is against the pawn holding it. The
+       four sit indented under "Show held toys" and are greyed out while that is disabled.
+       A teenager counts as an adult. A preteen is a child of 9 to 12, the game's own name
+       for that life stage (its label in the game's files is "preteen"), and the children's
+       row is then for a child younger than that. The preteens', children's and babies' rows
+       need Biotech, and without it their labels end on the "(requires ...)" suffix further
+       down. -->
   <PLT_HeldToySizeAdult>Size of toys held by adults</PLT_HeldToySizeAdult>
-  <PLT_HeldToySizeAdultDesc>How large a toy will be drawn in an adult's hand, relative to the adult's body. Default: {0}.</PLT_HeldToySizeAdultDesc>
+  <PLT_HeldToySizeAdultDesc>How large a toy will appear in an adult's hand, relative to the adult's body.</PLT_HeldToySizeAdultDesc>
   <PLT_HeldToySizePreteen>Size of toys held by preteens</PLT_HeldToySizePreteen>
-  <PLT_HeldToySizePreteenDesc>How large a toy will be drawn in a preteen's hand, relative to the preteen's body. Default: {0}.</PLT_HeldToySizePreteenDesc>
+  <PLT_HeldToySizePreteenDesc>How large a toy will appear in a preteen's hand, relative to the preteen's body.</PLT_HeldToySizePreteenDesc>
   <PLT_HeldToySizeChild>Size of toys held by children</PLT_HeldToySizeChild>
-  <PLT_HeldToySizeChildDesc>How large a toy will be drawn in a child's hand, relative to the child's body. Default: {0}.</PLT_HeldToySizeChildDesc>
+  <PLT_HeldToySizeChildDesc>How large a toy will appear in a child's hand, relative to the child's body.</PLT_HeldToySizeChildDesc>
   <PLT_HeldToySizeBaby>Size of toys held by babies</PLT_HeldToySizeBaby>
-  <PLT_HeldToySizeBabyDesc>How large a toy will be drawn in a baby's hand, relative to the baby's body. Default: {0}.</PLT_HeldToySizeBabyDesc>
+  <PLT_HeldToySizeBabyDesc>How large a toy will appear in a baby's hand, relative to the baby's body.</PLT_HeldToySizeBabyDesc>
 
   <!-- The size slider of a toy anywhere else in the world, a storage building included.
-       Its row shows the toy's length in map cells beside the slider, and {0} is the
-       default as the row shows it ("0.9c"). -->
+       Its row shows the toy's length in map cells beside the slider ("0.9c"). -->
   <PLT_GroundToySize>Size of toys not being held</PLT_GroundToySize>
-  <PLT_GroundToySizeDesc>How large a toy will be drawn on the ground or in storage, in cells. Default: {0}.</PLT_GroundToySizeDesc>
+  <PLT_GroundToySizeDesc>How large a toy will appear on the ground or in storage, in cells.</PLT_GroundToySizeDesc>
   <!-- A length in map cells as that row shows it. {0} is the number ("0.9"), and "c" is
        the short form of "cells" the game uses in a move speed ("4.6 c/s"). -->
   <PLT_CellsValue>{0}c</PLT_CellsValue>
@@ -88,13 +92,13 @@
        building, carried, and in the animal picker's icons. The label says "not being held"
        and the tooltip names the two places a player sees most. -->
   <PLT_RibbonOnLooseToys>Ribbons on toys not being held</PLT_RibbonOnLooseToys>
-  <PLT_RibbonOnLooseToysDesc>When enabled, a toy on the ground or in storage will be drawn with its ribbon. When disabled, it will be drawn without one. Default: {0}.</PLT_RibbonOnLooseToysDesc>
+  <PLT_RibbonOnLooseToysDesc>When enabled, the ribbon of a toy on the ground or in storage will be visible. When disabled, it will be hidden. Default: {0}.</PLT_RibbonOnLooseToysDesc>
 
   <!-- The size slider of the ribbon, for a toy anywhere: in a pawn's hand, on the ground
        and in the mod's icons. Its row shows the bow's width as a percentage of the toy's
-       beside the slider, and {0} is the default as the row shows it ("40%"). -->
+       beside the slider ("40%"). -->
   <PLT_RibbonSize>Size of ribbons</PLT_RibbonSize>
-  <PLT_RibbonSizeDesc>How large a toy's ribbon will be drawn, relative to the toy. Default: {0}.</PLT_RibbonSizeDesc>
+  <PLT_RibbonSizeDesc>How large a toy's ribbon will appear, relative to the toy.</PLT_RibbonSizeDesc>
 
   <!-- Under the Display section's rows for held toys the window shows small pictures of
        pawns holding a toy, which follow the rows above as they are changed, and after
@@ -117,44 +121,43 @@
        "Animals (87)". -->
   <PLT_CountSuffix> ({0})</PLT_CountSuffix>
   <PLT_ToyTypeAnimals>Animals</PLT_ToyTypeAnimals>
-  <PLT_ToyTypeAnimalsDesc>When enabled, new toys can look like animals. When disabled, they will not. Default: {0}.</PLT_ToyTypeAnimalsDesc>
+  <PLT_ToyTypeAnimalsDesc>When enabled, new toys can look like animals. When disabled, they cannot. Default: {0}.</PLT_ToyTypeAnimalsDesc>
   <PLT_ToyTypeInsectoids>Insectoids</PLT_ToyTypeInsectoids>
-  <PLT_ToyTypeInsectoidsDesc>When enabled, new toys can look like insectoids. When disabled, they will not. Default: {0}.</PLT_ToyTypeInsectoidsDesc>
+  <PLT_ToyTypeInsectoidsDesc>When enabled, new toys can look like insectoids. When disabled, they cannot. Default: {0}.</PLT_ToyTypeInsectoidsDesc>
   <PLT_ToyTypeMechanoids>Mechanoids</PLT_ToyTypeMechanoids>
-  <PLT_ToyTypeMechanoidsDesc>When enabled, new toys can look like mechanoids. When disabled, they will not. Default: {0}.</PLT_ToyTypeMechanoidsDesc>
+  <PLT_ToyTypeMechanoidsDesc>When enabled, new toys can look like mechanoids. When disabled, they cannot. Default: {0}.</PLT_ToyTypeMechanoidsDesc>
   <PLT_ToyTypeDryads>Dryads</PLT_ToyTypeDryads>
-  <PLT_ToyTypeDryadsDesc>When enabled, new toys can look like dryads. When disabled, they will not. Default: {0}.</PLT_ToyTypeDryadsDesc>
+  <PLT_ToyTypeDryadsDesc>When enabled, new toys can look like dryads. When disabled, they cannot. Default: {0}.</PLT_ToyTypeDryadsDesc>
   <PLT_ToyTypeEntities>Entities</PLT_ToyTypeEntities>
-  <PLT_ToyTypeEntitiesDesc>When enabled, new toys can look like Anomaly entities. When disabled, they will not. Default: {0}.</PLT_ToyTypeEntitiesDesc>
+  <PLT_ToyTypeEntitiesDesc>When enabled, new toys can look like entities. When disabled, they cannot. Default: {0}.</PLT_ToyTypeEntitiesDesc>
   <PLT_ToyTypeDrones>Drones</PLT_ToyTypeDrones>
-  <PLT_ToyTypeDronesDesc>When enabled, new toys can look like drones. When disabled, they will not. Default: {0}.</PLT_ToyTypeDronesDesc>
-  <!-- The section for what a toy does to the pawn holding it: six sliders. The first
-       three are the mood the toy gives, one row for each age of holder, shown as the game
-       writes a mood ("+4"). A teenager counts as an adult. The next two are stats of the
-       game, named as the game names them ("rest rate multiplier", "learning rate factor"),
-       and each row shows how much a held toy changes its stat. The last is the share of
-       the game's Manipulation capacity a pawn keeps while one hand holds the toy. Every
-       row can also be set a little the other way, so that a toy slows rest or learning, or
-       upsets its holder. {0} is the default as the row shows it ("+2", "+5", "+4", "5%",
-       "5%", "70%"). The section's tooltip speaks of
-       the toy's quality, which scales the mood and the two stats and leaves the
-       manipulation row alone. The children's and babies' mood rows and the learning row
-       need Biotech, and without it their labels end on the "(requires ...)" suffix
-       further down. -->
-  <PLT_SectionHolding>Holding a toy</PLT_SectionHolding>
-  <PLT_SectionHoldingDesc>What a toy will do for the pawn holding it, and what it will cost them. The values are for a toy of normal quality, and a better toy will give more.</PLT_SectionHoldingDesc>
-  <PLT_ToyMoodAdult>Mood of adults holding a toy</PLT_ToyMoodAdult>
-  <PLT_ToyMoodAdultDesc>The mood an adult will get from holding a toy. Default: {0}.</PLT_ToyMoodAdultDesc>
-  <PLT_ToyMoodChild>Mood of children holding a toy</PLT_ToyMoodChild>
-  <PLT_ToyMoodChildDesc>The mood a child will get from holding a toy. Default: {0}.</PLT_ToyMoodChildDesc>
-  <PLT_ToyMoodBaby>Mood of babies holding a toy</PLT_ToyMoodBaby>
-  <PLT_ToyMoodBabyDesc>The mood a baby will get from holding a toy. Default: {0}.</PLT_ToyMoodBabyDesc>
-  <PLT_ToyRest>Rest rate bonus</PLT_ToyRest>
-  <PLT_ToyRestDesc>How much faster a pawn holding a toy will rest. Default: {0}.</PLT_ToyRestDesc>
-  <PLT_ToyLearning>Learning rate bonus</PLT_ToyLearning>
-  <PLT_ToyLearningDesc>How much faster a child holding a toy will learn. Below zero, the toy will distract the child and slow their learning. Default: {0}.</PLT_ToyLearningDesc>
+  <PLT_ToyTypeDronesDesc>When enabled, new toys can look like drones. When disabled, they cannot. Default: {0}.</PLT_ToyTypeDronesDesc>
+  <!-- The section for what a toy does to the pawn holding it: six sliders, in the
+       window's order manipulation, rest, the three moods, learning. The manipulation row is
+       the share of the game's Manipulation capacity a pawn keeps while one hand holds the
+       toy ("70%"). The rest and learning rows are stats of the game, named as the game names
+       them ("rest rate multiplier", "learning rate factor"), and each shows how much a held
+       toy changes its stat ("5%"). The mood rows are the mood the toy gives, one for each
+       age of holder, shown as the game writes a mood ("+4"). A teenager counts as an adult.
+       Every row can also be set a little the other way, so that a toy slows rest or
+       learning, or upsets its holder. The section's tooltip speaks of the toy's quality,
+       which scales the mood and the two stats and leaves the manipulation row alone. The
+       children's and babies' mood rows and the learning row need Biotech, and without it
+       their labels end on the "(requires ...)" suffix further down. -->
+  <PLT_SectionHolding>Held toy effects</PLT_SectionHolding>
+  <PLT_SectionHoldingDesc>What a toy will do for the person holding it, and what it will cost them. The values are for a toy of normal quality, and a better toy will give more.</PLT_SectionHoldingDesc>
   <PLT_ToyManipulation>Manipulation while holding a toy</PLT_ToyManipulation>
-  <PLT_ToyManipulationDesc>How much of their manipulation a pawn will keep while a toy is in their hand. At 100%, holding a toy will cost nothing. Default: {0}.</PLT_ToyManipulationDesc>
+  <PLT_ToyManipulationDesc>How much of their manipulation a person will keep while a toy is in their hand. At 100%, holding a toy will cost nothing.</PLT_ToyManipulationDesc>
+  <PLT_ToyRest>Rest rate bonus</PLT_ToyRest>
+  <PLT_ToyRestDesc>How much faster a person holding a toy will rest.</PLT_ToyRestDesc>
+  <PLT_ToyMoodAdult>Mood of adults holding a toy</PLT_ToyMoodAdult>
+  <PLT_ToyMoodAdultDesc>The mood bonus an adult will get from holding a toy.</PLT_ToyMoodAdultDesc>
+  <PLT_ToyMoodChild>Mood of children holding a toy</PLT_ToyMoodChild>
+  <PLT_ToyMoodChildDesc>The mood bonus a child will get from holding a toy.</PLT_ToyMoodChildDesc>
+  <PLT_ToyMoodBaby>Mood of babies holding a toy</PLT_ToyMoodBaby>
+  <PLT_ToyMoodBabyDesc>The mood bonus a baby will get from holding a toy.</PLT_ToyMoodBabyDesc>
+  <PLT_ToyLearning>Learning rate bonus</PLT_ToyLearning>
+  <PLT_ToyLearningDesc>How much faster a child holding a toy will learn. Below zero, the toy will distract the child and slow their learning.</PLT_ToyLearningDesc>
 
   <!-- The section for what becomes of a toy whose holder is downed or dies. "Tainted" is
        the game's own word for apparel taken from a corpse. A downed pawn drops its weapon
@@ -162,11 +165,11 @@
        closing note of the "Drop toys when downed" tooltip says. -->
   <PLT_SectionDownedOrDead>Downed or dead holders</PLT_SectionDownedOrDead>
   <PLT_TaintOnDeath>Taint toys on death</PLT_TaintOnDeath>
-  <PLT_TaintOnDeathDesc>When enabled, a toy held by a pawn who dies will become tainted, as clothing does. When disabled, it will stay clean. Default: {0}.</PLT_TaintOnDeathDesc>
+  <PLT_TaintOnDeathDesc>When enabled, a toy held by a person who dies will become tainted, as clothing does. When disabled, it will not be tainted. Default: {0}.</PLT_TaintOnDeathDesc>
   <PLT_DropOnDowned>Drop toys when downed</PLT_DropOnDowned>
-  <PLT_DropOnDownedDesc>When enabled, a pawn who is downed will drop the toy they are holding, unless they are in a bed. When disabled, they will keep hold of it. Default: {0}.\n\nUnlike a weapon, a dropped toy will not be picked up again when its holder recovers.</PLT_DropOnDownedDesc>
+  <PLT_DropOnDownedDesc>When enabled, a person who is downed will drop the toy they are holding, unless they are in bed. When disabled, they will keep hold of it. Default: {0}.\n\nUnlike a weapon, a dropped toy will not be picked up again when its holder recovers.</PLT_DropOnDownedDesc>
   <PLT_DropOnDeath>Drop toys on death</PLT_DropOnDeath>
-  <PLT_DropOnDeathDesc>When enabled, a pawn who dies will drop the toy they are holding beside their body. When disabled, the toy will stay in their hand. Default: {0}.</PLT_DropOnDeathDesc>
+  <PLT_DropOnDeathDesc>When enabled, a person who dies will drop the toy they are holding beside their body. When disabled, the toy will stay in their hand. Default: {0}.</PLT_DropOnDeathDesc>
 
   <!-- The section for options that only matter with other mods, and its one toggle. Toys of
        large animals are drawn with a bolder outline so they read at toy size, and a few modded
@@ -180,7 +183,8 @@
        name. The first closes the label while the DLC is active, after the count
        ("Entities (14) (Anomaly)"). The second replaces both while it is missing
        ("Entities (requires Anomaly)"), and also closes the label of a slider that needs
-       Biotech while it is missing ("Learning rate bonus (requires Biotech)"). -->
+       Biotech while it is missing ("Learning rate bonus (requires Biotech)", "Size of toys
+       held by babies (requires Biotech)"). -->
   <PLT_DlcSuffix> ({0})</PLT_DlcSuffix>
   <PLT_RequiresSuffix> (requires {0})</PLT_RequiresSuffix>
 
@@ -188,9 +192,9 @@
   <PLT_SectionMisc>Misc</PLT_SectionMisc>
 
   <!-- The slider for how often generated children and babies arrive with a toy. The row
-       shows the percentage beside the slider. {0} is the default. -->
+       shows the percentage beside the slider. -->
   <PLT_ChildToyChance>Children arriving with a toy</PLT_ChildToyChance>
-  <PLT_ChildToyChanceDesc>The chance that a child or baby from outside the colony will arrive holding a toy. Default: {0}.</PLT_ChildToyChanceDesc>
+  <PLT_ChildToyChanceDesc>The chance that a child or baby from outside the colony will arrive holding a toy.</PLT_ChildToyChanceDesc>
 
   <!-- The gizmo of a toy and of an unfinished toy, and the tooltip of the toy's art in the
        rename window, which opens the same animal picker. -->
@@ -205,7 +209,7 @@
        heading, and a button that shows the animal the bill makes and opens a list of the two
        options below. "Choose animal..." opens the animal picker. -->
   <PLT_BillAnimal>Animal</PLT_BillAnimal>
-  <PLT_BillAnimalDesc>The animal every toy made by this bill will be started as. With "Any animal", each toy will be a random one.</PLT_BillAnimalDesc>
+  <PLT_BillAnimalDesc>The animal that toys made by this bill will look like. With "Any animal", each toy will be a random animal.</PLT_BillAnimalDesc>
   <PLT_BillAnyAnimal>Any animal</PLT_BillAnyAnimal>
   <PLT_BillChooseAnimal>Choose animal...</PLT_BillChooseAnimal>
 
