@@ -302,10 +302,12 @@ the manipulation factor in section 6. The toy is not drawn while the weapon is (
   `Clothing` is the tag vanilla's makeable clothing carries: every trader with a clothing line
   buys toys, and its market-value pool can roll one (a low chance per trader; the pool holds
   every clothing def). The toy is Neolithic, so tribal traders qualify too.
-- **Exotic goods traders stock them outright.** An XML patch adds a `StockGenerator_SingleDef`
-  (0 to 2 toys) to `Orbital_Exotic` and `Caravan_Outlander_Exotic`. Trader stock goes through
+- **Bulk goods traders stock them outright, at every tech tier (Changed 2026-12-23).** An XML
+  patch adds a `StockGenerator_SingleDef` (0 to 2 toys) to `Caravan_Neolithic_BulkGoods`,
+  `Caravan_Outlander_BulkGoods` and `Orbital_BulkGoods`. Trader stock goes through
   `MakeThing`, so each toy rolls its animal from the enabled pool, and gets a trader-item
-  quality.
+  quality. The first cut put that generator on the two exotic goods traders, which have no
+  clothing line and so no longer deal in toys at all.
 - **Children arrive holding one.** A postfix on `PawnApparelGenerator.GenerateStartingApparelFor`
   gives a generated baby or child a toy with a chance taken from the settings (25% by default; at
   0 the postfix returns before any `Rand` call), through the same steps vanilla's own gear uses

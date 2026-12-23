@@ -208,6 +208,8 @@ What the design deliberately left out is in `TODOs.md`.
   offsets. Learning is +5% while holding and +15% more during toy play, where the first
   cut had +10% while holding. Toy play with a baby no longer also takes the boost of a toy
   near the baby.
+- **Bulk goods traders stock toys outright, at every tech tier** (section 3.7, Changed). The
+  first cut had the two exotic goods traders stock them.
 
 ## Engine facts
 

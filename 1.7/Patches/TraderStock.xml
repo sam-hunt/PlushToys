@@ -1,12 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Patch>
 
-  <!-- Exotic goods traders stock a few plush toys outright. Every clothes trader's market pool
+  <!-- Bulk goods traders stock a few plush toys outright, at every tech tier: the tribal
+       caravan, the outlander caravan and the orbital ship. Every clothes trader's market pool
        can also roll one through the Clothing trade tag on the toy def, but only at a low
-       chance; the exotic traders are the ones that sell curiosities, so they carry them
-       reliably. Both kinds are Core defs; the toy def is ours, so no gate is needed. -->
+       chance; a toy is an everyday made good, so the traders that deal in those carry it
+       reliably. StockGenerator_SingleDef has no tech level check, and the toy is Neolithic
+       anyway. All three kinds are Core defs; the toy def is ours, so no gate is needed. -->
   <Operation Class="PatchOperationAdd">
-    <xpath>/Defs/TraderKindDef[defName="Orbital_Exotic" or defName="Caravan_Outlander_Exotic"]/stockGenerators</xpath>
+    <xpath>/Defs/TraderKindDef[defName="Caravan_Neolithic_BulkGoods" or defName="Caravan_Outlander_BulkGoods" or defName="Orbital_BulkGoods"]/stockGenerators</xpath>
     <value>
       <li Class="StockGenerator_SingleDef">
         <thingDef>PLT_PlushToy</thingDef>

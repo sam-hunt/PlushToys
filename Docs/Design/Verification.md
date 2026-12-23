@@ -93,9 +93,9 @@ Proved by the probe's checks:
   stockpile and a shelf, and leaves an edited stockpile alone.
 - About a quarter of generated children and babies hold a toy with its hediff; adults and
   player starters never do.
-- Exotic traders stock about one toy each, a bulk goods trader buys them and a combat supplier
-  does not. (A bulk goods trader stocked 5 toys in 40 rolls; that count is logged, not
-  checked.)
+- Bulk goods traders stock about one toy each at all three tech tiers (the tribal caravan,
+  the outlander caravan and the orbital ship). A visiting trader buys toys; an exotic goods
+  trader and a combat supplier neither stock nor buy them.
 - A child sent to fetch a stored toy has the play job queued, and ends up holding the toy and
   playing. A child with a bedroom walks into it and plays there.
 - Toy play fills the Learning need faster by the toy's bonus: one interval of the play toil

@@ -1305,7 +1305,9 @@ public class VisualProbe : GameComponent
             + $"adults {adults}/40, starter children {starters}/40");
     }
 
-    // Exotic traders stock toys outright, clothes traders buy them, an arms dealer does not.
+    // Bulk goods traders of every tech tier stock toys outright. A trader with a clothing line
+    // buys them (the visiting outlander trader stands for those); an exotic goods trader and
+    // an arms dealer have none and do not.
     private static string CheckTraderStock(Map map)
     {
         ThingSetMakerDef maker = DefDatabase<ThingSetMakerDef>.GetNamed("TraderStock");
@@ -1332,15 +1334,20 @@ public class VisualProbe : GameComponent
             }
             return toys;
         }
-        int orbital = Count("Orbital_Exotic", 20);
-        int caravan = Count("Caravan_Outlander_Exotic", 20);
-        int bulk = Count("Orbital_BulkGoods", 40);
-        bool bulkBuys = DefDatabase<TraderKindDef>.GetNamed("Orbital_BulkGoods").WillTrade(PLT_DefOf.PLT_PlushToy);
-        bool armsBuys = DefDatabase<TraderKindDef>.GetNamed("Orbital_CombatSupplier").WillTrade(PLT_DefOf.PLT_PlushToy);
-        bool pass = orbital >= 8 && orbital <= 40 && caravan >= 8 && caravan <= 40 && bulkBuys && !armsBuys;
-        return Verdict(pass, $"orbital exotic {orbital} toys in 20 stocks, caravan exotic {caravan} in 20, bulk goods {bulk} in 40, "
-            + $"bulk goods buys {bulkBuys}, combat supplier buys {armsBuys}, market value {PLT_DefOf.PLT_PlushToy.BaseMarketValue:0.#}, "
-            + "samples: " + string.Join("; ", qualities));
+        bool Deals(string kindName) => DefDatabase<TraderKindDef>.GetNamed(kindName).WillTrade(PLT_DefOf.PLT_PlushToy);
+        bool InRange(int toys) => toys >= 8 && toys <= 45;
+        int tribal = Count("Caravan_Neolithic_BulkGoods", 20);
+        int outlander = Count("Caravan_Outlander_BulkGoods", 20);
+        int orbital = Count("Orbital_BulkGoods", 20);
+        int exotic = Count("Orbital_Exotic", 20) + Count("Caravan_Outlander_Exotic", 20);
+        bool visitorBuys = Deals("Visitor_Outlander_Standard");
+        bool exoticBuys = Deals("Orbital_Exotic") || Deals("Caravan_Outlander_Exotic");
+        bool armsBuys = Deals("Orbital_CombatSupplier");
+        bool pass = InRange(tribal) && InRange(outlander) && InRange(orbital) && exotic == 0
+            && visitorBuys && !exoticBuys && !armsBuys;
+        return Verdict(pass, $"bulk goods toys in 20 stocks each: tribal {tribal}, outlander {outlander}, orbital {orbital}; "
+            + $"exotic {exotic} in 40, visiting trader buys {visitorBuys}, exotic buys {exoticBuys}, combat supplier buys {armsBuys}, "
+            + $"market value {PLT_DefOf.PLT_PlushToy.BaseMarketValue:0.#}, samples: " + string.Join("; ", qualities));
     }
 
     // A child without a toy is sent to wear the stored one with the play job queued behind it;

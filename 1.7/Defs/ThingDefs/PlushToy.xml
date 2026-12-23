@@ -83,7 +83,7 @@
 
        tradeTags Clothing is the tag vanilla's makeable clothing carries: every clothes trader's
        market-value pool then includes the toy at a low chance, and every such trader buys it.
-       The exotic traders also stock it outright (Patches/TraderStock.xml).
+       The bulk goods traders also stock it outright (Patches/TraderStock.xml).
 
        Balance: 50 cloth, and 5000 work, well above a kid romper (2000 work): what a toy gives
        sits on top of anything vanilla apparel offers, and the longer make is also how long
