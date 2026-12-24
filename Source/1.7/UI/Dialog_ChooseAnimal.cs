@@ -42,8 +42,9 @@ namespace PlushToys;
 //   - it pauses the game and takes Cancel and Accept at vanilla's button size, as vanilla's
 //     larger editing windows do (Dialog_StylingStation), where the xenotype picker commits on
 //     any close.
-// Window.closeOnAccept is off because the default Enter handling would close and discard;
-// Enter accepts instead.
+// Enter accepts: OnAcceptKeyPressed is overridden, where the base would close and discard.
+// Window.closeOnAccept stays on, since the window stack sends Enter only to a window that has
+// it (WindowStack.Notify_PressedAccept, 1.7.5041 rev1065).
 public class Dialog_ChooseAnimal : Window
 {
     private const int Columns = 9;
@@ -107,7 +108,6 @@ public class Dialog_ChooseAnimal : Window
         forcePause = true;
         absorbInputAroundWindow = true;
         doCloseX = true;
-        closeOnAccept = false;
         closeOnClickedOutside = false;
     }
 

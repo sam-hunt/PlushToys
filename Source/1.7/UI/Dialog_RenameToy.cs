@@ -72,7 +72,6 @@ public class Dialog_RenameToy : Window
         forcePause = true;
         absorbInputAroundWindow = true;
         closeOnClickedOutside = true;
-        closeOnAccept = false;
     }
 
     public override void OnAcceptKeyPressed()
