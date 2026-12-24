@@ -147,10 +147,11 @@ public enum ToyFaceKind
 //
 // A face under one of the four shaders always gets the toy shader's WorldMat, even where it
 // adds no ink (the shader then draws as the one it mirrors does, edge aside). WorldMat is mat
-// itself only when the shader has no toy counterpart, when the game cannot draw with the toy
-// shader (ToyShaders) and on a plain face, which is every face asked for while the "Use plain
-// shaders" setting is on (PlainShaders). A plain face is the same look and kind built with
-// no toy material, cached beside the other, so switching the setting destroys nothing.
+// itself only when the shader has no toy counterpart and on a plain face, which is every face
+// asked for while toys are drawn without the toy shaders (PlainShaders: the "Use plain
+// shaders" setting, or a toy shader the game cannot draw with). A plain face is the same
+// look and kind built with no toy material, cached beside the other, so switching the
+// setting destroys nothing.
 //
 // The "anything else" row is art the toy shaders cannot restyle: a vanilla shader with no toy
 // counterpart (Transparent, the mote shaders) or one a mod ships. Where such art is authored
@@ -279,15 +280,17 @@ public static class ToyGraphics
     // alone, so that the pool can ask without measuring any art (ToyPool.DrawsUnstyled).
     public static bool IsShrunk(float authoredSize) => authoredSize > ShrunkAbove;
 
-    // True while the "Use plain shaders" setting has every toy drawn without the toy shaders:
-    // FaceFor hands out a look's plain face, whose one material is the animal's own, and the
-    // ribbon is under Cutout (ToyRibbon.GraphicFor). The player's way out where a toy shader
-    // draws wrongly and ToyShaders did not catch it. Read on the main thread, where a face is
+    // True while every toy is drawn without the toy shaders: FaceFor hands out a look's
+    // plain face, whose one material is the animal's own, and the ribbon is under Cutout
+    // (ToyRibbon.GraphicFor). That is while the game cannot draw with one of the toy shaders
+    // (ToyShaders, which changes only with a play-data load) and while the "Use plain
+    // shaders" setting is on, the player's way out where a toy shader draws wrongly and
+    // ToyShaders did not catch it. Read on the main thread, where a face is
     // asked for; never at a draw, so a render node warms the one material its face has
     // (PawnRenderNode_HeldToy's footgun). A toy takes the other face when it next resolves
     // its graphic (PlushToy.ResolveGraphic compares this), a holder and a statue when the
     // settings are applied and they are redrawn (PlushToysSettings.Apply).
-    public static bool PlainShaders => PlushToysMod.Settings.plainShaders;
+    public static bool PlainShaders => PlushToysMod.Settings.plainShaders || ToyShaders.AnyBroken;
 
     // True for a shader a toy shader stands in for (the matrix in the header).
     public static bool HasToyShader(Shader shader) =>
@@ -532,18 +535,15 @@ public static class ToyGraphics
         return new Vector4(centre.x, 1f - centre.y, 0f, 0f);
     }
 
-    // A toy shader by its ShaderDef's name, or null when the game cannot draw with it
-    // (ToyShaders, which is the whole test: a ShaderDef's shader is never null and never
-    // unsupported, whatever became of its source). The "Use plain shaders" setting is not
-    // asked here: whoever builds with the shader asks PlainShaders first.
-    public static Shader ToyShader(string defName) =>
-        ToyShaders.Usable(defName) ? ShaderDatabase.LoadShader(defName) : null;
+    // A toy shader by its ShaderDef's name. Never null and never unsupported for a ShaderDef,
+    // whatever became of its source, so nothing here tells a broken one: ToyShaders does,
+    // and whoever builds with a toy shader asks PlainShaders first.
+    public static Shader ToyShader(string defName) => ShaderDatabase.LoadShader(defName);
 
     // The art of mat under the toy shader that matches its own, with the ink that brings its
     // outline up to ToyOutline.Target when drawn at size (art authored authoredSize cells
     // long) and its body's centre at the middle of the quad. Null when the shader has no toy
-    // counterpart or the game cannot draw with the toy shader; any other face gets one,
-    // though it needs no ink.
+    // counterpart; any other face gets one, though it needs no ink.
     private static Material ToyMaterialFor(Material mat, float authoredSize, Vector2 size)
     {
         if (!HasToyShader(mat.shader))

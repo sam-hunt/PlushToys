@@ -7,12 +7,14 @@ using Waylith.Rendering;
 
 namespace PlushToys;
 
-// Which of the toy shaders the game can draw with, found out once per play-data load
-// (Startup.Run), before any toy material is built. A toy shader that cannot be used is left
-// out by ToyGraphics.ToyShader, so the faces that would take it keep their animal's own
-// material (the "anything else" row of ToyGraphics's matrix) and the ribbon is drawn under
-// Cutout. Without this a broken toy shader draws every toy that uses it as a solid magenta
-// quad.
+// Whether the game can draw with the toy shaders, found out once per play-data load
+// (Startup.Run), before any toy material is built. While one of them is broken every toy is
+// drawn without the toy shaders, as under the "Use plain shaders" setting
+// (ToyGraphics.PlainShaders): each face with its animal's own material and the ribbon under
+// Cutout. All of them and not only the toys of the broken shader, so that toys do not lie
+// inked and faint side by side, and so that the setting's row can say what happened: it
+// is shown ticked and locked (PlushToysSettings.Window.cs). Without this a broken toy
+// shader draws every toy that uses it as a solid magenta quad.
 //
 // Decompile-verified on 1.7.5041 rev1065, in Waylith.dll but for the first. A ShaderDef's
 // shader is never null and never unsupported, whatever became of its source
@@ -74,16 +76,16 @@ public static class ToyShaders
     // Every toy shader, by its ShaderDef's name (Defs/ShaderDefs).
     public static readonly IReadOnlyList<string> All = new[] { Cutout, CutoutComplex, CutoutSkin };
 
-    private static readonly HashSet<string> unusable = new HashSet<string>();
+    private static readonly HashSet<string> broken = new HashSet<string>();
 
-    // False for a toy shader the last check found broken. True for one it passed, for one it
-    // could not check and before any check.
-    public static bool Usable(string defName) => !unusable.Contains(defName);
+    // True while the last check found a toy shader the game cannot draw with. False when
+    // every one passed, when the check could not be made and before any check.
+    public static bool AnyBroken => broken.Count > 0;
 
     // Checks every toy shader again. One error per broken shader, on every load.
     public static void Check()
     {
-        unusable.Clear();
+        broken.Clear();
         foreach (string defName in All)
         {
             string fault;
@@ -100,9 +102,9 @@ public static class ToyShaders
             }
             if (fault == null)
                 continue;
-            unusable.Add(defName);
-            Log.Error($"[Plush Toys] The game cannot draw with the toy shader {defName}, so the toys that would use it "
-                + $"are drawn with their animal's own shader: {fault}");
+            broken.Add(defName);
+            Log.Error($"[Plush Toys] The game cannot draw with the toy shader {defName}, so every toy is drawn with its "
+                + $"animal's own shader, as under \"Use plain shaders\": {fault}");
         }
     }
 

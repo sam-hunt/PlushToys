@@ -175,10 +175,13 @@ Proved by the probe's checks:
   size is not skipped.
 - A toy shader the game cannot draw with, and "Use plain shaders" (4.6; on 1.7.5041
   rev1065): the startup check passes all three toy shaders, and a source that is not GLSL
-  comes back from the game's compiler as a fault, with the compiler's own message. A toy
-  shader marked as broken is left out of the faces built after it and out of the ribbon,
-  the faces of the other toy shaders keep theirs, and it is back once it is marked as
-  working. With the setting on, a look of each toy shader has a plain face of its own, drawn
+  comes back from the game's compiler as a fault, with the compiler's own message. With
+  one toy shader marked as broken and the setting off, a look of every toy shader gets its
+  plain face and the ribbon `Cutout`, and all are back once the mark is gone; the settings
+  window then shows the row ticked, greyed and locked, labelled "Use plain shaders (toy
+  shaders failed to load)" (`PLT_probe_settings_forced`). Ticking the box redraws the
+  window's held toy tiles plain with the click (`PLT_probe_settings_plain`). With the
+  setting on, a look of each toy shader has a plain face of its own, drawn
   with the animal's own material on every draw path and sized as its toy face, and the
   ribbon is under `Cutout`; with it off again both are back. Once it is applied, none of
   the map's 40 toys, its holders' nodes or its two statues' has a toy material left.

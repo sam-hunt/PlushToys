@@ -18,9 +18,12 @@ namespace PlushToys;
 //   - The game registers and compiles all three toy shaders, as the startup check found.
 //   - The game's compiler reports a source that is not GLSL, which is the call the startup
 //     check rests on, and the report reaches ToyShaders as a fault.
-//   - A toy shader marked as broken is left out of the faces built after it (they draw
-//     with their animal's own material) and out of the ribbon, and comes back once it is
-//     marked as working. The mark is set by reflection: no shipped code breaks a shader.
+//   - With one toy shader marked as broken, a look of every toy shader gets its plain
+//     face and the ribbon Cutout, whatever the setting says, and all are back once the
+//     mark is gone. The mark is set by reflection: no shipped code breaks a shader.
+//   - The settings window's held toy tiles take the plain faces with the click, and its
+//     row is ticked and locked while a toy shader is broken (PLT_probe_settings_plain,
+//     PLT_probe_settings_forced, the second scrolled to the row).
 //   - With the setting on, a look has a plain face of its own, drawn with the animal's
 //     material on every draw path and sized as the toy face is, the toy face a node may
 //     still hold is untouched, and the ribbon is under Cutout; with it off again the toy
@@ -33,18 +36,15 @@ public static class Probe_PlainShaders
     private const string BrokenSource = "#version 450\nlayout(location = 0) out vec4 outColor;\nvoid main() { outColor = PLT_probe_no_such_function(); }\n";
     private const string BrokenName = "Mesh.PLT_ProbeBroken.frag";
 
-    private static readonly FieldInfo Unusable = typeof(ToyShaders).GetField("unusable", BindingFlags.NonPublic | BindingFlags.Static);
+    private static readonly FieldInfo Broken = typeof(ToyShaders).GetField("broken", BindingFlags.NonPublic | BindingFlags.Static);
 
     // The startup check, on the real shaders and on a broken one. The time is of a second
     // run, which the game's cache answers; a first run compiles.
     public static string CheckStartup()
     {
         var problems = new List<string>();
-        foreach (string defName in ToyShaders.All)
-        {
-            if (!ToyShaders.Usable(defName))
-                problems.Add($"{defName} failed the startup check");
-        }
+        if (ToyShaders.AnyBroken)
+            problems.Add("a toy shader failed the startup check");
 
         Stopwatch watch = Stopwatch.StartNew();
         ToyShaders.Check();
@@ -61,43 +61,89 @@ public static class Probe_PlainShaders
             + (problems.Count == 0 ? "" : "; " + string.Join("; ", problems));
     }
 
-    // A toy shader marked as broken, then as working again. Faces are dropped and built
-    // afresh on each side, as VisualProbe's DropToyArt does between its stages; the caller
-    // follows with it and an Apply, which redraws whatever held a material destroyed here.
+    // Marks a toy shader as broken, or all of them as working again, as the startup check
+    // would. By reflection: no shipped code breaks a shader. False when the mark is not found.
+    public static bool SetBroken(bool on)
+    {
+        if (Broken?.GetValue(null) is not HashSet<string> broken)
+            return false;
+        if (on)
+            broken.Add(ToyShaders.CutoutSkin);
+        else
+            broken.Clear();
+        return true;
+    }
+
+    // One toy shader marked as broken, with the setting off: a look of every toy shader gets
+    // its plain face and the ribbon Cutout, and all are back once the mark is gone.
     public static string CheckBroken()
     {
-        if (Unusable?.GetValue(null) is not HashSet<string> unusable)
-            return "FAIL ToyShaders.unusable not found";
-        ToyLook look = LookUnder(ToyShaders.Cutout);
-        if (!look.IsValid)
-            return "FAIL no look draws under " + ToyShaders.Cutout;
-
         var problems = new List<string>();
-        unusable.Add(ToyShaders.Cutout);
+        var looks = ToyShaders.All.Select(LookUnder).Where(look => look.IsValid).ToList();
+        if (looks.Count != ToyShaders.All.Count)
+            return "FAIL not every toy shader has a look";
+        bool before = PlushToysMod.Settings.plainShaders;
+        PlushToysMod.Settings.plainShaders = false;
+        if (!SetBroken(true))
+            return "FAIL ToyShaders.broken not found";
         try
         {
-            ToyGraphics.Invalidate();
-            Graphic_ToyFace face = ToyGraphics.FaceFor(look);
-            if (face == null)
-                problems.Add("no face while broken");
-            else if (face.ToyMat != null || face.WorldMat != face.MatSingle)
-                problems.Add("a face built while broken has a toy material");
+            if (!ToyShaders.AnyBroken || !ToyGraphics.PlainShaders)
+                problems.Add("a broken toy shader does not have toys drawn plain");
+            foreach (ToyLook look in looks)
+            {
+                Graphic_ToyFace face = ToyGraphics.FaceFor(look);
+                if (face == null || face.ToyMat != null || face.WorldMat != face.MatSingle)
+                    problems.Add($"{look.kind.defName} has a toy material while a toy shader is broken");
+            }
             if (ToyRibbon.GraphicFor(Color.white).Shader != ShaderDatabase.Cutout)
-                problems.Add("the ribbon is not under Cutout while broken");
-            Graphic_ToyFace other = ToyGraphics.FaceFor(LookUnder(ToyShaders.CutoutComplex));
-            if (other != null && other.ToyMat == null)
-                problems.Add("a face of another toy shader lost its toy material");
+                problems.Add("the ribbon is not under Cutout while a toy shader is broken");
         }
         finally
         {
-            unusable.Remove(ToyShaders.Cutout);
-            ToyGraphics.Invalidate();
+            SetBroken(false);
+            PlushToysMod.Settings.plainShaders = before;
         }
-        Graphic_ToyFace back = ToyGraphics.FaceFor(look);
-        if (back == null || back.ToyMat == null || back.ToyMat.shader != ToyGraphics.ToyShader(ToyShaders.Cutout))
-            problems.Add("the face has no toy material once the shader works again");
-        return (problems.Count == 0 ? "PASS " : "FAIL ") + $"tried on {look.kind.defName}"
+        foreach (ToyLook look in looks)
+        {
+            if (ToyGraphics.FaceFor(look)?.ToyMat == null)
+                problems.Add($"{look.kind.defName} has no toy material once the shaders work again");
+        }
+        return (problems.Count == 0 ? "PASS " : "FAIL ") + "tried on " + string.Join(", ", looks.Select(look => look.kind.defName))
             + (problems.Count == 0 ? "" : "; " + string.Join("; ", problems));
+    }
+
+    // The settings window's held toy tiles while toys are drawn plain: each holder's node
+    // has taken the toy's plain face, which it does only when the tile is rendered again.
+    public static string CheckPreview()
+    {
+        if (typeof(HeldToyPreview).GetField("tiles", BindingFlags.NonPublic | BindingFlags.Static)?.GetValue(null) is not System.Collections.IList tiles)
+            return "FAIL no tiles were built";
+        var problems = new List<string>();
+        foreach (object tile in tiles)
+        {
+            var pawn = (Pawn)tile.GetType().GetField("pawn").GetValue(tile);
+            PawnRenderNode node = VisualProbe.FindHeldToyNode(pawn.Drawer.renderer.renderTree.rootNode);
+            if (node?.PrimaryGraphic is not Graphic_ToyFace face)
+                problems.Add($"the {pawn.DevelopmentalStage} tile's node has no toy face");
+            else if (face.ToyMat != null)
+                problems.Add($"the {pawn.DevelopmentalStage} tile is still drawn with {face.ToyMat.shader.name}");
+        }
+        return (problems.Count == 0 ? "PASS " : "FAIL ") + $"{tiles.Count} tile(s), plain {ToyGraphics.PlainShaders}, "
+            + $"setting {PlushToysMod.Settings.plainShaders}, a toy shader broken {ToyShaders.AnyBroken}"
+            + (problems.Count == 0 ? "" : "; " + string.Join("; ", problems));
+    }
+
+    // Scrolls the settings window's list to its end, where the Compatibility section is.
+    public static void ScrollSettingsToEnd()
+    {
+        const BindingFlags flags = BindingFlags.NonPublic | BindingFlags.Instance;
+        FieldInfo height = typeof(PlushToysSettings).GetField("contentHeight", flags);
+        FieldInfo scroll = typeof(PlushToysSettings).GetField("scrollPosition", flags);
+        if (scroll == null)
+            return;
+        float y = height?.GetValue(PlushToysMod.Settings) is float h ? h : 10000f;
+        scroll.SetValue(PlushToysMod.Settings, new Vector2(0f, y));
     }
 
     // The setting, on one look of each toy shader: the look's plain face is another face

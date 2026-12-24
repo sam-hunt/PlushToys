@@ -197,8 +197,8 @@ TODOs.md         - Ledger of what the design deliberately left out
   file name across all mods, mod folders before its own, so an unprefixed name could shadow a
   vanilla shader for every mod. They compile in the running game alone, so the proof a shader
   builds is a boot: `ToyShaders` (`Source/1.7/Core/`) has the engine compile each toy shader
-  on every load, logs an error for one that fails and keeps it off the toys, so a new toy
-  shader goes in its list (a test holds the list to the ShaderDefs). It is also the one file
+  on every load, logs an error for one that fails and has every toy drawn without them
+  meanwhile, so a new toy shader goes in its list (a test holds the list to the ShaderDefs). It is also the one file
   that names engine (`Waylith`) types; keep it so, behind its guard against a moved API.
 - **C#:** root namespace `PlushToys`; patch classes live in `Source/1.7/Patches/` under the
   `.Patches` namespace suffix to avoid RimWorld type-name conflicts. Log with the `[Plush Toys]`

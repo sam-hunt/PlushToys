@@ -36,8 +36,9 @@ namespace PlushToys;
 // evens out toy sizes and the centre that places their bodies (Probe_Fit.cs, likewise), the
 // outline every toy is brought up to (Probe_Outline.cs, likewise), the toy shaders the game
 // can draw with and the "Use plain shaders" setting (Probe_PlainShaders.cs, likewise, with
-// PLT_probe_sizes_plain, the left half of the size ladder under the setting, as the last
-// shot), the ribbon on every toy
+// PLT_probe_sizes_plain, the left half of the size ladder under the setting, and the
+// settings window under it and with a toy shader marked as broken, as the last shots),
+// the ribbon on every toy
 // (Probe_Ribbon.cs, which builds a holder of its own that is never placed or drawn), a map with
 // nothing hostile on it (Probe_QuietMap.cs, which also empties the map of pawns first), and an unfinished
 // toy on the ground right of the shelf (seen in the lineup shots too), and full hands: the toy
@@ -467,11 +468,8 @@ public class VisualProbe : GameComponent
             // The measurements and the faces are dropped here, so the picker builds the faces
             // of the rows in view and measures their art while it draws them, as its first
             // opening in a game does ("fit in the picker").
-            // A toy shader the game cannot draw with (Probe_PlainShaders.cs) is tried here,
-            // since it drops the faces too.
             case 36:
                 PlushToysMod.Settings.showHeldToys = true;
-                Check("broken toy shader", Probe_PlainShaders.CheckBroken);
                 DropToyArt();
                 PlushToysMod.Settings.Apply();
                 OpenWindow(() => new Dialog_ChooseAnimal(PickerToy()));
@@ -688,6 +686,39 @@ public class VisualProbe : GameComponent
                 PlushToysMod.Settings.Apply();
                 Advance();
                 break;
+            // The settings window with the box ticked as a click ticks it, nothing applied:
+            // the held toy tiles follow at once. Then with the box clear and a toy shader
+            // marked as broken, scrolled to the row, which is ticked and locked.
+            case 72:
+                OpenWindow(() => new ProbeModSettingsDialog(LoadedModManager.GetMod<PlushToysMod>()));
+                Advance();
+                break;
+            case 73:
+                PlushToysMod.Settings.plainShaders = true;
+                Advance(TransitionGapFrames);
+                break;
+            case 74:
+                WindowShot("PLT_probe_settings_plain");
+                Check("plain shaders in the previews", Probe_PlainShaders.CheckPreview);
+                Advance();
+                break;
+            case 75:
+                PlushToysMod.Settings.plainShaders = false;
+                Probe_PlainShaders.SetBroken(true);
+                Probe_PlainShaders.ScrollSettingsToEnd();
+                Advance(TransitionGapFrames);
+                break;
+            case 76:
+                WindowShot("PLT_probe_settings_forced");
+                Check("plain shaders forced in the previews", Probe_PlainShaders.CheckPreview);
+                Advance();
+                break;
+            case 77:
+                Probe_PlainShaders.SetBroken(false);
+                CloseWindow();
+                PlushToysMod.Settings.Apply();
+                Advance();
+                break;
             default:
                 Trace("probe: done");
                 Quit();
@@ -819,6 +850,7 @@ public class VisualProbe : GameComponent
         Check("outline", Probe_Outline.Check);
         Check("toy shaders", Probe_PlainShaders.CheckStartup);
         Check("plain shaders setting", Probe_PlainShaders.CheckSetting);
+        Check("broken toy shader", Probe_PlainShaders.CheckBroken);
         // After the checks that look for a toy to fetch: the shelf's toys are not for them.
         Probe_DownedAndDead.SetUpBed(map, mapCenter);
         Check("shared cell scale", () => Probe_DownedAndDead.CheckSharedCell(map, Extra(16, -4), Extra(20, -4)));

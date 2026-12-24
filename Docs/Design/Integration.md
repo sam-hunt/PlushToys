@@ -73,7 +73,9 @@ keep their animal. The window also has the family's "Restore to default settings
 Options that do nothing without other mods go under the Compatibility heading, below the
 category rows, and so does the plain shaders toggle, which is a way out most players never
 need. That toggle swaps each toy's face for its plain one and is the one setting that
-redraws statues.
+redraws statues. While the mod has found a toy shader broken (section 4.6) the toys are
+plain whatever the box says, so its row is locked and shown ticked, with "(toy shaders
+failed to load)" closing its label; the stored choice is left as it was.
 
 "Allow changing a toy's animal" is the window's one row that picks from a list: its label,
 and at the row's end a button naming the option in force that opens a menu of the three, as

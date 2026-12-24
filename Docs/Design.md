@@ -245,9 +245,10 @@ What the design deliberately left out is in `TODOs.md`.
   Decided 2026-12-24). The first cut left a failed compile under Verify, and its code
   tested a flag the game never clears for a `ShaderDef`'s shader, so a broken toy shader
   would have drawn its toys as magenta blocks. The mod now asks the engine on every load
-  whether each toy shader is registered, was read and compiles, and leaves out one that
-  fails; "Use plain shaders", under Compatibility and off by default, is the player's way
-  out for what that does not catch, and the one setting that redraws statues.
+  whether each toy shader is registered, was read and compiles, and draws every toy
+  without them while one fails; "Use plain shaders", under Compatibility and off by
+  default, is the player's way out for what that does not catch, the one setting that
+  redraws statues, and the row that shows a failure, ticked and locked.
 
 ## Engine facts
 

@@ -132,9 +132,8 @@ public static class ToyRibbon
 
     // The ribbon in a colour. Under the plain toy shader, for the blended edge a toy has
     // (with no ink and no centre set it draws as Cutout does but for the edge), or under
-    // Cutout where the game cannot draw with that shader and while the "Use plain shaders"
-    // setting is on (ToyGraphics.PlainShaders). Its drawSize is a placeholder: whoever
-    // draws it sizes it. Main thread only.
+    // Cutout while toys are drawn without the toy shaders (ToyGraphics.PlainShaders). Its
+    // drawSize is a placeholder: whoever draws it sizes it. Main thread only.
     public static Graphic GraphicFor(Color color)
     {
         Shader shader = ToyGraphics.PlainShaders ? null : ToyGraphics.ToyShader(ToyShaders.Cutout);

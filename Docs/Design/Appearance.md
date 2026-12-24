@@ -422,9 +422,12 @@ to the texture filtering and reads as a pale, finely detailed miniature beside i
   asks the engine itself, on every load and before any toy material is built
   (`ToyShaders.cs`, which has the call paths): is the shader registered, were its uniforms
   and inputs read, and does its source compile, by the engine's own compiler on the text
-  the engine would hand it. A shader that fails is logged as an error and left out, so its
-  toys keep their animal's own material, as art the shaders cannot restyle does, and the
-  ribbon falls back to `Cutout`.
+  the engine would hand it. A shader that fails is logged as an error, and while one is
+  broken every toy is drawn as under "Use plain shaders" (below), with that setting's row
+  ticked and locked and the reason in its label ("toy shaders failed to load").
+  - All the toys and not only those of the broken shader, so that inked toys and faint
+    ones do not lie side by side, and so that the window can show the player one plain
+    state they already have a name for.
   - The compile is the game's compiler turning text into SPIR-V with no graphics driver in
     it, so it comes out the same on every machine. What can differ is the text: a game
     update can change what a fragment shader is handed or the game's `MaskGate.glsl`, which

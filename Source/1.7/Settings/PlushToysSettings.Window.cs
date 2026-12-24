@@ -353,14 +353,20 @@ public partial class PlushToysSettings
     // whatever the toy type cells say, and tells the player whether the row does anything
     // for them. The second box shows in the previews above with the click, as a toy lying
     // behind the window does; the holders and the statues there follow when the window
-    // closes (Apply).
+    // closes (Apply). While the game cannot draw with a toy shader the toys are drawn
+    // plain whatever the box says (ToyShaders), so the row is locked and shown ticked, with
+    // the reason in its label (Settings/CLAUDE.md rules 2 and 5).
     private void DrawCompatibilitySection(Listing_Standard listing)
     {
         BeginSection(listing, "PLT_Compatibility", null);
         string tooltip = "PLT_SkipUnsupportedAnimalsDesc".Translate(StateWord(SkipUnsupportedAnimalsDefault),
             ToyPool.UnsupportedKinds.Count, ToyPool.AllKinds.Count).Resolve();
         ToggleRow(listing, "PLT_SkipUnsupportedAnimals".Translate(), tooltip, ref skipUnsupportedAnimals);
-        ToggleRow(listing, "PLT_PlainShaders".Translate(), ToggleTip("PLT_PlainShadersDesc", PlainShadersDefault), ref plainShaders);
+        string plain = "PLT_PlainShaders".Translate();
+        if (ToyShaders.AnyBroken)
+            plain += "PLT_PlainShadersForcedSuffix".Translate();
+        ToggleRow(listing, plain, ToggleTip("PLT_PlainShadersDesc", PlainShadersDefault), ref plainShaders,
+            ToyShaders.AnyBroken ? true : null);
         EndSection(listing);
     }
 
