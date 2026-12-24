@@ -57,3 +57,4 @@ A: 実はあちらのぬいぐるみ、ゲーム内部では「鈍器」とい�
 [hr][/hr]
 [h1]リンク[/h1]
 ソースコード、手動導入用のダウンロード、不具合の報告: [url=https://github.com/sam-hunt/PlushToys]GitHub[/url]
+メインイラスト: [url=https://steamcommunity.com/profiles/76561198094174176/myworkshopfiles/?appid=294100]IcingWithCheeseCake[/url]

@@ -57,3 +57,4 @@ R : Pour le jeu, les peluches de Thrumbo Plushie sont des armes contondantes : u
 [hr][/hr]
 [h1]Liens[/h1]
 Code source, téléchargement manuel et signalement de bugs : [url=https://github.com/sam-hunt/PlushToys]GitHub[/url]
+Illustration de couverture : [url=https://steamcommunity.com/profiles/76561198094174176/myworkshopfiles/?appid=294100]IcingWithCheeseCake[/url]

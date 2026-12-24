@@ -57,3 +57,4 @@
 [hr][/hr]
 [h1]링크[/h1]
 소스 코드, 수동 다운로드, 버그 신고: [url=https://github.com/sam-hunt/PlushToys]GitHub[/url]
+대표 일러스트: [url=https://steamcommunity.com/profiles/76561198094174176/myworkshopfiles/?appid=294100]IcingWithCheeseCake[/url]

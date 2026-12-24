@@ -57,3 +57,4 @@
 [hr][/hr]
 [h1]相關連結[/h1]
 原始碼、手動下載與問題回報：[url=https://github.com/sam-hunt/PlushToys]GitHub[/url]
+封面圖繪製：[url=https://steamcommunity.com/profiles/76561198094174176/myworkshopfiles/?appid=294100]IcingWithCheeseCake[/url]

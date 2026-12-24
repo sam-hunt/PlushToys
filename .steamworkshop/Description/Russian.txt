@@ -57,3 +57,4 @@
 [hr][/hr]
 [h1]Ссылки[/h1]
 Исходный код, загрузка вручную и сообщения об ошибках: [url=https://github.com/sam-hunt/PlushToys]GitHub[/url]
+Автор обложки: [url=https://steamcommunity.com/profiles/76561198094174176/myworkshopfiles/?appid=294100]IcingWithCheeseCake[/url]

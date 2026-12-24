@@ -57,3 +57,4 @@ R: En ese mod, los peluches son técnicamente armas contundentes, así que los a
 [hr][/hr]
 [h1]Enlaces[/h1]
 Código fuente, descarga manual e informes de errores: [url=https://github.com/sam-hunt/PlushToys]GitHub[/url]
+Ilustración de portada: [url=https://steamcommunity.com/profiles/76561198094174176/myworkshopfiles/?appid=294100]IcingWithCheeseCake[/url]
