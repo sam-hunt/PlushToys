@@ -777,7 +777,6 @@ public class VisualProbe : GameComponent
         Check("generated children", CheckGeneratedChildren);
         Check("trader stock", () => CheckTraderStock(map));
         Check("toy play jobs", () => CheckToyPlayJobs(map, husky));
-        Check("quality stats", () => Probe_QualityStats.CheckQualityStats(map));
         Check("effect settings", () => Probe_EffectSettings.Check(map));
         Check("crafting settings", () => Probe_CraftingSettings.Check(map));
         Check("unfinished toy", () => CheckUnfinishedToy(map));

@@ -10,9 +10,8 @@
        holds everywhere is 0.2 from a precept. The toy's offset holds everywhere too, in every
        learning activity, and the toy's Manipulation cost does not touch learning, so it is kept
        small: a quarter of a blackboard. The larger share of what a toy does for learning is in
-       toy play, which costs the child the time (Source/1.7/Learning/JobDriver_ToyPlay.cs). That
-       is at normal quality: like the other offset it is multiplied by the toy's quality factor
-       (Source/1.7/Stats/StatPart_ToyQuality.cs).
+       toy play, which costs the child the time (Source/1.7/Learning/JobDriver_ToyPlay.cs). Like
+       the other offset it is the same for a toy of any quality.
 
        The value is the default of the settings' learning row, which writes the player's own
        onto it. -->

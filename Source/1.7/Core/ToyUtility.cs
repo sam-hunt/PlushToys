@@ -38,9 +38,9 @@ public static class ToyUtility
             && ages[index - 1].def.developmentalStage.Child();
     }
 
-    // How much a toy's quality scales its mood thought, its toy play bonus and its stat offsets
-    // (StatPart_ToyQuality). Normal is 1; the spread is kept narrow so a legendary toy is a
-    // treat and an awful one still a toy.
+    // How much a toy's quality scales its mood thought and its toy play bonus. Normal is 1;
+    // the spread is kept narrow so a legendary toy is a treat and an awful one still a toy.
+    // The stat offsets are the def's own whatever the quality.
     public static float QualityFactor(this PlushToy toy)
     {
         if (!toy.TryGetQuality(out QualityCategory quality))

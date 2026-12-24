@@ -89,8 +89,8 @@ player: mood points, the stats' percentages, the share of Manipulation. Each row
 is the shipped number and each range reaches a little past zero onto the other side, so a
 player can also make a toy a distraction or a burden. Every row is written onto its def
 field, whose XML value is the default, and all apply when the window closes, with no
-restart. The mood and the stat rows are at normal quality, which the section header's
-tooltip says once for them all. The children's and babies' mood rows and the learning row
+restart. The mood rows are at normal quality, which the section header's tooltip says
+once for the three; quality does not move the stat rows (section 7, item 2, **Changed**). The children's and babies' mood rows and the learning row
 need Biotech: without it each is a greyed label ending "(requires Biotech)", with no slider.
 The rows that need nothing but the game come first (Manipulation, rest, the adults' mood),
 and the three that need Biotech follow as one run.

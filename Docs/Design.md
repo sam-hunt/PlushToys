@@ -236,6 +236,10 @@ What the design deliberately left out is in `TODOs.md`.
   a toy box when it can reach one, its own bedroom's first, learns 10% faster there, and
   lays toys on the floor round it as it goes. The first cut left the toy box to babies, as
   vanilla does.
+- **A toy's quality no longer scales its stat offsets** (section 7, Changed). The rest and
+  learning offsets are the same for a toy of any quality. The first cut multiplied them by
+  the quality factor through a part added to both stats. Quality still scales the mood and
+  the toy play bonus.
 
 ## Engine facts
 

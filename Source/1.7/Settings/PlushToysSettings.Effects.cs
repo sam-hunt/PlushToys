@@ -54,7 +54,8 @@ namespace PlushToys;
 //     once. A stage of zero gives no thought at all (ThoughtWorker_HoldingToy), and which
 //     situational thoughts are active is cached, so DirtyAllHolders dirties that too.
 //   - A zero offset is still listed on the toy's info card and in its description, as +0%.
-//     The entry stays in the list: StatPart_ToyQuality and the probe find the stats there.
+//     The entry stays in the list: it is the field its row writes, and the probe finds the
+//     stats there.
 //
 // A field another mod's patch has removed leaves its row out of the window, with one warning
 // in the log. The learning row is different: without Biotech its field was never there, and

@@ -75,10 +75,8 @@
        toy's, and the same three rot modes, which a child does not inherit.
 
        equippedStatOffsets apply to worn apparel as well as equipment (StatWorker), so the
-       holder rests a little faster. Every offset on the list is multiplied by the toy's
-       quality factor (ToyUtility.QualityFactor) through StatPart_ToyQuality, which Startup.Run
-       adds to every stat named there, the Biotech one included. The value here is the default
-       of a settings row, which writes the player's own onto this list
+       holder rests a little faster, by the same amount whatever the toy's quality. The value
+       here is the default of a settings row, which writes the player's own onto this list
        (PlushToysSettings.Effects.cs), so the stat must stay named here.
 
        tradeTags Clothing is the tag vanilla's makeable clothing carries: every clothes trader's

@@ -150,11 +150,11 @@
        age of holder, shown as the game writes a mood ("+4"). A teenager counts as an adult.
        Every row can also be set a little the other way, so that a toy slows rest or
        learning, or upsets its holder. The section's tooltip speaks of the toy's quality,
-       which scales the mood and the two stats and leaves the manipulation row alone. The
+       which scales the three mood rows and leaves the others alone. The
        children's and babies' mood rows and the learning row need Biotech, and without it
        their labels end on the "(requires ...)" suffix further down. -->
   <PLT_SectionHolding>Held toy effects</PLT_SectionHolding>
-  <PLT_SectionHoldingDesc>What a toy will do for the person holding it, and what it will cost them. The values are for a toy of normal quality, and a better toy will give more.</PLT_SectionHoldingDesc>
+  <PLT_SectionHoldingDesc>What a toy will do for the person holding it, and what it will cost them. The mood values are for a toy of normal quality, and a better toy will give more.</PLT_SectionHoldingDesc>
   <PLT_ToyManipulation>Manipulation while holding a toy</PLT_ToyManipulation>
   <PLT_ToyManipulationDesc>How much of their manipulation a person will keep while a toy is in their hand. At 100%, holding a toy will cost nothing.</PLT_ToyManipulationDesc>
   <PLT_ToyRest>Rest rate bonus</PLT_ToyRest>

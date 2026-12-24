@@ -119,8 +119,6 @@ Proved by the probe's checks:
   the recipient its memory, and adds a log entry whose sentence resolves cleanly.
 - Baby play: the room boost is 1.1 for a toy the baby holds, for a toy on the floor, and
   for both together.
-- The stat offsets are 1.5 times larger for a legendary toy, in the holder's value, the
-  gear line and the toy's info card.
 - A holder's death taints the toy and redraws the holder: on a fresh, a rotting and a
   dessicated corpse the node draws the toy's Tainted face, an unmasked material in the rotten
   mix of the art's colour, and the toy's `DrawColor` is that colour. The same holds for a

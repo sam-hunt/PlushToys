@@ -115,14 +115,12 @@ no apparel that gives mood to every wearer. What changed, each under its item be
      moved into toy play (item 3): vanilla ties its own learning bonuses to an activity
      (a school desk's blackboards count only for a lesson at that desk), and the offset
      while holding is the one benefit the toy's Manipulation cost never touches.
-   - **Quality (Proposed).** Each offset is multiplied by the toy's quality factor
-     (`ToyUtility.QualityFactor`, 0.6 awful to 1.5 legendary, the factor the mood thought
-     uses). `StatWorker.StatOffsetFromGear` passes a gear item's offset through the stat's
-     parts with the item as the request, so a `StatPart_ToyQuality` that acts only on a toy
-     scales the holder's value, the gear line in the holder's stat explanation and the toy's
-     own info card together, and the card explains it with vanilla's quality multiplier line.
-     `Startup.Run` adds the part to every stat the def offsets, so the Biotech stat needs no
-     gated XML.
+   - **Changed (2026-12-24, by the maintainer): quality leaves the offsets alone.** Each is
+     the def's number for a toy of any quality. The first cut multiplied them by the toy's
+     quality factor (`ToyUtility.QualityFactor`, 0.6 awful to 1.5 legendary) through a stat
+     part of the mod's own, added at startup to the two vanilla stats the def offsets. That
+     moved a +5% offset between +3% and +7.5%, too little to be worth a part on stats every
+     pawn reads. Quality still scales the mood (item 1) and the toy play bonus (item 3).
    - **Changed (2026-12-23, asked for by the maintainer; the ranges are Proposed): a setting
      moves each offset** (section 12). The XML values are the rows' defaults, read off the
      def when defs load and written back onto it, as the family's def-backed settings are
@@ -130,9 +128,8 @@ no apparel that gives mood to every wearer. What changed, each under its item be
      from -10% to +25% in steps of 1, and learning from -10% to +30% in steps of 5. Each
      range reaches a little onto the side the toy was not designed for (a toy that
      distracts a child from learning). The good ends sit under vanilla's own: Quick sleeper
-     is +50% rest, and a blackboard or the child labor precept +20% learning. Quality still
-     multiplies whatever the row says, a value below zero included. The break threshold
-     had a row too, which went with its offset.
+     is +50% rest, and a blackboard or the child labor precept +20% learning. The break
+     threshold had a row too, which went with its offset.
 3. **Toy play** (name Decided). `LearningDesireDef` `PLT_ToyPlay` + `JobDef` + a
    `LearningGiver` subclass + a `JobDriver`.
    - **How often (Decided: a plain random activity).** A child has two active desires, redrawn
