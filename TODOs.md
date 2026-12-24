@@ -2,7 +2,6 @@
 
 ## Before release
 
-- Test a save and load during toy play
 - rewrite the english workshop description and `About.xml` and rederive the readme description from it
 - run a full grounded translation pass in all planned languages
 - cut screenshots for workshop page images

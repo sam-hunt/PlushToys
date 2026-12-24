@@ -111,6 +111,18 @@ Proved by the probe's checks:
   of that room and no more, and gains 1.25 times the plain rate with a normal toy. The
   selected box shows "Toy play learning rate: +10%". A second box in the child's bedroom
   wins the choice. Shot as `PLT_probe_toy_box`.
+- Saving and loading during toy play (a one-off run on 1.7.5041 rev1065, not a case the
+  probe keeps): the game was saved and loaded at once with the child at a stop by a toy
+  box, on the walk between two stops, and on its way to fetch a stored toy with the play
+  job queued. Each time the child's job, toil, ticks left in the stop, played ticks, hop or
+  sway, facing, Learning need, queued job and held toy came back as saved, and its path
+  where it was walking, read before the loaded game had ticked, as did the look, nickname,
+  quality, colour and holder of all 118 toys and unfinished toys on the probe's map, and no
+  error was logged. After the load
+  the stop ran out its remaining ticks with the same move and facing, the walk ended on the
+  cell it was heading for, the fetched toy was put on and the queued play started, the toy
+  motes came back from the next stop on (none are saved), and the play ended on a full
+  need.
 - A relic toy is legendary, takes a venerated animal, is labelled with the precept's name
   ("Archo-Toy, relic") and offers no toy gizmos.
 - The mood thought has the right stage for a baby, a child and an adult and scales with
