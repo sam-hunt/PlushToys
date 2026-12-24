@@ -1355,7 +1355,8 @@ public class VisualProbe : GameComponent
     }
 
     // Losing both hands must drop the toy at the pawn's feet, not forbidden for a colonist,
-    // and lift the hediff.
+    // and lift the hediff: not in the drop itself, which runs inside the adding of the injury,
+    // but on the health tracker's next pass (PlushToy.Notify_Unequipped).
     private string CheckLostHands(Map map, ToyLook look)
     {
         Pawn pawn = ToyLineup.MakePawn(DevelopmentalStage.Adult, false);
@@ -1364,12 +1365,15 @@ public class VisualProbe : GameComponent
         bool hadHediff = pawn.health.hediffSet.HasHediff(PLT_DefOf.PLT_HoldingToy);
         foreach (BodyPartRecord hand in pawn.health.hediffSet.GetNotMissingParts().Where(part => part.def == BodyPartDefOf.Hand).ToList())
             pawn.health.AddHediff(HediffDefOf.MissingBodyPart, hand);
+        bool hediffLeft = pawn.health.hediffSet.HasHediff(PLT_DefOf.PLT_HoldingToy);
+        pawn.health.HealthTick();
+        bool hediffAfter = pawn.health.hediffSet.HasHediff(PLT_DefOf.PLT_HoldingToy);
         bool pass = hadHediff && pawn.HeldToy() == null && !toy.Destroyed && toy.Spawned
             && toy.Position == pawn.Position && !toy.IsForbidden(Faction.OfPlayer)
-            && !pawn.health.hediffSet.HasHediff(PLT_DefOf.PLT_HoldingToy);
+            && hediffLeft && !hediffAfter;
         return Verdict(pass, $"hediff before {hadHediff}, held after {pawn.HeldToy() != null}, toy spawned {toy.Spawned} "
             + $"at {(toy.Spawned ? toy.Position.ToString() : "-")} (pawn {pawn.Position}), forbidden {toy.IsForbidden(Faction.OfPlayer)}, "
-            + $"hediff after {pawn.health.hediffSet.HasHediff(PLT_DefOf.PLT_HoldingToy)}");
+            + $"hediff left by the drop {hediffLeft}, hediff a health tick later {hediffAfter}");
     }
 
     private Zone_Stockpile stockpile;
@@ -1618,7 +1622,8 @@ public class VisualProbe : GameComponent
     private static bool Near(float a, float b) => Mathf.Abs(a - b) < 0.001f;
 
     // A holder away from any map, here in a caravan, loses both hands: the toy must go into
-    // the inventory (the patch's off-map branch) and the hediff must lift.
+    // the inventory (the patch's off-map branch) and the hediff must lift on the next health
+    // tick, as on a map.
     private static string CheckLostHandsInCaravan(Map map, ToyLook look)
     {
         Pawn pawn = ToyLineup.MakePawn(DevelopmentalStage.Adult, false);
@@ -1631,12 +1636,13 @@ public class VisualProbe : GameComponent
             foreach (BodyPartRecord hand in pawn.health.hediffSet.GetNotMissingParts().Where(part => part.def == BodyPartDefOf.Hand).ToList())
                 pawn.health.AddHediff(HediffDefOf.MissingBodyPart, hand);
             bool inInventory = pawn.inventory.innerContainer.Contains(toy);
+            pawn.health.HealthTick();
             bool hediffAfter = pawn.health.hediffSet.HasHediff(PLT_DefOf.PLT_HoldingToy);
             bool pass = inCaravan && hadHediff && pawn.HeldToy() == null && inInventory && !toy.Destroyed
                 && !toy.Spawned && !hediffAfter;
             return Verdict(pass, $"in caravan off-map {inCaravan}, hediff before {hadHediff}, held after {pawn.HeldToy() != null}, "
                 + $"in inventory {inInventory}, destroyed {toy.Destroyed}, spawned {toy.Spawned}, "
-                + $"holder {toy.ParentHolder?.ToString() ?? "none"}, hediff after {hediffAfter}");
+                + $"holder {toy.ParentHolder?.ToString() ?? "none"}, hediff a health tick later {hediffAfter}");
         }
         finally
         {

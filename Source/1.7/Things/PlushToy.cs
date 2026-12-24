@@ -108,6 +108,10 @@ public partial class PlushToy : Apparel
     private string cachedName;
     private bool handsFull;
 
+    // Set by Pawn_ApparelTracker_Notify_LostBodyPart_Patch around its drop of the toy: the
+    // hediff is then left for the health tracker to remove (Notify_Unequipped).
+    internal bool leaveHediffToExpire;
+
     // Written by PawnRenderNodeWorker_HeldToy.CanDrawNow, in the parallel pre-draw of the
     // holder's own tree ("Carried holder" above).
     internal bool hiddenAsCarried;
@@ -282,6 +286,15 @@ public partial class PlushToy : Apparel
     // Not vanilla's CompCauseHediff_Apparel: that comp adds nothing while the hediff is still
     // there and leaves removal to a later health tick, so a swap made in one call
     // (JobDriver_UseOutfitStand's) would end with a toy in hand and no hediff.
+    //
+    // One removal is left to the later tick all the same: a toy dropped because its holder
+    // lost the last hand part (leaveHediffToExpire). That drop runs inside the adding of the
+    // injury, before the health tracker has checked what the injury did to the pawn
+    // (HediffSet.AddDirect, then Pawn_HealthTracker.CheckForStateChange with the damage;
+    // 1.7.5041 rev1065), and removing a hediff runs the same check with no damage and the
+    // removed hediff as the cause. A holder the injury downs would go down "from holding a
+    // plush toy": no credit to the attacker, and no death-on-downed roll for a raider.
+    // Hediff_HoldingToy.ShouldRemove has the tracker remove it on its next pass.
     public override void Notify_Equipped(Pawn pawn)
     {
         base.Notify_Equipped(pawn);
@@ -292,6 +305,8 @@ public partial class PlushToy : Apparel
     public override void Notify_Unequipped(Pawn pawn)
     {
         base.Notify_Unequipped(pawn);
+        if (leaveHediffToExpire)
+            return;
         Hediff holding = pawn.health?.hediffSet?.GetFirstHediffOfDef(PLT_DefOf.PLT_HoldingToy);
         if (holding != null)
             pawn.health.RemoveHediff(holding);

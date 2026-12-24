@@ -128,10 +128,12 @@ public static class Probe_ReplacedArms
         foreach (BodyPartRecord shoulder in shoulders)
             pawn.health.AddHediff(HediffDefOf.MissingBodyPart, shoulder);
         bool heldAfterLoss = pawn.HeldToy() == toy;
+        // The drop leaves the hediff for the health tracker's next pass (PlushToy.Notify_Unequipped).
+        pawn.health.HealthTick();
         bool hediffAfterLoss = pawn.health.hediffSet.HasHediff(PLT_DefOf.PLT_HoldingToy);
         bool atPawn = toy.Spawned && toy.Position == pawn.Position;
         notes.Add($"held after the arms were lost {heldAfterLoss}, toy destroyed {toy.Destroyed}, spawned {toy.Spawned} "
-            + $"at {(toy.Spawned ? toy.Position.ToString() : "-")} (pawn {pawn.Position}), hediff after loss {hediffAfterLoss}");
+            + $"at {(toy.Spawned ? toy.Position.ToString() : "-")} (pawn {pawn.Position}), hediff a health tick after the loss {hediffAfterLoss}");
         if (heldAfterLoss)
             problems.Add("the toy is still held after both arms were lost");
         if (toy.Destroyed)
@@ -139,7 +141,7 @@ public static class Probe_ReplacedArms
         else if (!atPawn)
             problems.Add("the toy does not lie at the holder's cell");
         if (hediffAfterLoss)
-            problems.Add("the holding-toy hediff is still there after both arms were lost");
+            problems.Add("the holding-toy hediff is still there a health tick after both arms were lost");
         return Verdict(problems, notes);
     }
 }
