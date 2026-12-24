@@ -448,7 +448,7 @@ public static class Probe_UnfinishedToy
         // The label is read now, while the unfinished toy exists and has the recipe the bench
         // bound to it.
         string label = unfinished.LabelNoCount;
-        string expected = "UnfinishedItem".Translate(PlushToy.PlainLabelFor(chosenLook, PLT_DefOf.PLT_PlushToy));
+        string expected = "PLT_UnfinishedToyLabel".Translate(PlushToy.PlainLabelFor(chosenLook, PLT_DefOf.PLT_PlushToy));
         bool names = !chosenLook.IsValid || label.IndexOf(chosenLook.kind.label, StringComparison.OrdinalIgnoreCase) >= 0;
         labelOk = unfinished.Recipe == recipe && names && label == expected;
         labelText = $"recipe bound {unfinished.Recipe?.defName ?? "none"}, label '{label}' (expected '{expected}', "

@@ -20,7 +20,7 @@ and vocabulary live in `l10n/languages/German.md`.
 | cloth | Stoff | Core `Cloth.label` | |
 | work to make | Herstellungsaufwand | Core `WorkToMake.label` | |
 | bill | Auftrag | Core Keyed `TabBills` | |
-| unfinished | unfertig | Core Keyed `UnfinishedItem`, Royalty `UnfinishedPiano.label` | |
+| unfinished | unfertig | Core Keyed `UnfinishedItem`, Royalty `UnfinishedPiano.label` | `PLT_UnfinishedToyLabel` is `unfertiges {0}`: the toy is always neuter, and Core's `UnfinishedItem` would look the composed label's gender up, miss and print `unfertiger` |
 | tainted | verunreinigt | Core `AllowDeadmansApparel.label`, `DeadMansApparel` | |
 | downed | zu Boden gehen, am Boden liegen | Core Keyed `Difficulty_EnemyDeathOnDownedChanceFactor_Label` | |
 | styling station | Styling-Station | Ideology `StylingStation.label` | |

@@ -18,7 +18,11 @@ namespace PlushToys;
 //
 // Label. Vanilla's is "unfinished" and the product def's label (UnfinishedThing.LabelNoCount);
 // this one names the animal as the toy will, "unfinished deer plush toy", so the bench shows
-// what is being made without a click on the gizmo.
+// what is being made without a click on the gizmo. It is the mod's own Keyed string, not
+// vanilla's UnfinishedItem: German's and French's switch on the gender of the label they are
+// given (GrammarResolverSimple's string branch, 1.7.5041 rev1065), which
+// LanguageWordInfo.TryResolveGender looks up by the whole label, so a label composed at
+// runtime always reads masculine there ("unfertiger" before a neuter toy).
 //
 // Gizmo. Choose animal, beside vanilla's Cancel, as on a toy (PlushToy.Gizmos.cs): shown
 // while the "Allow changing a toy's animal" setting is anything but Never, in god mode
@@ -44,7 +48,7 @@ public class UnfinishedPlushToy : UnfinishedThing, IToyDesignThing
     public override string LabelNoCount =>
         Recipe == null || !look.IsValid
             ? base.LabelNoCount
-            : (string)"UnfinishedItem".Translate(PlushToy.PlainLabelFor(look, Recipe.products[0].thingDef));
+            : (string)"PLT_UnfinishedToyLabel".Translate(PlushToy.PlainLabelFor(look, Recipe.products[0].thingDef));
 
     public void SetLook(ToyLook newLook) => look = ToyPool.Sanitized(newLook);
 

@@ -1065,7 +1065,7 @@ public class VisualProbe : GameComponent
         unfinished.workLeft = recipe.WorkAmountTotal(unfinished) / 2f;
         GenSpawn.Spawn(unfinished, Extra(12, -4), map);
 
-        string expectedLabel = "UnfinishedItem".Translate(PlushToy.PlainLabelFor(unfinished.Look, PLT_DefOf.PLT_PlushToy));
+        string expectedLabel = "PLT_UnfinishedToyLabel".Translate(PlushToy.PlainLabelFor(unfinished.Look, PLT_DefOf.PLT_PlushToy));
         Material material = unfinished.Graphic?.MatSingle;
         Texture texture = material == null ? null : material.mainTexture;
         bool pass = recipes.All(r => r.unfinishedThingDef == def)

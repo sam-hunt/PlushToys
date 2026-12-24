@@ -10,6 +10,12 @@
   <!-- The label of a toy that has a name, in the form the game gives a persona weapon. {0}
        is the name and {1} the toy's own label without the animal: "Fido, plush toy". -->
   <PLT_ToyLabelNamed>{0}, {1}</PLT_ToyLabelNamed>
+  <!-- The label of an unfinished toy at a workbench. {0} is the label the finished toy will
+       have, as PLT_ToyLabel makes it: "unfinished deer plush toy". The game has a string of
+       its own for this, which in several languages agrees with the grammatical gender of {0}
+       and looks that up in a word list a toy's label is never in. Here the word for
+       "unfinished" only has to agree with the word for "plush toy". -->
+  <PLT_UnfinishedToyLabel>unfinished {0}</PLT_UnfinishedToyLabel>
   <!-- A line of a selected toy's inspect pane, before a colon and the animal's label:
        "Animal: Husky". -->
   <PLT_ToyAnimal>Animal</PLT_ToyAnimal>

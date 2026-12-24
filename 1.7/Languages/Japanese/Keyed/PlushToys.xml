@@ -10,6 +10,9 @@
   <!-- EN: {0}, {1} -->
   <PLT_ToyLabelNamed>{1}「{0}」</PLT_ToyLabelNamed>
 
+  <!-- EN: unfinished {0} -->
+  <PLT_UnfinishedToyLabel>{0}(未完成)</PLT_UnfinishedToyLabel>
+
   <!-- EN: Animal -->
   <PLT_ToyAnimal>動物</PLT_ToyAnimal>
 
