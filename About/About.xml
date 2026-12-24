@@ -4,7 +4,7 @@
   <author>Sam Hunt</author>
   <!-- Lowercase by convention: MayRequire/ModsConfig matching is case-exact-lowercase. -->
   <packageId>shunter.plushtoys</packageId>
-  <modVersion>0.1.0</modVersion>
+  <modVersion>1.0.0</modVersion>
   <description>Adds cute craftable plush toys that can be taken everywhere, played with, and shown off to others.
 
 Craft one from cloth at a crafting spot or a tailor bench, with no research needed. Choose the animal or wait and see what you get. Carrying a toy improves mood, and children and babies benefit more. Children also get a new learning activity called toy play. Toys reduce manipulation, so they are less suitable for working adults or defenders.
