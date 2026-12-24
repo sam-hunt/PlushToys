@@ -18,7 +18,11 @@
        while that row leaves the factor at 1.
 
        Inert to every cure and health check: not bad, not curable by an item, not duplicated,
-       no comps and no givers (which also keeps a world pawn holding a toy mothballable). -->
+       no comps and no givers (which also keeps a world pawn holding a toy mothballable).
+       keepOnBodyPartRestoration keeps it through a resurrection that finds the pawn still
+       fatally hurt, which strips every hediff without the flag and leaves the apparel on
+       (Pawn_HealthTracker.Notify_Resurrected, 1.7.5041 rev1065): the toy would stay in the
+       hand at no cost. -->
   <HediffDef>
     <defName>PLT_HoldingToy</defName>
     <label>holding a plush toy</label>
@@ -28,6 +32,7 @@
     <isBad>false</isBad>
     <everCurableByItem>false</everCurableByItem>
     <duplicationAllowed>false</duplicationAllowed>
+    <keepOnBodyPartRestoration>true</keepOnBodyPartRestoration>
     <stages>
       <li>
         <capMods>
