@@ -18,10 +18,19 @@ namespace PlushToys;
 // A toy has no gender. The female art is named from the female pack, the body art of a life
 // stage that has female art from the male one (a bull, a stag), and any other look from
 // either at random, so toys are not all given male names.
+//
+// A name some pawn in the game already has is rolled again, as vanilla does for a pawn, but
+// only Rolls times, and then it is kept: a toy sharing a pawn's name does no harm. Vanilla's
+// own check (NameGenerator.GenerateName with a validator, 1.7.5041 rev1065) rolls 150 times
+// and then logs an error, which a namer of one or two names would reach for every toy of its
+// kind once a pawn had them, so each roll here is made without a validator.
 public static class ToyNames
 {
     // Vanilla's limit on a nickname (Dialog_NamePawn).
     public const int MaxLength = 16;
+
+    // How many names are rolled for a toy before one in use is kept.
+    public const int Rolls = 8;
 
     public static RulePackDef NamerFor(PawnKindDef kind, Gender gender) =>
         kind == null ? null : kind.GetNameMaker(gender) ?? kind.RaceProps.GetNameGenerator(gender);
@@ -35,8 +44,7 @@ public static class ToyNames
         NamerFor(from.kind, Gender.Male) != NamerFor(to.kind, Gender.Male) || from.female != to.female;
 
     // A nickname for the look, or null when its kind has no namer or it is no look at all (a
-    // blank toy). As vanilla does for a pawn, a name some pawn in the game already has is
-    // rolled again.
+    // blank toy). Outside a game there are no pawns to share a name with.
     public static string Generate(ToyLook look)
     {
         if (!look.IsValid)
@@ -44,10 +52,24 @@ public static class ToyNames
         RulePackDef namer = NamerFor(look.kind, GenderFor(look));
         if (namer == null)
             return null;
-        Predicate<string> unused = null;
+        Predicate<string> used = null;
         if (Current.Game?.World != null)
-            unused = name => !new NameSingle(name).UsedThisGame;
-        return NameGenerator.GenerateName(namer, unused);
+            used = name => new NameSingle(name).UsedThisGame;
+        return FirstUnused(() => NameGenerator.GenerateName(namer), used);
+    }
+
+    // The first name rolled that is not in use, or the last of them when every one is. With
+    // no test of use the first roll is the name.
+    public static string FirstUnused(Func<string> roll, Predicate<string> used, int rolls = Rolls)
+    {
+        string name = null;
+        for (int i = 0; i < rolls; i++)
+        {
+            name = roll();
+            if (used == null || !used(name))
+                break;
+        }
+        return name;
     }
 
     private static Gender GenderFor(ToyLook look)
