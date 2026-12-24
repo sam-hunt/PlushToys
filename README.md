@@ -3,13 +3,10 @@
 > A RimWorld mod adding cute craftable plush toys that can be taken everywhere, played with, and shown off to others
 
 [![RimWorld](https://img.shields.io/badge/RimWorld-1.7-blue.svg)](https://rimworldgame.com/)
-
-<!-- Steam badges, added on first Workshop publish with WORKSHOP_ID from About/PublishedFileId.txt:
-[![Subscribers](https://img.shields.io/steam/subscriptions/WORKSHOP_ID?logo=steam&label=subscribers)](https://steamcommunity.com/sharedfiles/filedetails/?id=WORKSHOP_ID)
-[![Downloads](https://img.shields.io/steam/downloads/WORKSHOP_ID?logo=steam&label=downloads)](https://steamcommunity.com/sharedfiles/filedetails/?id=WORKSHOP_ID)
-[![Favorites](https://img.shields.io/steam/favorites/WORKSHOP_ID?logo=steam&label=favorites)](https://steamcommunity.com/sharedfiles/filedetails/?id=WORKSHOP_ID)
-[![Views](https://img.shields.io/steam/views/WORKSHOP_ID?logo=steam&label=views)](https://steamcommunity.com/sharedfiles/filedetails/?id=WORKSHOP_ID)
--->
+[![Subscribers](https://img.shields.io/steam/subscriptions/3862601831?logo=steam&label=subscribers)](https://steamcommunity.com/sharedfiles/filedetails/?id=3862601831)
+[![Downloads](https://img.shields.io/steam/downloads/3862601831?logo=steam&label=downloads)](https://steamcommunity.com/sharedfiles/filedetails/?id=3862601831)
+[![Favorites](https://img.shields.io/steam/favorites/3862601831?logo=steam&label=favorites)](https://steamcommunity.com/sharedfiles/filedetails/?id=3862601831)
+[![Views](https://img.shields.io/steam/views/3862601831?logo=steam&label=views)](https://steamcommunity.com/sharedfiles/filedetails/?id=3862601831)
 
 ![Preview](About/Preview.png)
 
@@ -55,7 +52,7 @@ Adds cute craftable plush toys that can be taken everywhere, played with, and sh
 
 ### Steam Workshop (Recommended)
 
-Coming with the first release.
+Subscribe on the [Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3862601831) and it will auto-download.
 
 ### Manual Installation
 

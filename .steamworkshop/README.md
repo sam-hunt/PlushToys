@@ -2,7 +2,8 @@
 
 Publishing metadata for the mod's Steam Workshop page. Nothing in this folder
 ships with the mod (the StageMod manifest never matches it) or is loaded by
-RimWorld. A `Media/` folder for Workshop images can live here later.
+RimWorld. `Images/` holds the page's screenshots, numbered in the order the
+page shows them.
 
 ## Description/
 
@@ -37,6 +38,3 @@ manually into the Workshop page's edit UI (note Steam's own language names
 differ: schinese, koreana, brazilian, latam, ...). The `release` skill diffs
 `English.txt` against the last stable release tag and refreshes the translations
 whenever it changed.
-
-The English description is a first draft; the page does not exist until the
-first release.
