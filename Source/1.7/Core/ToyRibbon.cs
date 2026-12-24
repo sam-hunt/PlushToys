@@ -130,13 +130,14 @@ public static class ToyRibbon
 
     public static Color RandomColor() => Pastels.RandomElement();
 
-    // The ribbon in a colour. Under the plain toy shader where it is usable, for the blended
-    // edge a toy has (with no ink and no centre set it draws as Cutout does but for the
-    // edge), else under Cutout. Its drawSize is a placeholder: whoever draws it sizes it.
-    // Main thread only.
+    // The ribbon in a colour. Under the plain toy shader, for the blended edge a toy has
+    // (with no ink and no centre set it draws as Cutout does but for the edge), or under
+    // Cutout where the game cannot draw with that shader and while the "Use plain shaders"
+    // setting is on (ToyGraphics.PlainShaders). Its drawSize is a placeholder: whoever
+    // draws it sizes it. Main thread only.
     public static Graphic GraphicFor(Color color)
     {
-        Shader shader = ToyGraphics.ToyShader("PLT_ToyCutout");
+        Shader shader = ToyGraphics.PlainShaders ? null : ToyGraphics.ToyShader(ToyShaders.Cutout);
         if (shader == null)
             shader = ShaderDatabase.Cutout;
         return GraphicDatabase.Get<Graphic_Single>(TexPath, shader, Vector2.one, color);

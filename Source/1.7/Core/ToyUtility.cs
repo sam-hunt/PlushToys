@@ -150,6 +150,8 @@ public static class ToyUtility
 
     private static readonly List<Corpse> tmpCorpses = new List<Corpse>();
 
+    private static readonly List<Thing> tmpArt = new List<Thing>();
+
     // Redraws every pawn that holds a toy, after a setting that changes how held toys look,
     // and has its capacities and situational thoughts worked out again (DirtyIfHolder).
     // SetAllGraphicsDirty is the only thing that refreshes the atlas frame a zoomed-out pawn
@@ -158,10 +160,10 @@ public static class ToyUtility
     // FOOTGUN: PawnsFinder's "alive or dead" lists hold the world's dead and no corpse on a
     // map, so corpses are swept here by hand, the ones inside a grave or being carried too.
     //
-    // A statue is in neither sweep and needs none: no setting changes how a statue's toy is
-    // drawn (the show and size settings leave a statue alone: PawnRenderNodeWorker_HeldToy,
-    // PawnRenderNodeWorker_ToyRibbon), and the face its node holds outlives a settings change
-    // with its material (ToyGraphics).
+    // A statue is in neither sweep and needs none: the show and size settings leave a statue
+    // alone (PawnRenderNodeWorker_HeldToy, PawnRenderNodeWorker_ToyRibbon), and the face its
+    // node holds outlives a settings change with its material (ToyGraphics). The one setting
+    // that changes a statue's toy has a sweep of its own (RedrawStatues).
     public static void DirtyAllHolders()
     {
         if (Current.ProgramState != ProgramState.Playing)
@@ -175,6 +177,24 @@ public static class ToyUtility
                 DirtyIfHolder(corpse.InnerPawn);
         }
         tmpCorpses.Clear();
+    }
+
+    // Redraws every statue on a map, the stored and the carried too, as the game redraws
+    // one that is painted (CompStatue.Notify_ColorChanged dirties the fake pawn's render
+    // tree, 1.7.5041 rev1065), so the node of a statue's toy and its ribbon's take their
+    // graphics again. For the "Use plain shaders" setting, which swaps a toy's face
+    // (ToyGraphics.PlainShaders); a statue with no toy is redrawn as it was.
+    public static void RedrawStatues()
+    {
+        if (Current.ProgramState != ProgramState.Playing)
+            return;
+        foreach (Map map in Find.Maps)
+        {
+            ThingOwnerUtility.GetAllThingsRecursively(map, ThingRequest.ForGroup(ThingRequestGroup.Art), tmpArt);
+            foreach (Thing art in tmpArt)
+                art.TryGetComp<CompStatue>()?.Notify_ColorChanged();
+        }
+        tmpArt.Clear();
     }
 
     // The capacities and the situational thoughts too: the holding hediff's Manipulation

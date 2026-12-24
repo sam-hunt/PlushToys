@@ -40,7 +40,9 @@ namespace PlushToys;
 // does not take a colour that way, so ResolveGraphic picks the Tainted face instead and
 // DrawColor follows it (ToyGraphics has the detail). Nothing tells a toy that the flag
 // changed, so ResolveGraphic compares it on every call; the holder's render tree is dirtied
-// by the death or the resurrection itself.
+// by the death or the resurrection itself. The "Use plain shaders" setting is compared
+// there too (ToyGraphics.PlainShaders), so a toy takes its plain face, and its ribbon
+// Cutout, with the click that sets it.
 //
 // Full hands. The in-hand node is not drawn while vanilla draws the holder's weapon or
 // Combat Extended or the Vanilla Expanded Framework draws the holder's shield
@@ -100,6 +102,7 @@ public partial class PlushToy : Apparel
 
     private int graphicVersion = -1;
     private bool graphicTainted;
+    private bool graphicPlain;
     private Graphic_ToyFace face;
     private Graphic groundGraphic;
     private string cachedName;
@@ -316,10 +319,11 @@ public partial class PlushToy : Apparel
 
     private void ResolveGraphic()
     {
-        if (graphicVersion == ToyGraphics.Version && graphicTainted == WornByCorpse)
+        if (graphicVersion == ToyGraphics.Version && graphicTainted == WornByCorpse && graphicPlain == ToyGraphics.PlainShaders)
             return;
         graphicVersion = ToyGraphics.Version;
         graphicTainted = WornByCorpse;
+        graphicPlain = ToyGraphics.PlainShaders;
         face = ToyGraphics.FaceFor(look, graphicTainted ? ToyFaceKind.Tainted : ToyFaceKind.Plain);
         groundGraphic = face == null
             ? null

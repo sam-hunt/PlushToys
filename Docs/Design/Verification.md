@@ -173,6 +173,19 @@ Proved by the probe's checks:
   modded animal (a thrumbo's art under `Transparent`) is left out of new toys while the
   setting is on, let in while it is off, and drawn with its own material. The same art at toy
   size is not skipped.
+- A toy shader the game cannot draw with, and "Use plain shaders" (4.6; on 1.7.5041
+  rev1065): the startup check passes all three toy shaders, and a source that is not GLSL
+  comes back from the game's compiler as a fault, with the compiler's own message. A toy
+  shader marked as broken is left out of the faces built after it and out of the ribbon,
+  the faces of the other toy shaders keep theirs, and it is back once it is marked as
+  working. With the setting on, a look of each toy shader has a plain face of its own, drawn
+  with the animal's own material on every draw path and sized as its toy face, and the
+  ribbon is under `Cutout`; with it off again both are back. Once it is applied, none of
+  the map's 40 toys, its holders' nodes or its two statues' has a toy material left.
+  Seen on the size ladder under the setting (`PLT_probe_sizes_plain`): nothing magenta, the
+  small animals as they were, the elephant and the thrumbo thin-lined and fainter, in the
+  hand and on the ground. Not seen: a toy shader that really fails in the game's own draw,
+  which would take shipping a broken one.
 - Kinds drawn in parts (4.1): the seven Anomaly kinds and no other are told as drawn in
   parts (the devourer and the centurion are not), each has one look, and its toy wears the
   race's picture of the whole animal under a toy shader. The revenant with its picture taken

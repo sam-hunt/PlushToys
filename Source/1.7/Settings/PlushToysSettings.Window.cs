@@ -347,15 +347,20 @@ public partial class PlushToysSettings
         EndSection(listing);
     }
 
-    // Options that do nothing without other mods sit apart, so a player on the game alone can
-    // pass over them. The tooltip's count is of the whole pool, whatever the toy type cells
-    // say, and tells the player whether the row does anything for them.
+    // Options the game alone never needs sit apart, so most players can pass over them: one
+    // that does nothing without other mods, and the way out where the toy shaders draw
+    // wrongly (ToyGraphics.PlainShaders). The first tooltip's count is of the whole pool,
+    // whatever the toy type cells say, and tells the player whether the row does anything
+    // for them. The second box shows in the previews above with the click, as a toy lying
+    // behind the window does; the holders and the statues there follow when the window
+    // closes (Apply).
     private void DrawCompatibilitySection(Listing_Standard listing)
     {
         BeginSection(listing, "PLT_Compatibility", null);
         string tooltip = "PLT_SkipUnsupportedAnimalsDesc".Translate(StateWord(SkipUnsupportedAnimalsDefault),
             ToyPool.UnsupportedKinds.Count, ToyPool.AllKinds.Count).Resolve();
         ToggleRow(listing, "PLT_SkipUnsupportedAnimals".Translate(), tooltip, ref skipUnsupportedAnimals);
+        ToggleRow(listing, "PLT_PlainShaders".Translate(), ToggleTip("PLT_PlainShadersDesc", PlainShadersDefault), ref plainShaders);
         EndSection(listing);
     }
 

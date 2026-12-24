@@ -192,14 +192,20 @@
   <PLT_DropOnDeath>Drop toys on death</PLT_DropOnDeath>
   <PLT_DropOnDeathDesc>When enabled, a person who dies will drop the toy they are holding beside their body. When disabled, the toy will stay in their hand. Default: {0}.</PLT_DropOnDeathDesc>
 
-  <!-- The section for options that only matter with other mods, and its one toggle. Toys of
+  <!-- The section for options most players never need, and its two toggles. Toys of
        large animals are drawn with a bolder outline so they read at toy size, and a few modded
        animals cannot take it. Others are drawn from several pieces of art, and a toy can only
        show the body. {0} is the default's word, {1} how many of the toy types in the game
-       that is, {2} how many toy types there are at all. -->
+       that is, {2} how many toy types there are at all.
+       The second toggle draws every toy without that outline, with the game's own shaders
+       in place of the mod's. It is the way out for a player whose toys are drawn as solid
+       blocks of bright pink, which is what the game shows for a shader it cannot use.
+       {0} is the default's word. -->
   <PLT_Compatibility>Compatibility</PLT_Compatibility>
   <PLT_SkipUnsupportedAnimals>Skip unsupported modded animals</PLT_SkipUnsupportedAnimals>
   <PLT_SkipUnsupportedAnimalsDesc>When enabled, new toys will not look like modded animals whose art a toy cannot show properly. When disabled, they can, and those toys will look fainter than others or will be missing parts of the animal. Default: {0}.\n\nThis applies to {1} of the {2} toy types in your game.</PLT_SkipUnsupportedAnimalsDesc>
+  <PLT_PlainShaders>Use plain shaders</PLT_PlainShaders>
+  <PLT_PlainShadersDesc>When enabled, toys will be drawn as their animals are, without the bolder outline a toy normally gets, so toys of large animals will look fainter. When disabled, toys will be drawn with the mod's own shaders. Default: {0}.\n\nEnable this if toys appear as solid pink shapes.</PLT_PlainShadersDesc>
   <!-- Appended to the label of a category that comes from a DLC. {0} is the coloured DLC
        name. The first closes the label while the DLC is active, after the count
        ("Entities (14) (Anomaly)"). The second replaces both while it is missing

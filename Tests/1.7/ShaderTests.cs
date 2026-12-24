@@ -57,6 +57,30 @@ public class ShaderTests
         }
     }
 
+    // ToyShaders test-compiles the shaders it names on every load, and a toy is drawn with
+    // one only once it has passed. A ShaderDef it does not name would go unchecked, and a
+    // name with no ShaderDef would be reported as broken on every boot.
+    [Fact]
+    public void ToyShaders_NamesEveryShaderDef()
+    {
+        var defDir = Path.Combine(RepoRoot, "1.7", "Defs", "ShaderDefs");
+        var defNames = Directory.EnumerateFiles(defDir, "*.xml", SearchOption.AllDirectories)
+            .SelectMany(file => XDocument.Load(file).Root!.Elements("ShaderDef"))
+            .Select(def => def.Element("defName")!.Value)
+            .OrderBy(name => name, StringComparer.Ordinal)
+            .ToList();
+        string source = File.ReadAllText(Path.Combine(RepoRoot, "Source", "1.7", "Core", "ToyShaders.cs"));
+        var named = Regex.Matches(source, "public const string \\w+ = \"(PLT_\\w+)\";")
+            .Select(m => m.Groups[1].Value)
+            .OrderBy(name => name, StringComparer.Ordinal)
+            .ToList();
+        Assert.NotEmpty(named);
+        Assert.Equal(defNames, named);
+        var listed = Regex.Match(source, @"All = new\[\] \{([^}]*)\}");
+        Assert.True(listed.Success, "ToyShaders.All not found");
+        Assert.Equal(named.Count, listed.Groups[1].Value.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Distinct().Count());
+    }
+
     // Every toy shader blends its edge and drops a fragment only where the shared test says
     // so (PLT_ToyCut): a bare discard at a threshold of its own would cut that shader's edge
     // out hard, or leave the empty part of the quad writing depth. A toy shader is one that

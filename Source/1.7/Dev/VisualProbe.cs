@@ -34,7 +34,10 @@ namespace PlushToys;
 // render trees and the mesh of a mirrored toy on the ground (Probe_ModArt.cs, likewise),
 // the fit that
 // evens out toy sizes and the centre that places their bodies (Probe_Fit.cs, likewise), the
-// outline every toy is brought up to (Probe_Outline.cs, likewise), the ribbon on every toy
+// outline every toy is brought up to (Probe_Outline.cs, likewise), the toy shaders the game
+// can draw with and the "Use plain shaders" setting (Probe_PlainShaders.cs, likewise, with
+// PLT_probe_sizes_plain, the left half of the size ladder under the setting, as the last
+// shot), the ribbon on every toy
 // (Probe_Ribbon.cs, which builds a holder of its own that is never placed or drawn), a map with
 // nothing hostile on it (Probe_QuietMap.cs, which also empties the map of pawns first), and an unfinished
 // toy on the ground right of the shelf (seen in the lineup shots too), and full hands: the toy
@@ -464,8 +467,11 @@ public class VisualProbe : GameComponent
             // The measurements and the faces are dropped here, so the picker builds the faces
             // of the rows in view and measures their art while it draws them, as its first
             // opening in a game does ("fit in the picker").
+            // A toy shader the game cannot draw with (Probe_PlainShaders.cs) is tried here,
+            // since it drops the faces too.
             case 36:
                 PlushToysMod.Settings.showHeldToys = true;
+                Check("broken toy shader", Probe_PlainShaders.CheckBroken);
                 DropToyArt();
                 PlushToysMod.Settings.Apply();
                 OpenWindow(() => new Dialog_ChooseAnimal(PickerToy()));
@@ -658,6 +664,30 @@ public class VisualProbe : GameComponent
                 if (!GenCommandLine.CommandLineArgPassed("pltshadercost") || Probe_ShaderCost.Step())
                     Advance();
                 break;
+            // "Use plain shaders" on and applied: first from far enough out that every holder
+            // and statue is drawn and so takes its graphic again, for the check, then the
+            // left half of the size ladder, to set beside PLT_probe_sizes_left.
+            case 68:
+                PlushToysMod.Settings.plainShaders = true;
+                PlushToysMod.Settings.Apply();
+                Find.UIRoot.screenshotMode.Active = true;
+                Frame(LineupCenter(), 30f);
+                Advance(TransitionGapFrames);
+                break;
+            case 69:
+                Check("plain shaders applied", () => Probe_PlainShaders.CheckApplied(Find.CurrentMap, statuePawns));
+                Frame(LadderCenter(0, LadderSplit - 1), LadderFrameSize(0, LadderSplit - 1));
+                Advance(TransitionGapFrames);
+                break;
+            case 70:
+                Shot("PLT_probe_sizes_plain");
+                Advance();
+                break;
+            case 71:
+                PlushToysMod.Settings.plainShaders = false;
+                PlushToysMod.Settings.Apply();
+                Advance();
+                break;
             default:
                 Trace("probe: done");
                 Quit();
@@ -787,6 +817,8 @@ public class VisualProbe : GameComponent
         Check("fit", Probe_Fit.Check);
         Check("centre", Probe_Fit.CheckCentre);
         Check("outline", Probe_Outline.Check);
+        Check("toy shaders", Probe_PlainShaders.CheckStartup);
+        Check("plain shaders setting", Probe_PlainShaders.CheckSetting);
         // After the checks that look for a toy to fetch: the shelf's toys are not for them.
         Probe_DownedAndDead.SetUpBed(map, mapCenter);
         Check("shared cell scale", () => Probe_DownedAndDead.CheckSharedCell(map, Extra(16, -4), Extra(20, -4)));

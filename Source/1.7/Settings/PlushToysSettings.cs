@@ -53,6 +53,7 @@ public partial class PlushToysSettings : ModSettings
     private const bool DropOnDownedDefault = false;
     private const bool DropOnDeathDefault = false;
     private const bool SkipUnsupportedAnimalsDefault = true;
+    private const bool PlainShadersDefault = false;
 
     public bool showHeldToys = ShowHeldToysDefault;
 
@@ -154,6 +155,12 @@ public partial class PlushToysSettings : ModSettings
     // out of new toys.
     public bool skipUnsupportedAnimals = SkipUnsupportedAnimalsDefault;
 
+    // While true every toy is drawn without the toy shaders (ToyGraphics.PlainShaders).
+    public bool plainShaders = PlainShadersDefault;
+
+    // What plainShaders was when the statues were last redrawn for it (Apply).
+    private bool plainShadersOnStatues = PlainShadersDefault;
+
     // The slider's value as the chance it stands for.
     public float ChildToyChance => childToyChance.Value / 100f;
 
@@ -225,6 +232,7 @@ public partial class PlushToysSettings : ModSettings
         Scribe_Values.Look(ref dropOnDowned, "dropOnDowned", DropOnDownedDefault);
         Scribe_Values.Look(ref dropOnDeath, "dropOnDeath", DropOnDeathDefault);
         Scribe_Values.Look(ref skipUnsupportedAnimals, "skipUnsupportedAnimals", SkipUnsupportedAnimalsDefault);
+        Scribe_Values.Look(ref plainShaders, "plainShaders", PlainShadersDefault);
     }
 
     public void ResetToDefaults()
@@ -254,15 +262,17 @@ public partial class PlushToysSettings : ModSettings
         dropOnDowned = DropOnDownedDefault;
         dropOnDeath = DropOnDeathDefault;
         skipUnsupportedAnimals = SkipUnsupportedAnimalsDefault;
+        plainShaders = PlainShadersDefault;
     }
 
     // Makes the game match the stored values after they change: the pool is re-filtered, every
     // toy takes its ground graphic again, with its size and its ribbon (the faces stay, since
-    // no setting changes one), every holder is redrawn (the "Show held toys" toggle, the held ribbon's, the
+    // no setting changes one: the plain shaders box picks between two), every holder is redrawn (the "Show held toys" toggle, the held ribbon's, the
     // carried holders', the held sizes and the ribbon's size are read by the render workers)
     // and has its capacities worked out again, the toy def is told whether a death taints,
     // and the defs take what holding a toy does and what a toy takes to make (ApplyToDefs). Cheap enough to run
-    // unconditionally when the settings window closes.
+    // unconditionally when the settings window closes. The statues alone are redrawn only
+    // when their one setting changed, the plain shaders box, since no other reaches them.
     public void Apply()
     {
         ApplyToDefs();
@@ -270,5 +280,10 @@ public partial class PlushToysSettings : ModSettings
         ToyPool.RefreshEnabled();
         ToyGraphics.NotifySettingsChanged();
         ToyUtility.DirtyAllHolders();
+        if (plainShadersOnStatues != plainShaders)
+        {
+            plainShadersOnStatues = plainShaders;
+            ToyUtility.RedrawStatues();
+        }
     }
 }

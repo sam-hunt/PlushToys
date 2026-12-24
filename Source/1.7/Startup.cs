@@ -4,7 +4,8 @@ using Verse;
 namespace PlushToys;
 
 // Everything this mod derives from the loaded defs at startup: the pool of animals a toy can be
-// modeled on, the cache of graphics borrowed from them with what was measured of their textures
+// modeled on, which toy shaders the game can draw with (ToyShaders), the cache of graphics
+// borrowed from the animals with what was measured of their textures
 // (ToyFit), what holding a toy does as the settings tune it (the defaults read off the new
 // defs, then the player's values written onto them: PlushToysSettings.Effects.cs), the toy
 // def's tainted switch, which a setting holds (ToyUtility.ApplyTaintSetting), and what is
@@ -29,6 +30,7 @@ public static class Startup
     {
         Step(ToyPool.Rebuild);
         Step(ToyFit.Clear);
+        Step(ToyShaders.Check);
         Step(ToyGraphics.Invalidate);
         Step(ApplySettingsToDefs);
         Step(ToyUtility.ApplyTaintSetting);

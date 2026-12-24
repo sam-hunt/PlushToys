@@ -119,7 +119,7 @@ public static class HeldToyPreview
     private static Game builtFor;
     private static bool failed;
     private static bool rendered;
-    private static (bool held, bool ribbon, float ribbonSize, float adult, float preteen, float child, float baby) drawn;
+    private static (bool held, bool ribbon, float ribbonSize, float adult, float preteen, float child, float baby, bool plain) drawn;
 
     // True while pawns can be built and drawn at all: in a loaded game.
     public static bool InColony => Current.ProgramState == ProgramState.Playing && Current.Game != null;
@@ -236,8 +236,11 @@ public static class HeldToyPreview
     {
         PlushToysSettings settings = PlushToysMod.Settings;
         var now = (settings.showHeldToys, settings.ribbonOnHeldToys, settings.ribbonSize.Value, settings.heldToySizeAdult.Value,
-            settings.heldToySizePreteen.Value, settings.heldToySizeChild.Value, settings.heldToySizeBaby.Value);
+            settings.heldToySizePreteen.Value, settings.heldToySizeChild.Value, settings.heldToySizeBaby.Value, settings.plainShaders);
         bool stale = !rendered || now != drawn;
+        // The one row that gives a held toy another graphic, which a node takes only when
+        // its tree is dirtied (ToyGraphics.PlainShaders).
+        bool newFaces = rendered && now.plainShaders != drawn.plain;
         int pixels = Mathf.CeilToInt(TileSize * Prefs.UIScale * Supersample);
         foreach (Tile tile in tiles)
         {
@@ -261,6 +264,8 @@ public static class HeldToyPreview
             }
             if (!stale && !fresh)
                 continue;
+            if (newFaces)
+                tile.pawn.Drawer?.renderer?.SetAllGraphicsDirty();
             if (stale)
                 ToyUtility.RecacheHolder(tile.pawn);
             Find.PawnCacheRenderer.RenderPawn(tile.pawn, tile.texture, tile.cameraOffset, 2f / CellsShown, 0f,

@@ -31,9 +31,10 @@ namespace PlushToys;
 // WorldMat is ToyMat, or mat where there is none. An icon of ours draws
 // ToyMat too, so it shows the toy as it is drawn in the world: the GUI draws a material with
 // its shader's own blend state and no depth test.
-// A face never changes what it draws by who holds it or in what state: a different
-// look is a different face (ToyFaceKind), which keeps every material choice on the main
-// thread, in ToyGraphics.Build.
+// A face never changes what it draws by who holds it, in what state or under what setting:
+// a different look is a different face (ToyFaceKind, and a look's plain face under the
+// "Use plain shaders" setting), which keeps every material choice on the main thread, in
+// ToyGraphics.Build.
 //
 // The toy's ribbon is no part of a face: it is a second quad drawn over the face's, with a
 // pooled graphic of its own per colour, on each of the draw paths above but the game's icons
@@ -146,7 +147,10 @@ public enum ToyFaceKind
 //
 // A face under one of the four shaders always gets the toy shader's WorldMat, even where it
 // adds no ink (the shader then draws as the one it mirrors does, edge aside). WorldMat is mat
-// itself only when the shader has no toy counterpart and when the toy shader is not usable.
+// itself only when the shader has no toy counterpart, when the game cannot draw with the toy
+// shader (ToyShaders) and on a plain face, which is every face asked for while the "Use plain
+// shaders" setting is on (PlainShaders). A plain face is the same look and kind built with
+// no toy material, cached beside the other, so switching the setting destroys nothing.
 //
 // The "anything else" row is art the toy shaders cannot restyle: a vanilla shader with no toy
 // counterpart (Transparent, the mote shaders) or one a mod ships. Where such art is authored
@@ -161,7 +165,8 @@ public enum ToyFaceKind
 // on any material whose shader is CutoutWithOverlay itself) and on the ground without one (no
 // property block there, and the shader's overlay opacity defaults to 0). Under the toy
 // shader there is no overlay in either place. Every CutoutWithOverlay face gets the toy
-// shader, so the fallback shows only for a toy shader that failed to compile.
+// shader, so the fallback shows only for a toy shader the game cannot draw with and while
+// the "Use plain shaders" setting is on.
 //
 // Tainted. Vanilla draws tainted apparel in PawnRenderUtility.GetRottenColor of its colour,
 // wherever it is drawn: Apparel.DrawColor returns the rotten mix while WornByCorpse is set, and
@@ -257,8 +262,8 @@ public static class ToyGraphics
 
     private static readonly List<Material> toyMaterials = new List<Material>();
 
-    private static readonly Dictionary<(ToyLook look, ToyFaceKind kind), Graphic_ToyFace> faces =
-        new Dictionary<(ToyLook look, ToyFaceKind kind), Graphic_ToyFace>();
+    private static readonly Dictionary<(ToyLook look, ToyFaceKind kind, bool plain), Graphic_ToyFace> faces =
+        new Dictionary<(ToyLook look, ToyFaceKind kind, bool plain), Graphic_ToyFace>();
 
     public static int Version { get; private set; }
 
@@ -273,6 +278,16 @@ public static class ToyGraphics
     // True for art authored larger than a toy is drawn in the hand, by the def's draw size
     // alone, so that the pool can ask without measuring any art (ToyPool.DrawsUnstyled).
     public static bool IsShrunk(float authoredSize) => authoredSize > ShrunkAbove;
+
+    // True while the "Use plain shaders" setting has every toy drawn without the toy shaders:
+    // FaceFor hands out a look's plain face, whose one material is the animal's own, and the
+    // ribbon is under Cutout (ToyRibbon.GraphicFor). The player's way out where a toy shader
+    // draws wrongly and ToyShaders did not catch it. Read on the main thread, where a face is
+    // asked for; never at a draw, so a render node warms the one material its face has
+    // (PawnRenderNode_HeldToy's footgun). A toy takes the other face when it next resolves
+    // its graphic (PlushToy.ResolveGraphic compares this), a holder and a statue when the
+    // settings are applied and they are redrawn (PlushToysSettings.Apply).
+    public static bool PlainShaders => PlushToysMod.Settings.plainShaders;
 
     // True for a shader a toy shader stands in for (the matrix in the header).
     public static bool HasToyShader(Shader shader) =>
@@ -305,11 +320,12 @@ public static class ToyGraphics
     {
         if (!look.IsValid)
             return null;
-        if (!faces.TryGetValue((look, kind), out Graphic_ToyFace face))
+        bool plain = PlainShaders;
+        if (!faces.TryGetValue((look, kind, plain), out Graphic_ToyFace face))
         {
             try
             {
-                face = Build(look, kind);
+                face = Build(look, kind, plain);
             }
             catch (System.Exception e)
             {
@@ -317,7 +333,7 @@ public static class ToyGraphics
                 Log.ErrorOnce($"[Plush Toys] Could not build the toy art of {look.kind.defName}, so its toys are drawn "
                     + $"with the plain toy art: {e}", FaceErrorKey ^ look.kind.shortHash);
             }
-            faces[(look, kind)] = face;
+            faces[(look, kind, plain)] = face;
         }
         return face;
     }
@@ -443,7 +459,7 @@ public static class ToyGraphics
         Widgets.ThingIcon(rect, toy, 1f, null, stackOfOne: false, scale * toy.IconScale / (defScale > 0f ? defScale : 1f), grayscale);
     }
 
-    private static Graphic_ToyFace Build(ToyLook look, ToyFaceKind faceKind)
+    private static Graphic_ToyFace Build(ToyLook look, ToyFaceKind faceKind, bool plain)
     {
         PawnKindDef kind = look.kind;
         if (kind.lifeStages.NullOrEmpty())
@@ -485,7 +501,7 @@ public static class ToyGraphics
             size = Vector2.one;
         float fit = ToyFit.For(mat.mainTexture, size);
         size *= GroundSize * fit / Mathf.Max(size.x, size.y);
-        Material toyMat = ToyMaterialFor(mat, longest, size);
+        Material toyMat = plain ? null : ToyMaterialFor(mat, longest, size);
         return new Graphic_ToyFace(mat, toyMat, source, color, size, fit, mirrored: source.EastFlipped);
     }
 
@@ -516,26 +532,25 @@ public static class ToyGraphics
         return new Vector4(centre.x, 1f - centre.y, 0f, 0f);
     }
 
-    // A toy shader by its ShaderDef's name, or null when it is not usable (it failed to
-    // compile, say).
-    public static Shader ToyShader(string defName)
-    {
-        Shader shader = ShaderDatabase.LoadShader(defName);
-        return shader != null && shader.isSupported ? shader : null;
-    }
+    // A toy shader by its ShaderDef's name, or null when the game cannot draw with it
+    // (ToyShaders, which is the whole test: a ShaderDef's shader is never null and never
+    // unsupported, whatever became of its source). The "Use plain shaders" setting is not
+    // asked here: whoever builds with the shader asks PlainShaders first.
+    public static Shader ToyShader(string defName) =>
+        ToyShaders.Usable(defName) ? ShaderDatabase.LoadShader(defName) : null;
 
     // The art of mat under the toy shader that matches its own, with the ink that brings its
     // outline up to ToyOutline.Target when drawn at size (art authored authoredSize cells
     // long) and its body's centre at the middle of the quad. Null when the shader has no toy
-    // counterpart or the toy shader is not usable; any other face gets one, though it needs
-    // no ink.
+    // counterpart or the game cannot draw with the toy shader; any other face gets one,
+    // though it needs no ink.
     private static Material ToyMaterialFor(Material mat, float authoredSize, Vector2 size)
     {
         if (!HasToyShader(mat.shader))
             return null;
         bool masked = mat.shader == ShaderDatabase.CutoutComplex;
-        Shader shader = ToyShader(masked ? "PLT_ToyCutoutComplex"
-            : mat.shader == ShaderDatabase.CutoutSkin ? "PLT_ToyCutoutSkin" : "PLT_ToyCutout");
+        Shader shader = ToyShader(masked ? ToyShaders.CutoutComplex
+            : mat.shader == ShaderDatabase.CutoutSkin ? ToyShaders.CutoutSkin : ToyShaders.Cutout);
         if (shader == null)
             return null;
 

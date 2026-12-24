@@ -127,7 +127,8 @@ Facts that shape this:
   generates no altered textures: it restyles the art in a shader (4.6).
 - `CutoutWithOverlay` (mechanoids) is drawn without its overlay under the toy shader (4.6),
   which every mechanoid's art gets. Acceptable. Where the toy shader does not apply (a small
-  modded mechanoid, or a shader that failed to compile) the art keeps its own material, and
+  modded mechanoid, a toy shader the game cannot draw with, or the "Use plain shaders"
+  setting) the art keeps its own material, and
   then the base worker gives it an overlay in the holder's faction colour in the hand, while
   on the ground it has none.
 
@@ -415,8 +416,46 @@ to the texture filtering and reads as a pale, finely detailed miniature beside i
 - **Rejected:** baking a restyled texture per animal. It needs pixel readback and hand
   compositing of masks, and it owns textures that die on a play-data reload; the shader needs
   none of that.
-- **Verify:** modded animals (other shaders, art that touches its texture edge), and what the
-  game does when the shader fails to compile on a player's machine.
+- **A toy shader the game cannot draw with (Proposed 2026-12-24).** The game draws a broken
+  shader as a solid magenta quad, and nothing on the Unity side of its API tells one from a
+  working shader: a `ShaderDef`'s shader is never null and always "supported". So the mod
+  asks the engine itself, on every load and before any toy material is built
+  (`ToyShaders.cs`, which has the call paths): is the shader registered, were its uniforms
+  and inputs read, and does its source compile, by the engine's own compiler on the text
+  the engine would hand it. A shader that fails is logged as an error and left out, so its
+  toys keep their animal's own material, as art the shaders cannot restyle does, and the
+  ribbon falls back to `Cutout`.
+  - The compile is the game's compiler turning text into SPIR-V with no graphics driver in
+    it, so it comes out the same on every machine. What can differ is the text: a game
+    update can change what a fragment shader is handed or the game's `MaskGate.glsl`, which
+    one toy shader includes, and another mod can ship a file named as an include, which the
+    game then reads in its place.
+  - The cost: the engine keeps compiled shaders on disk, and the check's compile is the
+    entry the engine's own makes, so after the first boot on a source the check reads it
+    back. 50 to 100 ms a shader on that first boot, 1 ms for all three after it (1.7.5041
+    rev1065).
+  - **Rejected:** a Harmony patch on the engine's compile, to catch a failure where it
+    happens. It is exact, variant by variant, but it patches engine internals, acts a frame
+    after the magenta is on screen, and has faces to rebuild in the middle of a game.
+  - Not caught: a variant of a shader that fails where the plain one compiles, the vertex
+    stage (the engine's own, shared with every `Cutout`), a graphics driver that turns down
+    the compiled shader or its pipeline, and anything at all on a game version that has
+    moved the engine calls the check makes (it then says so in the log and takes the
+    shaders to work).
+- **"Use plain shaders" (Decided 2026-12-24).** A toggle under Compatibility, off by default,
+  that draws every toy without the toy shaders: each face with its animal's own material
+  and the ribbon under `Cutout`. It is the player's way out for what the check does not
+  catch. Under it a toy looks as art the shaders cannot restyle does: thin-lined and fainter
+  where the art is authored large, lying where its texture has it, and a mechanoid with its
+  overlay in the hand. A look's plain face is a face of its own, built with no toy material
+  and cached beside the other, so switching the setting destroys nothing and no draw
+  chooses between two materials (a render node warms the invisible variant of the one its
+  face has). A toy lying about takes it with the click; holders and statues are redrawn
+  when the settings are applied, the statues only for this setting.
+  - **Rejected:** one face that answers each draw with one of its two materials by the
+    setting. Built first; the parallel pre-draw would then create the invisible variant of
+    the material a node had not warmed, off the main thread, for an invisible holder.
+- **Verify:** modded animals (other shaders, art that touches its texture edge).
 
 ### 4.7 Size (Changed 2026-12-17, asked for by the maintainer; the rule is Proposed)
 

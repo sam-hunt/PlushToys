@@ -64,13 +64,16 @@ coloured DLC names).
 | Downed or dead holders: Drop toys when downed (section 3.3) | toggle | off |
 | Downed or dead holders: Drop toys on death (section 3.3) | toggle | off |
 | Compatibility: Skip unsupported modded animals (section 4.6) | toggle | on |
+| Compatibility: Use plain shaders (section 4.6) | toggle | off |
 | Misc: Children arriving with a toy | 0% to 100% in 5% steps | 25% |
 
 Display changes must dirty the render tree of every pawn holding a toy and the toy graphic
 caches. Category changes and the unsupported-animals toggle re-filter the pool; existing toys
 keep their animal. The window also has the family's "Restore to default settings" button.
 Options that do nothing without other mods go under the Compatibility heading, below the
-category rows.
+category rows, and so does the plain shaders toggle, which is a way out most players never
+need. That toggle swaps each toy's face for its plain one and is the one setting that
+redraws statues.
 
 "Allow changing a toy's animal" is the window's one row that picks from a list: its label,
 and at the row's end a button naming the option in force that opens a menu of the three, as
