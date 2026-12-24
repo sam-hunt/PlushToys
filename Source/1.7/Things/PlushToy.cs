@@ -23,7 +23,9 @@ namespace PlushToys;
 // Widgets.GetIconFor falls through to Graphic and applies the UI shader with masks, so the gear
 // tab, trade, info card and float menus all show the right animal. DrawColor follows the art's
 // tint for the icon paths that have no UI shader, so the toy's own colour never reaches the
-// animal's art. HandGraphic is the same art unwrapped, for the in-hand render node;
+// animal's art; with no art it is the def picture's own colour, rotten on a tainted toy as
+// Apparel.DrawColor would make it, so the ribbon's colour does not tint that picture whole
+// (Thing.DefaultGraphic colours the def's graphic by DrawColor). HandGraphic is the same art unwrapped, for the in-hand render node;
 // StatueGraphic is that art in plain white, for the node when the holder is a statue
 // (ToySnapshot carries the look into a statue's rebuilt copy of the toy).
 //
@@ -179,6 +181,18 @@ public partial class PlushToy : Apparel
         }
     }
 
+    // True when the toy is drawn with its animal's art. False for a blank toy and for one
+    // whose animal's art could not be built (ToyGraphics.FaceFor): both are drawn with the
+    // def's own picture, bow included.
+    public bool HasArt
+    {
+        get
+        {
+            ResolveGraphic();
+            return face != null;
+        }
+    }
+
     // The toy's art for the in-hand node on a statue.
     public Graphic StatueGraphic => ToyGraphics.FaceFor(look, ToyFaceKind.Statue) ?? HandGraphic;
 
@@ -210,7 +224,10 @@ public partial class PlushToy : Apparel
         get
         {
             ResolveGraphic();
-            return face?.color ?? base.DrawColor;
+            if (face != null)
+                return face.color;
+            Color own = def.graphicData?.color ?? Color.white;
+            return WornByCorpse ? PawnRenderUtility.GetRottenColor(own) : own;
         }
         set => base.DrawColor = value;
     }

@@ -24,8 +24,9 @@ namespace PlushToys;
 // is also how the styling station's portraits preview one (ToyRibbon). One pooled material
 // for every draw, as PawnRenderNode_HeldToy's footgun asks.
 //
-// A blank toy (no valid animal) gets none: it is drawn with the def's own texture, whose art
-// already carries a bow (Defs/ThingDefs/PlushToy.xml).
+// A toy with no art of its animal (a blank toy, or an animal whose art could not be built;
+// PlushToy.HasArt) gets none: it is drawn with the def's own texture, whose art already
+// carries a bow (Defs/ThingDefs/PlushToy.xml).
 public class PawnRenderNode_ToyRibbon : PawnRenderNode
 {
     public PawnRenderNode_ToyRibbon(Pawn pawn, PawnRenderNodeProperties props, PawnRenderTree tree)
@@ -34,5 +35,5 @@ public class PawnRenderNode_ToyRibbon : PawnRenderNode
     }
 
     public override Graphic GraphicFor(Pawn pawn) =>
-        parent?.apparel is PlushToy toy && toy.Look.IsValid ? ToyRibbon.GraphicFor(toy.RibbonColor) : null;
+        parent?.apparel is PlushToy toy && toy.HasArt ? ToyRibbon.GraphicFor(toy.RibbonColor) : null;
 }

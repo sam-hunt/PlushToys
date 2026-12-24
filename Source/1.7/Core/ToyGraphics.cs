@@ -343,12 +343,18 @@ public static class ToyGraphics
 
     // Draws a look as an icon: as a toy of that look is drawn in the world where the face has
     // a toy material, else the way Widgets.ThingIcon would draw it. With a ribbon colour, the
-    // ribbon is drawn over it as on a toy.
+    // ribbon is drawn over it as on a toy. A look whose art could not be built is the toy
+    // def's own picture, which is what a toy of it shows, with no ribbon over the bow in
+    // that art. Nothing is drawn for no look at all.
     public static void DrawIcon(Rect rect, ToyLook look, Color? ribbon = null, float scale = 1f)
     {
         Graphic_ToyFace face = FaceFor(look);
         if (face == null)
+        {
+            if (look.IsValid)
+                Widgets.DefIcon(rect, PLT_DefOf.PLT_PlushToy, scale: scale);
             return;
+        }
         DrawFace(rect, face, scale * face.IconScale);
         if (ribbon is Color color)
             ToyRibbon.DrawIcon(rect.center, ToySide(rect, face.drawSize, scale * face.IconScale), color);
@@ -438,11 +444,12 @@ public static class ToyGraphics
     // The toy's ribbon is drawn over it where loose toys show one (ToyRibbon.OnLooseToys),
     // grey on a greyed-out icon. ribbon names a colour to show in place of the toy's own,
     // whatever the setting says: the colour picker's preview (Widgets_ColorSelector_Patch).
-    // A blank toy gets none: the def's icon, which is what it shows, has a bow in its art.
+    // A toy with no art of its animal (PlushToy.HasArt) gets none: the def's icon, which is
+    // what it shows, has a bow in its art.
     public static void DrawIcon(Rect rect, PlushToy toy, float scale = 1f, bool grayscale = false, Color? ribbon = null)
     {
         DrawToy(rect, toy, scale, grayscale);
-        if (!toy.Look.IsValid || (ribbon == null && !ToyRibbon.OnLooseToys))
+        if (!toy.HasArt || (ribbon == null && !ToyRibbon.OnLooseToys))
             return;
         Color color = ribbon ?? toy.RibbonColor;
         if (grayscale)
