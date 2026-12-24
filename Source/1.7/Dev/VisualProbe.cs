@@ -30,7 +30,9 @@ namespace PlushToys;
 // ones (Probe_ReplacedArms.cs: kept under every kind of arm, put back on, let go of as the
 // arms are lost), the fetch-then-play job queue, the setting that skips unsupported animals
 // (Probe_UnsupportedAnimals.cs, which places nothing), the toys of
-// kinds drawn in parts (Probe_WholeArt.cs, likewise), the fit that
+// kinds drawn in parts (Probe_WholeArt.cs, likewise), a mod's node patched onto one of Core's
+// render trees and the mesh of a mirrored toy on the ground (Probe_ModArt.cs, likewise),
+// the fit that
 // evens out toy sizes and the centre that places their bodies (Probe_Fit.cs, likewise), the
 // outline every toy is brought up to (Probe_Outline.cs, likewise), the ribbon on every toy
 // (Probe_Ribbon.cs, which builds a holder of its own that is never placed or drawn), a map with
@@ -782,6 +784,7 @@ public class VisualProbe : GameComponent
         Check("unfinished toy", () => CheckUnfinishedToy(map));
         Check("unsupported animals", Probe_UnsupportedAnimals.Check);
         Check("whole art", Probe_WholeArt.Check);
+        Check("patched tree and mirrored ground toy", Probe_ModArt.Check);
         Check("looks", CheckLooks);
         Check("fit", Probe_Fit.Check);
         Check("centre", Probe_Fit.CheckCentre);
