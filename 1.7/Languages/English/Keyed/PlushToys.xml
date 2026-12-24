@@ -160,11 +160,11 @@
   <PLT_ToyRest>Rest rate bonus</PLT_ToyRest>
   <PLT_ToyRestDesc>How much faster a person holding a toy will rest.</PLT_ToyRestDesc>
   <PLT_ToyMoodAdult>Mood of adults holding a toy</PLT_ToyMoodAdult>
-  <PLT_ToyMoodAdultDesc>The mood bonus an adult will get from holding a toy.</PLT_ToyMoodAdultDesc>
+  <PLT_ToyMoodAdultDesc>How much holding a toy will change an adult's mood.</PLT_ToyMoodAdultDesc>
   <PLT_ToyMoodChild>Mood of children holding a toy</PLT_ToyMoodChild>
-  <PLT_ToyMoodChildDesc>The mood bonus a child will get from holding a toy.</PLT_ToyMoodChildDesc>
+  <PLT_ToyMoodChildDesc>How much holding a toy will change a child's mood.</PLT_ToyMoodChildDesc>
   <PLT_ToyMoodBaby>Mood of babies holding a toy</PLT_ToyMoodBaby>
-  <PLT_ToyMoodBabyDesc>The mood bonus a baby will get from holding a toy.</PLT_ToyMoodBabyDesc>
+  <PLT_ToyMoodBabyDesc>How much holding a toy will change a baby's mood.</PLT_ToyMoodBabyDesc>
   <PLT_ToyLearning>Learning rate bonus</PLT_ToyLearning>
   <PLT_ToyLearningDesc>How much faster a child holding a toy will learn. Below zero, the toy will distract the child and slow their learning.</PLT_ToyLearningDesc>
 

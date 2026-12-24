@@ -245,7 +245,7 @@ public partial class PlushToysSettings
     // A mood row's value as the game writes a mood: "+4", "-2", "0".
     private static string Mood(float v) => Mathf.RoundToInt(v).ToStringWithSign();
 
-    // A signed row's value as a percentage: "5%", "-10%".
-    private static string Signed(float v) => Mathf.RoundToInt(v) + "%";
+    // A signed row's value as a percentage, with the sign a mood row has: "+5%", "-10%", "0%".
+    private static string Signed(float v) => Mathf.RoundToInt(v).ToStringWithSign() + "%";
 
 }
