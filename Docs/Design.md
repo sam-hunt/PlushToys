@@ -99,9 +99,6 @@ What the design deliberately left out is in `TODOs.md`.
 - **Inhumanized empties a shown-toy memory**, through a `MayRequire` list item on the def,
   the one such item in the main tree (sections 2 and 7, Changed). The first cut left it to
   the interaction worker alone, which stops a new memory and not one already held.
-- **Vanilla builds a show-off's log sentence** (section 7, Changed), from a grammar request
-  that a postfix gives the toy's rules. The first cut built the sentence itself, in a prefix
-  that skipped vanilla's method for those entries.
 - **The picker shows one cell per look in a single grid** (section 8, Changed). The first
   cut had one cell per kind and a strip of variants under the grid.
 - **The toy's art in the rename window opens the picker** (section 4.5, Changed). The first
@@ -209,9 +206,10 @@ What the design deliberately left out is in `TODOs.md`.
   over the wearer's lower body, where the toy is, by the framework's copy of the game's rule
   for a weapon and whether a weapon is held or not; the toy is not drawn while such a shield
   is. The first cut named no other mod.
-- **The show-off log names the toy** (section 7, Changed): "her husky plush toy Bella". The
-  first cut named the animal alone, which after the change above shared no word with a named
-  toy's label but "plush toy".
+- **The show-off log says "plush toy"** (section 7, Changed 2026-12-24): it names neither
+  the animal nor the toy. The first cut named the animal, and a later change the nickname
+  too; both were built, and cost a game component and two patches on the play log for one
+  line of it.
 - **A statue's toy is drawn with the toy shader** (sections 4.6, 4.7 and 5, Changed), so it
   has the outline and the centred body of the toy it was carved from, in the statue's
   colour. The first cut drew it as plain stone under vanilla's cutout, thin-lined and where

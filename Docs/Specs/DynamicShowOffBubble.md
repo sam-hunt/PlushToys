@@ -28,8 +28,9 @@ show-off: a white thrumbo silhouette with a lavender bow
   picture as a toy, so it is a little larger than the 40% a toy has by default.
 - **Decided:** the fixed symbol stays as the fallback, wherever a picture of the toy cannot
   be made (section 6).
-- **Proposed:** the same picture is the entry's icon in the Log tab and the Social tab, for
-  as long as the entry lives, saves and loads included.
+- **Decided (2026-12-24):** the bubble alone carries the toy. The entry's row in the Log
+  tab and the Social tab keeps the fixed symbol, and its sentence says "plush toy"
+  (section 3.4).
 - **Proposed:** the symbol always has the bow, whatever the two "Show ribbons" settings say,
   as the colour picker's row does. The fixed symbol has one in its art.
 
@@ -59,12 +60,9 @@ show-off: a white thrumbo silhouette with a lavender bow
   initiator's faction or ideoligion icon in the bubble, and the log entry keeps the faction
   and the ideoligion so that `IconFromPOV` can return the same icon later. A symbol that
   depends on who is talking is vanilla's idiom; a texture made at run time is ours.
-- `PlayLogEntry_Interaction.IconFromPOV(Thing pov)` is a public override that returns
-  `intDef.GetSymbol(initiatorFaction, initiatorIdeo)`. It is called on every repaint for
-  every row in view, by `ITab_Pawn_Log_Utility.LogLineDisplayableLog.Draw` and by
-  `InteractionCardUtility.DrawInteractionsLog`, and drawn at 26 by 26 pixels in
-  `IconColorFromPOV ?? white`. `intDef` and `initiator` are protected fields of the entry;
-  `LogEntry.LogID` is its id.
+- `PlayLogEntry_Interaction.IconFromPOV(Thing pov)` returns
+  `intDef.GetSymbol(initiatorFaction, initiatorIdeo)`, so a log row shows the def's symbol
+  whatever the bubble showed. This spec leaves it so (section 3.4).
 
 ### The bubble's inside
 
@@ -163,28 +161,18 @@ in, a `Texture2D` comes out, or null where none can be made.
 - In its own try and catch with `Log.ErrorOnce`, and in its own try and catch in `ModInit`,
   as every patch is.
 
-### 3.4 The log: the side table and a postfix on `PlayLogEntry_Interaction.IconFromPOV`
+### 3.4 The log: left as vanilla has it
 
-- `GameComponent_ShowOffLog` maps a log entry's id to the toy's `PawnKindDef` and nickname,
-  recorded as pending in `InteractionWorker_ShowOffToy.Interacted` and tied to the entry by
-  the postfix on `PlayLog.Add`. It needs three more things per entry: the **look** (a kind
-  has several: life stage, female, alternate), the **ribbon colour** and **tainted**.
-  - `ToyLook.Expose` already writes a look (`toyKind`, `toyLifeStage`, `toyFemale`,
-    `toyAlt`).
-  - A save made before this loads as it does now: its entries have a kind and a nickname
-    and no picture, and show the fixed symbol.
-  - The new records are pruned with the old ones on save, and dropped on load when the
-    kind's mod is gone, as a kind record is.
-- The postfix: for an entry of exactly `PlayLogEntry_Interaction` whose def is
-  `PLT_ShowOffToy` and that has a record, the result is the toy's picture, or left alone
-  when that is null. The existing postfix on `LogEntry.GenerateGrammarRequest` is the model for
-  the type test and the record lookup.
-- It runs on every repaint for every row in view, so past the first call it must be a
-  dictionary read. The first call for a toy may make the picture **during a GUI repaint**:
-  the render target and the GUI's transform must be exactly as they were afterwards.
-  `ToyFit` already reads back while the animal picker draws.
-- The row shows the bubble's picture, fitted to the ellipse. A second picture fitted to
-  the whole square would be larger in a row; not asked for.
+**Decided (2026-12-24, by the maintainer): nothing of a show-off's toy is kept in the log.**
+The entry is vanilla's plain `PlayLogEntry_Interaction`: its sentence says "plush toy" and
+its row shows the def's fixed symbol. The mod patches nothing on the play log and saves
+nothing per show-off, so this build adds no saved state.
+
+- The bubble needs none of it: the prefix of 3.3 reads the toy the initiator holds at the
+  moment the bubble is made.
+- The log once named the toy's animal and nickname, from a saved table beside the log. That
+  was removed the same day; Design.md section 7, item 6 has what it took and why it went.
+  A picture in the log row would have needed the same parts (section 4).
 
 ## 4. Rejected ways
 
@@ -196,21 +184,26 @@ in, a `Texture2D` comes out, or null where none can be made.
   texture, the shader and the colour alone (section 2), which loses the ink and the centre,
   and the ribbon is a second quad.
 - **A patch on `MoteBubble.DrawAt`.** More reach into vanilla for no gain over a texture.
+- **The toy's picture as the entry's icon in the Log tab and the Social tab** (2026-12-24,
+  by the maintainer). A row outlives the toy, so the look, the ribbon colour and tainted
+  would have to be saved per entry. `TryInteractWith` builds the entry itself, so that
+  means a record left pending by the worker, a prefix on `PlayLog.Add` to tie it to the
+  entry (or to swap in a subclass of ours), and saved state, all for a 26 pixel icon in a
+  log that is seldom read.
 - **The bow alone as the fixed symbol.** It fills the bubble best, but the maintainer chose
   the def's picture for the fallback so that one mark stands for a toy everywhere.
 
 ## 5. Costs, as weighed on 2026-12-23
 
-- **Code:** the picture maker and its cache, two small patches, three saved fields. About
-  250 to 350 lines.
+- **Code:** the picture maker and its cache, and one small patch. The 250 to 350 lines
+  weighed that day included the log row's part, which is not built (3.4).
 - **Running cost:** one small render and readback per distinct toy and colour, on the order
   of the fit's measured 2 ms, then a dictionary read. A show-off is rare (weight 0.02
   against chitchat's 1).
 - **Memory:** about 64 KB a picture at 128 pixels, plus its pooled fade materials.
 - **Other mods (not checked against any mod's code):** a mod that hides or replaces speech
   bubbles leaves the prefix with nothing to do; a mod that redraws the bubble's texture in
-  another shape may cut a toy at the edge; a mod that reads a log entry's icon gets an
-  ordinary texture.
+  another shape may cut a toy at the edge.
 - **A white toy on the white bubble** is told from it by its black outline alone (a husky's
   legs, a guinea pig's markings), and a pale bow likewise. It comes with the idea; judge it
   in the probe's screenshot.
@@ -218,9 +211,9 @@ in, a `Texture2D` comes out, or null where none can be made.
 ## 6. What falls back to the fixed symbol
 
 A blank toy; art the toy shaders cannot restyle; a picture that failed to render; a patch
-that failed to apply; a show-off whose `Interacted` was skipped by a social fight (no
-pending record, so no log record: the bubble can still show the toy, the log row cannot); a
-log entry from a save made before this.
+that failed to apply. A show-off that starts a social fight still has its bubble, and the
+bubble still shows the toy: the prefix does not depend on the worker's `Interacted`, which
+vanilla skips then.
 
 ## 7. Proving it
 
@@ -235,29 +228,27 @@ log entry from a save made before this.
     transparent and darker than the art it borders, or a comparison with the same icon
     drawn on screen;
   - a forced show-off (`TryInteractWith` with the show-off def) leaves a bubble whose icon
-    material's texture is the toy's picture, and a log entry whose `IconFromPOV` returns
-    the same texture;
+    material's texture is the toy's picture, and a log entry whose `IconFromPOV` still
+    returns the def's fixed symbol;
   - a blank toy and a kind the shaders cannot restyle give the fixed symbol;
-  - the active render target and the GUI transform are unchanged after a picture is made
-    inside a repaint;
+  - the active render target and the GUI transform are unchanged after a picture is made;
   - a second request for the same toy returns the same texture object.
 - **A screenshot** of several pawns showing off toys of different shapes and ribbon colours,
-  zoomed in, and one of a Log tab with show-off rows.
-- **Left for a colony (`TODOs.md`, the check by eye):** a save and load of a show-off entry with its
-  picture; the bubble against real clothing and at the far zoom.
+  zoomed in.
+- **Left for a colony (`TODOs.md`, the check by eye):** the bubble against real clothing
+  and at the far zoom.
 
 ## 8. Documents to update with the build
 
 - `Docs/Design/Effects.md`, section 7, item 6 ("Showed off"): a **Changed** sub-point with
   what was decided and why, and the rejected ways above.
-- `Docs/Design/Integration.md`: two rows in section 11's table; the symbol's line in
+- `Docs/Design/Integration.md`: one row in section 11's table; the symbol's line in
   section 13.
 - `Docs/Design.md`: an entry in "Since the first cut".
 - `Docs/Design/Verification.md`, section 15: what the probe showed. What is left for a
   colony goes in `TODOs.md`, under the check by eye.
-- The header comments of the files touched (`GameComponent_ShowOffLog.cs`,
-  `InteractionWorker_ShowOffToy.cs`, `Defs/InteractionDefs/ShowOffToy.xml`), which hold the
-  call paths and name the build they were verified on.
+- The header comments of the files touched (`Defs/InteractionDefs/ShowOffToy.xml` and the
+  new patch's), which hold the call paths and name the build they were verified on.
 - `TODOs.md`: remove this item. `CLAUDE.md`: the status paragraph, and the `Specs/` entry
   if this was the last spec.
 - No new player-facing text and no setting, so no Keyed, sidecar or Workshop change.

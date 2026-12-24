@@ -226,14 +226,12 @@ Behaviour:
     is built from the subject pawn alone. The snapshot now carries the nickname to the
     rebuilt toy, and a postfix on `CompStatue.GenerateImageDescription` ends the description
     with one sentence from the `PLT_StatueToy` rule pack: "The statue holds a husky plush
-    toy named Bella in one hand." It is resolved with the toy's rules, as the show-off log's
-    sentence is (section 7, `ToyGrammar`), and under the statue's own description seed, so
-    it reads the same each time. The letter for a masterwork or legendary statue quotes the
-    description, so it has the sentence too.
+    toy named Bella in one hand." It is resolved with the toy's rules (`ToyGrammar`) and
+    under the statue's own description seed, so it reads the same each time. The letter for
+    a masterwork or legendary statue quotes the description, so it has the sentence too.
     - The sentence names the rebuilt toy, so the text and the drawing always agree: a
       statue with no snapshot names the animal it rolled, with no nickname.
-    - A relic has no nickname (section 4.5), so its statue names the animal alone, as its
-      show-off does.
+    - A relic has no nickname (section 4.5), so its statue names the animal alone.
     - Vanilla's text may give the statue a random prop of its own ("holding a staff in one
       hand"), which the toy's sentence stands beside and does not replace.
     - **Rejected (2026-12-23): a line in the statue's inspect pane.** It would sit under

@@ -226,34 +226,23 @@ no apparel that gives mood to every wearer. What changed, each under its item be
    (+opinion). Babies cannot initiate. The worker refuses an Inhumanized pawn on either side,
    and the memory lists Inhumanized among its `nullifyingHediffs` under a `MayRequire` list
    item (**Changed**, section 2), which empties a memory gained before the hediff. The def needs a `symbol` texture and rule pack text.
-   - **The log names the animal (Proposed):** "Ann showed off her husky plush toy to Bob."
-     `TryInteractWith` builds a plain `PlayLogEntry_Interaction` itself, and what a worker can
-     hand back is saved as def references, so nothing per interaction survives a save. The
-     kind is kept in a side table instead, `GameComponent_ShowOffLog` (log entry id to
-     `PawnKindDef`, pruned on save): the worker's `Interacted` leaves the kind pending, a
-     prefix on `PlayLog.Add` maps the entry added next, and a postfix on
-     `LogEntry.GenerateGrammarRequest` adds the kind's `ANIMAL_` rules and the constant
-     `TOY_hasAnimal` to the request of an entry with a record, so vanilla builds the
-     sentence from the def's rules with them (**Changed**: it replaced a prefix on
-     `PlayLogEntry_Interaction.ToGameStringFromPOV_Worker` that built the sentence itself in
-     place of vanilla). The def's `toykind` rule has a branch for the constant being absent, so
-     any miss (an entry from before, a social fight skipping `Interacted`, a kind whose mod
-     is gone) reads "plush toy".
-   - **Changed: the log names the toy too**, where it has a nickname: "Ann showed off her
-     husky plush toy Bella to Bob." A named toy's label leaves the animal out (section 4.5),
-     so without the nickname the label and the log shared no word but "plush toy". The log
-     has the room for both. The side table keeps the nickname beside the kind, as it was when
-     the toy was shown (a second table, log entry id to the name), and the sentence gets the
-     rule `TOY_name` and the constant `TOY_hasName`. The name follows the toy with no comma,
-     as in "my dog Rex": one `plushtoy` rule then fits the middle of a sentence and its end,
-     where "Bella, her husky plush toy," would need each sentence written twice. A relic has
-     no nickname, so its show-off names the animal alone. A nickname the grammar resolver
-     would read as a symbol (`GrammarResolver.ContainsSpecialChars`, which the rename window
-     cannot type) is left out.
-   - **Not a `LogEntry` subclass.** A saved subclass loads as null once the mod is removed, the
-     play log never drops nulls, and a null entry throws in `PlayLog.Notify_PawnDiscarded`
-     (so in world pawn GC) and in every log tab. With the side table a removed mod costs two
-     load errors for the component and nothing stays behind.
+   - **The log says "plush toy" (Changed 2026-12-24, by the maintainer).** "Ann showed off
+     her plush toy to Bob." The entry is vanilla's own plain `PlayLogEntry_Interaction`,
+     built from the def's rules, and the mod keeps nothing per show-off.
+   - **Rejected (2026-12-24, by the maintainer; it was built): the log names the animal and
+     the toy**, "Ann showed off her husky plush toy Bella to Bob." `TryInteractWith` builds
+     the entry itself after the worker's `Interacted`, and what a worker can hand back is
+     saved as def references, so naming the toy needed three parts: a record left pending
+     by the worker and tied to the entry by a prefix on `PlayLog.Add`, a saved table from
+     log entry id to the kind and the nickname in a game component, and a postfix on
+     `LogEntry.GenerateGrammarRequest`, which every log entry of every kind passes
+     through. That was about 145 lines, two patches on shared paths and saved state, for a
+     line in a log that is seldom read. A `LogEntry` subclass in place of the table was
+     weighed and saves little: the entry still has to be swapped in at `PlayLog.Add`, and
+     `PlayLogEntry_Interaction.ToGameStringFromPOV_Worker` calls the base
+     `GenerateGrammarRequest` non-virtually, so an override is never reached. The toy's
+     identity at a show-off is the speech bubble's to carry
+     (`Docs/Specs/DynamicShowOffBubble.md`).
 7. **Slept with (Rejected 2026-12-23, by the maintainer; it was built).** A one-day +2
    memory for a pawn that slept holding a toy, from a postfix on
    `Pawn.Notify_AddBedThoughts()`. The game gives bed memories once a day to a sleeper, so

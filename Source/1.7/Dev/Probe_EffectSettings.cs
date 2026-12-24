@@ -12,7 +12,7 @@ namespace PlushToys;
 // Probe check for the settings rows for what a held toy does
 // (Settings/PlushToysSettings.Effects.cs). Compiled only with -p:VisualProbe=true; VisualProbe
 // calls it and logs the verdict. It places one holder at centre+17, z centre-8, inside the
-// rectangle Probe_QualityAndLog's checks use and on a cell none of them takes, and destroys it.
+// rectangle Probe_QualityStats's check uses and on a cell it does not take, and destroys it.
 //
 // What Check proves, on a holder of a normal-quality toy (a child with Biotech, else an adult):
 //   - With every row unset the toy def's offsets are what the holder's gear gives.

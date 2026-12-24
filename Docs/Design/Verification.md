@@ -116,10 +116,7 @@ Proved by the probe's checks:
 - The mood thought has the right stage for a baby, a child and an adult and scales with
   quality; a Psychopath gets nothing from it.
 - Showing off has weight 0.02 for a holder and 0 for a baby or a pawn without a toy, gives
-  the recipient its memory, and the log names the animal and the toy's nickname from both
-  points of view. The play log holds a plain vanilla entry, the side table keeps the kind and
-  the nickname after the toy is renamed, changed and destroyed, an entry without a record
-  reads "plush toy", and a toy with no nickname is shown by its animal alone.
+  the recipient its memory, and adds a log entry whose sentence resolves cleanly.
 - Baby play: the room boost is 1.1 for a toy the baby holds, for a toy on the floor, and
   for both together.
 - The stat offsets are 1.5 times larger for a legendary toy, in the holder's value, the

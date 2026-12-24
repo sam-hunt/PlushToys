@@ -19,8 +19,6 @@ reference to "section N" may point into another file.
 | `CompStatue.InitFakePawn_HookForMods` | postfix | the statue's rebuilt toy gets them (Odyssey) |
 | `CompStatue.GenerateImageDescription` | postfix | the statue's description names the toy (Odyssey, section 3.4) |
 | `PawnApparelGenerator.GenerateStartingApparelFor` | postfix | generated children may hold a toy |
-| `PlayLog.Add` | prefix | tie a show-off's log entry to the toy's animal and nickname, before anything reads the entry |
-| `LogEntry.GenerateGrammarRequest` | postfix | a show-off entry's grammar request gains the rules that name the animal and the toy, and vanilla builds the sentence |
 | `RenameUIUtility.DrawRenameButton(Rect, IRenameable)` | prefix | the inspect pane's rename button opens the toy's rename window |
 | `Widgets.ColorSelector` | prefix | the styling station's colour row shows the toy with its ribbon in the picked colour, and offers it the pastels (Ideology, section 4.8) |
 | `GenRecipe.PostProcessProduct` | prefix | a toy finished at a bench takes the animal and ribbon colour of its unfinished toy, before the method's own craft letter names it (section 8) |
