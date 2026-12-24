@@ -30,9 +30,8 @@ toy previews and effect sliders (Design.md 12),
 the toy shader that evens out line weight (Design.md 4.6), the fit that evens out toy sizes
 (Design.md 4.7) and the ribbon a dye colours (Design.md 4.8), and boot clean with and without
 the DLCs.
-The in-hand drawing and the new features are checked through the visual probe (Debugging);
-nothing has been played in a colony yet. Design.md section 15 lists what was seen, and
-`TODOs.md` what is left to check by eye. The ribbon and the unfinished toy have commissioned
+The in-hand drawing and the new features are checked through the visual probe (Debugging),
+and Design.md section 15 lists what was seen. The ribbon and the unfinished toy have commissioned
 art; the def's picture, the mod icon and the two activity icons are made from that ribbon and a
 thrumbo's silhouette (Design.md 13).
 

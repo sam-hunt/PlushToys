@@ -267,5 +267,4 @@ Proved by the probe's checks:
   on its own, upright with its ribbon: it stays in the second shot, and in the third, at
   1.5 cells, it fills its tile and stops short of the scrollbar.
 
-What the probe cannot show is still to be checked by eye in a colony. That list is a
-to-do list, so it is kept in `TODOs.md`, under "Before release", not here.
+What the probe cannot show is checked by eye in a colony and is not recorded here.

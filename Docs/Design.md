@@ -10,8 +10,7 @@ every item marked Proposed. It is not a specification of the current build:
   when a decision changes, not when a value is tuned.
 - A part known to have moved since the first cut carries a **Changed** marker, and the list
   below names them all. Anything else may still have drifted; check the file header.
-- Nothing has been played in a colony yet. Section 15 lists what the visual probe showed, and
-  `TODOs.md` what is left to check by eye.
+- Section 15 lists what the visual probe showed.
 
 ## Status markers
 
