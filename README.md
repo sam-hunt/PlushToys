@@ -1,8 +1,9 @@
 # Plush Toys
 
-> A RimWorld mod that adds plush toys modeled on any animal in the game
+> A RimWorld mod adding cute craftable plush toys that can be taken everywhere, played with, and shown off to others
 
 [![RimWorld](https://img.shields.io/badge/RimWorld-1.7-blue.svg)](https://rimworldgame.com/)
+
 <!-- Steam badges, added on first Workshop publish with WORKSHOP_ID from About/PublishedFileId.txt:
 [![Subscribers](https://img.shields.io/steam/subscriptions/WORKSHOP_ID?logo=steam&label=subscribers)](https://steamcommunity.com/sharedfiles/filedetails/?id=WORKSHOP_ID)
 [![Downloads](https://img.shields.io/steam/downloads/WORKSHOP_ID?logo=steam&label=downloads)](https://steamcommunity.com/sharedfiles/filedetails/?id=WORKSHOP_ID)
@@ -14,15 +15,35 @@
 
 ## About
 
-A craftable plush toy whose look is taken from a real animal in your game, including animals
-added by other mods. A pawn of any age can hold one in their hand.
+Adds cute craftable plush toys that can be taken everywhere, played with, and shown off to others.
 
-- **Any animal:** each toy is modeled on an animal from your game, picked at random or chosen.
-- **Comfort for children and babies:** holding a toy lifts mood, and children and babies get the
-  most out of it through learning and play.
-- **A real cost:** a toy takes up a hand, so it is no help to a busy worker or a soldier.
+### Making toys!
 
-This mod is in early development.
+- Made from cloth at a crafting spot or a tailor bench, no research needed.
+- Choose the animal on the bill dialog, unfinished thing, or wait and see what you get. Supports
+  most modded animals out of the box.
+- Children will go and get toys by themselves, adults will not.
+
+### Using toys!
+
+- Carrying a toy improves mood, and children and babies benefit more.
+- Babies can be dressed with toys, similar to prisoners.
+- Children will learn a tiny bit faster, and they get a new learning activity called toy play.
+- Plush toys are bulky and reduce manipulation; they're less suitable for working adults or
+  defenders.
+
+### Ribbons!
+
+- Toys show a ribbon, so they can be told apart from real animals.
+- Ribbons can be made bigger or smaller or turned off completely in mod settings.
+- Ribbons can be dyed at Ideology's styling station.
+
+## Settings
+
+- Include or exclude insectoids, mechanoids, drones, and entities.
+- Change how big toys are drawn, or hide held toys without losing their effects.
+- Tweak the balance of bonuses and the manipulation penalty.
+- Tune how much work and cloth it takes to craft them.
 
 ## Requirements
 
@@ -48,8 +69,25 @@ Coming with the first release.
 
 ## Compatibility
 
-- **Safe to add** to existing saves.
-- **Not safe to remove** from saves.
+- Safe to add, not safe to remove.
+- Built-in support for [Combat Extended](https://steamcommunity.com/sharedfiles/filedetails/?id=2890901044),
+  [Simple Baby Carry](https://steamcommunity.com/sharedfiles/filedetails/?id=3692756679),
+  [Toddlers](https://steamcommunity.com/sharedfiles/filedetails/?id=2903359152), and
+  [Vanilla Expanded Framework](https://steamcommunity.com/sharedfiles/filedetails/?id=2023507013).
+- Extra integration with Biotech (children), Ideology (dye, dryads), Anomaly (entities) and
+  Odyssey (drones).
+
+## FAQ
+
+**Q: Does it work with animals/mechanoids/entities from other mods?**\
+A: Yes, with no additional patches required.
+
+**Q: The toy/ribbon/bonuses are too big! The manipulation penalty is too small! My lobster is too buttery!**\
+A: All configurable in mod settings. Your game, your rules.
+
+**Q: How is this different from [Thrumbo Plushie](https://steamcommunity.com/sharedfiles/filedetails/?id=2972704114)?**\
+A: Those are technically blunt weapons, so raiders treat children carrying them as priority
+hostile targets. This mod's are technically hand apparel, which get no such treatment.
 
 ## Contributing
 
