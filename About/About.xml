@@ -1,28 +1,30 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ModMetaData>
-    <name>Plush Toys</name>
-    <author>Sam Hunt</author>
-    <!-- Lowercase by convention: MayRequire/ModsConfig matching is case-exact-lowercase. -->
-    <packageId>shunter.plushtoys</packageId>
-    <modVersion>0.1.0</modVersion>
-    <description>Adds a plush toy that can be made at a crafting spot or a tailoring bench. Each toy is modeled on a real animal from the game, including animals added by other mods.
+  <name>Plush Toys</name>
+  <author>Sam Hunt</author>
+  <!-- Lowercase by convention: MayRequire/ModsConfig matching is case-exact-lowercase. -->
+  <packageId>shunter.plushtoys</packageId>
+  <modVersion>0.1.0</modVersion>
+  <description>Adds cute craftable plush toys that can be taken everywhere, played with, and shown off to others.
 
-A pawn of any age can hold a toy in one hand. Holding one will lift their mood, and children and babies will get the most out of it, through learning and play. A toy takes up a hand, which will lower the pawn's manipulation while they hold it.
+Craft from cloth at a crafting spot or a tailor bench, with no research needed. Choose the animal or wait and see what you get. Most modded animals will work by default too. Each toy shows a ribbon, so it can be told apart from real animals.
 
-Biotech, Ideology, Anomaly and Odyssey are all supported but not required.</description>
-    <supportedVersions>
-        <li>1.7</li>
-    </supportedVersions>
-    <modDependencies>
-        <li>
-            <packageId>brrainz.harmony</packageId>
-            <displayName>Harmony</displayName>
-            <steamWorkshopUrl>steam://url/CommunityFilePage/2009463077</steamWorkshopUrl>
-            <downloadUrl>https://github.com/pardeike/HarmonyRimWorld/releases/latest</downloadUrl>
-        </li>
-    </modDependencies>
-    <loadAfter>
-        <li>brrainz.harmony</li>
-        <li>ludeon.rimworld</li>
-    </loadAfter>
+Carrying a toy improves mood, and children and babies benefit more. Children will also learn a tiny bit faster, and they get a new "toy play" learning activity. Plush toys are bulky and reduce manipulation, so they are less suitable for working adults or defenders.
+
+Integration for Combat Extended, Simple Baby Carry, Toddlers, Vanilla Expanded Framework, and all vanilla DLC.</description>
+  <supportedVersions>
+    <li>1.7</li>
+  </supportedVersions>
+  <modDependencies>
+    <li>
+      <packageId>brrainz.harmony</packageId>
+      <displayName>Harmony</displayName>
+      <steamWorkshopUrl>steam://url/CommunityFilePage/2009463077</steamWorkshopUrl>
+      <downloadUrl>https://github.com/pardeike/HarmonyRimWorld/releases/latest</downloadUrl>
+    </li>
+  </modDependencies>
+  <loadAfter>
+    <li>brrainz.harmony</li>
+    <li>ludeon.rimworld</li>
+  </loadAfter>
 </ModMetaData>

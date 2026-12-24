@@ -1,42 +1,58 @@
 Plush Toys
 
-Adds plush toys that take their look from the animals in your game.
+Adds cute craftable plush toys that can be taken everywhere, played with, and shown off to others.
 
-[h1]About[/h1]
-
-Each plush toy is made to look like a real animal from your game, including animals added by other mods. A pawn of any age can hold one in their hand, and the toy will stay in their hand even when they are not drafted.
-
-Toys are meant for children and for adults with no work to do. Holding one takes up a hand, so a busy worker or a soldier will be better off without it.
-
-[h1]Features[/h1]
+[hr][/hr]
+[h2]Making toys![/h2]
 [list]
-[*][b]Plush toys[/b] made from cloth at a crafting spot or a tailoring bench.
-[*][b]Your choice of animal[/b] for the toys a bill makes, or a random one each time.
-[*][b]A mood boost[/b] while holding a toy, largest for children and babies.
-[*][b]Toy play[/b], a new learning activity for children, who will learn faster when they play beside a toy box.
-[*][b]Baby play[/b] that will fill a baby's need for play faster when the baby holds a toy or one is lying nearby.
-[*][b]Showing off[/b] a toy to other people, who will like its holder a little more for it.
-[*][b]Ribbons[/b] on every toy, which can be dyed at a styling station (Ideology).
-[*][b]Relics[/b] modeled on the ideoligion's venerated animals.
-[*][b]Toys out in the world[/b] at bulk goods traders, and in the hands of some children and babies who arrive from outside the colony.
+[*]Made from cloth at a crafting spot or a tailor bench, no research needed.
+[*]Choose the animal on the bill dialog, unfinished thing, or wait and see what you get. Supports most modded animals out of the box.
+[*]Children will go and get toys by themselves, adults will not.
+[/list]
+
+[h2]Using toys![/h2]
+[list]
+[*]Carrying a toy improves mood, and children and babies benefit more.
+[*]Babies can be dressed with toys, similar to prisoners.
+[*]Children will learn a tiny bit faster, and they get a new learning activity called toy play.
+[*]Plush toys are bulky and reduce manipulation; they're less suitable for working adults or defenders.
+[/list]
+
+[h2]Ribbons![/h2]
+[list]
+[*]Toys show a ribbon, so they can be told apart from real animals.
+[*]Ribbons can be made bigger or smaller or turned off completely in mod settings.
+[*]Ribbons can be dyed at Ideology's styling station.
 [/list]
 
 [hr][/hr]
 [h1]Settings[/h1]
-The mod settings let you pick which types of toy can appear, when a toy's animal can be changed, how large toys are drawn, how held toys and their ribbons are shown, how much holding a toy helps and costs, how much work and cloth a toy takes to make, what happens to the toy of a person who is downed or dies, and how often children from outside the colony arrive with one.
-
-[hr][/hr]
-[h1]Adding to a saved game[/h1]
-The mod can be added to a game in progress. The first time the save is loaded, plush toys will be allowed in the apparel policies that allow all apparel and in the stockpiles that already allow ordinary clothing, so children will fetch toys on their own.
-
-[hr][/hr]
-[h1]Mod Compatibility[/h1]
 [list]
-[*]Not safe to remove from a saved game.
-[*]Requires Harmony.
-[*]Biotech, Ideology, Anomaly and Odyssey are optional. Without Biotech, the toy is a comfort item for adults only.
-[*]Compatible with Combat Extended, Vanilla Expanded Framework, Toddlers and Simple Baby Carry.
+[*]Include or exclude insectoids, mechanoids, drones, and entities.
+[*]Change how big toys are drawn, or hide held toys without losing their effects.
+[*]Tweak the balance of bonuses and the manipulation penalty.
+[*]Tune how much work and cloth it takes to craft them.
 [/list]
+
+[hr][/hr]
+[h1]Compatibility[/h1]
+[list]
+[*]Safe to add, not safe to remove.
+[*]Built-in support for Combat Extended, Simple Baby Carry, Toddlers, and Vanilla Expanded Framework.
+[*]Extra integration with Biotech (children), Ideology (dye, dryads), Anomaly (entities) and Odyssey (drones).
+[/list]
+
+[hr][/hr]
+[h1]FAQ[/h1]
+
+[b]Q: Does it work with animals/mechanoids/entities from other mods?[/b]
+A: Yes, with no additional patches required.
+
+[b]Q: The toy/ribbon/bonuses are too big! The manipulation penalty is too small! My lobster is too buttery![/b]
+A: All configurable in mod settings. Your game, your rules.
+
+[b]Q: How is this different from [url=https://steamcommunity.com/sharedfiles/filedetails/?id=2972704114]Thrumbo Plushie[/url]?[/b]
+A: Those are technically blunt weapons, so raiders treat children carrying them as priority hostile targets. This mod's are technically hand apparel, which get no such treatment.
 
 [hr][/hr]
 [h1]Links[/h1]
