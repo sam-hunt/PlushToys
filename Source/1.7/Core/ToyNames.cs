@@ -34,10 +34,13 @@ public static class ToyNames
     public static bool NamedDifferently(ToyLook from, ToyLook to) =>
         NamerFor(from.kind, Gender.Male) != NamerFor(to.kind, Gender.Male) || from.female != to.female;
 
-    // A nickname for the look, or null when its kind has no namer. As vanilla does for a pawn,
-    // a name some pawn in the game already has is rolled again.
+    // A nickname for the look, or null when its kind has no namer or it is no look at all (a
+    // blank toy). As vanilla does for a pawn, a name some pawn in the game already has is
+    // rolled again.
     public static string Generate(ToyLook look)
     {
+        if (!look.IsValid)
+            return null;
         RulePackDef namer = NamerFor(look.kind, GenderFor(look));
         if (namer == null)
             return null;

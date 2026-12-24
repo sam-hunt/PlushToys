@@ -475,7 +475,7 @@ public static class ToyGraphics
         if (kind.lifeStages.NullOrEmpty())
             return null;
         PawnKindLifeStage stage = kind.lifeStages[Mathf.Clamp(look.lifeStageIndex, 0, kind.lifeStages.Count - 1)];
-        Graphic source = stage.bodyGraphicData?.Graphic;
+        Graphic source = stage?.bodyGraphicData?.Graphic;
         if (source == null)
             return null;
         Graphic whole = WholeArt(kind, source);
@@ -504,10 +504,11 @@ public static class ToyGraphics
             });
         }
 
-        // Keep the art's proportions; the longer side is GroundSize times the art's fit.
+        // Keep the art's proportions; the longer side is GroundSize times the art's fit. A
+        // size with no width or no height has no proportions to keep.
         Vector2 size = source.drawSize;
         float longest = Mathf.Max(size.x, size.y);
-        if (longest <= 0f)
+        if (size.x <= 0f || size.y <= 0f)
             size = Vector2.one;
         float fit = ToyFit.For(mat.mainTexture, size);
         size *= GroundSize * fit / Mathf.Max(size.x, size.y);

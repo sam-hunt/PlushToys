@@ -437,8 +437,8 @@ public static class ToyPool
     // stage's body art the male's. Never for a kind that borrows its whole art, which is one
     // picture for both.
     public static bool HasFemaleArt(PawnKindDef kind, int lifeStageIndex = 0) =>
-        lifeStageIndex >= 0 && lifeStageIndex < (kind.lifeStages?.Count ?? 0)
-        && Borrowable(kind.lifeStages[lifeStageIndex].femaleGraphicData)
+        kind != null && lifeStageIndex >= 0 && lifeStageIndex < (kind.lifeStages?.Count ?? 0)
+        && Borrowable(kind.lifeStages[lifeStageIndex]?.femaleGraphicData)
         && WholeArtOf(kind) == null;
 
     // The oldest life stage that draws the look's art, as its body or its female art: the
@@ -451,7 +451,7 @@ public static class ToyPool
         for (int i = look.kind.lifeStages.Count - 1; i > look.lifeStageIndex; i--)
         {
             PawnKindLifeStage stage = look.kind.lifeStages[i];
-            if (!Borrowable(stage.bodyGraphicData))
+            if (!Borrowable(stage?.bodyGraphicData))
                 continue;
             if (KeyOf(stage.bodyGraphicData) == key
                 || (Borrowable(stage.femaleGraphicData) && KeyOf(stage.femaleGraphicData) == key))
@@ -524,7 +524,7 @@ public static class ToyPool
         for (int i = 0; i < (kind.lifeStages?.Count ?? 0); i++)
         {
             PawnKindLifeStage stage = kind.lifeStages[i];
-            if (!Borrowable(stage.bodyGraphicData))
+            if (!Borrowable(stage?.bodyGraphicData))
                 continue;
             if (seen.Add(KeyOf(stage.bodyGraphicData)))
                 looks.Add(new ToyLook(kind, lifeStageIndex: i));
@@ -550,6 +550,8 @@ public static class ToyPool
         if (look.kind == null || look.lifeStageIndex < 0 || look.lifeStageIndex >= (look.kind.lifeStages?.Count ?? 0))
             return null;
         PawnKindLifeStage stage = look.kind.lifeStages[look.lifeStageIndex];
+        if (stage == null)
+            return null;
         if (look.altIndex < 0 && look.female && Borrowable(stage.femaleGraphicData))
             return stage.femaleGraphicData;
         return stage.bodyGraphicData;
@@ -621,7 +623,7 @@ public static class ToyPool
         RaceProperties race = kind.race?.race;
         if (race == null || race.Humanlike || kind.lifeStages.NullOrEmpty())
             return false;
-        if (!Borrowable(kind.lifeStages[0].bodyGraphicData))
+        if (!Borrowable(kind.lifeStages[0]?.bodyGraphicData))
             return false;
 
         if (race.IsAnomalyEntity)
