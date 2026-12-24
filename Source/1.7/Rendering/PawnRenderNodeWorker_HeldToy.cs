@@ -59,9 +59,12 @@ public class PawnRenderNodeWorker_HeldToy : PawnRenderNodeWorker
 {
     public override bool CanDrawNow(PawnRenderNode node, PawnDrawParms parms)
     {
-        // First, whatever the answer turns out to be: the watch compares against this.
+        // First, whatever the answer turns out to be: the watch compares against this. Not
+        // from a portrait, which the carried rule does not touch: its answer says nothing of
+        // what the world draw or a baked atlas frame last showed, and taking it would quiet
+        // the watch for a holder picked up off screen.
         bool hiddenAsCarried = ToyUtility.HiddenAsCarried(parms.pawn);
-        if (node.apparel is PlushToy toy)
+        if (!parms.Portrait && node.apparel is PlushToy toy)
             toy.hiddenAsCarried = hiddenAsCarried;
         if (!base.CanDrawNow(node, parms))
             return false;
