@@ -9,7 +9,7 @@ and shared vocabulary: `l10n/languages/PortugueseBrazilian.md`.
 |---|---|---|---|
 | plush toy (def label) | bichinho de pelúcia (m.) | coined: vanilla has no plush toy | The everyday Brazilian name; the diminutive is lexical, not cute |
 | toy (short form in settings and prose) | pelúcia (f.), pl. pelúcias | coined | The usual one-word name. `brinquedo` is kept for the general sense (toy box, the def description) |
-| Plush Toys (title, `PLT_SettingsCategory`) | Bichinhos de Pelúcia | coined | Equals line 1 of the Workshop page |
+| Plush Toys! (title, `PLT_SettingsCategory`) | Bichinhos de Pelúcia! | coined | Equals line 1 of the Workshop page |
 | ribbon | laço | coined: no vanilla ribbon | The bow. `fita` would be the uncut strip |
 | toy play | brincar com pelúcia | Biotech `Play.label` "brincar"; LearningDesireDef labels are infinitives (`Radiotalking` "falar no rádio") | |
 | toy box | caixa de brinquedo | Biotech `ToyBox.label` | |

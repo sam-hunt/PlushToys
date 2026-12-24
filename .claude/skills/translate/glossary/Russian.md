@@ -10,7 +10,7 @@ mod's terms and decisions; mechanics and shared vocabulary live in
 | English | Russian | Grounding | Notes |
 |---|---|---|---|
 | plush toy | плюшевая игрушка (f.) | Coined; `игрушка` per Biotech `ToyBox.label` `коробка с игрушками` | What shops and children call it. `мягкая игрушка` is the shop category and says less |
-| Plush Toys (title, `PLT_SettingsCategory`) | Плюшевые игрушки | the core term in the plural | Line 1 of the Workshop page, byte-identical |
+| Plush Toys! (title, `PLT_SettingsCategory`) | Плюшевые игрушки! | the core term in the plural | Line 1 of the Workshop page, byte-identical |
 | toy | игрушка | Biotech `ToyBox.label` | |
 | ribbon | бантик | Coined, no vanilla term | The art is a bow; `лента` would be a flat strip. Never `лента` or `бант` |
 | toy play (LearningDesireDef) | играть с игрушкой | Biotech `LearningDesireDef` labels are infinitives (`рисовать на полу`, `читать`) | In the toy box line it becomes `при игре с игрушкой` |

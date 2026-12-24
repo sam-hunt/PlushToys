@@ -8,6 +8,7 @@ Machine-assisted first pass, pending native review. Shared mechanics and vocabul
 | English | Japanese | Grounding | Notes |
 |---|---|---|---|
 | plush toy, toy, Plush Toys (title) | ぬいぐるみ | Ideology `IdeoStoryPatternDef` pack, `[Animal]のぬいぐるみ` | The everyday word. Also used for the short "toy", so おもちゃ only means the toy box or a toy in general |
+| Plush Toys! (the mod's name, `PLT_SettingsCategory`) | ぬいぐるみ！ | the core term in the form a title takes, with the English name's exclamation mark | Line 1 of the Workshop page. Full-width ！, as the page's headings use |
 | {0} plush toy | {0}のぬいぐるみ | same rule | |
 | toy box | おもちゃ箱 | Biotech `ToyBox.label` | |
 | toy play | ぬいぐるみ遊び | coined, on `Play.label` 遊び | Label, toy box line and Workshop page |

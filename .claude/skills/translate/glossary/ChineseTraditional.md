@@ -8,6 +8,7 @@ review. Shared mechanics and vocabulary: `l10n/languages/ChineseTraditional.md`.
 | English | Use | Grounding | Notes |
 |---|---|---|---|
 | plush toy; Plush Toys (title) | 絨毛玩偶 | coined; 玩偶 is Ideology's word for a stuffed animal (`RulePacks_Ideo_Description.xml`, 一個填充[Animal]玩偶) | 絨毛玩偶 is the everyday Taiwan name. Same in singular and title |
+| Plush Toys! (the mod's name, `PLT_SettingsCategory`) | 絨毛玩偶！ | the core term in the form a title takes, with the English name's exclamation mark | Line 1 of the Workshop page. Full-width ！ |
 | toy (short form) | 玩偶 | as above | 玩具 stays for the toy box, Biotech `ToyBox.label` 玩具箱. Classifier 隻 |
 | ribbon | 蝴蝶結 | coined, no vanilla hit | the art is a bow; 緞帶 would be a plain strip |
 | toy play | 玩偶家家酒 | coined; siblings are Biotech `LearningDesireDef` labels (地板塗鴉, 觀摩工作) | 扮家家酒 is "play pretend", as in the description |

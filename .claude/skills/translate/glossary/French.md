@@ -8,7 +8,7 @@ Machine-assisted, pending native review. Mechanics and shared vocabulary:
 | English | French | Grounding | Notes |
 |---|---|---|---|
 | plush toy, toy | peluche (f.) | coined: the everyday word; vanilla has only `jouets` (Biotech `ToyBox.label`) | one word for both English terms; `jouet` only in the def description's opener |
-| Plush Toys (title) | Peluches | coined, how a toy shop names the aisle | `PLT_SettingsCategory` = Workshop line 1 |
+| Plush Toys! (title) | Peluches ! | coined, how a toy shop names the aisle | `PLT_SettingsCategory` = Workshop line 1. The space before the exclamation mark is French typography |
 | {0} plush toy | {0} en peluche | coined, see Label composition | |
 | held (layer), held toy | en main, tenue en main | beside Core `OnSkin.label` `peau`, `Shell.label` `extérieur` | |
 | holding a plush toy | peluche en main | coined noun phrase, no gendered participle | thoughts and hediff alike |

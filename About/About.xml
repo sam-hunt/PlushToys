@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ModMetaData>
-  <name>Plush Toys</name>
+  <name>Plush Toys!</name>
   <author>Sam Hunt</author>
   <!-- Lowercase by convention: MayRequire/ModsConfig matching is case-exact-lowercase. -->
   <packageId>shunter.plushtoys</packageId>

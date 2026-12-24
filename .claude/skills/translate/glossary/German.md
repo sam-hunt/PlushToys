@@ -7,6 +7,7 @@ and vocabulary live in `l10n/languages/German.md`.
 | English | German | Grounding | Notes |
 |---|---|---|---|
 | plush toy, toy | Kuscheltier (n.), pl. Kuscheltiere | Coined: vanilla has no plush toy. The everyday word a German child uses and a toy shop's category name | One word for both English forms. Not Plüschtier or Stofftier (correct, less warm; Stofftier only defines it once, in the item description), not Spielzeug (any toy), never `ausgestopft` (vanilla's word, and it means taxidermy) |
+| Plush Toys! (the mod's name, `PLT_SettingsCategory`) | Kuscheltiere! | the core term in the form a title takes, with the English name's exclamation mark | No Workshop page; the name shows in the settings list |
 | Plush Toys (mod name) | Kuscheltiere | the same word | |
 | toy play | mit Kuscheltier spielen | Coined after Biotech LearningDesireDef `Floordrawing` (auf dem Boden zeichnen), `Radiotalking` (über Funk reden) | Nominalised as `beim Spielen mit Kuscheltier` in the toy box line |
 | ribbon | Schleife (f.) | Coined: no ribbon in vanilla. A tied bow is a Schleife, a Band is the untied strip | |

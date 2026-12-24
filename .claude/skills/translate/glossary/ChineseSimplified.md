@@ -11,6 +11,7 @@ Chinese labels do not inflect.
 | English | Simplified Chinese | Grounding | Notes |
 |---|---|---|---|
 | plush toy, Plush Toys (title) | 毛绒玩偶 | coined | The everyday word for a stuffed animal. Not 毛绒玩具: see the label section |
+| Plush Toys! (the mod's name, `PLT_SettingsCategory`) | 毛绒玩偶！ | the core term in the form a title takes, with the English name's exclamation mark | Line 1 of the Workshop page. Full-width ！ |
 | toy (short form) | 玩偶 | coined | One word everywhere, measure word 只. 玩具 stays for the vanilla toy box alone |
 | ribbon | 蝴蝶结 | coined, no vanilla term | Names the bow the player sees, not a loose 丝带 |
 | toy play | 过家家 | coined | The native word for children's pretend play; sits beside Biotech 野游, 白日梦, 听课. Report string follows 正在野游。 |

@@ -40,8 +40,9 @@ engine.SMOKE_ACTIVE_MODS = [
     "shunter.l10nprobe",
 ]
 
-# Assembly/namespace name, the C# log prefix (also the About.xml display
-# name, which the engine derives and appends itself), and the def prefix.
+# Assembly/namespace name, the C# log prefix and the def prefix. The game
+# attributes def and patch errors to the About.xml display name ("Plush
+# Toys!"), which the engine derives and appends itself.
 engine.OWN_PATTERNS = ["PlushToys", "[Plush Toys]", "PLT_"]
 
 # No integration mod is on the list above, so there is no seam to attribute

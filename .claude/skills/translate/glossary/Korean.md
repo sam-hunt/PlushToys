@@ -9,6 +9,7 @@ common vocabulary live in `l10n/languages/Korean.md`.
 | English | Korean | Grounding | Notes |
 |---|---|---|---|
 | plush toy | 봉제 인형 | coined: the everyday retail term, vanilla ships none | Also the mod's name and Workshop title. Ideology has `[Animal] 인형` in a rule pack (`thrownObject`, `RulePacks_Ideo_Description`), so an animal name set before 인형 is vanilla's own shape |
+| Plush Toys! (the mod's name, `PLT_SettingsCategory`) | 봉제 인형! | the core term in the form a title takes, with the English name's exclamation mark | Line 1 of the Workshop page |
 | toy (ours) | 인형 | short form of the above | Used in settings and on the Workshop page |
 | toy box | 장난감 상자 | Biotech `ToyBox.label` | 장난감 only here |
 | toy play | 인형놀이 | Biotech `Interactions_Social`, rule string `babyGame->인형놀이` | One word, no space |

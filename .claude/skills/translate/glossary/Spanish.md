@@ -9,7 +9,7 @@ blind read of the Spanish alone. Shared mechanics and vocabulary are in
 | English | Spanish | Grounding | Notes |
 |---|---|---|---|
 | plush toy, toy | peluche (m.) | Ideology `RulePacks_Ideo_Description` (`[Animal] de peluche`) attests the word | The one word for "toy" everywhere. `juguete` (Biotech `ToyBox.label`) only as the genus in the item description |
-| Plush Toys (title, settings category) | Peluches | coined: what a toy shop calls the aisle | Workshop line 1 = `PLT_SettingsCategory` |
+| Plush Toys! (title, settings category) | ¡Peluches! | coined: what a toy shop calls the aisle | Workshop line 1 = `PLT_SettingsCategory`. The opening ¡ is required in Spanish |
 | {0} plush toy | peluche de {0} | coined | see Label composition |
 | unfinished plush toy | peluche sin acabar | Core Keyed `UnfinishedItem` (`{0} sin acabar`) | Matches the label in play. Not `inacabado` (`UnfinishedApparel.label`) |
 | ribbon | lazo | coined, no vanilla term | A tied bow. Not `cinta` (a strip), not `arco` (weapon) |

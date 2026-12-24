@@ -3,7 +3,7 @@
 
   <!-- The mod's entry in the settings list; also the Workshop title. The translation checker
        makes the two change together (.steamworkshop/Description/English.txt, line 1). -->
-  <PLT_SettingsCategory>Plush Toys</PLT_SettingsCategory>
+  <PLT_SettingsCategory>Plush Toys!</PLT_SettingsCategory>
 
   <!-- A toy's label. {0} is the animal's label: "deer plush toy". -->
   <PLT_ToyLabel>{0} plush toy</PLT_ToyLabel>

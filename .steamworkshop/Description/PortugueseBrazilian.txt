@@ -1,4 +1,4 @@
-Bichinhos de Pelúcia
+Bichinhos de Pelúcia!
 
 Faça bichinhos de pelúcia fofinhos, com a cara dos animais do jogo, para a sua colônia levar para todo lado, usar nas brincadeiras e exibir por aí.
 
@@ -39,7 +39,7 @@ Faça bichinhos de pelúcia fofinhos, com a cara dos animais do jogo, para a sua
 [list]
 [*]Você pode adicionar o mod a um jogo salvo sem problemas, mas não é seguro removê-lo depois.
 [*]Já vem com suporte a Combat Extended, Simple Baby Carry, Toddlers e Vanilla Expanded Framework.
-[*]Traz conteúdo extra para quem tem Biotech (crianças), Ideology (tingimento, dríades), Anomaly (entidades) e Odyssey (drones).
+[*]Oferece recursos extras para quem tem Biotech (crianças), Ideology (tingimento, dríades), Anomaly (entidades) e Odyssey (drones).
 [/list]
 
 [hr][/hr]
