@@ -1,0 +1,322 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+
+  <!-- EN: Plush Toys -->
+  <PLT_SettingsCategory>絨毛玩偶</PLT_SettingsCategory>
+
+  <!-- EN: {0} plush toy -->
+  <PLT_ToyLabel>{0}絨毛玩偶</PLT_ToyLabel>
+
+  <!-- EN: {0}, {1} -->
+  <PLT_ToyLabelNamed>{0}, {1}</PLT_ToyLabelNamed>
+
+  <!-- EN: Animal -->
+  <PLT_ToyAnimal>動物</PLT_ToyAnimal>
+
+  <!-- EN: {0} {1} -->
+  <PLT_StatueDescriptionWithToy>{0}{1}</PLT_StatueDescriptionWithToy>
+
+  <!-- EN: enabled -->
+  <PLT_Enabled>啟用</PLT_Enabled>
+
+  <!-- EN: disabled -->
+  <PLT_Disabled>停用</PLT_Disabled>
+
+  <!-- EN:  (default) -->
+  <PLT_DefaultSuffix>(預設)</PLT_DefaultSuffix>
+
+  <!-- EN: Display -->
+  <PLT_SectionDisplay>顯示</PLT_SectionDisplay>
+
+  <!-- EN: Allow changing a toy's animal -->
+  <PLT_AnimalChange>允許更換玩偶的動物造型</PLT_AnimalChange>
+
+  <!-- EN: Choose when a toy's animal can be changed. Default: {0}.\n\n{1}: Every toy will be made as a random animal.\n\n{2}: A bill can name the animal for its toys, and a toy that is still being made will have a button for changing its animal.\n\n{3}: Finished toys will have the button too. -->
+  <PLT_AnimalChangeDesc>決定何時可以更換玩偶的動物造型。預設值：{0}。\n\n{1}：每隻玩偶都會隨機做成一種動物。\n\n{2}：可以在工作桌的工作細項中指定要做成哪種動物，還在製作的玩偶也會有更換動物的按鈕。\n\n{3}：已經做好的玩偶也會有這個按鈕。</PLT_AnimalChangeDesc>
+
+  <!-- EN: Never -->
+  <PLT_AnimalChangeNever>永不</PLT_AnimalChangeNever>
+
+  <!-- EN: While unfinished -->
+  <PLT_AnimalChangeWhileUnfinished>製作完成前</PLT_AnimalChangeWhileUnfinished>
+
+  <!-- EN: Any time -->
+  <PLT_AnimalChangeAnyTime>任何時間</PLT_AnimalChangeAnyTime>
+
+  <!-- EN: Show held toys -->
+  <PLT_ShowHeldToys>顯示手上的玩偶</PLT_ShowHeldToys>
+
+  <!-- EN: When enabled, a toy will be visible in the hand of the person holding it. When disabled, held toys will be hidden, but they will still have all of their effects. Default: {0}. -->
+  <PLT_ShowHeldToysDesc>啟用時，可以看到人物手上抱著的玩偶。停用時，手上的玩偶會隱藏起來，但效果不變。預設值：{0}。</PLT_ShowHeldToysDesc>
+
+  <!-- EN: Ribbons on held toys -->
+  <PLT_RibbonOnHeldToys>顯示手上玩偶的蝴蝶結</PLT_RibbonOnHeldToys>
+
+  <!-- EN: When enabled, a held toy's ribbon will be visible. When disabled, it will be hidden. Default: {0}. -->
+  <PLT_RibbonOnHeldToysDesc>啟用時，手上的玩偶會顯示蝴蝶結。停用時，蝴蝶結會隱藏起來。預設值：{0}。</PLT_RibbonOnHeldToysDesc>
+
+  <!-- EN: Show toys held by carried people -->
+  <PLT_ShowToysOfCarriedPawns>顯示被抱著的人手上的玩偶</PLT_ShowToysOfCarriedPawns>
+
+  <!-- EN: When enabled, the toy of a baby or anyone else being carried will be visible. When disabled, it will be hidden until they are put down. Default: {0}. -->
+  <PLT_ShowToysOfCarriedPawnsDesc>啟用時，嬰兒或其他人被抱起來時，手上的玩偶依然看得見。停用時，玩偶會隱藏起來，直到他們被放下為止。預設值：{0}。</PLT_ShowToysOfCarriedPawnsDesc>
+
+  <!-- EN: Size of toys held by adults -->
+  <PLT_HeldToySizeAdult>成人手上玩偶的大小</PLT_HeldToySizeAdult>
+
+  <!-- EN: How large a toy will appear in an adult's hand, relative to the adult's body. -->
+  <PLT_HeldToySizeAdultDesc>玩偶在成人手上顯示的大小，以成人的體型為基準。</PLT_HeldToySizeAdultDesc>
+
+  <!-- EN: Size of toys held by preteens -->
+  <PLT_HeldToySizePreteen>青春期前兒童手上玩偶的大小</PLT_HeldToySizePreteen>
+
+  <!-- EN: How large a toy will appear in a preteen's hand, relative to the preteen's body. -->
+  <PLT_HeldToySizePreteenDesc>玩偶在青春期前兒童手上顯示的大小，以他們的體型為基準。</PLT_HeldToySizePreteenDesc>
+
+  <!-- EN: Size of toys held by children -->
+  <PLT_HeldToySizeChild>兒童手上玩偶的大小</PLT_HeldToySizeChild>
+
+  <!-- EN: How large a toy will appear in a child's hand, relative to the child's body. -->
+  <PLT_HeldToySizeChildDesc>玩偶在兒童手上顯示的大小，以兒童的體型為基準。</PLT_HeldToySizeChildDesc>
+
+  <!-- EN: Size of toys held by babies -->
+  <PLT_HeldToySizeBaby>嬰兒手上玩偶的大小</PLT_HeldToySizeBaby>
+
+  <!-- EN: How large a toy will appear in a baby's hand, relative to the baby's body. -->
+  <PLT_HeldToySizeBabyDesc>玩偶在嬰兒手上顯示的大小，以嬰兒的體型為基準。</PLT_HeldToySizeBabyDesc>
+
+  <!-- EN: Size of toys not being held -->
+  <PLT_GroundToySize>放置中玩偶的大小</PLT_GroundToySize>
+
+  <!-- EN: How large a toy will appear on the ground or in storage, in cells. -->
+  <PLT_GroundToySizeDesc>玩偶放在地上或儲存起來時顯示的大小，以格為單位。</PLT_GroundToySizeDesc>
+
+  <!-- EN: {0}c -->
+  <PLT_CellsValue>{0}格</PLT_CellsValue>
+
+  <!-- EN: Ribbons on toys not being held -->
+  <PLT_RibbonOnLooseToys>顯示放置中玩偶的蝴蝶結</PLT_RibbonOnLooseToys>
+
+  <!-- EN: When enabled, the ribbon of a toy on the ground or in storage will be visible. When disabled, it will be hidden. Default: {0}. -->
+  <PLT_RibbonOnLooseToysDesc>啟用時，放在地上或儲存起來的玩偶會顯示蝴蝶結。停用時，蝴蝶結會隱藏起來。預設值：{0}。</PLT_RibbonOnLooseToysDesc>
+
+  <!-- EN: Size of ribbons -->
+  <PLT_RibbonSize>蝴蝶結的大小</PLT_RibbonSize>
+
+  <!-- EN: How large a toy's ribbon will appear, relative to the toy. -->
+  <PLT_RibbonSizeDesc>玩偶身上蝴蝶結顯示的大小，以玩偶的大小為基準。</PLT_RibbonSizeDesc>
+
+  <!-- EN: Pastel ribbon colors at styling stations -->
+  <PLT_PastelRibbonColors>梳妝台提供粉彩色蝴蝶結染色</PLT_PastelRibbonColors>
+
+  <!-- EN: When enabled, a styling station will also offer the pastel ribbon colors that new toys are made with. When disabled, a toy will only be offered the same colors as clothing. Default: {0}. -->
+  <PLT_PastelRibbonColorsDesc>啟用時，梳妝台會多出幾種粉彩色，和新玩偶蝴蝶結的顏色相同。停用時，蝴蝶結只能染成一般衣物可用的顏色。預設值：{0}。</PLT_PastelRibbonColorsDesc>
+
+  <!-- EN: Previews of held toys will be shown here once a colony is loaded. -->
+  <PLT_HeldToyPreviewNeedsColony>載入殖民地後，這裡會顯示手上玩偶的預覽。</PLT_HeldToyPreviewNeedsColony>
+
+  <!-- EN: Toy types -->
+  <PLT_ToyTypes>玩偶種類</PLT_ToyTypes>
+
+  <!-- EN: What new toys can look like. Toys that already exist will keep their animal. -->
+  <PLT_ToyTypesDesc>新玩偶可以做成哪些造型。現有的玩偶不受影響。</PLT_ToyTypesDesc>
+
+  <!-- EN: New toys can be {0} of the {1} toy types in your game. -->
+  <PLT_ToyTypesSummary>遊戲中共有{1}種玩偶，目前新玩偶會從其中{0}種裡挑選。</PLT_ToyTypesSummary>
+
+  <!-- EN: No toy type is enabled, so new toys can be any of the {0} toy types in your game. -->
+  <PLT_ToyTypesSummaryNone>沒有啟用任何類別，因此新玩偶會從遊戲中全部{0}種玩偶裡挑選。</PLT_ToyTypesSummaryNone>
+
+  <!-- EN:  ({0}) -->
+  <PLT_CountSuffix>({0})</PLT_CountSuffix>
+
+  <!-- EN: Animals -->
+  <PLT_ToyTypeAnimals>動物</PLT_ToyTypeAnimals>
+
+  <!-- EN: When enabled, new toys can look like animals. When disabled, they cannot. Default: {0}. -->
+  <PLT_ToyTypeAnimalsDesc>啟用時，新玩偶可以做成動物的造型。停用時則不會。預設值：{0}。</PLT_ToyTypeAnimalsDesc>
+
+  <!-- EN: Insectoids -->
+  <PLT_ToyTypeInsectoids>蟲族</PLT_ToyTypeInsectoids>
+
+  <!-- EN: When enabled, new toys can look like insectoids. When disabled, they cannot. Default: {0}. -->
+  <PLT_ToyTypeInsectoidsDesc>啟用時，新玩偶可以做成蟲族的造型。停用時則不會。預設值：{0}。</PLT_ToyTypeInsectoidsDesc>
+
+  <!-- EN: Mechanoids -->
+  <PLT_ToyTypeMechanoids>機械族</PLT_ToyTypeMechanoids>
+
+  <!-- EN: When enabled, new toys can look like mechanoids. When disabled, they cannot. Default: {0}. -->
+  <PLT_ToyTypeMechanoidsDesc>啟用時，新玩偶可以做成機械族的造型。停用時則不會。預設值：{0}。</PLT_ToyTypeMechanoidsDesc>
+
+  <!-- EN: Dryads -->
+  <PLT_ToyTypeDryads>樹精</PLT_ToyTypeDryads>
+
+  <!-- EN: When enabled, new toys can look like dryads. When disabled, they cannot. Default: {0}. -->
+  <PLT_ToyTypeDryadsDesc>啟用時，新玩偶可以做成樹精的造型。停用時則不會。預設值：{0}。</PLT_ToyTypeDryadsDesc>
+
+  <!-- EN: Entities -->
+  <PLT_ToyTypeEntities>實體</PLT_ToyTypeEntities>
+
+  <!-- EN: When enabled, new toys can look like entities. When disabled, they cannot. Default: {0}. -->
+  <PLT_ToyTypeEntitiesDesc>啟用時，新玩偶可以做成實體的造型。停用時則不會。預設值：{0}。</PLT_ToyTypeEntitiesDesc>
+
+  <!-- EN: Drones -->
+  <PLT_ToyTypeDrones>無人機</PLT_ToyTypeDrones>
+
+  <!-- EN: When enabled, new toys can look like drones. When disabled, they cannot. Default: {0}. -->
+  <PLT_ToyTypeDronesDesc>啟用時，新玩偶可以做成無人機的造型。停用時則不會。預設值：{0}。</PLT_ToyTypeDronesDesc>
+
+  <!-- EN: Held toy effects -->
+  <PLT_SectionHolding>抱著玩偶的效果</PLT_SectionHolding>
+
+  <!-- EN: What a toy will do for the person holding it, and what it will cost them. The mood values are for a toy of normal quality, and a better toy will give more. -->
+  <PLT_SectionHoldingDesc>抱著玩偶的好處和代價。心情的數值以普通品質為準，玩偶品質越好，數值越高。</PLT_SectionHoldingDesc>
+
+  <!-- EN: Manipulation while holding a toy -->
+  <PLT_ToyManipulation>抱著玩偶時的操作能力</PLT_ToyManipulation>
+
+  <!-- EN: How much of their manipulation a person will keep while a toy is in their hand. At 100%, holding a toy will cost nothing. -->
+  <PLT_ToyManipulationDesc>手上抱著玩偶時，還能保有多少操作能力。設為100%時，抱著玩偶完全不影響操作。</PLT_ToyManipulationDesc>
+
+  <!-- EN: Rest rate bonus -->
+  <PLT_ToyRest>休息效率加成</PLT_ToyRest>
+
+  <!-- EN: How much faster a person holding a toy will rest. -->
+  <PLT_ToyRestDesc>抱著玩偶休息時，恢復的速度會快多少。</PLT_ToyRestDesc>
+
+  <!-- EN: Mood of adults holding a toy -->
+  <PLT_ToyMoodAdult>成人抱著玩偶的心情影響</PLT_ToyMoodAdult>
+
+  <!-- EN: How much holding a toy will change an adult's mood. -->
+  <PLT_ToyMoodAdultDesc>抱著玩偶會讓成人的心情改變多少。</PLT_ToyMoodAdultDesc>
+
+  <!-- EN: Mood of children holding a toy -->
+  <PLT_ToyMoodChild>兒童抱著玩偶的心情影響</PLT_ToyMoodChild>
+
+  <!-- EN: How much holding a toy will change a child's mood. -->
+  <PLT_ToyMoodChildDesc>抱著玩偶會讓兒童的心情改變多少。</PLT_ToyMoodChildDesc>
+
+  <!-- EN: Mood of babies holding a toy -->
+  <PLT_ToyMoodBaby>嬰兒抱著玩偶的心情影響</PLT_ToyMoodBaby>
+
+  <!-- EN: How much holding a toy will change a baby's mood. -->
+  <PLT_ToyMoodBabyDesc>抱著玩偶會讓嬰兒的心情改變多少。</PLT_ToyMoodBabyDesc>
+
+  <!-- EN: Learning rate bonus -->
+  <PLT_ToyLearning>學習速度加成</PLT_ToyLearning>
+
+  <!-- EN: How much faster a child holding a toy will learn. Below zero, the toy will distract the child and slow their learning. -->
+  <PLT_ToyLearningDesc>兒童抱著玩偶時，會學得快多少。低於0時，玩偶會讓兒童分心，學得更慢。</PLT_ToyLearningDesc>
+
+  <!-- EN: Crafting -->
+  <PLT_SectionCrafting>製作</PLT_SectionCrafting>
+
+  <!-- EN: What a toy takes to make. A toy that takes more work or more cloth will also be worth more. -->
+  <PLT_SectionCraftingDesc>製作玩偶需要的工作量和材料。花費的工作量或棉布越多，玩偶也越值錢。</PLT_SectionCraftingDesc>
+
+  <!-- EN: Work to make a toy -->
+  <PLT_ToyWork>製作玩偶的工作量</PLT_ToyWork>
+
+  <!-- EN: The amount of work it takes to make a toy. -->
+  <PLT_ToyWorkDesc>製作一隻玩偶需要的工作量。</PLT_ToyWorkDesc>
+
+  <!-- EN: Cloth to make a toy -->
+  <PLT_ToyCloth>製作玩偶的棉布用量</PLT_ToyCloth>
+
+  <!-- EN: The amount of cloth needed to make one toy. -->
+  <PLT_ToyClothDesc>製作一隻玩偶需要的棉布數量。</PLT_ToyClothDesc>
+
+  <!-- EN: Downed or dead holders -->
+  <PLT_SectionDownedOrDead>持有者倒地或死亡</PLT_SectionDownedOrDead>
+
+  <!-- EN: Taint toys on death -->
+  <PLT_TaintOnDeath>死亡時玩偶變得污穢</PLT_TaintOnDeath>
+
+  <!-- EN: When enabled, a toy held by a person who dies will become tainted, as clothing does. When disabled, it will not be tainted. Default: {0}. -->
+  <PLT_TaintOnDeathDesc>啟用時，持有者死亡後，手上的玩偶會和衣物一樣變得污穢。停用時，玩偶不會變得污穢。預設值：{0}。</PLT_TaintOnDeathDesc>
+
+  <!-- EN: Drop toys when downed -->
+  <PLT_DropOnDowned>倒地時玩偶掉落</PLT_DropOnDowned>
+
+  <!-- EN: When enabled, a person who is downed will drop the toy they are holding, unless they are in bed. When disabled, they will keep hold of it. Default: {0}.\n\nUnlike a weapon, a dropped toy will not be picked up again when its holder recovers. -->
+  <PLT_DropOnDownedDesc>啟用時，持有者倒地後，手上的玩偶會掉到地上，但躺在床上的人不受影響。停用時，倒地後仍會抱著玩偶。預設值：{0}。\n\n玩偶和武器不同，持有者恢復行動後不會自己撿回來。</PLT_DropOnDownedDesc>
+
+  <!-- EN: Drop toys on death -->
+  <PLT_DropOnDeath>死亡時玩偶掉落</PLT_DropOnDeath>
+
+  <!-- EN: When enabled, a person who dies will drop the toy they are holding beside their body. When disabled, the toy will stay in their hand. Default: {0}. -->
+  <PLT_DropOnDeathDesc>啟用時，持有者死亡後，手上的玩偶會掉在屍體旁邊。停用時，玩偶會留在手上。預設值：{0}。</PLT_DropOnDeathDesc>
+
+  <!-- EN: Compatibility -->
+  <PLT_Compatibility>相容性</PLT_Compatibility>
+
+  <!-- EN: Skip unsupported modded animals -->
+  <PLT_SkipUnsupportedAnimals>略過不支援的模組動物</PLT_SkipUnsupportedAnimals>
+
+  <!-- EN: When enabled, new toys will not look like modded animals whose art a toy cannot show properly. When disabled, they can, and those toys will look fainter than others or will be missing parts of the animal. Default: {0}.\n\nThis applies to {1} of the {2} toy types in your game. -->
+  <PLT_SkipUnsupportedAnimalsDesc>啟用時，如果模組動物的圖像無法正常做成玩偶，新玩偶就不會採用牠們的造型。停用時，新玩偶可能會做成這些動物，但輪廓會比其他玩偶更不明顯，或是缺少部分身體。預設值：{0}。\n\n遊戲中{2}種玩偶裡，有{1}種屬於這類動物。</PLT_SkipUnsupportedAnimalsDesc>
+
+  <!-- EN: Use plain shaders -->
+  <PLT_PlainShaders>使用一般著色器</PLT_PlainShaders>
+
+  <!-- EN:  (toy shaders failed to load) -->
+  <PLT_PlainShadersForcedSuffix>(玩偶著色器載入失敗)</PLT_PlainShadersForcedSuffix>
+
+  <!-- EN: When enabled, toys will be drawn as their animals are, without the bolder outline a toy normally gets, so toys of large animals will look fainter. When disabled, toys will be drawn with the mod's own shaders. Default: {0}.\n\nEnable this if toys appear as solid pink shapes. -->
+  <PLT_PlainShadersDesc>啟用時，玩偶會直接照動物原本的樣子顯示，沒有平常加粗的輪廓線，因此大型動物的玩偶輪廓會比較不明顯。停用時，玩偶會使用本模組的著色器。預設值：{0}。\n\n如果玩偶變成一整塊粉紅色，請啟用此選項。</PLT_PlainShadersDesc>
+
+  <!-- EN:  ({0}) -->
+  <PLT_DlcSuffix>({0})</PLT_DlcSuffix>
+
+  <!-- EN:  (requires {0}) -->
+  <PLT_RequiresSuffix>(需要「{0}」DLC)</PLT_RequiresSuffix>
+
+  <!-- EN: Misc -->
+  <PLT_SectionMisc>雜項</PLT_SectionMisc>
+
+  <!-- EN: Children arriving with a toy -->
+  <PLT_ChildToyChance>外來兒童帶著玩偶的機率</PLT_ChildToyChance>
+
+  <!-- EN: The chance that a child or baby from outside the colony will arrive holding a toy. -->
+  <PLT_ChildToyChanceDesc>外來的兒童或嬰兒來到地圖上時，手上抱著玩偶的機率。</PLT_ChildToyChanceDesc>
+
+  <!-- EN: Choose animal -->
+  <PLT_ChooseAnimal>選擇動物</PLT_ChooseAnimal>
+
+  <!-- EN: Change which animal this toy looks like. -->
+  <PLT_ChooseAnimalDesc>更換這隻玩偶的動物造型。</PLT_ChooseAnimalDesc>
+
+  <!-- EN: Choose toy animal -->
+  <PLT_ChooseToyAnimal>選擇玩偶的動物造型</PLT_ChooseToyAnimal>
+
+  <!-- EN: Rename toy -->
+  <PLT_RenameToy>重新命名玩偶</PLT_RenameToy>
+
+  <!-- EN: Animal -->
+  <PLT_BillAnimal>動物</PLT_BillAnimal>
+
+  <!-- EN: The animal that toys made by this bill will look like. With "Any animal", each toy will be a random animal. -->
+  <PLT_BillAnimalDesc>這項工作製作的玩偶會做成哪種動物。選擇「任何動物」時，每隻玩偶都會隨機做成一種動物。</PLT_BillAnimalDesc>
+
+  <!-- EN: Any animal -->
+  <PLT_BillAnyAnimal>任何動物</PLT_BillAnyAnimal>
+
+  <!-- EN: Choose animal... -->
+  <PLT_BillChooseAnimal>選擇動物...</PLT_BillChooseAnimal>
+
+  <!-- EN: {0} ({1}) -->
+  <PLT_LookQualified>{0}({1})</PLT_LookQualified>
+
+  <!-- EN: {0}, {1} -->
+  <PLT_LookStageAndGender>{0}、{1}</PLT_LookStageAndGender>
+
+  <!-- EN: alternate {0} -->
+  <PLT_LookAlternate>其他外觀{0}</PLT_LookAlternate>
+
+  <!-- EN: older -->
+  <PLT_LookOlder>較老</PLT_LookOlder>
+
+  <!-- EN: Toy play learning rate: +{0} -->
+  <PLT_ToyBoxToyPlay>玩偶家家酒學習效率：+{0}</PLT_ToyBoxToyPlay>
+
+</LanguageData>

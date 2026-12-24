@@ -1,0 +1,109 @@
+// The form an animal's label takes in front of "-Kuscheltier" (Keyed PLT_ToyLabel, RulePackDef
+// PLT_StatueToy), as in Elefanten-Kuscheltier. Read by {lookup: LABEL; plt_compound}. A label
+// without a row is used as it is, so only labels that change are listed. The game's own
+// compound table is not used: it makes the three Raupe mechanoids one word, and its rows
+// cannot be overridden.
+//
+// Animals, mechanoids, dryads, entities and drones of the game
+Affe;Affen
+Apokrit;Apokriten
+Beerendryade;Beerendryaden
+Blaster-Raupe;Blaster-Raupen
+Boomalope;Boomalopen
+Boomratte;Boomratten
+Chimäre;Chimären
+Eisbär;Eisbären
+Elefant;Elefanten
+Ente;Enten
+Gans;Gänse
+Gaudryade;Gaudryaden
+Gazelle;Gazellen
+Giftratte;Giftratten
+Gräuelmasse;Gräuelmassen
+Grizzlybär;Grizzlybären
+Hase;Hasen
+Heuschrecke;Heuschrecken
+Holzdryade;Holzdryaden
+Huhn;Hühner
+Inferno-Raupe;Inferno-Raupen
+Jägerdrohne;Jägerdrohnen
+kastenlose Dryade;Dryaden
+Kasuar;Kasuaren
+Katze;Katzen
+Kolosskröte;Kolosskröten
+Konstruktoid;Konstruktoiden
+Krähe;Krähen
+Krallendryade;Krallendryaden
+Kriegskönigin;Kriegsköniginnen
+Labrador Retriever;Labrador
+Larve;Larven
+Lavaschnecke;Lavaschnecken
+Legionär;Legionärs
+Medizindryade;Medizindryaden
+Meeresschildkröte;Meeresschildkröten
+Megaspinne;Megaspinnen
+Megawühlmaus;Megawühlmäuse
+Minigun-Raupe;Minigun-Raupen
+Moorhund;Moorhunde
+Moschusochse;Moschusochsen
+Noziosphäre;Noziosphären
+Pfau;Pfauen
+Pferd;Pferde
+Präriehund;Präriehunde
+Ratte;Ratten
+Rind;Rinder
+Rindenhautdryade;Rindenhautdryaden
+Schildkröte;Schildkröten
+Schneehase;Schneehasen
+Schwan;Schwanen
+Schwarmkönigin;Schwarmköniginnen
+Schwein;Schweine
+Scimitarkatze;Scimitarkatzen
+Seelöwe;Seelöwen
+Spatz;Spatzen
+Stachelgigant;Stachelgiganten
+Steinkrabbe;Steinkrabben
+Strauß;Straußen
+Termite;Termiten
+Toxalope;Toxalopen
+Trägerdryade;Trägerdryaden
+Wächterdrohne;Wächterdrohnen
+Waschbär;Waschbären
+Wespe;Wespen
+Yorkshire Terrier;Yorkshire-Terrier
+Ziege;Ziegen
+Zyklop;Zyklopen
+// Common names of animals from mods
+Ameise;Ameisen
+Antilope;Antilopen
+Bär;Bären
+Biene;Bienen
+Braunbär;Braunbären
+Drache;Drachen
+Echse;Echsen
+Eidechse;Eidechsen
+Eule;Eulen
+Falke;Falken
+Giraffe;Giraffen
+Hund;Hunde
+Hyäne;Hyänen
+Kojote;Kojoten
+Krake;Kraken
+Kröte;Kröten
+Leopard;Leoparden
+Libelle;Libellen
+Löwe;Löwen
+Maus;Mäuse
+Möwe;Möwen
+Ochse;Ochsen
+Qualle;Quallen
+Rabe;Raben
+Raupe;Raupen
+Robbe;Robben
+Schimpanse;Schimpansen
+Schlange;Schlangen
+Schnecke;Schnecken
+Schwarzbär;Schwarzbären
+Spinne;Spinnen
+Taube;Tauben
+Wildkatze;Wildkatzen

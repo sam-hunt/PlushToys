@@ -1,0 +1,322 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+
+  <!-- EN: Plush Toys -->
+  <PLT_SettingsCategory>ぬいぐるみ</PLT_SettingsCategory>
+
+  <!-- EN: {0} plush toy -->
+  <PLT_ToyLabel>{0}のぬいぐるみ</PLT_ToyLabel>
+
+  <!-- EN: {0}, {1} -->
+  <PLT_ToyLabelNamed>{1}「{0}」</PLT_ToyLabelNamed>
+
+  <!-- EN: Animal -->
+  <PLT_ToyAnimal>動物</PLT_ToyAnimal>
+
+  <!-- EN: {0} {1} -->
+  <PLT_StatueDescriptionWithToy>{0}{1}</PLT_StatueDescriptionWithToy>
+
+  <!-- EN: enabled -->
+  <PLT_Enabled>有効</PLT_Enabled>
+
+  <!-- EN: disabled -->
+  <PLT_Disabled>無効</PLT_Disabled>
+
+  <!-- EN:  (default) -->
+  <PLT_DefaultSuffix> (デフォルト)</PLT_DefaultSuffix>
+
+  <!-- EN: Display -->
+  <PLT_SectionDisplay>表示</PLT_SectionDisplay>
+
+  <!-- EN: Allow changing a toy's animal -->
+  <PLT_AnimalChange>ぬいぐるみの動物を変更できる時期</PLT_AnimalChange>
+
+  <!-- EN: Choose when a toy's animal can be changed. Default: {0}.\n\n{1}: Every toy will be made as a random animal.\n\n{2}: A bill can name the animal for its toys, and a toy that is still being made will have a button for changing its animal.\n\n{3}: Finished toys will have the button too. -->
+  <PLT_AnimalChangeDesc>ぬいぐるみの動物をいつ変更できるかを選びます.デフォルト: {0}.\n\n{1}: どのぬいぐるみも,動物はランダムに決まります.\n\n{2}: 加工の詳細画面で,作るぬいぐるみの動物を指定できます.作りかけのぬいぐるみにも,動物を変更するボタンが付きます.\n\n{3}: 完成したぬいぐるみにも,同じボタンが付きます.</PLT_AnimalChangeDesc>
+
+  <!-- EN: Never -->
+  <PLT_AnimalChangeNever>変更不可</PLT_AnimalChangeNever>
+
+  <!-- EN: While unfinished -->
+  <PLT_AnimalChangeWhileUnfinished>未完成の間のみ</PLT_AnimalChangeWhileUnfinished>
+
+  <!-- EN: Any time -->
+  <PLT_AnimalChangeAnyTime>いつでも</PLT_AnimalChangeAnyTime>
+
+  <!-- EN: Show held toys -->
+  <PLT_ShowHeldToys>手に持ったぬいぐるみを表示</PLT_ShowHeldToys>
+
+  <!-- EN: When enabled, a toy will be visible in the hand of the person holding it. When disabled, held toys will be hidden, but they will still have all of their effects. Default: {0}. -->
+  <PLT_ShowHeldToysDesc>有効にすると,持っている人の手にぬいぐるみが表示されます.無効にすると表示されなくなりますが,効果はすべてそのまま残ります.デフォルト: {0}.</PLT_ShowHeldToysDesc>
+
+  <!-- EN: Ribbons on held toys -->
+  <PLT_RibbonOnHeldToys>手に持ったぬいぐるみのリボンを表示</PLT_RibbonOnHeldToys>
+
+  <!-- EN: When enabled, a held toy's ribbon will be visible. When disabled, it will be hidden. Default: {0}. -->
+  <PLT_RibbonOnHeldToysDesc>有効にすると,手に持ったぬいぐるみのリボンが表示されます.無効にすると,リボンは表示されません.デフォルト: {0}.</PLT_RibbonOnHeldToysDesc>
+
+  <!-- EN: Show toys held by carried people -->
+  <PLT_ShowToysOfCarriedPawns>運ばれている人のぬいぐるみを表示</PLT_ShowToysOfCarriedPawns>
+
+  <!-- EN: When enabled, the toy of a baby or anyone else being carried will be visible. When disabled, it will be hidden until they are put down. Default: {0}. -->
+  <PLT_ShowToysOfCarriedPawnsDesc>有効にすると,赤ん坊など,誰かに運ばれている人のぬいぐるみも表示されます.無効にすると,下ろされるまで表示されません.デフォルト: {0}.</PLT_ShowToysOfCarriedPawnsDesc>
+
+  <!-- EN: Size of toys held by adults -->
+  <PLT_HeldToySizeAdult>大人が持つぬいぐるみの大きさ</PLT_HeldToySizeAdult>
+
+  <!-- EN: How large a toy will appear in an adult's hand, relative to the adult's body. -->
+  <PLT_HeldToySizeAdultDesc>大人の手に表示されるぬいぐるみの,体に対する大きさです.</PLT_HeldToySizeAdultDesc>
+
+  <!-- EN: Size of toys held by preteens -->
+  <PLT_HeldToySizePreteen>9歳以上の子供が持つぬいぐるみの大きさ</PLT_HeldToySizePreteen>
+
+  <!-- EN: How large a toy will appear in a preteen's hand, relative to the preteen's body. -->
+  <PLT_HeldToySizePreteenDesc>9歳から12歳までの子供の手に表示されるぬいぐるみの,体に対する大きさです.</PLT_HeldToySizePreteenDesc>
+
+  <!-- EN: Size of toys held by children -->
+  <PLT_HeldToySizeChild>9歳未満の子供が持つぬいぐるみの大きさ</PLT_HeldToySizeChild>
+
+  <!-- EN: How large a toy will appear in a child's hand, relative to the child's body. -->
+  <PLT_HeldToySizeChildDesc>9歳未満の子供の手に表示されるぬいぐるみの,体に対する大きさです.</PLT_HeldToySizeChildDesc>
+
+  <!-- EN: Size of toys held by babies -->
+  <PLT_HeldToySizeBaby>赤ん坊が持つぬいぐるみの大きさ</PLT_HeldToySizeBaby>
+
+  <!-- EN: How large a toy will appear in a baby's hand, relative to the baby's body. -->
+  <PLT_HeldToySizeBabyDesc>赤ん坊の手に表示されるぬいぐるみの,体に対する大きさです.</PLT_HeldToySizeBabyDesc>
+
+  <!-- EN: Size of toys not being held -->
+  <PLT_GroundToySize>手に持っていないぬいぐるみの大きさ</PLT_GroundToySize>
+
+  <!-- EN: How large a toy will appear on the ground or in storage, in cells. -->
+  <PLT_GroundToySizeDesc>地面や保管場所に置かれたぬいぐるみの大きさです.単位はセルです.</PLT_GroundToySizeDesc>
+
+  <!-- EN: {0}c -->
+  <PLT_CellsValue>{0}セル</PLT_CellsValue>
+
+  <!-- EN: Ribbons on toys not being held -->
+  <PLT_RibbonOnLooseToys>手に持っていないぬいぐるみのリボンを表示</PLT_RibbonOnLooseToys>
+
+  <!-- EN: When enabled, the ribbon of a toy on the ground or in storage will be visible. When disabled, it will be hidden. Default: {0}. -->
+  <PLT_RibbonOnLooseToysDesc>有効にすると,地面や保管場所に置かれたぬいぐるみのリボンが表示されます.無効にすると,リボンは表示されません.デフォルト: {0}.</PLT_RibbonOnLooseToysDesc>
+
+  <!-- EN: Size of ribbons -->
+  <PLT_RibbonSize>リボンの大きさ</PLT_RibbonSize>
+
+  <!-- EN: How large a toy's ribbon will appear, relative to the toy. -->
+  <PLT_RibbonSizeDesc>ぬいぐるみに対するリボンの大きさです.</PLT_RibbonSizeDesc>
+
+  <!-- EN: Pastel ribbon colors at styling stations -->
+  <PLT_PastelRibbonColors>化粧台にパステルカラーのリボンを追加</PLT_PastelRibbonColors>
+
+  <!-- EN: When enabled, a styling station will also offer the pastel ribbon colors that new toys are made with. When disabled, a toy will only be offered the same colors as clothing. Default: {0}. -->
+  <PLT_PastelRibbonColorsDesc>有効にすると,新品のぬいぐるみのリボンに使われるパステルカラーを,化粧台でも選べるようになります.無効にすると,選べる色は衣服と同じになります.デフォルト: {0}.</PLT_PastelRibbonColorsDesc>
+
+  <!-- EN: Previews of held toys will be shown here once a colony is loaded. -->
+  <PLT_HeldToyPreviewNeedsColony>コロニーを読み込むと,ぬいぐるみを持った姿のプレビューがここに表示されます.</PLT_HeldToyPreviewNeedsColony>
+
+  <!-- EN: Toy types -->
+  <PLT_ToyTypes>ぬいぐるみの種類</PLT_ToyTypes>
+
+  <!-- EN: What new toys can look like. Toys that already exist will keep their animal. -->
+  <PLT_ToyTypesDesc>新しいぬいぐるみがどんな姿になるかを選びます.すでにあるぬいぐるみの動物は変わりません.</PLT_ToyTypesDesc>
+
+  <!-- EN: New toys can be {0} of the {1} toy types in your game. -->
+  <PLT_ToyTypesSummary>新しいぬいぐるみは,ゲーム内の全{1}種類のうち,{0}種類のいずれかになります.</PLT_ToyTypesSummary>
+
+  <!-- EN: No toy type is enabled, so new toys can be any of the {0} toy types in your game. -->
+  <PLT_ToyTypesSummaryNone>有効なカテゴリーがないため,新しいぬいぐるみはゲーム内の全{0}種類のいずれかになります.</PLT_ToyTypesSummaryNone>
+
+  <!-- EN:  ({0}) -->
+  <PLT_CountSuffix> ({0})</PLT_CountSuffix>
+
+  <!-- EN: Animals -->
+  <PLT_ToyTypeAnimals>動物</PLT_ToyTypeAnimals>
+
+  <!-- EN: When enabled, new toys can look like animals. When disabled, they cannot. Default: {0}. -->
+  <PLT_ToyTypeAnimalsDesc>有効にすると,新しいぬいぐるみが動物の姿になることがあります.無効にすると,動物の姿にはなりません.デフォルト: {0}.</PLT_ToyTypeAnimalsDesc>
+
+  <!-- EN: Insectoids -->
+  <PLT_ToyTypeInsectoids>虫</PLT_ToyTypeInsectoids>
+
+  <!-- EN: When enabled, new toys can look like insectoids. When disabled, they cannot. Default: {0}. -->
+  <PLT_ToyTypeInsectoidsDesc>有効にすると,新しいぬいぐるみが虫の姿になることがあります.無効にすると,虫の姿にはなりません.デフォルト: {0}.</PLT_ToyTypeInsectoidsDesc>
+
+  <!-- EN: Mechanoids -->
+  <PLT_ToyTypeMechanoids>メカノイド</PLT_ToyTypeMechanoids>
+
+  <!-- EN: When enabled, new toys can look like mechanoids. When disabled, they cannot. Default: {0}. -->
+  <PLT_ToyTypeMechanoidsDesc>有効にすると,新しいぬいぐるみがメカノイドの姿になることがあります.無効にすると,メカノイドの姿にはなりません.デフォルト: {0}.</PLT_ToyTypeMechanoidsDesc>
+
+  <!-- EN: Dryads -->
+  <PLT_ToyTypeDryads>ドライアド</PLT_ToyTypeDryads>
+
+  <!-- EN: When enabled, new toys can look like dryads. When disabled, they cannot. Default: {0}. -->
+  <PLT_ToyTypeDryadsDesc>有効にすると,新しいぬいぐるみがドライアドの姿になることがあります.無効にすると,ドライアドの姿にはなりません.デフォルト: {0}.</PLT_ToyTypeDryadsDesc>
+
+  <!-- EN: Entities -->
+  <PLT_ToyTypeEntities>「存在」</PLT_ToyTypeEntities>
+
+  <!-- EN: When enabled, new toys can look like entities. When disabled, they cannot. Default: {0}. -->
+  <PLT_ToyTypeEntitiesDesc>有効にすると,新しいぬいぐるみが「存在」の姿になることがあります.無効にすると,「存在」の姿にはなりません.デフォルト: {0}.</PLT_ToyTypeEntitiesDesc>
+
+  <!-- EN: Drones -->
+  <PLT_ToyTypeDrones>ドローン</PLT_ToyTypeDrones>
+
+  <!-- EN: When enabled, new toys can look like drones. When disabled, they cannot. Default: {0}. -->
+  <PLT_ToyTypeDronesDesc>有効にすると,新しいぬいぐるみがドローンの姿になることがあります.無効にすると,ドローンの姿にはなりません.デフォルト: {0}.</PLT_ToyTypeDronesDesc>
+
+  <!-- EN: Held toy effects -->
+  <PLT_SectionHolding>手に持ったぬいぐるみの効果</PLT_SectionHolding>
+
+  <!-- EN: What a toy will do for the person holding it, and what it will cost them. The mood values are for a toy of normal quality, and a better toy will give more. -->
+  <PLT_SectionHoldingDesc>ぬいぐるみを持っている人が得る効果と,その代償です.心情の値は標準品のぬいぐるみを持った場合のもので,品質が良いほど効果は大きくなります.</PLT_SectionHoldingDesc>
+
+  <!-- EN: Manipulation while holding a toy -->
+  <PLT_ToyManipulation>ぬいぐるみを持っている間の指の機能</PLT_ToyManipulation>
+
+  <!-- EN: How much of their manipulation a person will keep while a toy is in their hand. At 100%, holding a toy will cost nothing. -->
+  <PLT_ToyManipulationDesc>ぬいぐるみを持っている間,指の機能がどれだけ残るかです.100%にすると,持っていても低下しません.</PLT_ToyManipulationDesc>
+
+  <!-- EN: Rest rate bonus -->
+  <PLT_ToyRest>休息しやすさボーナス</PLT_ToyRest>
+
+  <!-- EN: How much faster a person holding a toy will rest. -->
+  <PLT_ToyRestDesc>ぬいぐるみを持っている人が,どれだけ速く休息を取れるようになるかです.</PLT_ToyRestDesc>
+
+  <!-- EN: Mood of adults holding a toy -->
+  <PLT_ToyMoodAdult>ぬいぐるみを持っている大人の心情</PLT_ToyMoodAdult>
+
+  <!-- EN: How much holding a toy will change an adult's mood. -->
+  <PLT_ToyMoodAdultDesc>ぬいぐるみを持っている間,大人の心情がどれだけ変化するかです.</PLT_ToyMoodAdultDesc>
+
+  <!-- EN: Mood of children holding a toy -->
+  <PLT_ToyMoodChild>ぬいぐるみを持っている子供の心情</PLT_ToyMoodChild>
+
+  <!-- EN: How much holding a toy will change a child's mood. -->
+  <PLT_ToyMoodChildDesc>ぬいぐるみを持っている間,子供の心情がどれだけ変化するかです.</PLT_ToyMoodChildDesc>
+
+  <!-- EN: Mood of babies holding a toy -->
+  <PLT_ToyMoodBaby>ぬいぐるみを持っている赤ん坊の心情</PLT_ToyMoodBaby>
+
+  <!-- EN: How much holding a toy will change a baby's mood. -->
+  <PLT_ToyMoodBabyDesc>ぬいぐるみを持っている間,赤ん坊の心情がどれだけ変化するかです.</PLT_ToyMoodBabyDesc>
+
+  <!-- EN: Learning rate bonus -->
+  <PLT_ToyLearning>学習速度ボーナス</PLT_ToyLearning>
+
+  <!-- EN: How much faster a child holding a toy will learn. Below zero, the toy will distract the child and slow their learning. -->
+  <PLT_ToyLearningDesc>ぬいぐるみを持っている子供の学習が,どれだけ速くなるかです.0を下回ると,ぬいぐるみに気を取られて学習が遅くなります.</PLT_ToyLearningDesc>
+
+  <!-- EN: Crafting -->
+  <PLT_SectionCrafting>製作</PLT_SectionCrafting>
+
+  <!-- EN: What a toy takes to make. A toy that takes more work or more cloth will also be worth more. -->
+  <PLT_SectionCraftingDesc>ぬいぐるみを作るのに必要なものです.工数や布が多くかかるほど,ぬいぐるみの価値も上がります.</PLT_SectionCraftingDesc>
+
+  <!-- EN: Work to make a toy -->
+  <PLT_ToyWork>ぬいぐるみの工数</PLT_ToyWork>
+
+  <!-- EN: The amount of work it takes to make a toy. -->
+  <PLT_ToyWorkDesc>ぬいぐるみを1つ作るのにかかる工数です.</PLT_ToyWorkDesc>
+
+  <!-- EN: Cloth to make a toy -->
+  <PLT_ToyCloth>ぬいぐるみに使う布</PLT_ToyCloth>
+
+  <!-- EN: The amount of cloth needed to make one toy. -->
+  <PLT_ToyClothDesc>ぬいぐるみを1つ作るのに必要な布の数です.</PLT_ToyClothDesc>
+
+  <!-- EN: Downed or dead holders -->
+  <PLT_SectionDownedOrDead>持っている人のダウンと死亡</PLT_SectionDownedOrDead>
+
+  <!-- EN: Taint toys on death -->
+  <PLT_TaintOnDeath>死亡時にぬいぐるみが穢れる</PLT_TaintOnDeath>
+
+  <!-- EN: When enabled, a toy held by a person who dies will become tainted, as clothing does. When disabled, it will not be tainted. Default: {0}. -->
+  <PLT_TaintOnDeathDesc>有効にすると,持っている人が死亡したとき,衣服と同じようにぬいぐるみも穢れます.無効にすると,穢れません.デフォルト: {0}.</PLT_TaintOnDeathDesc>
+
+  <!-- EN: Drop toys when downed -->
+  <PLT_DropOnDowned>ダウン時にぬいぐるみを落とす</PLT_DropOnDowned>
+
+  <!-- EN: When enabled, a person who is downed will drop the toy they are holding, unless they are in bed. When disabled, they will keep hold of it. Default: {0}.\n\nUnlike a weapon, a dropped toy will not be picked up again when its holder recovers. -->
+  <PLT_DropOnDownedDesc>有効にすると,ダウンした人は持っているぬいぐるみを落とします.ただし,ベッドにいるときは落としません.無効にすると,ダウンしても持ち続けます.デフォルト: {0}.\n\n武器とは違い,落としたぬいぐるみは回復しても拾い直しません.</PLT_DropOnDownedDesc>
+
+  <!-- EN: Drop toys on death -->
+  <PLT_DropOnDeath>死亡時にぬいぐるみを落とす</PLT_DropOnDeath>
+
+  <!-- EN: When enabled, a person who dies will drop the toy they are holding beside their body. When disabled, the toy will stay in their hand. Default: {0}. -->
+  <PLT_DropOnDeathDesc>有効にすると,死亡した人が持っていたぬいぐるみは死体のそばに落ちます.無効にすると,手に持ったまま残ります.デフォルト: {0}.</PLT_DropOnDeathDesc>
+
+  <!-- EN: Compatibility -->
+  <PLT_Compatibility>互換性</PLT_Compatibility>
+
+  <!-- EN: Skip unsupported modded animals -->
+  <PLT_SkipUnsupportedAnimals>非対応のMOD動物を除外</PLT_SkipUnsupportedAnimals>
+
+  <!-- EN: When enabled, new toys will not look like modded animals whose art a toy cannot show properly. When disabled, they can, and those toys will look fainter than others or will be missing parts of the animal. Default: {0}.\n\nThis applies to {1} of the {2} toy types in your game. -->
+  <PLT_SkipUnsupportedAnimalsDesc>有効にすると,MODの動物のうち,ぬいぐるみでは正しく表示できないものが選ばれなくなります.無効にすると選ばれるようになりますが,ほかより輪郭線が細くて見えにくかったり,体の一部が欠けたりします.デフォルト: {0}.\n\nゲーム内の全{2}種類のうち,{1}種類が該当します.</PLT_SkipUnsupportedAnimalsDesc>
+
+  <!-- EN: Use plain shaders -->
+  <PLT_PlainShaders>標準のシェーダーを使用</PLT_PlainShaders>
+
+  <!-- EN:  (toy shaders failed to load) -->
+  <PLT_PlainShadersForcedSuffix> (専用シェーダーの読み込みに失敗)</PLT_PlainShadersForcedSuffix>
+
+  <!-- EN: When enabled, toys will be drawn as their animals are, without the bolder outline a toy normally gets, so toys of large animals will look fainter. When disabled, toys will be drawn with the mod's own shaders. Default: {0}.\n\nEnable this if toys appear as solid pink shapes. -->
+  <PLT_PlainShadersDesc>有効にすると,ぬいぐるみは元の動物と同じ方法で描画されます.輪郭線を太くする処理がなくなるため,大きな動物のぬいぐるみは輪郭が細くなり,見えにくくなります.無効にすると,このMOD専用のシェーダーで描画されます.デフォルト: {0}.\n\nぬいぐるみがピンク一色で表示される場合は,有効にしてください.</PLT_PlainShadersDesc>
+
+  <!-- EN:  ({0}) -->
+  <PLT_DlcSuffix> ({0})</PLT_DlcSuffix>
+
+  <!-- EN:  (requires {0}) -->
+  <PLT_RequiresSuffix> ({0}が必要)</PLT_RequiresSuffix>
+
+  <!-- EN: Misc -->
+  <PLT_SectionMisc>その他</PLT_SectionMisc>
+
+  <!-- EN: Children arriving with a toy -->
+  <PLT_ChildToyChance>子供がぬいぐるみを持ってやって来る確率</PLT_ChildToyChance>
+
+  <!-- EN: The chance that a child or baby from outside the colony will arrive holding a toy. -->
+  <PLT_ChildToyChanceDesc>コロニーの外から来た子供や赤ん坊が,ぬいぐるみを持っている確率です.</PLT_ChildToyChanceDesc>
+
+  <!-- EN: Choose animal -->
+  <PLT_ChooseAnimal>動物を選択</PLT_ChooseAnimal>
+
+  <!-- EN: Change which animal this toy looks like. -->
+  <PLT_ChooseAnimalDesc>このぬいぐるみをどの動物の姿にするかを変更します.</PLT_ChooseAnimalDesc>
+
+  <!-- EN: Choose toy animal -->
+  <PLT_ChooseToyAnimal>ぬいぐるみの動物を選択</PLT_ChooseToyAnimal>
+
+  <!-- EN: Rename toy -->
+  <PLT_RenameToy>ぬいぐるみの名前を変更</PLT_RenameToy>
+
+  <!-- EN: Animal -->
+  <PLT_BillAnimal>動物</PLT_BillAnimal>
+
+  <!-- EN: The animal that toys made by this bill will look like. With "Any animal", each toy will be a random animal. -->
+  <PLT_BillAnimalDesc>この加工で作るぬいぐるみの動物です.「ランダムな動物」にすると,1つ作るたびに動物がランダムに決まります.</PLT_BillAnimalDesc>
+
+  <!-- EN: Any animal -->
+  <PLT_BillAnyAnimal>ランダムな動物</PLT_BillAnyAnimal>
+
+  <!-- EN: Choose animal... -->
+  <PLT_BillChooseAnimal>動物を選択...</PLT_BillChooseAnimal>
+
+  <!-- EN: {0} ({1}) -->
+  <PLT_LookQualified>{0} ({1})</PLT_LookQualified>
+
+  <!-- EN: {0}, {1} -->
+  <PLT_LookStageAndGender>{0}・{1}</PLT_LookStageAndGender>
+
+  <!-- EN: alternate {0} -->
+  <PLT_LookAlternate>別パターン{0}</PLT_LookAlternate>
+
+  <!-- EN: older -->
+  <PLT_LookOlder>高齢</PLT_LookOlder>
+
+  <!-- EN: Toy play learning rate: +{0} -->
+  <PLT_ToyBoxToyPlay>ぬいぐるみ遊びの学習速度: +{0}</PLT_ToyBoxToyPlay>
+
+</LanguageData>

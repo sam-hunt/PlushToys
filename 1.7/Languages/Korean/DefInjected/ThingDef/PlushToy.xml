@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+
+  <!-- EN: A soft cloth toy, stuffed and sewn in the shape of an animal. It can be held in one hand by people of any age.\n\nHolding a plush toy is comforting, most of all for children and babies. It takes up one hand, so the holder's manipulation will be lower. -->
+  <PLT_PlushToy.description>천을 동물 모양으로 꿰매고 속을 채운 부드러운 인형입니다. 나이에 상관없이 누구나 한 손에 들 수 있습니다.\n\n봉제 인형을 들고 있으면 마음이 편안해지며, 아이와 아기에게 특히 효과가 좋습니다. 대신 한 손을 차지하므로 조작 능력이 떨어집니다.</PLT_PlushToy.description>
+
+  <!-- EN: plush toy -->
+  <PLT_PlushToy.label>봉제 인형</PLT_PlushToy.label>
+
+</LanguageData>

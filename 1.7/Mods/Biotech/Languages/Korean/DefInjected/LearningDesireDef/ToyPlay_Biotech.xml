@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+
+  <!-- EN: Play pretend with a plush toy. The toy increases the child's learning rate during play, and a toy box nearby increases it further. Requires a plush toy. -->
+  <PLT_ToyPlay.description>봉제 인형을 가지고 상상 놀이를 합니다. 노는 동안 인형 덕분에 아이의 학습률이 오르고, 근처에 장난감 상자가 있으면 더 오릅니다. 봉제 인형이 필요합니다.</PLT_ToyPlay.description>
+
+  <!-- EN: toy play -->
+  <PLT_ToyPlay.label>인형놀이</PLT_ToyPlay.label>
+
+</LanguageData>

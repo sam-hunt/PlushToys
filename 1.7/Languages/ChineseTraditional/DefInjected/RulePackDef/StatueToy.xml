@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+
+  <!-- EN:
+    <li>r_statue_toy->The statue holds [plushtoy] in one hand.</li>
+    <li>r_statue_toy->[SUBJECT_nameDef] is shown holding [plushtoy].</li>
+    <li>r_statue_toy->In one hand, the statue carries [plushtoy].</li>
+    <li>plushtoy(TOY_hasName==true)->[ANIMAL_indefinite] plush toy named [TOY_name]</li>
+    <li>plushtoy(TOY_hasName!=true)->[ANIMAL_indefinite] plush toy</li>
+  -->
+  <PLT_StatueToy.rulePack.rulesStrings>
+    <li>r_statue_toy->雕像單手抱著[plushtoy]。</li>
+    <li>r_statue_toy->雕像中的[SUBJECT_nameDef]抱著[plushtoy]。</li>
+    <li>r_statue_toy->雕像的手裡拿著[plushtoy]。</li>
+    <li>plushtoy(TOY_hasName==true)->一隻名叫「[TOY_name]」的[ANIMAL_label]絨毛玩偶</li>
+    <li>plushtoy(TOY_hasName!=true)->一隻[ANIMAL_label]絨毛玩偶</li>
+  </PLT_StatueToy.rulePack.rulesStrings>
+
+</LanguageData>

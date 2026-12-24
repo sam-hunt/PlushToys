@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+
+  <!-- EN: My toy is soft. I like to squeeze it. -->
+  <PLT_HoldingToyMood.stages.holding_a_plush_toy-0.description>Mein Kuscheltier ist ganz weich. Ich knuddle es so gern.</PLT_HoldingToyMood.stages.holding_a_plush_toy-0.description>
+
+  <!-- EN: holding a plush toy -->
+  <PLT_HoldingToyMood.stages.holding_a_plush_toy-0.label>Kuscheltier in der Hand</PLT_HoldingToyMood.stages.holding_a_plush_toy-0.label>
+
+  <!-- EN: I love my plush toy. It goes everywhere with me. -->
+  <PLT_HoldingToyMood.stages.holding_a_plush_toy-1.description>Ich habe mein Kuscheltier so lieb. Es kommt überallhin mit.</PLT_HoldingToyMood.stages.holding_a_plush_toy-1.description>
+
+  <!-- EN: holding a plush toy -->
+  <PLT_HoldingToyMood.stages.holding_a_plush_toy-1.label>Kuscheltier in der Hand</PLT_HoldingToyMood.stages.holding_a_plush_toy-1.label>
+
+  <!-- EN: It's a little silly, but holding it makes me feel better. -->
+  <PLT_HoldingToyMood.stages.holding_a_plush_toy-2.description>Ein bisschen albern ist es ja schon, aber mit einem Kuscheltier in der Hand geht es mir gleich besser.</PLT_HoldingToyMood.stages.holding_a_plush_toy-2.description>
+
+  <!-- EN: holding a plush toy -->
+  <PLT_HoldingToyMood.stages.holding_a_plush_toy-2.label>Kuscheltier in der Hand</PLT_HoldingToyMood.stages.holding_a_plush_toy-2.label>
+
+</LanguageData>

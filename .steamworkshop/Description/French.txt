@@ -1,0 +1,59 @@
+Peluches
+
+Vos colons peuvent désormais coudre d'adorables peluches à l'image des animaux du jeu. On les emmène partout, on joue avec et on les montre fièrement aux copains.
+
+[hr][/hr]
+[h2]À vos aiguilles ![/h2]
+[list]
+[*]Les peluches se fabriquent avec du tissu, sur un lieu d'assemblage ou un établi de tissage. Aucune recherche n'est nécessaire.
+[*]Choisissez l'animal dans les détails de la tâche ou sur la peluche inachevée, ou laissez faire le hasard et gardez la surprise. La plupart des animaux moddés sont pris en charge d'office.
+[*]Les enfants se servent tout seuls. Les adultes, eux, attendent vos ordres.
+[/list]
+
+[h2]Place aux câlins ![/h2]
+[list]
+[*]Avoir une peluche en main améliore l'humeur, surtout celle des enfants et des bébés.
+[*]Un bébé veut sa peluche ? Envoyez un colon la lui mettre en main avec l'ordre « Obliger la cible à porter », le même que pour habiller un prisonnier.
+[*]Les enfants apprennent un tout petit peu plus vite et gagnent une nouvelle activité d'apprentissage : jouer aux peluches.
+[*]Une peluche, c'est encombrant, et la manipulation en pâtit. Mieux vaut ne pas en confier aux adultes qui travaillent ou qui défendent la colonie.
+[/list]
+
+[h2]Et un joli ruban ![/h2]
+[list]
+[*]Chaque peluche porte un ruban, pour qu'on ne la confonde pas avec un vrai animal.
+[*]Avec le DLC Ideology, les rubans peuvent être teints sur une coiffeuse.
+[*]Vous pouvez les agrandir, les rétrécir ou les masquer complètement dans les paramètres du mod.
+[/list]
+
+[hr][/hr]
+[h1]Paramètres[/h1]
+[list]
+[*]Autorisez ou excluez les insectoïdes, les mécanoïdes, les drones et les entités.
+[*]Changez la taille des peluches à l'écran, ou masquez celles qu'on tient en main : leurs effets restent actifs.
+[*]Ajustez les bonus et le malus de manipulation.
+[*]Réglez la quantité de travail et de tissu nécessaire à la fabrication.
+[/list]
+
+[hr][/hr]
+[h1]Compatibilité[/h1]
+[list]
+[*]Vous pouvez ajouter ce mod à une partie en cours, mais il est déconseillé de le retirer ensuite.
+[*]Prise en charge intégrée de Combat Extended, Simple Baby Carry, Toddlers et Vanilla Expanded Framework.
+[*]Fonctionnalités supplémentaires avec Biotech (enfants), Ideology (teinture, dryades), Anomaly (entités) et Odyssey (drones).
+[/list]
+
+[hr][/hr]
+[h1]FAQ[/h1]
+
+[b]Q : Est-ce que ça marche avec les animaux, les mécanoïdes ou les entités d'autres mods ?[/b]
+R : Oui, sans aucun patch supplémentaire.
+
+[b]Q : La peluche est trop grosse ! Le ruban est trop grand ! Les bonus sont trop élevés ! Le malus de manipulation est trop faible ! Mon champagne a trop de bulles ![/b]
+R : Tout se règle dans les paramètres du mod. Votre partie, vos règles.
+
+[b]Q : Quelle est la différence avec [url=https://steamcommunity.com/sharedfiles/filedetails/?id=2972704114]Thrumbo Plushie[/url] ?[/b]
+R : Pour le jeu, les peluches de Thrumbo Plushie sont des armes contondantes : un enfant qui en tient une devient donc une cible prioritaire pour les pillards. Les nôtres comptent comme des vêtements, simplement tenus à la main, et n'attirent pas ce genre d'ennuis.
+
+[hr][/hr]
+[h1]Liens[/h1]
+Code source, téléchargement manuel et signalement de bugs : [url=https://github.com/sam-hunt/PlushToys]GitHub[/url]

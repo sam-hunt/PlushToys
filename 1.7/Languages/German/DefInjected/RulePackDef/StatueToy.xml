@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+
+  <!-- EN:
+    <li>r_statue_toy->The statue holds [plushtoy] in one hand.</li>
+    <li>r_statue_toy->[SUBJECT_nameDef] is shown holding [plushtoy].</li>
+    <li>r_statue_toy->In one hand, the statue carries [plushtoy].</li>
+    <li>plushtoy(TOY_hasName==true)->[ANIMAL_indefinite] plush toy named [TOY_name]</li>
+    <li>plushtoy(TOY_hasName!=true)->[ANIMAL_indefinite] plush toy</li>
+  -->
+  <PLT_StatueToy.rulePack.rulesStrings>
+    <li>r_statue_toy->Die Statue hält ein [plushtoy] in der Hand.</li>
+    <li>r_statue_toy->[SUBJECT_nameDefNom] ist mit einem [plushtoy] in der Hand dargestellt.</li>
+    <li>r_statue_toy->In einer Hand der Statue ist ein [plushtoy] zu sehen.</li>
+    <li>plushtoy(TOY_hasName==true)->{lookup: [ANIMAL_label]; plt_compound}-Kuscheltier namens [TOY_name]</li>
+    <li>plushtoy(TOY_hasName!=true)->{lookup: [ANIMAL_label]; plt_compound}-Kuscheltier</li>
+  </PLT_StatueToy.rulePack.rulesStrings>
+
+</LanguageData>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+
+  <!-- EN: A plush toy held in one hand. With only one hand free, manipulation will be reduced until the toy is put down. -->
+  <PLT_HoldingToy.description>一只手拿着毛绒玩偶，只能用另一只手做事。放下玩偶之前，操作能力会降低。</PLT_HoldingToy.description>
+
+  <!-- EN: holding a plush toy -->
+  <PLT_HoldingToy.label>拿着毛绒玩偶</PLT_HoldingToy.label>
+
+</LanguageData>

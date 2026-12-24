@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+
+  <!-- EN: Play pretend with a plush toy. The toy increases the child's learning rate during play, and a toy box nearby increases it further. Requires a plush toy. -->
+  <PLT_ToyPlay.description>和毛绒玩偶一起玩过家家。玩的时候学得更快，附近有玩具盒时还会再快一些。需要一只毛绒玩偶。</PLT_ToyPlay.description>
+
+  <!-- EN: toy play -->
+  <PLT_ToyPlay.label>过家家</PLT_ToyPlay.label>
+
+</LanguageData>

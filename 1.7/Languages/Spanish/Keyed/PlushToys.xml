@@ -1,0 +1,322 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+
+  <!-- EN: Plush Toys -->
+  <PLT_SettingsCategory>Peluches</PLT_SettingsCategory>
+
+  <!-- EN: {0} plush toy -->
+  <PLT_ToyLabel>peluche de {0}</PLT_ToyLabel>
+
+  <!-- EN: {0}, {1} -->
+  <PLT_ToyLabelNamed>{0}, {1}</PLT_ToyLabelNamed>
+
+  <!-- EN: Animal -->
+  <PLT_ToyAnimal>Animal</PLT_ToyAnimal>
+
+  <!-- EN: {0} {1} -->
+  <PLT_StatueDescriptionWithToy>{0} {1}</PLT_StatueDescriptionWithToy>
+
+  <!-- EN: enabled -->
+  <PLT_Enabled>activado</PLT_Enabled>
+
+  <!-- EN: disabled -->
+  <PLT_Disabled>desactivado</PLT_Disabled>
+
+  <!-- EN:  (default) -->
+  <PLT_DefaultSuffix> (por defecto)</PLT_DefaultSuffix>
+
+  <!-- EN: Display -->
+  <PLT_SectionDisplay>Aspecto</PLT_SectionDisplay>
+
+  <!-- EN: Allow changing a toy's animal -->
+  <PLT_AnimalChange>Permitir cambiar el animal de un peluche</PLT_AnimalChange>
+
+  <!-- EN: Choose when a toy's animal can be changed. Default: {0}.\n\n{1}: Every toy will be made as a random animal.\n\n{2}: A bill can name the animal for its toys, and a toy that is still being made will have a button for changing its animal.\n\n{3}: Finished toys will have the button too. -->
+  <PLT_AnimalChangeDesc>Elige cuándo se podrá cambiar el animal de un peluche. Por defecto: {0}.\n\n{1}: todos los peluches serán de un animal al azar.\n\n{2}: cada proyecto permitirá elegir el animal de sus peluches, y los que aún se estén fabricando tendrán un botón para cambiarlo.\n\n{3}: los peluches acabados también tendrán ese botón.</PLT_AnimalChangeDesc>
+
+  <!-- EN: Never -->
+  <PLT_AnimalChangeNever>Nunca</PLT_AnimalChangeNever>
+
+  <!-- EN: While unfinished -->
+  <PLT_AnimalChangeWhileUnfinished>Mientras esté sin acabar</PLT_AnimalChangeWhileUnfinished>
+
+  <!-- EN: Any time -->
+  <PLT_AnimalChangeAnyTime>En cualquier momento</PLT_AnimalChangeAnyTime>
+
+  <!-- EN: Show held toys -->
+  <PLT_ShowHeldToys>Mostrar los peluches en la mano</PLT_ShowHeldToys>
+
+  <!-- EN: When enabled, a toy will be visible in the hand of the person holding it. When disabled, held toys will be hidden, but they will still have all of their effects. Default: {0}. -->
+  <PLT_ShowHeldToysDesc>Cuando esté activado, el peluche se verá en la mano de quien lo lleve. Cuando esté desactivado, no se verá, pero conservará todos sus efectos. Por defecto: {0}.</PLT_ShowHeldToysDesc>
+
+  <!-- EN: Ribbons on held toys -->
+  <PLT_RibbonOnHeldToys>Mostrar el lazo de los peluches en la mano</PLT_RibbonOnHeldToys>
+
+  <!-- EN: When enabled, a held toy's ribbon will be visible. When disabled, it will be hidden. Default: {0}. -->
+  <PLT_RibbonOnHeldToysDesc>Cuando esté activado, se verá el lazo de los peluches que alguien lleve en la mano. Cuando esté desactivado, quedará oculto. Por defecto: {0}.</PLT_RibbonOnHeldToysDesc>
+
+  <!-- EN: Show toys held by carried people -->
+  <PLT_ShowToysOfCarriedPawns>Mostrar los peluches de quienes van en brazos</PLT_ShowToysOfCarriedPawns>
+
+  <!-- EN: When enabled, the toy of a baby or anyone else being carried will be visible. When disabled, it will be hidden until they are put down. Default: {0}. -->
+  <PLT_ShowToysOfCarriedPawnsDesc>Cuando esté activado, se verá el peluche de un bebé o de cualquier otra persona a la que lleven en brazos. Cuando esté desactivado, quedará oculto hasta que la suelten. Por defecto: {0}.</PLT_ShowToysOfCarriedPawnsDesc>
+
+  <!-- EN: Size of toys held by adults -->
+  <PLT_HeldToySizeAdult>Tamaño de los peluches en manos de adultos</PLT_HeldToySizeAdult>
+
+  <!-- EN: How large a toy will appear in an adult's hand, relative to the adult's body. -->
+  <PLT_HeldToySizeAdultDesc>El tamaño con el que se verá un peluche en la mano de un adulto, en proporción a su cuerpo.</PLT_HeldToySizeAdultDesc>
+
+  <!-- EN: Size of toys held by preteens -->
+  <PLT_HeldToySizePreteen>Tamaño de los peluches en manos de preadolescentes</PLT_HeldToySizePreteen>
+
+  <!-- EN: How large a toy will appear in a preteen's hand, relative to the preteen's body. -->
+  <PLT_HeldToySizePreteenDesc>El tamaño con el que se verá un peluche en la mano de un preadolescente, en proporción a su cuerpo.</PLT_HeldToySizePreteenDesc>
+
+  <!-- EN: Size of toys held by children -->
+  <PLT_HeldToySizeChild>Tamaño de los peluches en manos de niños</PLT_HeldToySizeChild>
+
+  <!-- EN: How large a toy will appear in a child's hand, relative to the child's body. -->
+  <PLT_HeldToySizeChildDesc>El tamaño con el que se verá un peluche en la mano de un niño, en proporción a su cuerpo.</PLT_HeldToySizeChildDesc>
+
+  <!-- EN: Size of toys held by babies -->
+  <PLT_HeldToySizeBaby>Tamaño de los peluches en manos de bebés</PLT_HeldToySizeBaby>
+
+  <!-- EN: How large a toy will appear in a baby's hand, relative to the baby's body. -->
+  <PLT_HeldToySizeBabyDesc>El tamaño con el que se verá un peluche en la mano de un bebé, en proporción a su cuerpo.</PLT_HeldToySizeBabyDesc>
+
+  <!-- EN: Size of toys not being held -->
+  <PLT_GroundToySize>Tamaño de los peluches que nadie lleva</PLT_GroundToySize>
+
+  <!-- EN: How large a toy will appear on the ground or in storage, in cells. -->
+  <PLT_GroundToySizeDesc>El tamaño con el que se verá un peluche que esté en el suelo o almacenado, en casillas.</PLT_GroundToySizeDesc>
+
+  <!-- EN: {0}c -->
+  <PLT_CellsValue>{0} c</PLT_CellsValue>
+
+  <!-- EN: Ribbons on toys not being held -->
+  <PLT_RibbonOnLooseToys>Mostrar el lazo de los peluches que nadie lleva</PLT_RibbonOnLooseToys>
+
+  <!-- EN: When enabled, the ribbon of a toy on the ground or in storage will be visible. When disabled, it will be hidden. Default: {0}. -->
+  <PLT_RibbonOnLooseToysDesc>Cuando esté activado, se verá el lazo de los peluches que estén en el suelo o almacenados. Cuando esté desactivado, quedará oculto. Por defecto: {0}.</PLT_RibbonOnLooseToysDesc>
+
+  <!-- EN: Size of ribbons -->
+  <PLT_RibbonSize>Tamaño de los lazos</PLT_RibbonSize>
+
+  <!-- EN: How large a toy's ribbon will appear, relative to the toy. -->
+  <PLT_RibbonSizeDesc>El tamaño con el que se verá el lazo de un peluche, en proporción al peluche.</PLT_RibbonSizeDesc>
+
+  <!-- EN: Pastel ribbon colors at styling stations -->
+  <PLT_PastelRibbonColors>Colores pastel para los lazos en el tocador</PLT_PastelRibbonColors>
+
+  <!-- EN: When enabled, a styling station will also offer the pastel ribbon colors that new toys are made with. When disabled, a toy will only be offered the same colors as clothing. Default: {0}. -->
+  <PLT_PastelRibbonColorsDesc>Cuando esté activado, el tocador ofrecerá también los colores pastel que traen los lazos de los peluches nuevos. Cuando esté desactivado, solo ofrecerá para los peluches los mismos colores que para la ropa. Por defecto: {0}.</PLT_PastelRibbonColorsDesc>
+
+  <!-- EN: Previews of held toys will be shown here once a colony is loaded. -->
+  <PLT_HeldToyPreviewNeedsColony>Cuando haya una colonia cargada, aquí se verá cómo quedan los peluches en la mano.</PLT_HeldToyPreviewNeedsColony>
+
+  <!-- EN: Toy types -->
+  <PLT_ToyTypes>Categorías de peluches</PLT_ToyTypes>
+
+  <!-- EN: What new toys can look like. Toys that already exist will keep their animal. -->
+  <PLT_ToyTypesDesc>De qué podrán ser los peluches nuevos. Los que ya existan conservarán su animal.</PLT_ToyTypesDesc>
+
+  <!-- EN: New toys can be {0} of the {1} toy types in your game. -->
+  <PLT_ToyTypesSummary>Los peluches nuevos pueden ser de {0} de los {1} tipos que hay en tu juego.</PLT_ToyTypesSummary>
+
+  <!-- EN: No toy type is enabled, so new toys can be any of the {0} toy types in your game. -->
+  <PLT_ToyTypesSummaryNone>No hay ninguna categoría activada, así que los peluches nuevos pueden ser de cualquiera de los {0} tipos que hay en tu juego.</PLT_ToyTypesSummaryNone>
+
+  <!-- EN:  ({0}) -->
+  <PLT_CountSuffix> ({0})</PLT_CountSuffix>
+
+  <!-- EN: Animals -->
+  <PLT_ToyTypeAnimals>Animales</PLT_ToyTypeAnimals>
+
+  <!-- EN: When enabled, new toys can look like animals. When disabled, they cannot. Default: {0}. -->
+  <PLT_ToyTypeAnimalsDesc>Cuando esté activado, los peluches nuevos podrán tener forma de animal. Cuando esté desactivado, no podrán. Por defecto: {0}.</PLT_ToyTypeAnimalsDesc>
+
+  <!-- EN: Insectoids -->
+  <PLT_ToyTypeInsectoids>Insectoides</PLT_ToyTypeInsectoids>
+
+  <!-- EN: When enabled, new toys can look like insectoids. When disabled, they cannot. Default: {0}. -->
+  <PLT_ToyTypeInsectoidsDesc>Cuando esté activado, los peluches nuevos podrán tener forma de insectoide. Cuando esté desactivado, no podrán. Por defecto: {0}.</PLT_ToyTypeInsectoidsDesc>
+
+  <!-- EN: Mechanoids -->
+  <PLT_ToyTypeMechanoids>Mecanoides</PLT_ToyTypeMechanoids>
+
+  <!-- EN: When enabled, new toys can look like mechanoids. When disabled, they cannot. Default: {0}. -->
+  <PLT_ToyTypeMechanoidsDesc>Cuando esté activado, los peluches nuevos podrán tener forma de mecanoide. Cuando esté desactivado, no podrán. Por defecto: {0}.</PLT_ToyTypeMechanoidsDesc>
+
+  <!-- EN: Dryads -->
+  <PLT_ToyTypeDryads>Dríadas</PLT_ToyTypeDryads>
+
+  <!-- EN: When enabled, new toys can look like dryads. When disabled, they cannot. Default: {0}. -->
+  <PLT_ToyTypeDryadsDesc>Cuando esté activado, los peluches nuevos podrán tener forma de dríada. Cuando esté desactivado, no podrán. Por defecto: {0}.</PLT_ToyTypeDryadsDesc>
+
+  <!-- EN: Entities -->
+  <PLT_ToyTypeEntities>Entidades</PLT_ToyTypeEntities>
+
+  <!-- EN: When enabled, new toys can look like entities. When disabled, they cannot. Default: {0}. -->
+  <PLT_ToyTypeEntitiesDesc>Cuando esté activado, los peluches nuevos podrán tener forma de entidad. Cuando esté desactivado, no podrán. Por defecto: {0}.</PLT_ToyTypeEntitiesDesc>
+
+  <!-- EN: Drones -->
+  <PLT_ToyTypeDrones>Drones</PLT_ToyTypeDrones>
+
+  <!-- EN: When enabled, new toys can look like drones. When disabled, they cannot. Default: {0}. -->
+  <PLT_ToyTypeDronesDesc>Cuando esté activado, los peluches nuevos podrán tener forma de dron. Cuando esté desactivado, no podrán. Por defecto: {0}.</PLT_ToyTypeDronesDesc>
+
+  <!-- EN: Held toy effects -->
+  <PLT_SectionHolding>Efectos de llevar un peluche</PLT_SectionHolding>
+
+  <!-- EN: What a toy will do for the person holding it, and what it will cost them. The mood values are for a toy of normal quality, and a better toy will give more. -->
+  <PLT_SectionHoldingDesc>Lo que un peluche aporta a quien lo lleva en la mano, y lo que le cuesta. Los valores de humor corresponden a un peluche de calidad normal, y serán mayores cuanto mejor sea el peluche.</PLT_SectionHoldingDesc>
+
+  <!-- EN: Manipulation while holding a toy -->
+  <PLT_ToyManipulation>Manipulación con un peluche en la mano</PLT_ToyManipulation>
+
+  <!-- EN: How much of their manipulation a person will keep while a toy is in their hand. At 100%, holding a toy will cost nothing. -->
+  <PLT_ToyManipulationDesc>Cuánta manipulación conservará una persona mientras lleve un peluche en la mano. Al 100%, no perderá nada.</PLT_ToyManipulationDesc>
+
+  <!-- EN: Rest rate bonus -->
+  <PLT_ToyRest>Bonificación de tasa de reposo</PLT_ToyRest>
+
+  <!-- EN: How much faster a person holding a toy will rest. -->
+  <PLT_ToyRestDesc>Cuánto más rápido descansará una persona con un peluche en la mano.</PLT_ToyRestDesc>
+
+  <!-- EN: Mood of adults holding a toy -->
+  <PLT_ToyMoodAdult>Humor de los adultos con un peluche en la mano</PLT_ToyMoodAdult>
+
+  <!-- EN: How much holding a toy will change an adult's mood. -->
+  <PLT_ToyMoodAdultDesc>Cuánto cambiará el humor de un adulto al llevar un peluche en la mano.</PLT_ToyMoodAdultDesc>
+
+  <!-- EN: Mood of children holding a toy -->
+  <PLT_ToyMoodChild>Humor de los niños con un peluche en la mano</PLT_ToyMoodChild>
+
+  <!-- EN: How much holding a toy will change a child's mood. -->
+  <PLT_ToyMoodChildDesc>Cuánto cambiará el humor de un niño al llevar un peluche en la mano.</PLT_ToyMoodChildDesc>
+
+  <!-- EN: Mood of babies holding a toy -->
+  <PLT_ToyMoodBaby>Humor de los bebés con un peluche en la mano</PLT_ToyMoodBaby>
+
+  <!-- EN: How much holding a toy will change a baby's mood. -->
+  <PLT_ToyMoodBabyDesc>Cuánto cambiará el humor de un bebé al llevar un peluche en la mano.</PLT_ToyMoodBabyDesc>
+
+  <!-- EN: Learning rate bonus -->
+  <PLT_ToyLearning>Bonificación de tasa de aprendizaje</PLT_ToyLearning>
+
+  <!-- EN: How much faster a child holding a toy will learn. Below zero, the toy will distract the child and slow their learning. -->
+  <PLT_ToyLearningDesc>Cuánto más rápido aprenderá un niño con un peluche en la mano. Por debajo de cero, el peluche lo distraerá y aprenderá más despacio.</PLT_ToyLearningDesc>
+
+  <!-- EN: Crafting -->
+  <PLT_SectionCrafting>Fabricación</PLT_SectionCrafting>
+
+  <!-- EN: What a toy takes to make. A toy that takes more work or more cloth will also be worth more. -->
+  <PLT_SectionCraftingDesc>Lo que cuesta fabricar un peluche. Si requiere más trabajo o más tela, también valdrá más.</PLT_SectionCraftingDesc>
+
+  <!-- EN: Work to make a toy -->
+  <PLT_ToyWork>Trabajo para fabricar un peluche</PLT_ToyWork>
+
+  <!-- EN: The amount of work it takes to make a toy. -->
+  <PLT_ToyWorkDesc>La cantidad de trabajo necesaria para fabricar un peluche.</PLT_ToyWorkDesc>
+
+  <!-- EN: Cloth to make a toy -->
+  <PLT_ToyCloth>Tela para fabricar un peluche</PLT_ToyCloth>
+
+  <!-- EN: The amount of cloth needed to make one toy. -->
+  <PLT_ToyClothDesc>La cantidad de tela necesaria para fabricar un peluche.</PLT_ToyClothDesc>
+
+  <!-- EN: Downed or dead holders -->
+  <PLT_SectionDownedOrDead>Portadores incapacitados o muertos</PLT_SectionDownedOrDead>
+
+  <!-- EN: Taint toys on death -->
+  <PLT_TaintOnDeath>Los peluches quedan mancillados al morir su portador</PLT_TaintOnDeath>
+
+  <!-- EN: When enabled, a toy held by a person who dies will become tainted, as clothing does. When disabled, it will not be tainted. Default: {0}. -->
+  <PLT_TaintOnDeathDesc>Cuando esté activado, el peluche que lleve una persona al morir quedará mancillado, igual que la ropa. Cuando esté desactivado, no quedará mancillado. Por defecto: {0}.</PLT_TaintOnDeathDesc>
+
+  <!-- EN: Drop toys when downed -->
+  <PLT_DropOnDowned>Soltar el peluche al quedar incapacitado</PLT_DropOnDowned>
+
+  <!-- EN: When enabled, a person who is downed will drop the toy they are holding, unless they are in bed. When disabled, they will keep hold of it. Default: {0}.\n\nUnlike a weapon, a dropped toy will not be picked up again when its holder recovers. -->
+  <PLT_DropOnDownedDesc>Cuando esté activado, quien quede incapacitado soltará el peluche que lleve, salvo que esté en una cama. Cuando esté desactivado, no lo soltará. Por defecto: {0}.\n\nA diferencia de lo que ocurre con las armas, al recuperarse no volverá a recoger el peluche.</PLT_DropOnDownedDesc>
+
+  <!-- EN: Drop toys on death -->
+  <PLT_DropOnDeath>Soltar el peluche al morir</PLT_DropOnDeath>
+
+  <!-- EN: When enabled, a person who dies will drop the toy they are holding beside their body. When disabled, the toy will stay in their hand. Default: {0}. -->
+  <PLT_DropOnDeathDesc>Cuando esté activado, el peluche que lleve una persona al morir caerá junto a su cuerpo. Cuando esté desactivado, se quedará en su mano. Por defecto: {0}.</PLT_DropOnDeathDesc>
+
+  <!-- EN: Compatibility -->
+  <PLT_Compatibility>Compatibilidad</PLT_Compatibility>
+
+  <!-- EN: Skip unsupported modded animals -->
+  <PLT_SkipUnsupportedAnimals>Excluir los animales no compatibles de otros mods</PLT_SkipUnsupportedAnimals>
+
+  <!-- EN: When enabled, new toys will not look like modded animals whose art a toy cannot show properly. When disabled, they can, and those toys will look fainter than others or will be missing parts of the animal. Default: {0}.\n\nThis applies to {1} of the {2} toy types in your game. -->
+  <PLT_SkipUnsupportedAnimalsDesc>Cuando esté activado, los peluches nuevos no podrán ser de animales de otros mods cuyos gráficos no se vean bien en un peluche. Cuando esté desactivado, podrán serlo, pero esos peluches tendrán el contorno más fino que los demás o les faltarán partes del animal. Por defecto: {0}.\n\nEsto afecta a {1} de los {2} tipos de peluche que hay en tu juego.</PLT_SkipUnsupportedAnimalsDesc>
+
+  <!-- EN: Use plain shaders -->
+  <PLT_PlainShaders>Usar shaders básicos</PLT_PlainShaders>
+
+  <!-- EN:  (toy shaders failed to load) -->
+  <PLT_PlainShadersForcedSuffix> (no se han podido cargar los shaders de los peluches)</PLT_PlainShadersForcedSuffix>
+
+  <!-- EN: When enabled, toys will be drawn as their animals are, without the bolder outline a toy normally gets, so toys of large animals will look fainter. When disabled, toys will be drawn with the mod's own shaders. Default: {0}.\n\nEnable this if toys appear as solid pink shapes. -->
+  <PLT_PlainShadersDesc>Cuando esté activado, los peluches se dibujarán igual que sus animales, sin el contorno más grueso que suelen llevar, así que los de animales grandes se distinguirán peor. Cuando esté desactivado, se dibujarán con los shaders propios del mod. Por defecto: {0}.\n\nActiva esta opción si los peluches aparecen como siluetas de color rosa.</PLT_PlainShadersDesc>
+
+  <!-- EN:  ({0}) -->
+  <PLT_DlcSuffix> ({0})</PLT_DlcSuffix>
+
+  <!-- EN:  (requires {0}) -->
+  <PLT_RequiresSuffix> (requiere {0})</PLT_RequiresSuffix>
+
+  <!-- EN: Misc -->
+  <PLT_SectionMisc>Varios</PLT_SectionMisc>
+
+  <!-- EN: Children arriving with a toy -->
+  <PLT_ChildToyChance>Probabilidad de que un niño llegue con un peluche</PLT_ChildToyChance>
+
+  <!-- EN: The chance that a child or baby from outside the colony will arrive holding a toy. -->
+  <PLT_ChildToyChanceDesc>La probabilidad de que un niño o un bebé de fuera de la colonia llegue con un peluche en la mano.</PLT_ChildToyChanceDesc>
+
+  <!-- EN: Choose animal -->
+  <PLT_ChooseAnimal>Elegir animal</PLT_ChooseAnimal>
+
+  <!-- EN: Change which animal this toy looks like. -->
+  <PLT_ChooseAnimalDesc>Cambia el animal de este peluche.</PLT_ChooseAnimalDesc>
+
+  <!-- EN: Choose toy animal -->
+  <PLT_ChooseToyAnimal>Elegir el animal del peluche</PLT_ChooseToyAnimal>
+
+  <!-- EN: Rename toy -->
+  <PLT_RenameToy>Renombrar peluche</PLT_RenameToy>
+
+  <!-- EN: Animal -->
+  <PLT_BillAnimal>Animal</PLT_BillAnimal>
+
+  <!-- EN: The animal that toys made by this bill will look like. With "Any animal", each toy will be a random animal. -->
+  <PLT_BillAnimalDesc>El animal de los peluches que se fabriquen con este proyecto. Con "Cualquier animal", cada peluche será de un animal al azar.</PLT_BillAnimalDesc>
+
+  <!-- EN: Any animal -->
+  <PLT_BillAnyAnimal>Cualquier animal</PLT_BillAnyAnimal>
+
+  <!-- EN: Choose animal... -->
+  <PLT_BillChooseAnimal>Elegir animal...</PLT_BillChooseAnimal>
+
+  <!-- EN: {0} ({1}) -->
+  <PLT_LookQualified>{0} ({1})</PLT_LookQualified>
+
+  <!-- EN: {0}, {1} -->
+  <PLT_LookStageAndGender>{0}, {1}</PLT_LookStageAndGender>
+
+  <!-- EN: alternate {0} -->
+  <PLT_LookAlternate>variante {0}</PLT_LookAlternate>
+
+  <!-- EN: older -->
+  <PLT_LookOlder>con más años</PLT_LookOlder>
+
+  <!-- EN: Toy play learning rate: +{0} -->
+  <PLT_ToyBoxToyPlay>Tasa de aprendizaje al jugar con peluches: +{0}</PLT_ToyBoxToyPlay>
+
+</LanguageData>

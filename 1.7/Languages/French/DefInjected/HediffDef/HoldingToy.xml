@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+
+  <!-- EN: A plush toy held in one hand. With only one hand free, manipulation will be reduced until the toy is put down. -->
+  <PLT_HoldingToy.description>Une peluche tenue en main. Il ne reste qu'une main libre, ce qui réduit la manipulation tant que la peluche n'est pas posée.</PLT_HoldingToy.description>
+
+  <!-- EN: holding a plush toy -->
+  <PLT_HoldingToy.label>peluche en main</PLT_HoldingToy.label>
+
+</LanguageData>

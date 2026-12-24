@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+
+  <!-- EN: A soft cloth toy, stuffed and sewn in the shape of an animal. It can be held in one hand by people of any age.\n\nHolding a plush toy is comforting, most of all for children and babies. It takes up one hand, so the holder's manipulation will be lower. -->
+  <PLT_PlushToy.description>Un jouet tout doux en tissu, cousu et rembourré en forme d'animal. Il se tient d'une main et convient à tous les âges.\n\nAvoir une peluche avec soi est réconfortant, surtout pour les enfants et les bébés. Elle occupe toutefois une main, ce qui réduit la manipulation de la personne qui la tient.</PLT_PlushToy.description>
+
+  <!-- EN: plush toy -->
+  <PLT_PlushToy.label>peluche</PLT_PlushToy.label>
+
+</LanguageData>

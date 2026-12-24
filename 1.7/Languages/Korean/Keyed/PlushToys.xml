@@ -1,0 +1,322 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+
+  <!-- EN: Plush Toys -->
+  <PLT_SettingsCategory>봉제 인형</PLT_SettingsCategory>
+
+  <!-- EN: {0} plush toy -->
+  <PLT_ToyLabel>{0} 봉제 인형</PLT_ToyLabel>
+
+  <!-- EN: {0}, {1} -->
+  <PLT_ToyLabelNamed>{0}, {1}</PLT_ToyLabelNamed>
+
+  <!-- EN: Animal -->
+  <PLT_ToyAnimal>동물</PLT_ToyAnimal>
+
+  <!-- EN: {0} {1} -->
+  <PLT_StatueDescriptionWithToy>{0} {1}</PLT_StatueDescriptionWithToy>
+
+  <!-- EN: enabled -->
+  <PLT_Enabled>활성화됨</PLT_Enabled>
+
+  <!-- EN: disabled -->
+  <PLT_Disabled>비활성화됨</PLT_Disabled>
+
+  <!-- EN:  (default) -->
+  <PLT_DefaultSuffix> (기본값)</PLT_DefaultSuffix>
+
+  <!-- EN: Display -->
+  <PLT_SectionDisplay>표시</PLT_SectionDisplay>
+
+  <!-- EN: Allow changing a toy's animal -->
+  <PLT_AnimalChange>인형의 동물 변경 허용</PLT_AnimalChange>
+
+  <!-- EN: Choose when a toy's animal can be changed. Default: {0}.\n\n{1}: Every toy will be made as a random animal.\n\n{2}: A bill can name the animal for its toys, and a toy that is still being made will have a button for changing its animal.\n\n{3}: Finished toys will have the button too. -->
+  <PLT_AnimalChangeDesc>인형의 동물을 언제 바꿀 수 있는지 정합니다. 기본값: {0}.\n\n{1}: 모든 인형이 무작위 동물로 만들어집니다.\n\n{2}: 계획서에서 어떤 동물의 인형을 만들지 지정할 수 있습니다. 미완성 인형에도 동물을 바꾸는 버튼이 생깁니다.\n\n{3}: 완성된 인형에도 같은 버튼이 생깁니다.</PLT_AnimalChangeDesc>
+
+  <!-- EN: Never -->
+  <PLT_AnimalChangeNever>허용 안 함</PLT_AnimalChangeNever>
+
+  <!-- EN: While unfinished -->
+  <PLT_AnimalChangeWhileUnfinished>미완성일 때만</PLT_AnimalChangeWhileUnfinished>
+
+  <!-- EN: Any time -->
+  <PLT_AnimalChangeAnyTime>언제든지</PLT_AnimalChangeAnyTime>
+
+  <!-- EN: Show held toys -->
+  <PLT_ShowHeldToys>손에 든 인형 표시</PLT_ShowHeldToys>
+
+  <!-- EN: When enabled, a toy will be visible in the hand of the person holding it. When disabled, held toys will be hidden, but they will still have all of their effects. Default: {0}. -->
+  <PLT_ShowHeldToysDesc>활성화하면 들고 있는 인형이 손에 보입니다. 비활성화하면 인형은 보이지 않지만 효과는 모두 그대로 받습니다. 기본값: {0}.</PLT_ShowHeldToysDesc>
+
+  <!-- EN: Ribbons on held toys -->
+  <PLT_RibbonOnHeldToys>손에 든 인형의 리본 표시</PLT_RibbonOnHeldToys>
+
+  <!-- EN: When enabled, a held toy's ribbon will be visible. When disabled, it will be hidden. Default: {0}. -->
+  <PLT_RibbonOnHeldToysDesc>활성화하면 손에 든 인형의 리본이 보입니다. 비활성화하면 리본을 숨깁니다. 기본값: {0}.</PLT_RibbonOnHeldToysDesc>
+
+  <!-- EN: Show toys held by carried people -->
+  <PLT_ShowToysOfCarriedPawns>안겨 있는 사람의 인형 표시</PLT_ShowToysOfCarriedPawns>
+
+  <!-- EN: When enabled, the toy of a baby or anyone else being carried will be visible. When disabled, it will be hidden until they are put down. Default: {0}. -->
+  <PLT_ShowToysOfCarriedPawnsDesc>활성화하면 품에 안긴 아기나 실려 가는 사람이 든 인형도 보입니다. 비활성화하면 내려놓을 때까지 인형을 숨깁니다. 기본값: {0}.</PLT_ShowToysOfCarriedPawnsDesc>
+
+  <!-- EN: Size of toys held by adults -->
+  <PLT_HeldToySizeAdult>성인이 든 인형 크기</PLT_HeldToySizeAdult>
+
+  <!-- EN: How large a toy will appear in an adult's hand, relative to the adult's body. -->
+  <PLT_HeldToySizeAdultDesc>성인의 손에 들린 인형이 몸에 비해 얼마나 크게 보이는지 정합니다.</PLT_HeldToySizeAdultDesc>
+
+  <!-- EN: Size of toys held by preteens -->
+  <PLT_HeldToySizePreteen>9~12세 어린이가 든 인형 크기</PLT_HeldToySizePreteen>
+
+  <!-- EN: How large a toy will appear in a preteen's hand, relative to the preteen's body. -->
+  <PLT_HeldToySizePreteenDesc>9~12세 어린이의 손에 들린 인형이 몸에 비해 얼마나 크게 보이는지 정합니다.</PLT_HeldToySizePreteenDesc>
+
+  <!-- EN: Size of toys held by children -->
+  <PLT_HeldToySizeChild>9세 미만 어린이가 든 인형 크기</PLT_HeldToySizeChild>
+
+  <!-- EN: How large a toy will appear in a child's hand, relative to the child's body. -->
+  <PLT_HeldToySizeChildDesc>9세 미만 어린이의 손에 들린 인형이 몸에 비해 얼마나 크게 보이는지 정합니다.</PLT_HeldToySizeChildDesc>
+
+  <!-- EN: Size of toys held by babies -->
+  <PLT_HeldToySizeBaby>아기가 든 인형 크기</PLT_HeldToySizeBaby>
+
+  <!-- EN: How large a toy will appear in a baby's hand, relative to the baby's body. -->
+  <PLT_HeldToySizeBabyDesc>아기의 손에 들린 인형이 몸에 비해 얼마나 크게 보이는지 정합니다.</PLT_HeldToySizeBabyDesc>
+
+  <!-- EN: Size of toys not being held -->
+  <PLT_GroundToySize>들고 있지 않은 인형 크기</PLT_GroundToySize>
+
+  <!-- EN: How large a toy will appear on the ground or in storage, in cells. -->
+  <PLT_GroundToySizeDesc>바닥에 놓이거나 보관 중인 인형이 몇 칸 크기로 보이는지 정합니다.</PLT_GroundToySizeDesc>
+
+  <!-- EN: {0}c -->
+  <PLT_CellsValue>{0}칸</PLT_CellsValue>
+
+  <!-- EN: Ribbons on toys not being held -->
+  <PLT_RibbonOnLooseToys>들고 있지 않은 인형의 리본 표시</PLT_RibbonOnLooseToys>
+
+  <!-- EN: When enabled, the ribbon of a toy on the ground or in storage will be visible. When disabled, it will be hidden. Default: {0}. -->
+  <PLT_RibbonOnLooseToysDesc>활성화하면 바닥에 놓이거나 보관 중인 인형의 리본이 보입니다. 비활성화하면 리본을 숨깁니다. 기본값: {0}.</PLT_RibbonOnLooseToysDesc>
+
+  <!-- EN: Size of ribbons -->
+  <PLT_RibbonSize>리본 크기</PLT_RibbonSize>
+
+  <!-- EN: How large a toy's ribbon will appear, relative to the toy. -->
+  <PLT_RibbonSizeDesc>리본이 인형에 비해 얼마나 크게 보이는지 정합니다.</PLT_RibbonSizeDesc>
+
+  <!-- EN: Pastel ribbon colors at styling stations -->
+  <PLT_PastelRibbonColors>화장대에 파스텔 리본 색상 추가</PLT_PastelRibbonColors>
+
+  <!-- EN: When enabled, a styling station will also offer the pastel ribbon colors that new toys are made with. When disabled, a toy will only be offered the same colors as clothing. Default: {0}. -->
+  <PLT_PastelRibbonColorsDesc>활성화하면 새 인형의 리본에 쓰이는 파스텔 색상을 화장대에서도 고를 수 있습니다. 비활성화하면 옷과 같은 색상만 고를 수 있습니다. 기본값: {0}.</PLT_PastelRibbonColorsDesc>
+
+  <!-- EN: Previews of held toys will be shown here once a colony is loaded. -->
+  <PLT_HeldToyPreviewNeedsColony>정착지를 불러오면 인형을 든 모습을 여기서 미리 볼 수 있습니다.</PLT_HeldToyPreviewNeedsColony>
+
+  <!-- EN: Toy types -->
+  <PLT_ToyTypes>인형 종류</PLT_ToyTypes>
+
+  <!-- EN: What new toys can look like. Toys that already exist will keep their animal. -->
+  <PLT_ToyTypesDesc>새 인형이 어떤 모습으로 나올 수 있는지 정합니다. 이미 있는 인형의 동물은 바뀌지 않습니다.</PLT_ToyTypesDesc>
+
+  <!-- EN: New toys can be {0} of the {1} toy types in your game. -->
+  <PLT_ToyTypesSummary>게임에 있는 인형 종류 {1}가지 중 {0}가지가 새 인형으로 나올 수 있습니다.</PLT_ToyTypesSummary>
+
+  <!-- EN: No toy type is enabled, so new toys can be any of the {0} toy types in your game. -->
+  <PLT_ToyTypesSummaryNone>활성화된 인형 종류가 없어서 게임에 있는 {0}가지가 모두 새 인형으로 나올 수 있습니다.</PLT_ToyTypesSummaryNone>
+
+  <!-- EN:  ({0}) -->
+  <PLT_CountSuffix> ({0})</PLT_CountSuffix>
+
+  <!-- EN: Animals -->
+  <PLT_ToyTypeAnimals>동물</PLT_ToyTypeAnimals>
+
+  <!-- EN: When enabled, new toys can look like animals. When disabled, they cannot. Default: {0}. -->
+  <PLT_ToyTypeAnimalsDesc>활성화하면 새 인형이 동물 모양으로 나올 수 있습니다. 비활성화하면 나오지 않습니다. 기본값: {0}.</PLT_ToyTypeAnimalsDesc>
+
+  <!-- EN: Insectoids -->
+  <PLT_ToyTypeInsectoids>곤충</PLT_ToyTypeInsectoids>
+
+  <!-- EN: When enabled, new toys can look like insectoids. When disabled, they cannot. Default: {0}. -->
+  <PLT_ToyTypeInsectoidsDesc>활성화하면 새 인형이 곤충 모양으로 나올 수 있습니다. 비활성화하면 나오지 않습니다. 기본값: {0}.</PLT_ToyTypeInsectoidsDesc>
+
+  <!-- EN: Mechanoids -->
+  <PLT_ToyTypeMechanoids>메카노이드</PLT_ToyTypeMechanoids>
+
+  <!-- EN: When enabled, new toys can look like mechanoids. When disabled, they cannot. Default: {0}. -->
+  <PLT_ToyTypeMechanoidsDesc>활성화하면 새 인형이 메카노이드 모양으로 나올 수 있습니다. 비활성화하면 나오지 않습니다. 기본값: {0}.</PLT_ToyTypeMechanoidsDesc>
+
+  <!-- EN: Dryads -->
+  <PLT_ToyTypeDryads>나무지기</PLT_ToyTypeDryads>
+
+  <!-- EN: When enabled, new toys can look like dryads. When disabled, they cannot. Default: {0}. -->
+  <PLT_ToyTypeDryadsDesc>활성화하면 새 인형이 나무지기 모양으로 나올 수 있습니다. 비활성화하면 나오지 않습니다. 기본값: {0}.</PLT_ToyTypeDryadsDesc>
+
+  <!-- EN: Entities -->
+  <PLT_ToyTypeEntities>실체</PLT_ToyTypeEntities>
+
+  <!-- EN: When enabled, new toys can look like entities. When disabled, they cannot. Default: {0}. -->
+  <PLT_ToyTypeEntitiesDesc>활성화하면 새 인형이 실체 모양으로 나올 수 있습니다. 비활성화하면 나오지 않습니다. 기본값: {0}.</PLT_ToyTypeEntitiesDesc>
+
+  <!-- EN: Drones -->
+  <PLT_ToyTypeDrones>드론</PLT_ToyTypeDrones>
+
+  <!-- EN: When enabled, new toys can look like drones. When disabled, they cannot. Default: {0}. -->
+  <PLT_ToyTypeDronesDesc>활성화하면 새 인형이 드론 모양으로 나올 수 있습니다. 비활성화하면 나오지 않습니다. 기본값: {0}.</PLT_ToyTypeDronesDesc>
+
+  <!-- EN: Held toy effects -->
+  <PLT_SectionHolding>들고 있는 인형의 효과</PLT_SectionHolding>
+
+  <!-- EN: What a toy will do for the person holding it, and what it will cost them. The mood values are for a toy of normal quality, and a better toy will give more. -->
+  <PLT_SectionHoldingDesc>인형을 든 사람이 얻는 효과와 치르는 대가입니다. 기분 수치는 평범 품질의 인형을 기준으로 하며, 품질이 더 좋은 인형은 효과도 더 큽니다.</PLT_SectionHoldingDesc>
+
+  <!-- EN: Manipulation while holding a toy -->
+  <PLT_ToyManipulation>인형을 들었을 때의 조작 능력</PLT_ToyManipulation>
+
+  <!-- EN: How much of their manipulation a person will keep while a toy is in their hand. At 100%, holding a toy will cost nothing. -->
+  <PLT_ToyManipulationDesc>인형을 들고 있는 동안 조작 능력이 얼마나 남는지 정합니다. 100%로 두면 인형을 들어도 조작 능력이 떨어지지 않습니다.</PLT_ToyManipulationDesc>
+
+  <!-- EN: Rest rate bonus -->
+  <PLT_ToyRest>수면 효율 보너스</PLT_ToyRest>
+
+  <!-- EN: How much faster a person holding a toy will rest. -->
+  <PLT_ToyRestDesc>인형을 들고 자면 피로가 얼마나 더 빨리 풀리는지 정합니다.</PLT_ToyRestDesc>
+
+  <!-- EN: Mood of adults holding a toy -->
+  <PLT_ToyMoodAdult>인형을 든 성인의 기분</PLT_ToyMoodAdult>
+
+  <!-- EN: How much holding a toy will change an adult's mood. -->
+  <PLT_ToyMoodAdultDesc>인형을 들고 있으면 성인의 기분이 얼마나 달라지는지 정합니다.</PLT_ToyMoodAdultDesc>
+
+  <!-- EN: Mood of children holding a toy -->
+  <PLT_ToyMoodChild>인형을 든 어린이의 기분</PLT_ToyMoodChild>
+
+  <!-- EN: How much holding a toy will change a child's mood. -->
+  <PLT_ToyMoodChildDesc>인형을 들고 있으면 어린이의 기분이 얼마나 달라지는지 정합니다.</PLT_ToyMoodChildDesc>
+
+  <!-- EN: Mood of babies holding a toy -->
+  <PLT_ToyMoodBaby>인형을 든 아기의 기분</PLT_ToyMoodBaby>
+
+  <!-- EN: How much holding a toy will change a baby's mood. -->
+  <PLT_ToyMoodBabyDesc>인형을 들고 있으면 아기의 기분이 얼마나 달라지는지 정합니다.</PLT_ToyMoodBabyDesc>
+
+  <!-- EN: Learning rate bonus -->
+  <PLT_ToyLearning>학습 속도 보너스</PLT_ToyLearning>
+
+  <!-- EN: How much faster a child holding a toy will learn. Below zero, the toy will distract the child and slow their learning. -->
+  <PLT_ToyLearningDesc>인형을 든 어린이가 얼마나 더 빨리 배우는지 정합니다. 0보다 낮추면 인형에 정신이 팔려 오히려 느리게 배웁니다.</PLT_ToyLearningDesc>
+
+  <!-- EN: Crafting -->
+  <PLT_SectionCrafting>제작</PLT_SectionCrafting>
+
+  <!-- EN: What a toy takes to make. A toy that takes more work or more cloth will also be worth more. -->
+  <PLT_SectionCraftingDesc>인형을 만드는 데 드는 작업량과 재료입니다. 작업량이나 천이 많이 들수록 인형의 시장 가치도 올라갑니다.</PLT_SectionCraftingDesc>
+
+  <!-- EN: Work to make a toy -->
+  <PLT_ToyWork>인형 제작 작업량</PLT_ToyWork>
+
+  <!-- EN: The amount of work it takes to make a toy. -->
+  <PLT_ToyWorkDesc>인형 하나를 만드는 데 필요한 작업량입니다.</PLT_ToyWorkDesc>
+
+  <!-- EN: Cloth to make a toy -->
+  <PLT_ToyCloth>인형 제작에 드는 천</PLT_ToyCloth>
+
+  <!-- EN: The amount of cloth needed to make one toy. -->
+  <PLT_ToyClothDesc>인형 하나를 만드는 데 필요한 천의 양입니다.</PLT_ToyClothDesc>
+
+  <!-- EN: Downed or dead holders -->
+  <PLT_SectionDownedOrDead>인형을 든 사람이 쓰러지거나 사망할 때</PLT_SectionDownedOrDead>
+
+  <!-- EN: Taint toys on death -->
+  <PLT_TaintOnDeath>사망 시 인형을 유품으로 취급</PLT_TaintOnDeath>
+
+  <!-- EN: When enabled, a toy held by a person who dies will become tainted, as clothing does. When disabled, it will not be tainted. Default: {0}. -->
+  <PLT_TaintOnDeathDesc>활성화하면 사망한 사람이 들고 있던 인형도 시체에서 벗긴 옷처럼 유품이 됩니다. 비활성화하면 유품이 되지 않습니다. 기본값: {0}.</PLT_TaintOnDeathDesc>
+
+  <!-- EN: Drop toys when downed -->
+  <PLT_DropOnDowned>쓰러지면 인형 떨어뜨리기</PLT_DropOnDowned>
+
+  <!-- EN: When enabled, a person who is downed will drop the toy they are holding, unless they are in bed. When disabled, they will keep hold of it. Default: {0}.\n\nUnlike a weapon, a dropped toy will not be picked up again when its holder recovers. -->
+  <PLT_DropOnDownedDesc>활성화하면 쓰러진 사람이 들고 있던 인형을 떨어뜨립니다. 침대에 누워 있을 때는 떨어뜨리지 않습니다. 비활성화하면 쓰러져도 계속 들고 있습니다. 기본값: {0}.\n\n무기와 달리, 떨어뜨린 인형은 회복한 뒤에도 다시 줍지 않습니다.</PLT_DropOnDownedDesc>
+
+  <!-- EN: Drop toys on death -->
+  <PLT_DropOnDeath>사망 시 인형 떨어뜨리기</PLT_DropOnDeath>
+
+  <!-- EN: When enabled, a person who dies will drop the toy they are holding beside their body. When disabled, the toy will stay in their hand. Default: {0}. -->
+  <PLT_DropOnDeathDesc>활성화하면 사망한 사람이 들고 있던 인형을 시체 옆에 떨어뜨립니다. 비활성화하면 인형이 손에 그대로 남습니다. 기본값: {0}.</PLT_DropOnDeathDesc>
+
+  <!-- EN: Compatibility -->
+  <PLT_Compatibility>호환성</PLT_Compatibility>
+
+  <!-- EN: Skip unsupported modded animals -->
+  <PLT_SkipUnsupportedAnimals>지원되지 않는 모드 동물 제외</PLT_SkipUnsupportedAnimals>
+
+  <!-- EN: When enabled, new toys will not look like modded animals whose art a toy cannot show properly. When disabled, they can, and those toys will look fainter than others or will be missing parts of the animal. Default: {0}.\n\nThis applies to {1} of the {2} toy types in your game. -->
+  <PLT_SkipUnsupportedAnimalsDesc>활성화하면 인형으로 제대로 표현할 수 없는 모드 동물은 새 인형으로 나오지 않습니다. 비활성화하면 이런 동물도 나오지만, 다른 인형보다 흐릿하게 보이거나 몸의 일부가 빠져 있을 수 있습니다. 기본값: {0}.\n\n게임에 있는 인형 종류 {2}가지 중 {1}가지가 여기에 해당합니다.</PLT_SkipUnsupportedAnimalsDesc>
+
+  <!-- EN: Use plain shaders -->
+  <PLT_PlainShaders>기본 셰이더 사용</PLT_PlainShaders>
+
+  <!-- EN:  (toy shaders failed to load) -->
+  <PLT_PlainShadersForcedSuffix> (인형 셰이더를 불러오지 못함)</PLT_PlainShadersForcedSuffix>
+
+  <!-- EN: When enabled, toys will be drawn as their animals are, without the bolder outline a toy normally gets, so toys of large animals will look fainter. When disabled, toys will be drawn with the mod's own shaders. Default: {0}.\n\nEnable this if toys appear as solid pink shapes. -->
+  <PLT_PlainShadersDesc>활성화하면 인형을 특유의 굵은 윤곽선 없이 원래 동물과 똑같은 방식으로 그립니다. 그래서 큰 동물의 인형은 더 흐릿하게 보입니다. 비활성화하면 인형을 이 모드의 전용 셰이더로 그립니다. 기본값: {0}.\n\n인형이 분홍색 덩어리로 보인다면 활성화하세요.</PLT_PlainShadersDesc>
+
+  <!-- EN:  ({0}) -->
+  <PLT_DlcSuffix> ({0})</PLT_DlcSuffix>
+
+  <!-- EN:  (requires {0}) -->
+  <PLT_RequiresSuffix> ({0} 필요)</PLT_RequiresSuffix>
+
+  <!-- EN: Misc -->
+  <PLT_SectionMisc>기타</PLT_SectionMisc>
+
+  <!-- EN: Children arriving with a toy -->
+  <PLT_ChildToyChance>어린이가 인형을 들고 올 확률</PLT_ChildToyChance>
+
+  <!-- EN: The chance that a child or baby from outside the colony will arrive holding a toy. -->
+  <PLT_ChildToyChanceDesc>정착지 밖에서 오는 어린이나 아기가 인형을 들고 있을 확률입니다.</PLT_ChildToyChanceDesc>
+
+  <!-- EN: Choose animal -->
+  <PLT_ChooseAnimal>동물 선택</PLT_ChooseAnimal>
+
+  <!-- EN: Change which animal this toy looks like. -->
+  <PLT_ChooseAnimalDesc>이 인형의 동물을 바꿉니다.</PLT_ChooseAnimalDesc>
+
+  <!-- EN: Choose toy animal -->
+  <PLT_ChooseToyAnimal>인형 동물 선택</PLT_ChooseToyAnimal>
+
+  <!-- EN: Rename toy -->
+  <PLT_RenameToy>인형 이름 변경</PLT_RenameToy>
+
+  <!-- EN: Animal -->
+  <PLT_BillAnimal>동물</PLT_BillAnimal>
+
+  <!-- EN: The animal that toys made by this bill will look like. With "Any animal", each toy will be a random animal. -->
+  <PLT_BillAnimalDesc>이 계획서로 만드는 인형의 동물입니다. '아무 동물'로 두면 인형마다 무작위 동물로 만들어집니다.</PLT_BillAnimalDesc>
+
+  <!-- EN: Any animal -->
+  <PLT_BillAnyAnimal>아무 동물</PLT_BillAnyAnimal>
+
+  <!-- EN: Choose animal... -->
+  <PLT_BillChooseAnimal>동물 선택...</PLT_BillChooseAnimal>
+
+  <!-- EN: {0} ({1}) -->
+  <PLT_LookQualified>{0} ({1})</PLT_LookQualified>
+
+  <!-- EN: {0}, {1} -->
+  <PLT_LookStageAndGender>{0}, {1}</PLT_LookStageAndGender>
+
+  <!-- EN: alternate {0} -->
+  <PLT_LookAlternate>다른 외형 {0}</PLT_LookAlternate>
+
+  <!-- EN: older -->
+  <PLT_LookOlder>나이 든 모습</PLT_LookOlder>
+
+  <!-- EN: Toy play learning rate: +{0} -->
+  <PLT_ToyBoxToyPlay>인형놀이 학습률: +{0}</PLT_ToyBoxToyPlay>
+
+</LanguageData>

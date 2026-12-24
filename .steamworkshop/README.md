@@ -8,7 +8,9 @@ RimWorld. A `Media/` folder for Workshop images can live here later.
 
 One file per language, named after the RimWorld language folders in
 `1.7/Languages/`. English is the source of truth; the others are
-machine-assisted first passes pending native review. Format:
+machine-assisted first passes pending native review. German has no file: it
+ships in game only and its players get the English page (`l10n/workshop.md`).
+Format:
 
 - Line 1: the Workshop title for that language
 - Line 2: blank
@@ -19,6 +21,12 @@ language-agnostic (any language's title matches regardless of UI language)
 and the preview thumbnail already carries the English name. Each title must
 equal that language's Keyed settings-category value (`PLT_SettingsCategory`,
 the checker's `WORKSHOP_TITLE_KEY`).
+
+A translated page is written for its own players, not sentence by sentence:
+it keeps the lines, tags, URLs and facts of `English.txt` and is free inside
+each line. Each language's glossary
+(`.claude/skills/translate/glossary/<Language>.md`) records its choices, the
+FAQ joke included.
 
 Player-facing rules from CLAUDE.md apply here too: no em dashes. The page
 describes behavior and settings; when either changes, update this file in the

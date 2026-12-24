@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+
+  <!-- EN: A soft cloth toy, stuffed and sewn in the shape of an animal. It can be held in one hand by people of any age.\n\nHolding a plush toy is comforting, most of all for children and babies. It takes up one hand, so the holder's manipulation will be lower. -->
+  <PLT_PlushToy.description>用布缝成的柔软玩偶，里面塞着填充物，做成了动物的样子。无论大人小孩，都能单手拿着。\n\n拿着毛绒玩偶能让人感到安慰，对儿童和婴儿尤其如此。不过玩偶会占用一只手，操作能力会因此降低。</PLT_PlushToy.description>
+
+  <!-- EN: plush toy -->
+  <PLT_PlushToy.label>毛绒玩偶</PLT_PlushToy.label>
+
+</LanguageData>

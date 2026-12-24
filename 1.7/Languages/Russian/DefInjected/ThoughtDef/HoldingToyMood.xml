@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+
+  <!-- EN: My toy is soft. I like to squeeze it. -->
+  <PLT_HoldingToyMood.stages.holding_a_plush_toy-0.description>Моя игрушка мягкая. Её приятно тискать.</PLT_HoldingToyMood.stages.holding_a_plush_toy-0.description>
+
+  <!-- EN: holding a plush toy -->
+  <PLT_HoldingToyMood.stages.holding_a_plush_toy-0.label>плюшевая игрушка в руке</PLT_HoldingToyMood.stages.holding_a_plush_toy-0.label>
+
+  <!-- EN: I love my plush toy. It goes everywhere with me. -->
+  <PLT_HoldingToyMood.stages.holding_a_plush_toy-1.description>Обожаю свою плюшевую игрушку. Мы с ней везде ходим вместе.</PLT_HoldingToyMood.stages.holding_a_plush_toy-1.description>
+
+  <!-- EN: holding a plush toy -->
+  <PLT_HoldingToyMood.stages.holding_a_plush_toy-1.label>плюшевая игрушка в руке</PLT_HoldingToyMood.stages.holding_a_plush_toy-1.label>
+
+  <!-- EN: It's a little silly, but holding it makes me feel better. -->
+  <PLT_HoldingToyMood.stages.holding_a_plush_toy-2.description>Глупо, конечно, но с этой игрушкой мне как-то легче на душе.</PLT_HoldingToyMood.stages.holding_a_plush_toy-2.description>
+
+  <!-- EN: holding a plush toy -->
+  <PLT_HoldingToyMood.stages.holding_a_plush_toy-2.label>плюшевая игрушка в руке</PLT_HoldingToyMood.stages.holding_a_plush_toy-2.label>
+
+</LanguageData>

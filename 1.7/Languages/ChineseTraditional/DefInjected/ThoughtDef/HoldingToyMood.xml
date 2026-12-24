@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+
+  <!-- EN: My toy is soft. I like to squeeze it. -->
+  <PLT_HoldingToyMood.stages.holding_a_plush_toy-0.description>玩偶軟軟的，捏起來好舒服。</PLT_HoldingToyMood.stages.holding_a_plush_toy-0.description>
+
+  <!-- EN: holding a plush toy -->
+  <PLT_HoldingToyMood.stages.holding_a_plush_toy-0.label>抱著絨毛玩偶</PLT_HoldingToyMood.stages.holding_a_plush_toy-0.label>
+
+  <!-- EN: I love my plush toy. It goes everywhere with me. -->
+  <PLT_HoldingToyMood.stages.holding_a_plush_toy-1.description>我最愛我的絨毛玩偶了。去哪裡都要帶著它。</PLT_HoldingToyMood.stages.holding_a_plush_toy-1.description>
+
+  <!-- EN: holding a plush toy -->
+  <PLT_HoldingToyMood.stages.holding_a_plush_toy-1.label>抱著絨毛玩偶</PLT_HoldingToyMood.stages.holding_a_plush_toy-1.label>
+
+  <!-- EN: It's a little silly, but holding it makes me feel better. -->
+  <PLT_HoldingToyMood.stages.holding_a_plush_toy-2.description>雖然有點幼稚，但抱著它，心情就好多了。</PLT_HoldingToyMood.stages.holding_a_plush_toy-2.description>
+
+  <!-- EN: holding a plush toy -->
+  <PLT_HoldingToyMood.stages.holding_a_plush_toy-2.label>抱著絨毛玩偶</PLT_HoldingToyMood.stages.holding_a_plush_toy-2.label>
+
+</LanguageData>

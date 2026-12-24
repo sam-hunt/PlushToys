@@ -16,18 +16,18 @@ The mod targets the languages below, chosen by RimWorld's per-language
 audience size. Contributions for any other language RimWorld supports are
 welcome too.
 
-| Language             | Status  | Credit |
-| -------------------- | ------- | ------ |
-| English              | Source  | -      |
-| Simplified Chinese   | Planned | -      |
-| Russian              | Planned | -      |
-| Korean               | Planned | -      |
-| German               | Planned | -      |
-| Spanish              | Planned | -      |
-| French               | Planned | -      |
-| Brazilian Portuguese | Planned | -      |
-| Japanese             | Planned | -      |
-| Traditional Chinese  | Planned | -      |
+| Language             | Status           | Credit |
+| -------------------- | ---------------- | ------ |
+| English              | Source           | -      |
+| Simplified Chinese   | Machine-assisted | -      |
+| Russian              | Machine-assisted | -      |
+| Korean               | Machine-assisted | -      |
+| German               | Machine-assisted | -      |
+| Spanish              | Machine-assisted | -      |
+| French               | Machine-assisted | -      |
+| Brazilian Portuguese | Machine-assisted | -      |
+| Japanese             | Machine-assisted | -      |
+| Traditional Chinese  | Machine-assisted | -      |
 
 Statuses: **Source** (the authoritative English strings), **Machine-assisted**
 (generated with terminology grounded against the official RimWorld
@@ -42,6 +42,9 @@ Brazilian Portuguese likewise means RimWorld's `PortugueseBrazilian` folder.
 European Portuguese (`Portuguese`) is a separate language folder in RimWorld,
 so a translation for it is welcome in its own right rather than as edits to
 this one.
+
+German is translated in game only. Its Workshop page stays in English, so
+there is no `.steamworkshop/Description/German.txt`.
 
 ### Contributing a translation
 

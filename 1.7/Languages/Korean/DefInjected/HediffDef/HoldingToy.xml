@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+
+  <!-- EN: A plush toy held in one hand. With only one hand free, manipulation will be reduced until the toy is put down. -->
+  <PLT_HoldingToy.description>한 손에 봉제 인형을 들고 있습니다. 쓸 수 있는 손이 하나뿐이라 인형을 내려놓을 때까지 조작 능력이 떨어집니다.</PLT_HoldingToy.description>
+
+  <!-- EN: holding a plush toy -->
+  <PLT_HoldingToy.label>봉제 인형을 들고 있음</PLT_HoldingToy.label>
+
+</LanguageData>

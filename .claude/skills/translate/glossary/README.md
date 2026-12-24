@@ -6,9 +6,6 @@ a language's translation that is specific to this mod: how "plush toy" and
 any settings vocabulary are rendered, which vanilla terms they were grounded
 against, and any terms pending native review.
 
-None exist yet: translation passes are deferred until shortly before the
-first release.
-
 Family-shared, mod-independent findings, LanguageWorker mechanics, style
 and corpus rules, and vanilla-grounded common vocabulary, live upstream in
 the `l10n/` submodule at `l10n/languages/<Language>.md` (canonical checkout:

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+
+  <!-- EN: Play pretend with a plush toy. The toy increases the child's learning rate during play, and a toy box nearby increases it further. Requires a plush toy. -->
+  <PLT_ToyPlay.description>Inventez des histoires avec une peluche. Elle augmente le taux d'apprentissage de l'enfant pendant le jeu, et un coffre à jouets à proximité l'augmente encore. Nécessite une peluche.</PLT_ToyPlay.description>
+
+  <!-- EN: toy play -->
+  <PLT_ToyPlay.label>jouer aux peluches</PLT_ToyPlay.label>
+
+</LanguageData>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+
+  <!-- EN: A soft cloth toy, stuffed and sewn in the shape of an animal. It can be held in one hand by people of any age.\n\nHolding a plush toy is comforting, most of all for children and babies. It takes up one hand, so the holder's manipulation will be lower. -->
+  <PLT_PlushToy.description>Мягкая игрушка в виде животного, сшитая из ткани и набитая. Держать её в руке может человек любого возраста.\n\nПлюшевая игрушка успокаивает, особенно детей и младенцев. Но одну руку она занимает, поэтому показатель «Работа» будет ниже.</PLT_PlushToy.description>
+
+  <!-- EN: plush toy -->
+  <PLT_PlushToy.label>плюшевая игрушка</PLT_PlushToy.label>
+
+</LanguageData>

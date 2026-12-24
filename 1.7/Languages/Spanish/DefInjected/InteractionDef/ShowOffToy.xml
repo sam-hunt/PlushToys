@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+
+  <!-- EN: show off a plush toy -->
+  <PLT_ShowOffToy.label>presumir de peluche</PLT_ShowOffToy.label>
+
+  <!-- EN:
+    <li>r_logentry->[INITIATOR_nameDef] showed [RECIPIENT_nameDef] [INITIATOR_possessive] plush toy.</li>
+    <li>r_logentry(p=3)->[INITIATOR_nameDef] [showedoff] [INITIATOR_possessive] plush toy to [RECIPIENT_nameDef].</li>
+    <li>r_logentry(p=0.5)->[INITIATOR_nameDef] held up [INITIATOR_possessive] plush toy for [RECIPIENT_nameDef] to see.</li>
+    <li>showedoff(p=3)->showed off</li>
+    <li>showedoff->proudly showed</li>
+    <li>showedoff->happily showed</li>
+    <li>showedoff->held out</li>
+  -->
+  <PLT_ShowOffToy.logRulesInitiator.rulesStrings>
+    <li>r_logentry->[INITIATOR_nameDef] presumió de peluche ante [RECIPIENT_nameDef].</li>
+    <li>r_logentry(p=3)->[INITIATOR_nameDef] [showedoff] su peluche a [RECIPIENT_nameDef].</li>
+    <li>r_logentry(p=0.5)->[INITIATOR_nameDef] levantó su peluche para que [RECIPIENT_nameDef] lo viera.</li>
+    <li>showedoff(p=3)->le enseñó</li>
+    <li>showedoff->le mostró con orgullo</li>
+    <li>showedoff->le enseñó con mucha ilusión</li>
+    <li>showedoff->le enseñó de cerca</li>
+  </PLT_ShowOffToy.logRulesInitiator.rulesStrings>
+
+</LanguageData>

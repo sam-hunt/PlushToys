@@ -1,0 +1,322 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+
+  <!-- EN: Plush Toys -->
+  <PLT_SettingsCategory>Kuscheltiere</PLT_SettingsCategory>
+
+  <!-- EN: {0} plush toy -->
+  <PLT_ToyLabel>{lookup: {0}; plt_compound}-Kuscheltier</PLT_ToyLabel>
+
+  <!-- EN: {0}, {1} -->
+  <PLT_ToyLabelNamed>{0}, {1}</PLT_ToyLabelNamed>
+
+  <!-- EN: Animal -->
+  <PLT_ToyAnimal>Tier</PLT_ToyAnimal>
+
+  <!-- EN: {0} {1} -->
+  <PLT_StatueDescriptionWithToy>{0} {1}</PLT_StatueDescriptionWithToy>
+
+  <!-- EN: enabled -->
+  <PLT_Enabled>aktiviert</PLT_Enabled>
+
+  <!-- EN: disabled -->
+  <PLT_Disabled>deaktiviert</PLT_Disabled>
+
+  <!-- EN:  (default) -->
+  <PLT_DefaultSuffix> (Standard)</PLT_DefaultSuffix>
+
+  <!-- EN: Display -->
+  <PLT_SectionDisplay>Darstellung</PLT_SectionDisplay>
+
+  <!-- EN: Allow changing a toy's animal -->
+  <PLT_AnimalChange>Tierauswahl für Kuscheltiere</PLT_AnimalChange>
+
+  <!-- EN: Choose when a toy's animal can be changed. Default: {0}.\n\n{1}: Every toy will be made as a random animal.\n\n{2}: A bill can name the animal for its toys, and a toy that is still being made will have a button for changing its animal.\n\n{3}: Finished toys will have the button too. -->
+  <PLT_AnimalChangeDesc>Lege fest, wann du auswählen kannst, welches Tier ein Kuscheltier darstellt. Standard: {0}.\n\n{1}: Das Tier wird immer zufällig bestimmt.\n\n{2}: Du kannst im Auftrag ein Tier festlegen. Solange das Kuscheltier in Arbeit ist, kannst du das Tier außerdem über eine Schaltfläche ändern.\n\n{3}: Du kannst das Tier auch bei fertigen Kuscheltieren noch über die Schaltfläche ändern.</PLT_AnimalChangeDesc>
+
+  <!-- EN: Never -->
+  <PLT_AnimalChangeNever>Nie</PLT_AnimalChangeNever>
+
+  <!-- EN: While unfinished -->
+  <PLT_AnimalChangeWhileUnfinished>Während der Herstellung</PLT_AnimalChangeWhileUnfinished>
+
+  <!-- EN: Any time -->
+  <PLT_AnimalChangeAnyTime>Jederzeit</PLT_AnimalChangeAnyTime>
+
+  <!-- EN: Show held toys -->
+  <PLT_ShowHeldToys>Kuscheltiere in der Hand anzeigen</PLT_ShowHeldToys>
+
+  <!-- EN: When enabled, a toy will be visible in the hand of the person holding it. When disabled, held toys will be hidden, but they will still have all of their effects. Default: {0}. -->
+  <PLT_ShowHeldToysDesc>Wenn aktiviert, siehst du das Kuscheltier in der Hand der Person, die es hält. Wenn deaktiviert, ist es unsichtbar, wirkt aber trotzdem. Standard: {0}.</PLT_ShowHeldToysDesc>
+
+  <!-- EN: Ribbons on held toys -->
+  <PLT_RibbonOnHeldToys>Schleifen an Kuscheltieren in der Hand anzeigen</PLT_RibbonOnHeldToys>
+
+  <!-- EN: When enabled, a held toy's ribbon will be visible. When disabled, it will be hidden. Default: {0}. -->
+  <PLT_RibbonOnHeldToysDesc>Wenn aktiviert, ist bei Kuscheltieren in der Hand die Schleife zu sehen. Wenn deaktiviert, wird sie ausgeblendet. Standard: {0}.</PLT_RibbonOnHeldToysDesc>
+
+  <!-- EN: Show toys held by carried people -->
+  <PLT_ShowToysOfCarriedPawns>Kuscheltiere getragener Personen anzeigen</PLT_ShowToysOfCarriedPawns>
+
+  <!-- EN: When enabled, the toy of a baby or anyone else being carried will be visible. When disabled, it will be hidden until they are put down. Default: {0}. -->
+  <PLT_ShowToysOfCarriedPawnsDesc>Wenn aktiviert, siehst du auch das Kuscheltier eines Babys oder einer anderen Person, die gerade getragen wird. Wenn deaktiviert, wird es ausgeblendet, bis die Person wieder abgesetzt wird. Standard: {0}.</PLT_ShowToysOfCarriedPawnsDesc>
+
+  <!-- EN: Size of toys held by adults -->
+  <PLT_HeldToySizeAdult>Kuscheltiergröße bei Erwachsenen</PLT_HeldToySizeAdult>
+
+  <!-- EN: How large a toy will appear in an adult's hand, relative to the adult's body. -->
+  <PLT_HeldToySizeAdultDesc>Wie groß ein Kuscheltier in der Hand eines Erwachsenen im Verhältnis zum Körper aussieht.</PLT_HeldToySizeAdultDesc>
+
+  <!-- EN: Size of toys held by preteens -->
+  <PLT_HeldToySizePreteen>Kuscheltiergröße bei älteren Kindern</PLT_HeldToySizePreteen>
+
+  <!-- EN: How large a toy will appear in a preteen's hand, relative to the preteen's body. -->
+  <PLT_HeldToySizePreteenDesc>Wie groß ein Kuscheltier in der Hand eines Kindes von 9 bis 12 Jahren im Verhältnis zum Körper aussieht.</PLT_HeldToySizePreteenDesc>
+
+  <!-- EN: Size of toys held by children -->
+  <PLT_HeldToySizeChild>Kuscheltiergröße bei jüngeren Kindern</PLT_HeldToySizeChild>
+
+  <!-- EN: How large a toy will appear in a child's hand, relative to the child's body. -->
+  <PLT_HeldToySizeChildDesc>Wie groß ein Kuscheltier in der Hand eines Kindes unter 9 Jahren im Verhältnis zum Körper aussieht.</PLT_HeldToySizeChildDesc>
+
+  <!-- EN: Size of toys held by babies -->
+  <PLT_HeldToySizeBaby>Kuscheltiergröße bei Babys</PLT_HeldToySizeBaby>
+
+  <!-- EN: How large a toy will appear in a baby's hand, relative to the baby's body. -->
+  <PLT_HeldToySizeBabyDesc>Wie groß ein Kuscheltier in der Hand eines Babys im Verhältnis zum Körper aussieht.</PLT_HeldToySizeBabyDesc>
+
+  <!-- EN: Size of toys not being held -->
+  <PLT_GroundToySize>Größe abgelegter Kuscheltiere</PLT_GroundToySize>
+
+  <!-- EN: How large a toy will appear on the ground or in storage, in cells. -->
+  <PLT_GroundToySizeDesc>Wie groß ein Kuscheltier auf dem Boden oder im Lager aussieht (in Zellen).</PLT_GroundToySizeDesc>
+
+  <!-- EN: {0}c -->
+  <PLT_CellsValue>{0} Zellen</PLT_CellsValue>
+
+  <!-- EN: Ribbons on toys not being held -->
+  <PLT_RibbonOnLooseToys>Schleifen an abgelegten Kuscheltieren anzeigen</PLT_RibbonOnLooseToys>
+
+  <!-- EN: When enabled, the ribbon of a toy on the ground or in storage will be visible. When disabled, it will be hidden. Default: {0}. -->
+  <PLT_RibbonOnLooseToysDesc>Wenn aktiviert, ist bei Kuscheltieren auf dem Boden oder im Lager die Schleife zu sehen. Wenn deaktiviert, wird sie ausgeblendet. Standard: {0}.</PLT_RibbonOnLooseToysDesc>
+
+  <!-- EN: Size of ribbons -->
+  <PLT_RibbonSize>Größe der Schleifen</PLT_RibbonSize>
+
+  <!-- EN: How large a toy's ribbon will appear, relative to the toy. -->
+  <PLT_RibbonSizeDesc>Wie groß die Schleife im Verhältnis zum Kuscheltier aussieht.</PLT_RibbonSizeDesc>
+
+  <!-- EN: Pastel ribbon colors at styling stations -->
+  <PLT_PastelRibbonColors>Schleifen auch in Pastellfarben färben</PLT_PastelRibbonColors>
+
+  <!-- EN: When enabled, a styling station will also offer the pastel ribbon colors that new toys are made with. When disabled, a toy will only be offered the same colors as clothing. Default: {0}. -->
+  <PLT_PastelRibbonColorsDesc>Wenn aktiviert, kannst du Schleifen an einer Styling-Station auch in den Pastellfarben färben, die sie bei neuen Kuscheltieren haben. Wenn deaktiviert, stehen für Schleifen nur dieselben Farben wie für Kleidung zur Auswahl. Standard: {0}.</PLT_PastelRibbonColorsDesc>
+
+  <!-- EN: Previews of held toys will be shown here once a colony is loaded. -->
+  <PLT_HeldToyPreviewNeedsColony>Sobald eine Kolonie geladen ist, siehst du hier eine Vorschau mit Kuscheltieren in der Hand.</PLT_HeldToyPreviewNeedsColony>
+
+  <!-- EN: Toy types -->
+  <PLT_ToyTypes>Vorlagen für neue Kuscheltiere</PLT_ToyTypes>
+
+  <!-- EN: What new toys can look like. Toys that already exist will keep their animal. -->
+  <PLT_ToyTypesDesc>Wie neue Kuscheltiere aussehen können. Bereits vorhandene Kuscheltiere behalten ihr Tier.</PLT_ToyTypesDesc>
+
+  <!-- EN: New toys can be {0} of the {1} toy types in your game. -->
+  <PLT_ToyTypesSummary>Auswahl für neue Kuscheltiere: {0} von {1} Kuscheltierarten in deinem Spiel.</PLT_ToyTypesSummary>
+
+  <!-- EN: No toy type is enabled, so new toys can be any of the {0} toy types in your game. -->
+  <PLT_ToyTypesSummaryNone>Es ist keine Kategorie aktiviert, deshalb kommen für neue Kuscheltiere alle {0} Kuscheltierarten in deinem Spiel infrage.</PLT_ToyTypesSummaryNone>
+
+  <!-- EN:  ({0}) -->
+  <PLT_CountSuffix> ({0})</PLT_CountSuffix>
+
+  <!-- EN: Animals -->
+  <PLT_ToyTypeAnimals>Tiere</PLT_ToyTypeAnimals>
+
+  <!-- EN: When enabled, new toys can look like animals. When disabled, they cannot. Default: {0}. -->
+  <PLT_ToyTypeAnimalsDesc>Wenn aktiviert, können neue Kuscheltiere gewöhnliche Tiere darstellen. Wenn deaktiviert, kommen dafür keine gewöhnlichen Tiere infrage. Standard: {0}.</PLT_ToyTypeAnimalsDesc>
+
+  <!-- EN: Insectoids -->
+  <PLT_ToyTypeInsectoids>Insekten</PLT_ToyTypeInsectoids>
+
+  <!-- EN: When enabled, new toys can look like insectoids. When disabled, they cannot. Default: {0}. -->
+  <PLT_ToyTypeInsectoidsDesc>Wenn aktiviert, können neue Kuscheltiere Insekten darstellen. Wenn deaktiviert, gibt es keine neuen Insekten-Kuscheltiere. Standard: {0}.</PLT_ToyTypeInsectoidsDesc>
+
+  <!-- EN: Mechanoids -->
+  <PLT_ToyTypeMechanoids>Mechanoiden</PLT_ToyTypeMechanoids>
+
+  <!-- EN: When enabled, new toys can look like mechanoids. When disabled, they cannot. Default: {0}. -->
+  <PLT_ToyTypeMechanoidsDesc>Wenn aktiviert, können neue Kuscheltiere Mechanoiden darstellen. Wenn deaktiviert, gibt es keine neuen Mechanoiden-Kuscheltiere. Standard: {0}.</PLT_ToyTypeMechanoidsDesc>
+
+  <!-- EN: Dryads -->
+  <PLT_ToyTypeDryads>Dryaden</PLT_ToyTypeDryads>
+
+  <!-- EN: When enabled, new toys can look like dryads. When disabled, they cannot. Default: {0}. -->
+  <PLT_ToyTypeDryadsDesc>Wenn aktiviert, können neue Kuscheltiere Dryaden darstellen. Wenn deaktiviert, gibt es keine neuen Dryaden-Kuscheltiere. Standard: {0}.</PLT_ToyTypeDryadsDesc>
+
+  <!-- EN: Entities -->
+  <PLT_ToyTypeEntities>Entitäten</PLT_ToyTypeEntities>
+
+  <!-- EN: When enabled, new toys can look like entities. When disabled, they cannot. Default: {0}. -->
+  <PLT_ToyTypeEntitiesDesc>Wenn aktiviert, können neue Kuscheltiere Entitäten darstellen. Wenn deaktiviert, gibt es keine neuen Entitäten-Kuscheltiere. Standard: {0}.</PLT_ToyTypeEntitiesDesc>
+
+  <!-- EN: Drones -->
+  <PLT_ToyTypeDrones>Drohnen</PLT_ToyTypeDrones>
+
+  <!-- EN: When enabled, new toys can look like drones. When disabled, they cannot. Default: {0}. -->
+  <PLT_ToyTypeDronesDesc>Wenn aktiviert, können neue Kuscheltiere Drohnen darstellen. Wenn deaktiviert, gibt es keine neuen Drohnen-Kuscheltiere. Standard: {0}.</PLT_ToyTypeDronesDesc>
+
+  <!-- EN: Held toy effects -->
+  <PLT_SectionHolding>Effekte von Kuscheltieren in der Hand</PLT_SectionHolding>
+
+  <!-- EN: What a toy will do for the person holding it, and what it will cost them. The mood values are for a toy of normal quality, and a better toy will give more. -->
+  <PLT_SectionHoldingDesc>Die Vor- und Nachteile für Personen, die ein Kuscheltier in der Hand halten. Die Stimmungswerte gelten für Kuscheltiere von normaler Qualität. Bei besserer Qualität ist die Wirkung stärker.</PLT_SectionHoldingDesc>
+
+  <!-- EN: Manipulation while holding a toy -->
+  <PLT_ToyManipulation>Arbeitsfähigkeit mit Kuscheltier in der Hand</PLT_ToyManipulation>
+
+  <!-- EN: How much of their manipulation a person will keep while a toy is in their hand. At 100%, holding a toy will cost nothing. -->
+  <PLT_ToyManipulationDesc>Wie viel ihrer Arbeitsfähigkeit eine Person behält, solange sie ein Kuscheltier in der Hand hält. Bei 100% gibt es keinen Abzug.</PLT_ToyManipulationDesc>
+
+  <!-- EN: Rest rate bonus -->
+  <PLT_ToyRest>Erholungsratebonus</PLT_ToyRest>
+
+  <!-- EN: How much faster a person holding a toy will rest. -->
+  <PLT_ToyRestDesc>Um wie viel schneller sich eine Person beim Schlafen erholt, wenn sie ein Kuscheltier in der Hand hält.</PLT_ToyRestDesc>
+
+  <!-- EN: Mood of adults holding a toy -->
+  <PLT_ToyMoodAdult>Stimmungseffekt bei Erwachsenen mit Kuscheltier</PLT_ToyMoodAdult>
+
+  <!-- EN: How much holding a toy will change an adult's mood. -->
+  <PLT_ToyMoodAdultDesc>Wie stark ein Kuscheltier in der Hand die Stimmung von Erwachsenen verändert.</PLT_ToyMoodAdultDesc>
+
+  <!-- EN: Mood of children holding a toy -->
+  <PLT_ToyMoodChild>Stimmungseffekt bei Kindern mit Kuscheltier</PLT_ToyMoodChild>
+
+  <!-- EN: How much holding a toy will change a child's mood. -->
+  <PLT_ToyMoodChildDesc>Wie stark ein Kuscheltier in der Hand die Stimmung von Kindern verändert.</PLT_ToyMoodChildDesc>
+
+  <!-- EN: Mood of babies holding a toy -->
+  <PLT_ToyMoodBaby>Stimmungseffekt bei Babys mit Kuscheltier</PLT_ToyMoodBaby>
+
+  <!-- EN: How much holding a toy will change a baby's mood. -->
+  <PLT_ToyMoodBabyDesc>Wie stark ein Kuscheltier in der Hand die Stimmung von Babys verändert.</PLT_ToyMoodBabyDesc>
+
+  <!-- EN: Learning rate bonus -->
+  <PLT_ToyLearning>Lernratebonus</PLT_ToyLearning>
+
+  <!-- EN: How much faster a child holding a toy will learn. Below zero, the toy will distract the child and slow their learning. -->
+  <PLT_ToyLearningDesc>Um wie viel schneller ein Kind mit einem Kuscheltier in der Hand lernt. Bei Werten unter null lenkt das Kuscheltier das Kind ab, und es lernt langsamer.</PLT_ToyLearningDesc>
+
+  <!-- EN: Crafting -->
+  <PLT_SectionCrafting>Herstellung</PLT_SectionCrafting>
+
+  <!-- EN: What a toy takes to make. A toy that takes more work or more cloth will also be worth more. -->
+  <PLT_SectionCraftingDesc>Was die Herstellung eines Kuscheltiers kostet. Je mehr Arbeit oder Stoff in einem Kuscheltier steckt, desto mehr ist es wert.</PLT_SectionCraftingDesc>
+
+  <!-- EN: Work to make a toy -->
+  <PLT_ToyWork>Herstellungsaufwand pro Kuscheltier</PLT_ToyWork>
+
+  <!-- EN: The amount of work it takes to make a toy. -->
+  <PLT_ToyWorkDesc>Wie viel Arbeit die Herstellung eines Kuscheltiers erfordert.</PLT_ToyWorkDesc>
+
+  <!-- EN: Cloth to make a toy -->
+  <PLT_ToyCloth>Stoff pro Kuscheltier</PLT_ToyCloth>
+
+  <!-- EN: The amount of cloth needed to make one toy. -->
+  <PLT_ToyClothDesc>Wie viel Stoff für ein Kuscheltier benötigt wird.</PLT_ToyClothDesc>
+
+  <!-- EN: Downed or dead holders -->
+  <PLT_SectionDownedOrDead>Wenn Besitzer zu Boden gehen oder sterben</PLT_SectionDownedOrDead>
+
+  <!-- EN: Taint toys on death -->
+  <PLT_TaintOnDeath>Kuscheltiere werden verunreinigt, wenn der Besitzer stirbt</PLT_TaintOnDeath>
+
+  <!-- EN: When enabled, a toy held by a person who dies will become tainted, as clothing does. When disabled, it will not be tainted. Default: {0}. -->
+  <PLT_TaintOnDeathDesc>Wenn aktiviert, wird das Kuscheltier in der Hand einer Person bei ihrem Tod verunreinigt, genau wie ihre Kleidung. Wenn deaktiviert, bleibt es sauber. Standard: {0}.</PLT_TaintOnDeathDesc>
+
+  <!-- EN: Drop toys when downed -->
+  <PLT_DropOnDowned>Kuscheltiere fallen lassen, wenn der Besitzer zu Boden geht</PLT_DropOnDowned>
+
+  <!-- EN: When enabled, a person who is downed will drop the toy they are holding, unless they are in bed. When disabled, they will keep hold of it. Default: {0}.\n\nUnlike a weapon, a dropped toy will not be picked up again when its holder recovers. -->
+  <PLT_DropOnDownedDesc>Wenn aktiviert, lässt eine Person ihr Kuscheltier fallen, wenn sie zu Boden geht. Im Bett behält sie es in der Hand. Wenn deaktiviert, hält sie es immer fest. Standard: {0}.\n\nAnders als eine Waffe wird das Kuscheltier später nicht wieder aufgehoben.</PLT_DropOnDownedDesc>
+
+  <!-- EN: Drop toys on death -->
+  <PLT_DropOnDeath>Kuscheltiere fallen zu Boden, wenn der Besitzer stirbt</PLT_DropOnDeath>
+
+  <!-- EN: When enabled, a person who dies will drop the toy they are holding beside their body. When disabled, the toy will stay in their hand. Default: {0}. -->
+  <PLT_DropOnDeathDesc>Wenn aktiviert, fällt das Kuscheltier zu Boden, wenn die Person stirbt, die es hält. Wenn deaktiviert, bleibt es in ihrer Hand. Standard: {0}.</PLT_DropOnDeathDesc>
+
+  <!-- EN: Compatibility -->
+  <PLT_Compatibility>Kompatibilität</PLT_Compatibility>
+
+  <!-- EN: Skip unsupported modded animals -->
+  <PLT_SkipUnsupportedAnimals>Nicht unterstützte Tiere aus Mods auslassen</PLT_SkipUnsupportedAnimals>
+
+  <!-- EN: When enabled, new toys will not look like modded animals whose art a toy cannot show properly. When disabled, they can, and those toys will look fainter than others or will be missing parts of the animal. Default: {0}.\n\nThis applies to {1} of the {2} toy types in your game. -->
+  <PLT_SkipUnsupportedAnimalsDesc>Manche Tiere aus Mods lassen sich nicht richtig als Kuscheltier darstellen. Wenn aktiviert, kommen sie bei neuen Kuscheltieren nicht vor. Wenn deaktiviert, kommen sie vor, aber ihre Umrisse sind schwächer als bei anderen oder es fehlen Teile des Tieres. Standard: {0}.\n\nDas betrifft {1} der {2} Kuscheltierarten in deinem Spiel.</PLT_SkipUnsupportedAnimalsDesc>
+
+  <!-- EN: Use plain shaders -->
+  <PLT_PlainShaders>Einfache Shader verwenden</PLT_PlainShaders>
+
+  <!-- EN:  (toy shaders failed to load) -->
+  <PLT_PlainShadersForcedSuffix> (Kuscheltier-Shader konnten nicht geladen werden)</PLT_PlainShadersForcedSuffix>
+
+  <!-- EN: When enabled, toys will be drawn as their animals are, without the bolder outline a toy normally gets, so toys of large animals will look fainter. When disabled, toys will be drawn with the mod's own shaders. Default: {0}.\n\nEnable this if toys appear as solid pink shapes. -->
+  <PLT_PlainShadersDesc>Wenn aktiviert, werden Kuscheltiere genauso gezeichnet wie die echten Tiere. Die Umrisse sind dann weniger kräftig, und Kuscheltiere, die große Tiere darstellen, sind schlechter zu erkennen. Wenn deaktiviert, werden sie mit den eigenen Shadern der Mod gezeichnet. Standard: {0}.\n\nAktiviere diese Option, wenn du statt der Kuscheltiere nur rosa Flächen siehst.</PLT_PlainShadersDesc>
+
+  <!-- EN:  ({0}) -->
+  <PLT_DlcSuffix> ({0})</PLT_DlcSuffix>
+
+  <!-- EN:  (requires {0}) -->
+  <PLT_RequiresSuffix> (benötigt {0})</PLT_RequiresSuffix>
+
+  <!-- EN: Misc -->
+  <PLT_SectionMisc>Diverses</PLT_SectionMisc>
+
+  <!-- EN: Children arriving with a toy -->
+  <PLT_ChildToyChance>Chance auf Kuscheltier bei eintreffenden Kindern</PLT_ChildToyChance>
+
+  <!-- EN: The chance that a child or baby from outside the colony will arrive holding a toy. -->
+  <PLT_ChildToyChanceDesc>Wie wahrscheinlich es ist, dass Kinder und Babys, die von außerhalb eintreffen, ein Kuscheltier in der Hand halten.</PLT_ChildToyChanceDesc>
+
+  <!-- EN: Choose animal -->
+  <PLT_ChooseAnimal>Tier auswählen</PLT_ChooseAnimal>
+
+  <!-- EN: Change which animal this toy looks like. -->
+  <PLT_ChooseAnimalDesc>Ändere, welches Tier dieses Kuscheltier darstellt.</PLT_ChooseAnimalDesc>
+
+  <!-- EN: Choose toy animal -->
+  <PLT_ChooseToyAnimal>Tier für das Kuscheltier auswählen</PLT_ChooseToyAnimal>
+
+  <!-- EN: Rename toy -->
+  <PLT_RenameToy>Kuscheltier umbenennen</PLT_RenameToy>
+
+  <!-- EN: Animal -->
+  <PLT_BillAnimal>Tier</PLT_BillAnimal>
+
+  <!-- EN: The animal that toys made by this bill will look like. With "Any animal", each toy will be a random animal. -->
+  <PLT_BillAnimalDesc>Welches Tier die Kuscheltiere aus diesem Auftrag darstellen. Bei 'Beliebiges Tier' entscheidet jedes Mal der Zufall.</PLT_BillAnimalDesc>
+
+  <!-- EN: Any animal -->
+  <PLT_BillAnyAnimal>Beliebiges Tier</PLT_BillAnyAnimal>
+
+  <!-- EN: Choose animal... -->
+  <PLT_BillChooseAnimal>Tier auswählen...</PLT_BillChooseAnimal>
+
+  <!-- EN: {0} ({1}) -->
+  <PLT_LookQualified>{0} ({1})</PLT_LookQualified>
+
+  <!-- EN: {0}, {1} -->
+  <PLT_LookStageAndGender>{0}, {1}</PLT_LookStageAndGender>
+
+  <!-- EN: alternate {0} -->
+  <PLT_LookAlternate>Variante {0}</PLT_LookAlternate>
+
+  <!-- EN: older -->
+  <PLT_LookOlder>älter</PLT_LookOlder>
+
+  <!-- EN: Toy play learning rate: +{0} -->
+  <PLT_ToyBoxToyPlay>Lernrate beim Spielen mit Kuscheltier: +{0}</PLT_ToyBoxToyPlay>
+
+</LanguageData>

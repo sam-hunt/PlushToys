@@ -10,10 +10,10 @@ argument-hint: "[language, e.g. German | update | check]"
 Produce or refresh localization files for Plush Toys. English is the source
 of truth; every other language derives from it.
 
-**Translation passes are deferred until shortly before the first release
-and are expensive.** They run only when the user asks for one in that
-session, one language at a time, and only after the English text is final
-(a pass over draft English is thrown away with the next wording change).
+**Translation passes are expensive.** They run only when the user asks for
+one in that session, one language at a time unless the user asks for more,
+and only after the English text is final (a pass over draft English is
+thrown away with the next wording change).
 Generating or refreshing the expected-key sidecar (step 0 below) is cheap
 and always fine; it is the translation itself that waits.
 
@@ -28,8 +28,8 @@ and only these** (progressive disclosure; if `l10n/` is empty, run
   style rules, and vanilla-grounded common vocabulary. Read ONLY the target
   language's file.
 - `glossary/<Language>.md` (beside this file), this mod's own coined-term
-  table for the target language. Read it in the same pass. None exist yet;
-  the first pass for a language creates it.
+  table for the target language. Read it in the same pass; a language with
+  none gets one from its first pass.
 - `l10n/lessons.md`, cross-language lessons; read when generating a new
   language, skim otherwise.
 - `l10n/workshop.md`, the `.steamworkshop/` conventions, whenever the pass
@@ -50,28 +50,34 @@ notes for the shim or flow edit this repo owes before continuing.
 
 ## This mod's translation surface
 
-- **One Keyed file plus the Workshop page, for now.** No def with text exists
-  yet. `1.7/Languages/English/Keyed/PlushToys.xml` (keys prefixed `PLT_`) is
-  translated to `1.7/Languages/<Language>/Keyed/PlushToys.xml` with the same
-  keys. It holds only `PLT_SettingsCategory` today; the settings window's
-  strings join it when that lands.
-- **Enumerate any DefInjected key set from `Scripts/expected-injections.json`,
-  never from a Languages folder or by scanning `1.7/Defs/`.** The sidecar is
-  a dump of what the live game walks; regenerate it (game closed) with
-  `python3 Scripts/refresh-translation-expectations.py` whenever the
-  checker reports it stale. It is empty today. Once the toy's defs land, its
-  label and description (and the thoughts, interactions and learning
-  activity that follow) arrive through it.
-- **Compat roots will carry strings.** Biotech, Ideology, Anomaly and Odyssey
-  content is optional and lives in gated roots (`1.7/Mods/<Name>/`). Per
-  CLAUDE.md's Localization and Optional-Content Gating section, a gated
-  def's DefInjected file sits in the same root, with the gate's name
-  suffixed to the filename. None exists yet.
-- **Animal names are not ours to translate.** The toy takes its look and
-  name from a pawn kind at runtime, so those strings come from the animal's
-  own mod and the vanilla language files.
-- **Workshop page:** `.steamworkshop/Description/<Language>.txt`, per
-  `l10n/workshop.md` and the folder's own `README.md`.
+- **Keyed:** `1.7/Languages/English/Keyed/PlushToys.xml` (keys prefixed `PLT_`) is
+  translated to `1.7/Languages/<Language>/Keyed/PlushToys.xml` with the same keys. Its XML
+  comments are the translator notes: what each `{0}` is and where a string shows.
+- **DefInjected: enumerate the key set from `Scripts/expected-injections.json`, never from a
+  Languages folder or by scanning `1.7/Defs/`.** The sidecar is a dump of what the live game
+  walks; regenerate it (game closed) with `python3 Scripts/refresh-translation-expectations.py`
+  whenever the checker reports it stale. One file per def under
+  `DefInjected/<DefType>/`, named after the def with the prefix stripped (`PlushToy.xml`).
+- **The Biotech compat root carries strings.** The toy play JobDef and LearningDesireDef live
+  in `1.7/Mods/Biotech/`, so their DefInjected files sit in
+  `1.7/Mods/Biotech/Languages/<Language>/`, with the gate's name suffixed to the filename
+  (`ToyPlay_Biotech.xml`), per CLAUDE.md's Localization and Optional-Content Gating section.
+  The Combat Extended root ships a patch with no text.
+- **Two rule packs.** The show-off log rules (`PLT_ShowOffToy.logRulesInitiator.rulesStrings`)
+  and the statue sentence (`PLT_StatueToy.rulePack.rulesStrings`) are translated in the
+  full-list form, and each language shapes its own helper rules, so their element counts
+  differ by language. `r_logentry` and `r_statue_toy` are resolved by name in code and must
+  stay. The symbols the code supplies are listed in `1.7/Defs/RulePackDefs/StatueToy.xml` and
+  `Source/1.7/Core/ToyGrammar.cs`.
+- **Animal names are not ours to translate.** The toy takes its look and name from a pawn kind
+  at runtime, so those strings come from the animal's own mod and the vanilla language files.
+  `PLT_ToyLabel` receives that label bare (uninflected, any gender, possibly untranslated), so
+  each language composes the toy's label in a way that needs no agreement with it; the
+  glossary records how.
+- **Workshop page:** `.steamworkshop/Description/<Language>.txt`, per `l10n/workshop.md` and
+  the folder's own `README.md`. German has none (in game only). The page is written for the
+  target language's players, not translated sentence by sentence: same lines, tags and facts
+  as `English.txt`, free phrasing inside each line.
 
 ## This mod's grounding domain
 

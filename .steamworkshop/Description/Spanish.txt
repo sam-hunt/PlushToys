@@ -1,0 +1,59 @@
+Peluches
+
+Llena tu colonia de peluches adorables. Tus colonos podrán coserlos, llevarlos a todas partes, jugar con ellos y, cómo no, presumir de ellos.
+
+[hr][/hr]
+[h2]¡A coser peluches![/h2]
+[list]
+[*]Se hacen con tela en un punto de artesanía o en una mesa de sastrería, sin necesidad de investigar nada.
+[*]Elige el animal en los detalles del proyecto o mientras el peluche esté sin acabar, o déjalo al azar y llévate una sorpresa. La mayoría de los animales de otros mods funcionan sin configurar nada.
+[*]Los niños irán a por uno por su cuenta. Los adultos, solo si se lo ordenas.
+[/list]
+
+[h2]¡Un peluche siempre a mano![/h2]
+[list]
+[*]Llevar un peluche mejora el humor, sobre todo el de los niños y los bebés.
+[*]Para darle uno a un bebé, ordena a un colono que se lo ponga en la mano, igual que cuando vistes a un prisionero.
+[*]Los niños aprenden un poquito más rápido y tienen una nueva actividad de aprendizaje: jugar con peluches.
+[*]Los peluches abultan lo suyo y reducen la manipulación, así que no son lo más práctico para un adulto que tenga que trabajar o defender la colonia.
+[/list]
+
+[h2]¡Y con su lazo![/h2]
+[list]
+[*]Todos los peluches llevan un lazo, para que nadie los confunda con un animal de verdad.
+[*]Los lazos se pueden teñir en el tocador de Ideology.
+[*]En los ajustes del mod puedes agrandarlos, encogerlos o quitarlos del todo.
+[/list]
+
+[hr][/hr]
+[h1]Ajustes[/h1]
+[list]
+[*]Decide si quieres peluches de insectoides, mecanoides, drones y entidades.
+[*]Cambia el tamaño de los peluches u ocúltalos cuando alguien los lleve en la mano: sus efectos se mantienen.
+[*]Ajusta a tu gusto las bonificaciones y cuánto se reduce la manipulación.
+[*]Elige cuánto trabajo y cuánta tela cuesta fabricarlos.
+[/list]
+
+[hr][/hr]
+[h1]Compatibilidad[/h1]
+[list]
+[*]Puedes añadirlo sin problemas a una partida ya empezada, pero quitarlo después puede dar errores.
+[*]Compatible de serie con Combat Extended, Simple Baby Carry, Toddlers y Vanilla Expanded Framework.
+[*]Con los DLC da más de sí: Biotech (niños), Ideology (tinte y dríadas), Anomaly (entidades) y Odyssey (drones).
+[/list]
+
+[hr][/hr]
+[h1]Preguntas frecuentes[/h1]
+
+[b]P: ¿Funciona con los animales, mecanoides y entidades de otros mods?[/b]
+R: Sí, y sin parches.
+
+[b]P: ¡Los peluches, los lazos y las bonificaciones son demasiado grandes! ¡La penalización a la manipulación es demasiado pequeña! ¡El jamón ibérico se me deshace demasiado en la boca![/b]
+R: Todo se puede cambiar en los ajustes del mod. Tu partida, tus reglas.
+
+[b]P: ¿En qué se diferencia de [url=https://steamcommunity.com/sharedfiles/filedetails/?id=2972704114]Thrumbo Plushie[/url]?[/b]
+R: En ese mod, los peluches son técnicamente armas contundentes, así que los asaltantes tratan a cualquier niño que lleve uno como si fuera armado y van antes a por él. Los de este mod son, técnicamente, una prenda que se lleva en la mano, así que no convierten a los niños en objetivo.
+
+[hr][/hr]
+[h1]Enlaces[/h1]
+Código fuente, descarga manual e informes de errores: [url=https://github.com/sam-hunt/PlushToys]GitHub[/url]

@@ -1,0 +1,59 @@
+Bichinhos de Pelúcia
+
+Faça bichinhos de pelúcia fofinhos, com a cara dos animais do jogo, para a sua colônia levar para todo lado, usar nas brincadeiras e exibir por aí.
+
+[hr][/hr]
+[h2]Mãos à obra![/h2]
+[list]
+[*]Faça as pelúcias com pano, em um ponto de fabricação ou em uma mesa de alfaiate. Não precisa de pesquisa.
+[*]Escolha o animal nos detalhes da tarefa ou na própria pelúcia enquanto ela ainda está sendo feita. Ou não escolha nada e veja que bicho vai dar. A maioria dos animais de outros mods funciona de cara.
+[*]As crianças vão atrás de uma pelúcia por conta própria. Já os adultos só pegam uma se você mandar.
+[/list]
+
+[h2]Hora de brincar![/h2]
+[list]
+[*]Andar com uma pelúcia melhora o humor, e crianças e bebês são os que mais aproveitam.
+[*]Para dar uma pelúcia a um bebê, selecione um colono e use o comando "Forçar alvo a vestir", o mesmo que serve para vestir prisioneiros.
+[*]Com uma pelúcia na mão, as crianças aprendem um tiquinho mais rápido e ainda ganham uma nova atividade de aprendizado: brincar com pelúcia.
+[*]A pelúcia ocupa uma das mãos e reduz a manipulação, então não combina muito com quem está trabalhando ou defendendo a colônia.
+[/list]
+
+[h2]Laços![/h2]
+[list]
+[*]Toda pelúcia usa um laço, para ninguém confundir com um animal de verdade.
+[*]Dá para tingir o laço na estação de estilismo da DLC Ideology.
+[*]Nas configurações do mod, você pode aumentar ou diminuir os laços, ou até sumir com eles.
+[/list]
+
+[hr][/hr]
+[h1]Configurações[/h1]
+[list]
+[*]Escolha se também vai ter pelúcia de insetoides, mecanoides, drones e entidades.
+[*]Mude o tamanho das pelúcias ou esconda as que os colonos estão segurando, sem perder os efeitos.
+[*]Ajuste os bônus e a penalidade de manipulação.
+[*]Defina quanto trabalho e quanto pano cada pelúcia exige.
+[/list]
+
+[hr][/hr]
+[h1]Compatibilidade[/h1]
+[list]
+[*]Você pode adicionar o mod a um jogo salvo sem problemas, mas não é seguro removê-lo depois.
+[*]Já vem com suporte a Combat Extended, Simple Baby Carry, Toddlers e Vanilla Expanded Framework.
+[*]Traz conteúdo extra para quem tem Biotech (crianças), Ideology (tingimento, dríades), Anomaly (entidades) e Odyssey (drones).
+[/list]
+
+[hr][/hr]
+[h1]Perguntas frequentes[/h1]
+
+[b]P: Funciona com animais, mecanoides e entidades de outros mods?[/b]
+R: Funciona, e sem precisar de nenhum patch.
+
+[b]P: A pelúcia está grande demais! O laço está grande demais! Os bônus estão altos demais! A penalidade de manipulação está baixa demais! Minha picanha está macia demais![/b]
+R: Tudo isso se ajusta nas configurações do mod. O jogo é seu, as regras também.
+
+[b]P: Qual é a diferença para o [url=https://steamcommunity.com/sharedfiles/filedetails/?id=2972704114]Thrumbo Plushie[/url]?[/b]
+R: Tecnicamente, as pelúcias daquele mod são armas contundentes, então os invasores tratam uma criança com uma delas na mão como ameaça e partem para cima dela primeiro. As deste mod contam como peças de roupa, só que vão na mão, e ninguém vira alvo por causa delas.
+
+[hr][/hr]
+[h1]Links[/h1]
+Código-fonte, download manual e relatos de bugs: [url=https://github.com/sam-hunt/PlushToys]GitHub[/url]
