@@ -77,10 +77,12 @@ public class LearningGiver_ToyPlay : LearningGiver
     }
 
     // The nearest toy the child may take: in a storage place, allowed by the child's apparel
-    // policy, not forbidden or burning, wearable by this child (hands left, life stage), and
-    // reachable and unreserved. The filters mirror JobGiver_OptimizeApparel's candidate checks,
-    // its limit on the danger of the way there included (Pawn.NormalMaxDanger, where a search's
-    // own default lets a pawn through fire or vacuum).
+    // policy, not forbidden or burning, wearable by this child (hands left, and whatever
+    // Apparel.PawnCanWear asks), and reachable and unreserved. The filters mirror
+    // JobGiver_OptimizeApparel's candidate checks (1.7.5041 rev1065), its limit on the danger
+    // of the way there included (Pawn.NormalMaxDanger, where a search's own default lets a
+    // pawn through fire or vacuum). As there, a quest lodger takes nothing: it leaves the map
+    // in what it wears.
     //
     // A toy in an apparel source that lets items be taken (an outfit stand) is not spawned, so
     // no search of the map's things finds it. As that job giver does (1.7.5041 rev1065), the
@@ -91,7 +93,7 @@ public class LearningGiver_ToyPlay : LearningGiver
     private static PlushToy FindStoredToy(Pawn pawn)
     {
         Map map = pawn.MapHeld;
-        if (map == null || !pawn.Spawned || pawn.outfits == null)
+        if (map == null || !pawn.Spawned || pawn.outfits == null || pawn.IsQuestLodger())
             return null;
         ApparelPolicy policy = pawn.outfits.CurrentApparelPolicy;
         PlushToy best = GenClosest.ClosestThingReachable(
@@ -131,11 +133,14 @@ public class LearningGiver_ToyPlay : LearningGiver
         return best;
     }
 
-    // The checks a toy passes wherever it is stored.
+    // The checks a toy passes wherever it is stored. PawnCanWear and HasPartsToWear are the
+    // two Pawn_ApparelTracker.Wear refuses on, and it refuses after taking the toy off the
+    // map, which loses it. PawnCanWear holds the life stage, and it is the method a mod
+    // patches to keep apparel from a race.
     private static bool MayTake(Pawn pawn, ApparelPolicy policy, PlushToy toy) =>
         policy.filter.Allows(toy)
         && toy.IsInAnyStorage()
         && !toy.IsForbidden(pawn)
-        && toy.def.apparel.developmentalStageFilter.Has(pawn.DevelopmentalStage)
+        && toy.PawnCanWear(pawn, ignoreGender: true)
         && ApparelUtility.HasPartsToWear(pawn, toy.def);
 }
