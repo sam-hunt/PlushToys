@@ -1,4 +1,4 @@
-# Plush Toys
+# Plush Toys!
 
 > A RimWorld mod adding cute craftable plush toys that can be taken everywhere, played with, and shown off to others
 
@@ -34,9 +34,9 @@ Adds cute craftable plush toys that can be taken everywhere, played with, and sh
 
 ### Ribbons!
 
-- Toys show a ribbon, so they can be told apart from real animals.
-- Ribbons can be made bigger or smaller or turned off completely in mod settings.
+- Toys show a ribbon, so they can be told apart from actual animals.
 - Ribbons can be dyed at Ideology's styling station.
+- Ribbons can be made bigger or smaller or turned off completely in mod settings.
 
 ## Settings
 
