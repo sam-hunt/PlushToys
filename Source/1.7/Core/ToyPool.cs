@@ -470,7 +470,7 @@ public static class ToyPool
     // so two kinds of one label keep their places.
     private static int CompareKinds(PawnKindDef a, PawnKindDef b)
     {
-        int byLabel = string.Compare(a.label ?? a.defName, b.label ?? b.defName, StringComparison.CurrentCulture);
+        int byLabel = string.Compare(ToyUtility.LabelOf(a), ToyUtility.LabelOf(b), StringComparison.CurrentCulture);
         return byLabel != 0 ? byLabel : string.CompareOrdinal(a.defName, b.defName);
     }
 

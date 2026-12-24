@@ -215,7 +215,7 @@ public class Dialog_ChooseAnimal : Window
     // animal's name alone.
     public static string LabelFor(ToyLook look)
     {
-        string animal = look.kind.LabelCap;
+        string animal = ToyUtility.LabelOf(look.kind).CapitalizeFirst();
         string qualifier = QualifierFor(look);
         return qualifier == null ? animal : (string)"PLT_LookQualified".Translate(animal, qualifier);
     }

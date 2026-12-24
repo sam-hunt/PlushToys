@@ -139,7 +139,7 @@ public partial class PlushToy : Apparel
 
     // The unnamed label of a toy of that look, or the toy def's own for no look.
     public static string PlainLabelFor(ToyLook look, ThingDef toyDef) =>
-        look.IsValid ? (string)"PLT_ToyLabel".Translate(look.kind.label) : toyDef.label;
+        look.IsValid ? (string)"PLT_ToyLabel".Translate(ToyUtility.LabelOf(look.kind)) : toyDef.label;
 
     public void SetNickname(string name, bool typed)
     {
@@ -263,7 +263,7 @@ public partial class PlushToy : Apparel
         string rest = base.GetInspectString();
         if (!look.IsValid)
             return rest;
-        string animal = "PLT_ToyAnimal".Translate() + ": " + look.kind.LabelCap;
+        string animal = "PLT_ToyAnimal".Translate() + ": " + ToyUtility.LabelOf(look.kind).CapitalizeFirst();
         return rest.NullOrEmpty() ? animal : animal + "\n" + rest;
     }
 

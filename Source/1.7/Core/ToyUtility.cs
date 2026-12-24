@@ -7,6 +7,16 @@ namespace PlushToys;
 // Shared lookups and numbers for held toys.
 public static class ToyUtility
 {
+    // An animal kind's name as the player reads it. A kind takes no label from its race, so
+    // a mod's kind may have none, and its race's then stands in, or failing that its def name.
+    public static string LabelOf(PawnKindDef kind)
+    {
+        if (!kind.label.NullOrEmpty())
+            return kind.label;
+        string race = kind.race?.label;
+        return race.NullOrEmpty() ? kind.defName : race;
+    }
+
     // The plush toy a pawn holds, or null. One toy per pawn: two toys share a layer and a body
     // part group, so they can never be worn together.
     public static PlushToy HeldToy(this Pawn pawn)
