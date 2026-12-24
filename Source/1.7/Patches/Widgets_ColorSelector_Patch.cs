@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using HarmonyLib;
 using RimWorld;
@@ -50,14 +51,38 @@ public static class Widgets_ColorSelector_Patch
     // ColorSelector's own inset for its icon.
     private const float IconInset = 5f;
 
-    private static readonly AccessTools.FieldRef<Dialog_StylingStation, Pawn> StationPawn =
-        AccessTools.FieldRefAccess<Dialog_StylingStation, Pawn>("pawn");
+    // Null when the game no longer has the field as named and typed here (StationPawnField),
+    // and the class is then not patched at all (Prepare).
+    private static readonly AccessTools.FieldRef<Dialog_StylingStation, Pawn> StationPawn = StationPawnField();
 
     // The colours the toy's row was last handed: the station's, then the pastels. Public for
     // the visual probe's check (Probe_Ribbon).
     private static readonly List<Color> rowColors = new List<Color>();
 
     public static IReadOnlyList<Color> RowColors => rowColors;
+
+    // Harmony asks before it patches and skips the class on a no, so a station whose pawn
+    // cannot be read costs the toy its row and nothing else: the prefix runs for every colour
+    // selector in the game, and a throw from it would break them all.
+    public static bool Prepare() => StationPawn != null;
+
+    // A reference to the station's private pawn field, or null with a warning when the game
+    // has none of that name and type. Run from the type initializer, which Prepare sets off
+    // inside ModInit's catch; a throw from there would come back out of every later use of
+    // the class.
+    private static AccessTools.FieldRef<Dialog_StylingStation, Pawn> StationPawnField()
+    {
+        try
+        {
+            return AccessTools.FieldRefAccess<Dialog_StylingStation, Pawn>("pawn");
+        }
+        catch (Exception e)
+        {
+            Log.Warning("[Plush Toys] Dialog_StylingStation.pawn could not be read, so the styling station shows a plush toy "
+                + $"as any other apparel, with no ribbon in the picked colour and no pastels: {e.Message}");
+            return null;
+        }
+    }
 
     public static void Prefix(Rect rect, ref Color color, ref List<Color> colors, ref Texture icon, int colorSize)
     {
