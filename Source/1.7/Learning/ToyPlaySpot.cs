@@ -20,11 +20,11 @@ namespace PlushToys;
 // that the child may stand on and reach (standable, not forbidden, no danger), which works
 // the same for a box out of doors.
 //
-// With no toy box, in a room. The room is the child's own bedroom, else the room it is
-// standing in, and only a proper room that is not huge counts (Room.IsHuge is more than 60
-// regions), so a child never wanders across an open field or a hangar to play. The cell is a
-// random one in that room, by the same rules. With no such room or cell the child plays where
-// it stands.
+// With no toy box, in a room. The room is the child's own bedroom, if its bed is on the map
+// the child is on, else the room it is standing in, and only a proper room that is not huge
+// counts (Room.IsHuge is more than 60 regions), so a child never wanders across an open field
+// or a hangar to play. The cell is a random one in that room, by the same rules. With no such
+// room or cell the child plays where it stands.
 //
 // Choosing by the bedroom first, for the box and for the room, keeps the choice independent
 // of where the toy is, which matters for the play job queued behind the fetch (the child is
@@ -54,7 +54,10 @@ public static class ToyPlaySpot
         Map map = pawn.Map;
         if (map == null)
             return pawn.Position;
-        Room bedroom = pawn.ownership?.OwnedBed?.GetRoom();
+        // A child away from home keeps its bed there, and that room's cells are another
+        // map's: only a bed on this map gives a bedroom.
+        Building_Bed bed = pawn.ownership?.OwnedBed;
+        Room bedroom = bed != null && bed.Map == map ? bed.GetRoom() : null;
         toyBox = FindToyBox(pawn, map, bedroom);
         if (toyBox != null)
             return SpotBy(pawn, map, toyBox);
