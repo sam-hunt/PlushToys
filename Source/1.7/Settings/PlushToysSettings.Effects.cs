@@ -37,6 +37,9 @@ namespace PlushToys;
 // read would take what ApplyToDefs wrote for a default, so the toy def read last is
 // remembered and skipped. A row at its default writes the number that was read, not one that
 // went through the slider's units, so an untouched row leaves its def exactly as loaded.
+// As loaded is as Startup.Run read it. An XML patch is in the def before that read; a change
+// another mod makes to one of these fields in code after it is written over when the
+// settings window closes, and stands again after a restart.
 //
 // What a write reaches (1.7.5041 rev1065, decompile-verified):
 //   - StatWorker.StatOffsetFromGear reads the def's list on every call. Need_Rest and

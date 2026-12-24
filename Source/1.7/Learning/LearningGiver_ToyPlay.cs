@@ -26,6 +26,14 @@ namespace PlushToys;
 // that spot is at, if there is one. The queue is checked first so repeated calls never stack
 // play jobs; a queued job whose fetch failed ends at once in the driver (no toy held) and is
 // not requeued.
+// A caller that asks for a job and drops it leaves the queued play job behind. A child
+// reading for its Learning need is one: every 600 ticks its driver checks for a job of a
+// priority this node does not have, so the Wear job is thrown away
+// (JobDriver_Reading, Pawn_JobTracker.CheckForJobOverride; 1.7.5041 rev1065). The play job
+// then starts when the reading ends and ends at once, as one whose fetch failed does.
+// Queueing only for a child with no job would not do: an idle child is given this job by the
+// same check, while its wander job is still the current one (JobGiver_Wander's
+// checkOverrideOnExpire), and would lose the play after the fetch.
 // Only children pass the base check, and a child is the one age that picks a toy up unasked
 // (JobGiver_OptimizeApparel_ApparelScoreGain_Patch), so the two never fight over it.
 public class LearningGiver_ToyPlay : LearningGiver

@@ -144,7 +144,9 @@ public static class ToyPlaySpot
     }
 
     // maxStep limits the cell to that far from the child, and then leaves the child's own
-    // cell out.
+    // cell out. Every cell of the room is listed and shuffled, whatever maxStep is: a room
+    // that is not huge has 60 regions of 144 cells at most, and this runs once for each stop
+    // of a play.
     private static IntVec3 FindIn(Pawn pawn, Map map, Room room, float maxStep = -1f)
     {
         if (room == null || !room.ProperRoom || room.IsHuge)
