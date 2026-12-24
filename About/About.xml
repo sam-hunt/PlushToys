@@ -7,11 +7,9 @@
   <modVersion>0.1.0</modVersion>
   <description>Adds cute craftable plush toys that can be taken everywhere, played with, and shown off to others.
 
-Craft from cloth at a crafting spot or a tailor bench, with no research needed. Choose the animal or wait and see what you get. Most modded animals will work by default too. Each toy shows a ribbon, so it can be told apart from real animals.
+Craft one from cloth at a crafting spot or a tailor bench, with no research needed. Choose the animal or wait and see what you get. Carrying a toy improves mood, and children and babies benefit more. Children also get a new learning activity called toy play. Toys reduce manipulation, so they are less suitable for working adults or defenders.
 
-Carrying a toy improves mood, and children and babies benefit more. Children will also learn a tiny bit faster, and they get a new "toy play" learning activity. Plush toys are bulky and reduce manipulation, so they are less suitable for working adults or defenders.
-
-Integration for Combat Extended, Simple Baby Carry, Toddlers, Vanilla Expanded Framework, and all vanilla DLC.</description>
+Supports most modded animals, Combat Extended, Simple Baby Carry, Toddlers, Vanilla Expanded Framework, and all vanilla DLC.</description>
   <supportedVersions>
     <li>1.7</li>
   </supportedVersions>
