@@ -299,7 +299,8 @@ user asks. Regenerating the sidecar and running the checker are cheap and always
   mod.
 - **`.steamworkshop/`** holds the Workshop title and BBCode description per language (its
   `README.md` has the format). A behavior or settings change it describes updates `English.txt`
-  in the same commit. Its `Preview.gif` is the animated Workshop thumbnail, `About/Preview.png`
-  with generated snow (the README says how it is built): new art in the PNG means a rebuild,
-  while a version bump goes through the `gif-patch` skill on both files, and the release skill
-  sets the GIF on the page after each in-game upload (which resets it to the PNG).
+  in the same commit. Its `Preview.gif` is the animated Workshop thumbnail, the preview picture
+  with generated snow falling, and `About/Preview.png` and `Images/1WorkshopPreview.png` freeze
+  one moment of that snow (the README says how they are built): new art means rebuilding all
+  three, while a version bump goes through the `gif-patch` skill on each file, and the release
+  skill sets the GIF on the page after each in-game upload (which resets it to the PNG).
