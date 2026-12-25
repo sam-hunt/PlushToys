@@ -8,7 +8,7 @@
 [![Favorites](https://img.shields.io/steam/favorites/3862601831?logo=steam&label=favorites)](https://steamcommunity.com/sharedfiles/filedetails/?id=3862601831)
 [![Views](https://img.shields.io/steam/views/3862601831?logo=steam&label=views)](https://steamcommunity.com/sharedfiles/filedetails/?id=3862601831)
 
-![Preview](About/Preview.png)
+![Preview](.steamworkshop/Preview.gif)
 
 ## About
 
