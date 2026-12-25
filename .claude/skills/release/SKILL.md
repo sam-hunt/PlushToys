@@ -289,4 +289,56 @@ No further questions unless something is unexpected:
   them, and the Workshop page has seen none of it. Remind the user to paste
   each listed title and description into the Workshop page's per-language edit
   UI (Steam's own language names differ: schinese, koreana, brazilian, latam,
-  ...).
+  ...). Continue with step 9.
+
+### 9. Publish to the Steam Workshop (stable only)
+
+The upload runs from the game and SteamCMD is run by the user. Walk the user
+through the hand-offs below in order and wait at each one. The change notes and
+per-language text from step 8 are pasted after the upload.
+
+- **Upload from the game.** In the mod list, select Plush Toys, then
+  Advanced... > Upload to Steam Workshop. This uploads the local deploy that
+  step 8 just rebuilt; in one go it sets the content folder, the tags ("Mod"
+  plus every supported version from `About.xml`) and the preview, which it
+  always takes from `About/Preview.png`.
+  - **Upload dialog:** tick both "Build asset pack" and "Don't upload source
+    textures". The uploader then bakes an `Assets.zip` of the textures into
+    the *deployed* copy (`Mods/PlushToys/`) and uploads the pack without the
+    source images it covers, so the Workshop item is not byte for byte the
+    smoke-tested deploy; the next build removes the pack from the deploy, and
+    a later upload bakes it afresh. Dropping the sources is safe only because
+    `supportedVersions` lists 1.7 alone: a 1.6 game ignores the pack.
+- **Animated preview** (only when `.steamworkshop/Preview.gif` exists; skip
+  silently otherwise). The mod list loads `About/Preview.png` through Unity's
+  `LoadImage`, which decodes only PNG and JPG, so a GIF shipped under that name
+  draws nothing in-game. The Workshop preview is a separate Steam call from the
+  content upload, so the page gets the GIF through a preview-only SteamCMD
+  update *after* the in-game upload, which always resets the preview to the
+  static PNG. This bullet therefore repeats on every stable release.
+  - Steam rejects previews of 1 MB or more; check the file first:
+    ```bash
+    stat -c %s .steamworkshop/Preview.gif   # must be below 1048576
+    ```
+  - Write the update manifest (only the keys present are changed; omitting
+    `contentfolder` leaves the uploaded content alone):
+    ```bash
+    printf '"workshopitem"\n{\n    "appid" "294100"\n    "publishedfileid" "%s"\n    "previewfile" "%s"\n}\n' \
+      "$(cat About/PublishedFileId.txt)" "$PWD/.steamworkshop/Preview.gif" \
+      > "${TMPDIR:-/tmp}/PlushToys-preview.vdf"
+    ```
+  - The user runs SteamCMD themselves in a separate terminal (the login
+    prompts for a Steam Guard code, and some reports say it signs the desktop
+    client out, so the game should be closed by now anyway):
+    ```bash
+    ~/steamcmd/steamcmd.sh +login <steam-account> +workshop_build_item "${TMPDIR:-/tmp}/PlushToys-preview.vdf" +quit
+    ```
+    If `~/steamcmd/steamcmd.sh` is missing, it is the Linux build from Valve
+    (`sudo apt install lib32gcc-s1`, then
+    `mkdir -p ~/steamcmd && curl -sqL https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz | tar -zxf - -C ~/steamcmd`);
+    the first run self-updates and takes a minute.
+  - Verify on the page: the thumbnail animates, and the tags still read "Mod"
+    plus the supported versions. SteamCMD cannot set tags and has left them
+    alone so far; if they are ever gone, upload from the game again (which
+    restores them and the static preview), report it, and rerun the SteamCMD
+    update to see whether it repeats.

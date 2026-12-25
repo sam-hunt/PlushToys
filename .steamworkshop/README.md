@@ -5,6 +5,26 @@ ships with the mod (the StageMod manifest never matches it) or is loaded by
 RimWorld. `Images/` holds the page's screenshots, numbered in the order the
 page shows them.
 
+## Preview.gif
+
+The page's animated thumbnail: `About/Preview.png` with snow falling through
+it, 640x360, 100 frames at 25 fps (a four second loop with no seam), about
+half the 1 MiB Steam takes for a preview. The snow is generated and falls
+between the picture's layers: small flakes behind the snowbank, larger ones in
+front of the caribou and the hero, all of it behind the title and the badge.
+Wherever no flake is, the GIF's pixel is the PNG's, so a redrawn PNG means a
+rebuild.
+
+The build is a script, `preview-gif.py`, that works from the picture exported
+as five layers (background, snowfront, caribou, hero, text). Neither is
+tracked: both are kept with the picture's source file, and the script's header
+records the method.
+
+The `release` skill's preview-only SteamCMD update sets the GIF on the page
+after each in-game upload; the game's mod list decodes only PNG and JPG, so
+`About/Preview.png` stays a static image. The version badge is bumped in place
+by the `gif-patch` skill, on the PNG and the GIF alike, never by rebuilding.
+
 ## Description/
 
 One file per language, named after the RimWorld language folders in

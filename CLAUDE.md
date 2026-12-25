@@ -146,7 +146,7 @@ Source/1.7/      - C# source code targeting net10.0
 Tests/1.7/       - Headless xunit tests (repo structure, pure logic)
 Scripts/         - Translation checker, refresh and smoke-test shims over l10n/
 l10n/            - rimworld-l10n toolkit (git submodule, pinned to a release tag)
-.steamworkshop/  - Workshop title and description per language
+.steamworkshop/  - Workshop title and description per language, page images, the animated preview
 Docs/            - Design.md (design index), Design/ (its sections), Specs/ (features specified, not built)
 ProbeShots/      - Visual probe screenshots per run (gitignored)
 LoadFolders.xml  - Tells RimWorld which folders to load per game version
@@ -299,4 +299,7 @@ user asks. Regenerating the sidecar and running the checker are cheap and always
   mod.
 - **`.steamworkshop/`** holds the Workshop title and BBCode description per language (its
   `README.md` has the format). A behavior or settings change it describes updates `English.txt`
-  in the same commit.
+  in the same commit. Its `Preview.gif` is the animated Workshop thumbnail, `About/Preview.png`
+  with generated snow (the README says how it is built): new art in the PNG means a rebuild,
+  while a version bump goes through the `gif-patch` skill on both files, and the release skill
+  sets the GIF on the page after each in-game upload (which resets it to the PNG).
