@@ -147,8 +147,9 @@ python3 Scripts/check-translations.py --strict
 The Workshop title and description live in
 `.steamworkshop/Description/<Language>.txt` — line 1 is the title, then a
 blank line, then the BBCode description; one file per language folder in
-`1.7/Languages/`, English being the source of truth (see
-`.steamworkshop/README.md`).
+`1.7/Languages/` except German, English being the source of truth (see
+`.steamworkshop/README.md`). German ships in game only and its players read
+the English page, so it has no file and never gets one (`l10n/workshop.md`).
 
 - Diff the English source against the last stable release:
   ```bash
@@ -157,7 +158,8 @@ blank line, then the BBCode description; one file per language folder in
   With no stable tag yet (the first release), treat `English.txt` as changed.
   If an earlier RC of this version already translated the change, the
   language files will already match — check before spawning anyone.
-- Also check for languages in `1.7/Languages/` with no description file yet.
+- Also check for languages in `1.7/Languages/` with no description file yet,
+  German excepted.
 - If nothing changed and no file is missing, say so and move on.
 - Otherwise spawn one translation subagent per affected language (cheaper
   model, in parallel) to update or create its file, grounded in the

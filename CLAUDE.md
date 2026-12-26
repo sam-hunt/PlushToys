@@ -146,7 +146,7 @@ Source/1.7/      - C# source code targeting net10.0
 Tests/1.7/       - Headless xunit tests (repo structure, pure logic)
 Scripts/         - Translation checker, refresh and smoke-test shims over l10n/
 l10n/            - rimworld-l10n toolkit (git submodule, pinned to a release tag)
-.steamworkshop/  - Workshop title and description per language, page images, the animated preview
+.steamworkshop/  - Workshop title and description per language but German, page images, the animated preview
 Docs/            - Design.md (design index), Design/ (its sections), Specs/ (features specified, not built)
 ProbeShots/      - Visual probe screenshots per run (gitignored)
 LoadFolders.xml  - Tells RimWorld which folders to load per game version
@@ -297,7 +297,7 @@ user asks. Regenerating the sidecar and running the checker are cheap and always
 - **Startup smoke test (pre-release):** `python3 Scripts/integration-smoke-test.py` (game closed)
   boots the deployed mod on a pinned mod list and fails on any logged error attributed to this
   mod.
-- **`.steamworkshop/`** holds the Workshop title and BBCode description per language (its
+- **`.steamworkshop/`** holds the Workshop title and BBCode description per language but German (its
   `README.md` has the format). A behavior or settings change it describes updates `English.txt`
   in the same commit. Its `Preview.gif` is the animated Workshop thumbnail, the preview picture
   with generated snow falling, and `About/Preview.png` and `Images/1WorkshopPreview.png` freeze
