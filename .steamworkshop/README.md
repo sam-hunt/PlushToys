@@ -13,20 +13,26 @@ half the 1 MiB Steam takes for a preview. The snow is generated and falls
 between the picture's layers: small flakes behind the snowbank, larger ones in
 front of the caribou and the hero, all of it behind the title and the badge.
 
-`About/Preview.png` and `Images/1WorkshopPreview.png` are the same picture
-with one moment of that snow, the GIF's frame 40, each drawn at its own size.
-Away from the flakes all three carry the snowless picture's own pixels, so a
-redrawn picture means rebuilding all three from it.
+`Images/1WorkshopPreview.gif` is the same animation at gallery size, 1438x810:
+the same flakes drawn at that resolution over the same 100 frames, at 88% of
+the 2 MiB Steam takes for a gallery image. Like the screenshots it is uploaded
+by hand through the page's images and videos UI.
 
-The build is a script, `preview-gif.py`, that works from the snowless picture
-and its layers (background, snowbank, caribou, hero, text) exported at both
-sizes. None of that is tracked: it is kept with the picture's source file,
-and the script's header records the method.
+`About/Preview.png` is the same picture with one moment of that snow, the
+GIF's frame 40. Away from the flakes all three carry the snowless picture's
+own pixels, so a redrawn picture means rebuilding all three from it.
+
+The build of all three is a script, `preview-gif.py`, that works from the
+snowless picture and its layers (background, snowbank, caribou, hero, text)
+exported at both sizes. None of that is tracked: it is kept with the picture's
+source file, and the script's header records the method.
 
 The `release` skill's preview-only SteamCMD update sets the GIF on the page
 after each in-game upload; the game's mod list decodes only PNG and JPG, so
 `About/Preview.png` stays a static image. The version badge is bumped in place
-by the `gif-patch` skill, on the PNG and the GIF alike, never by rebuilding.
+by the `gif-patch` skill, on the PNG and both GIFs, never by rebuilding. The
+gallery GIF needs the tool's `--limit 2097152`: its default is the
+thumbnail's 1 MiB.
 
 ## Description/
 
