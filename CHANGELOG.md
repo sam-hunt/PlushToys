@@ -21,6 +21,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - A plush toy on an outfit stand is now drawn on the stand.
+- The animal picker now has a button that opens the selected animal's info card.
 
 ### Changed
 

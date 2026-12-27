@@ -252,6 +252,9 @@ What the design deliberately left out is in `TODOs.md`.
   person of the stand's size would hold it, level with the middle of the mannequin's
   torso, under the held toy's rules: hidden with "Show held toys" off, on a stand facing
   north and on a stand that holds a weapon. The first cut drew nothing: a stand draws worn graphics, and the toy has none.
+- **The picker has an info card button after the selected look's name** (section 8, Decided
+  2026-12-27), for the card of the animal's race. A race still hidden from the player has
+  none, except in god mode.
 
 ## Engine facts
 

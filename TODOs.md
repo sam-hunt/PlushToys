@@ -1,5 +1,7 @@
 # TODOs
 
+- **Hide undiscovered entities (a setting, on by default):** keep an Anomaly entity the colony has not met yet out of the roll and out of the animal picker altogether, except in god mode. Today, with the Entities category on, both offer every entity whether met or not, and only the picker's info card button holds back (Design.md section 8). The game's own test is `Find.HiddenItemsManager.Hidden(race)`, per game, so the pool's enabled list would differ from one save to the next. Not scoped: a toy that already has a hidden look, a bill that names one, and the relic and trader toys that roll outside a colony's bench.
+
 ## Future
 
 - **Toy mood shaped by other mods' traits:** traits that could raise or lower an adult's mood from holding a toy, where today only Psychopath and Inhumanized switch it off. The Sims Traits has Childish (`ST_Childish`), who might get a child's mood from a toy; Vanilla Traits Expanded has Animal Lover and Animal Hater (`VTE_AnimalLover`, `VTE_AnimalHater`), and Cat Person and Dog Person (`VTE_CatPerson`, `VTE_DogPerson`), who might care which animal the toy is. Not scoped: whether it is a stage picked by the worker or a separate thought, and how each trait's text is gated on its mod.

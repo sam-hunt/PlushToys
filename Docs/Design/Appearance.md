@@ -681,6 +681,13 @@ toggle's two behaviours as a choice of "Editable" or "Random".)
     sets the look apart, in the game's own words for life stages and genders ("Elk (adult,
     male)", "Cow (female)", "Horse (alternate 3)"). The search matches that whole name, and
     the name of the selected look is shown between Cancel and Accept.
+  - **An info card button after the selected look's name (Decided 2026-12-27).** It is
+    vanilla's own button and opens the card of the look's race, as vanilla's links from a
+    pawn kind to its animal do (a kind has no card of its own), so every look of one animal
+    opens the same card. The name and the button are centred as a pair. A race still hidden
+    from the player (an Anomaly entity the colony has not met) gets no button, as vanilla
+    kills its own links to a hidden def, except in god mode. The cost is the one window: no
+    patch, no saved state and no text of the mod's own.
   - The window is sized from its cells, so the grid is a whole number of columns and rows
     with one gap all round, and it opens scrolled to the toy's own look. It pauses the game and has Cancel and
     Accept at vanilla's button size, as vanilla's larger editing windows do, and a close X

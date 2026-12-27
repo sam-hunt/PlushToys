@@ -9,8 +9,8 @@ namespace PlushToys;
 // searchable, scrollable grid with one cell per look, so an animal with several (female art,
 // older life stages, alternate skins) takes a run of cells side by side and nothing is
 // tucked behind a second step. Under the grid, between Cancel and Accept, is the name of the
-// look that Accept would apply. Accept commits through IToyDesign.SetLook; Cancel, Escape and
-// the close X discard.
+// look that Accept would apply, and after the name a button for the animal's info card.
+// Accept commits through IToyDesign.SetLook; Cancel, Escape and the close X discard.
 //
 // What is offered is ToyPool.LooksToOffer: the looks the settings allow, plus the toy's own
 // when the settings have since filtered it out. The toy's look is taken as ToyPool.Canonical
@@ -42,6 +42,18 @@ namespace PlushToys;
 //   - it pauses the game and takes Cancel and Accept at vanilla's button size, as vanilla's
 //     larger editing windows do (Dialog_StylingStation), where the xenotype picker commits on
 //     any close.
+// The info card (1.7.5041 rev1065). The button is vanilla's own (Widgets.InfoCardButton, its
+// icon and tooltip), and the card is the one for the look's race, as vanilla's links from a
+// pawn kind to its animal are (the mech charger's, a Gauranlen mode's): a kind has no card of
+// its own, so every look of an animal opens the same one. The name and the button are centred
+// as a pair, and a long name is cut short to leave the button room. The card opens over this
+// window, as it does over vanilla's bill details (Dialog_BillConfig), and is the top window
+// while it is open, so Enter, Escape and a click outside it close the card alone.
+// An Anomaly entity's race is hidden until the colony has met it (ThingDef
+// .hiddenWhileUndiscovered, HiddenItemsManager), and vanilla's links to a hidden def are dead
+// (Dialog_InfoCard.Hyperlink.IsHidden). So is this one: such a look has no button, except in
+// god mode (InfoCardDefFor).
+//
 // Enter accepts: OnAcceptKeyPressed is overridden, where the base would close and discard.
 // Window.closeOnAccept stays on, since the window stack sends Enter only to a window that has
 // it (WindowStack.Notify_PressedAccept, 1.7.5041 rev1065).
@@ -57,6 +69,7 @@ public class Dialog_ChooseAnimal : Window
     private const float TitleHeight = 39f;
     private const float SearchHeight = QuickSearchWidget.WidgetHeight;
     private const float SectionGap = 25f;
+    private const float InfoGap = 6f;
 
     private const float GridWidth = Gap + Columns * Pitch + ScrollbarWidth;
     private const float GridHeight = Gap + Rows * Pitch;
@@ -136,11 +149,38 @@ public class Dialog_ChooseAnimal : Window
             Accept();
         if (selected.look.IsValid)
         {
-            Rect name = new Rect(buttons.x + CloseButSize.x + Gap, buttons.y, buttons.width - 2f * (CloseButSize.x + Gap), buttons.height);
-            Text.Anchor = TextAnchor.MiddleCenter;
-            Widgets.Label(name, selected.label.Truncate(name.width));
-            Text.Anchor = TextAnchor.UpperLeft;
+            Rect between = new Rect(buttons.x + CloseButSize.x + Gap, buttons.y, buttons.width - 2f * (CloseButSize.x + Gap), buttons.height);
+            DoSelectedName(between, selected, InfoCardDefFor(selected.look, DebugSettings.ShowDevGizmos));
         }
+    }
+
+    // The selected look's name and, where it has one, its info card button, centred as a
+    // pair. The label's rect runs on to the end of the space, so a width that only just holds
+    // the name cannot wrap it.
+    private static void DoSelectedName(Rect rect, Entry entry, ThingDef infoCard)
+    {
+        float buttonRoom = infoCard == null ? 0f : InfoGap + Widgets.InfoCardButtonSize;
+        string name = entry.label.Truncate(rect.width - buttonRoom);
+        float nameWidth = Text.CalcSize(name).x;
+        float x = Mathf.Round(rect.x + (rect.width - nameWidth - buttonRoom) / 2f);
+        Text.Anchor = TextAnchor.MiddleLeft;
+        Widgets.Label(new Rect(x, rect.y, rect.xMax - x, rect.height), name);
+        Text.Anchor = TextAnchor.UpperLeft;
+        if (infoCard != null)
+        {
+            Widgets.InfoCardButton(new Rect(x + nameWidth + InfoGap, rect.y + (rect.height - Widgets.InfoCardButtonSize) / 2f,
+                Widgets.InfoCardButtonSize, Widgets.InfoCardButtonSize), infoCard);
+        }
+    }
+
+    // The def whose info card a look's button opens, its animal's race, or null for a look
+    // that gets no button: one whose race is still hidden from the player, unless in god mode.
+    public static ThingDef InfoCardDefFor(ToyLook look, bool godMode)
+    {
+        ThingDef race = look.kind?.race;
+        if (race == null)
+            return null;
+        return godMode || !Find.HiddenItemsManager.Hidden(race) ? race : null;
     }
 
     private void RebuildFiltered()

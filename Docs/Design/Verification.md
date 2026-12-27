@@ -41,7 +41,10 @@ by eye):
   hand as a holder's has.
 - The picker opens scrolled to the toy's own look (a horse's last skin) with whole rows of
   cells, every look of an animal side by side and the selected look named between Cancel and
-  Accept. In god mode it lists the mechanoids, insectoids and entities too. The rename window
+  Accept. In god mode it lists the mechanoids, insectoids and entities too. The info card
+  button sits after the name, the two centred as a pair, and the horse's card opens over the
+  picker with its description and stats and leaves the picker open under it; a chimera,
+  hidden in a new game, has a button in god mode alone (1.7.5041 rev1065). The rename window
   opens on the toy's nickname with its art and a Randomize button,
   and the settings window lays out every row under its header in a list that scrolls, with
   the chance beside its slider, the count of toy types under Toy types, and the six
