@@ -12,8 +12,11 @@ window follows them; a deviation needs the maintainer's sign-off and a comment s
    site naming this exception: a row that only tunes a compat shim for that mod's own content (a
    pose fix for a retexture), a row derived from data that is absent (a per-def row, or a
    trader row whose precondition no loaded def meets, which no single mod name could label), and a
-   row that only changes how gated content behaves where another row, itself shown locked, already
-   advertises that content (Plush Toys' "Hide undiscovered entities" under its Entities cell). Def
+   row that only changes how gated content behaves, where the row, cell or header that switches
+   that content on is itself shown locked for the same mod or DLC (Plush Toys' "Hide undiscovered
+   entities" under its locked Entities cell). Two modifiers of the same content do not excuse each
+   other, and this third kind covers a missing mod or DLC only, never a row's own parent toggle,
+   whose child rows stay greyed. Def
    rows an optional mod or DLC owns go under a grouped header that carries the requirement for
    them (Grouped def rows below).
 2. **A locked row shows a forced value, never the saved one.** A row a missing mod or DLC locks
