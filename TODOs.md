@@ -1,8 +1,9 @@
 # TODOs
 
-## Future
+- update the steam workshop description localizations with the artist credit line
 
-- Animal type on the toy's info card? does this allow custom detail rhs ui? could we show a button going to the picker on the row's detail pane if the mod setting allows it? so it's accessible to players without dropping the toy
+## Future maybes
+
 - **Show-off bubble with the toy really held:** specified in `Docs/Specs/DynamicShowOffBubble.md`, not built. Until then the show-off symbol is the fixed thrumbo silhouette with its bow.
   - **Ribbon in the game's own icons** (Gear tab, trade rows, the info card): deferred, to be built with or after the bubble, since it is the same baked picture handed over as `UIIconOverride` (the spec's section 9, Design.md 4.8).
 - **Toy waggle during play:** turn or bob the toy itself in the hand while a child plays with it (and perhaps while a carer plays with a baby), where today the whole child hops or sways and the toy moves only with it. It would be the held toy's render node worker reading the holder's job. Not looked into: whether the worker's rotation and offset are asked for on every draw or cached with the draw parms, and what a zoomed-out holder shows, since it is drawn from a baked atlas frame.

@@ -17,8 +17,12 @@
        "unfinished" only has to agree with the word for "plush toy". -->
   <PLT_UnfinishedToyLabel>unfinished {0}</PLT_UnfinishedToyLabel>
   <!-- A line of a selected toy's inspect pane, before a colon and the animal's label:
-       "Animal: Husky". -->
+       "Animal: Husky". Also the name of a row of the toy's info card, whose value is the
+       animal's label. -->
   <PLT_ToyAnimal>Animal</PLT_ToyAnimal>
+  <!-- What the info card says of that row when it is selected, above a link to the animal's
+       own info card. -->
+  <PLT_ToyAnimalDesc>The animal this toy looks like.</PLT_ToyAnimalDesc>
 
   <!-- The description of a statue whose subject held a toy, in the statue's Art tab. {0} is
        the game's own description of the statue and {1} the sentence that names the toy

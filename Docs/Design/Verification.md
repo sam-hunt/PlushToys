@@ -183,6 +183,11 @@ Proved by the probe's checks:
   mechanoid (which has its own namer with Biotech and none without); a typed or cleared
   nickname survives any change; an Anomaly entity's toy is unnamed; a relic has no nickname;
   the header button's patch is applied.
+- The info card of a named husky toy has the Animal row under its hit points, fourth of the
+  card's rows, reading "Husky"; selected, the pane beside it has the row's one sentence and
+  "View: Husky" with the husky's icon. A blank toy has no such row. With the card open the
+  toy is changed to an agrihand, and the row reads "Agrihand" and is still selected
+  (1.7.5041 rev1065).
 - The looks (4.1): the game's 156 kinds offer 232 looks, each builds its own art and no two
   of a kind the same; the pig has two, the elk two, the deer three, the horse seven and the
   hermit crab three (its first shell is its body's own art and is named by it). 300 rolls of

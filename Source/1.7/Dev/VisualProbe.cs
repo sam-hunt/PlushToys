@@ -77,6 +77,8 @@ namespace PlushToys;
 // set, then in god mode with every look in the pool), the rename dialog and the settings window
 // one at a time for a shot each (PLT_probe_picker, PLT_probe_picker_all, PLT_probe_picker_info
 // with the selected look's info card open over the picker, PLT_probe_rename,
+// PLT_probe_toy_info with the renamed toy's own info card on its Animal row, which is then
+// checked to follow a change of animal under the open card (Probe_ToyInfoCard.cs),
 // PLT_probe_settings, PLT_probe_settings_held_off with "Show held toys" off, which greys
 // the rows under it, and PLT_probe_settings_sizes with every held size at its largest; the
 // window's previews of held toys are in all three and checked at each, Probe_Preview.cs),
@@ -528,59 +530,84 @@ public class VisualProbe : GameComponent
                 WindowShot("PLT_probe_rename");
                 Advance();
                 break;
+            // The info card of that toy, its Animal row selected once the card has drawn,
+            // then the toy given another animal under the open card (Probe_ToyInfoCard.cs).
             case 44:
+                CloseWindow();
+                OpenWindow(() => Probe_ToyInfoCard.Open(RenameToy()));
+                Advance();
+                break;
+            case 45:
+                Probe_ToyInfoCard.SelectRow();
+                Advance();
+                break;
+            case 46:
+                WindowShot("PLT_probe_toy_info");
+                Check("toy info card", Probe_ToyInfoCard.CheckShown);
+                Advance();
+                break;
+            // A stage of its own: a shot is taken at the end of its frame, after this.
+            case 47:
+                Probe_ToyInfoCard.ChangeAnimal();
+                Advance();
+                break;
+            case 48:
+                Check("toy info card after a change", Probe_ToyInfoCard.CheckFollowed);
+                Advance();
+                break;
+            case 49:
                 CloseWindow();
                 OpenWindow(() => new ProbeModSettingsDialog(LoadedModManager.GetMod<PlushToysMod>()));
                 Advance();
                 break;
-            case 45:
+            case 50:
                 WindowShot("PLT_probe_settings");
                 Check("held toy preview", () => Probe_Preview.Check(true, HeldToyRequested));
                 Advance();
                 break;
-            case 46:
+            case 51:
                 // The child rows under "Show held toys" grey out with it, and the previews
                 // lose their toys. In memory only, and put back before the window closes.
                 PlushToysMod.Settings.showHeldToys = false;
                 Advance();
                 break;
-            case 47:
+            case 52:
                 WindowShot("PLT_probe_settings_held_off");
                 Check("held toy preview, held off", () => Probe_Preview.Check(false, HeldToyRequested));
                 Advance();
                 break;
-            case 48:
+            case 53:
                 // The previews follow the size rows: every held size at its largest.
                 PlushToysMod.Settings.showHeldToys = true;
                 Probe_Preview.SetSizes(true);
                 Advance();
                 break;
-            case 49:
+            case 54:
                 WindowShot("PLT_probe_settings_sizes");
                 Check("held toy preview, largest", () => Probe_Preview.Check(true, HeldToyRequested));
                 Advance();
                 break;
-            case 50:
+            case 55:
                 Probe_Preview.SetSizes(false);
                 CloseWindow();
                 OpenStylingStation();
                 Advance();
                 break;
-            case 51:
+            case 56:
                 WindowShot("PLT_probe_styling");
                 CheckStylingStation();
                 Advance();
                 break;
-            case 52:
+            case 57:
                 CloseWindow();
                 ShowGizmos();
                 Advance();
                 break;
-            case 53:
+            case 58:
                 Shot("PLT_probe_gizmos");
                 Advance();
                 break;
-            case 54:
+            case 59:
                 Find.Selector.ClearSelection();
                 Advance();
                 break;
@@ -590,7 +617,7 @@ public class VisualProbe : GameComponent
             // toy at the bench with the game running, the probe reads the unfinished toy's
             // animal, changes it and completes it, and the finished toy is read. The game runs
             // only while a crafting stage waits and is paused again after.
-            case 55:
+            case 60:
                 Check("unfinished toy look", Probe_UnfinishedToy.CheckLook);
                 Check("unfinished toy gizmo", () => Probe_UnfinishedToy.CheckGizmo(Find.CurrentMap, mapCenter));
                 Probe_UnfinishedToy.SetUpCrafting(Find.CurrentMap, mapCenter);
@@ -603,40 +630,40 @@ public class VisualProbe : GameComponent
                     Trace("probe: shot PLT_probe_bill skipped, no Bill_PlushToy was made");
                 Advance();
                 break;
-            case 56:
+            case 61:
                 WindowShot("PLT_probe_bill");
                 Advance();
                 break;
             // A shot is captured at the end of its frame, so the window is closed a stage later.
-            case 57:
+            case 62:
                 CloseWindow();
                 Advance();
                 break;
-            case 58:
+            case 63:
                 Probe_UnfinishedToy.StartJob();
                 Find.TickManager.CurTimeSpeed = TimeSpeed.Fast;
                 Advance();
                 break;
-            case 59:
+            case 64:
                 if (Probe_UnfinishedToy.PollUnfinished() || stageFrames > CraftWaitFrames)
                 {
                     Find.TickManager.CurTimeSpeed = TimeSpeed.Paused;
                     Advance();
                 }
                 break;
-            case 60:
+            case 65:
                 Probe_UnfinishedToy.ChangeAndComplete();
                 Find.TickManager.CurTimeSpeed = TimeSpeed.Fast;
                 Advance();
                 break;
-            case 61:
+            case 66:
                 if (Probe_UnfinishedToy.PollProduct() || stageFrames > CraftWaitFrames)
                 {
                     Find.TickManager.CurTimeSpeed = TimeSpeed.Paused;
                     Advance();
                 }
                 break;
-            case 62:
+            case 67:
                 Check("bill animal", Probe_UnfinishedToy.CheckBillAnimal);
                 Check("unfinished toy hand-over", Probe_UnfinishedToy.CheckHandOver);
                 Check("unfinished toy label", Probe_UnfinishedToy.CheckLabel);
@@ -644,12 +671,12 @@ public class VisualProbe : GameComponent
                 Advance();
                 break;
             // A child's toy play seen over four stops (Probe_ToyPlayMotion.cs), which GameComponentTick reads.
-            case 63:
+            case 68:
                 Probe_ToyPlayMotion.Start(bedroomChild, bedroomInterior);
                 Find.TickManager.CurTimeSpeed = TimeSpeed.Ultrafast;
                 Advance();
                 break;
-            case 64:
+            case 69:
                 if (Probe_ToyPlayMotion.Done || stageFrames > PlayWaitFrames)
                 {
                     Find.TickManager.CurTimeSpeed = TimeSpeed.Paused;
@@ -659,7 +686,7 @@ public class VisualProbe : GameComponent
                 break;
             // Toy play at a toy box (Probe_ToyBoxPlay.cs), in a room built for it now: a box on
             // the map any sooner would draw the other children at play to it.
-            case 65:
+            case 70:
                 if (Probe_ToyBoxPlay.SetUp(Find.CurrentMap, bedroomChild, bedroomInterior,
                     new CellRect(mapCenter.x + 10, mapCenter.z - 17, 4, 3), South(12, -14), BuildRoom))
                 {
@@ -668,46 +695,46 @@ public class VisualProbe : GameComponent
                 }
                 Advance();
                 break;
-            case 66:
+            case 71:
                 if (Probe_ToyBoxPlay.Done || stageFrames > PlayWaitFrames)
                 {
                     Find.TickManager.CurTimeSpeed = TimeSpeed.Paused;
                     Advance(TransitionGapFrames);
                 }
                 break;
-            case 67:
+            case 72:
                 Shot("PLT_probe_toy_box");
                 Advance();
                 break;
-            case 68:
+            case 73:
                 Check("toy box play", Probe_ToyBoxPlay.Check);
                 Advance();
                 break;
             // The toy shaders' GPU cost (Probe_ShaderCost.cs), many frames long, when asked for.
-            case 69:
+            case 74:
                 if (!GenCommandLine.CommandLineArgPassed("pltshadercost") || Probe_ShaderCost.Step())
                     Advance();
                 break;
             // "Use plain shaders" on and applied: first from far enough out that every holder
             // and statue is drawn and so takes its graphic again, for the check, then the
             // left half of the size ladder, to set beside PLT_probe_sizes_left.
-            case 70:
+            case 75:
                 PlushToysMod.Settings.plainShaders = true;
                 PlushToysMod.Settings.Apply();
                 Find.UIRoot.screenshotMode.Active = true;
                 Frame(LineupCenter(), 30f);
                 Advance(TransitionGapFrames);
                 break;
-            case 71:
+            case 76:
                 Check("plain shaders applied", () => Probe_PlainShaders.CheckApplied(Find.CurrentMap, statuePawns));
                 Frame(LadderCenter(0, LadderSplit - 1), LadderFrameSize(0, LadderSplit - 1));
                 Advance(TransitionGapFrames);
                 break;
-            case 72:
+            case 77:
                 Shot("PLT_probe_sizes_plain");
                 Advance();
                 break;
-            case 73:
+            case 78:
                 PlushToysMod.Settings.plainShaders = false;
                 PlushToysMod.Settings.Apply();
                 Advance();
@@ -715,38 +742,38 @@ public class VisualProbe : GameComponent
             // The settings window with the box ticked as a click ticks it, nothing applied:
             // the held toy tiles follow at once. Then with the box clear and a toy shader
             // marked as broken, scrolled to the row, which is ticked and locked.
-            case 74:
+            case 79:
                 OpenWindow(() => new ProbeModSettingsDialog(LoadedModManager.GetMod<PlushToysMod>()));
                 Advance();
                 break;
-            case 75:
+            case 80:
                 PlushToysMod.Settings.plainShaders = true;
                 Advance(TransitionGapFrames);
                 break;
-            case 76:
+            case 81:
                 WindowShot("PLT_probe_settings_plain");
                 Check("plain shaders in the previews", Probe_PlainShaders.CheckPreview);
                 Advance();
                 break;
-            case 77:
+            case 82:
                 PlushToysMod.Settings.plainShaders = false;
                 Probe_PlainShaders.SetBroken(true);
                 Probe_PlainShaders.ScrollSettingsToEnd();
                 Advance(TransitionGapFrames);
                 break;
-            case 78:
+            case 83:
                 WindowShot("PLT_probe_settings_forced");
                 Check("plain shaders forced in the previews", Probe_PlainShaders.CheckPreview);
                 Advance();
                 break;
-            case 79:
+            case 84:
                 Probe_PlainShaders.SetBroken(false);
                 CloseWindow();
                 PlushToysMod.Settings.Apply();
                 Advance();
                 break;
             // Toys on outfit stands (Probe_OutfitStands.cs), on ground cleared for them now.
-            case 80:
+            case 85:
                 if (!ModsConfig.OdysseyActive)
                 {
                     Check("toys on outfit stands", () => "SKIP no Odyssey");
@@ -760,7 +787,7 @@ public class VisualProbe : GameComponent
                 Frame(Probe_OutfitStands.Center(mapCenter), Probe_OutfitStands.FrameSize);
                 Advance(TransitionGapFrames);
                 break;
-            case 81:
+            case 86:
                 if (ModsConfig.OdysseyActive)
                 {
                     Shot("PLT_probe_stands");

@@ -255,6 +255,12 @@ mirrored when the holder faces west (section 5).
   - **The inspect string names the animal** in its first line ("Animal: Husky"), on every toy
     that has one, as the line under a pet's name gives its kind. It is the only text that
     names a named toy's or a relic's animal.
+  - **The info card has an Animal row (Decided 2026-12-27)**, under the hit points, with a
+    link to the animal's own card, as a Gauranlen tree's card names its dryad. A toy in a
+    hand cannot be selected, so its inspect string is never seen, and the Gear tab's info
+    button opens the card of the toy itself. The cost is one string: no patch and no saved
+    state. A card builds its rows when it opens, so a change of animal tells the game to
+    build them again, for a card that is open on the toy.
   - **Rejected:** "plushie" for the named form (a second noun beside the def's "plush toy",
     for two characters), and the name alone as a book is labelled (it would read as a pet in
     the gear tab and in trade).
@@ -706,9 +712,16 @@ toggle's two behaviours as a choice of "Editable" or "Random".)
 - **Changed: nothing on the holder.** The first cut also showed both gizmos on the bar of a
   selected pawn holding the toy (`Apparel.GetWornGizmos`) and gave Choose animal a fixed icon.
   They cluttered the holder's bar, so they are the toy's alone. Vanilla has no way to select a
-  worn or carried thing, so a toy in a hand is dropped to be renamed or changed (`TODOs.md`
-  holds the open question of a way in from the Gear tab). Rename has since left the gizmo
-  bar altogether (section 4.5).
+  worn or carried thing, so a toy in a hand is dropped to be renamed or changed. Rename has
+  since left the gizmo bar altogether (section 4.5).
+  - **Rejected (2026-12-27): a button for a toy in a hand on its info card**, the one
+    window such a toy opens (the Gear tab's info button), in the pane of its Animal row
+    (section 4.5). The pane draws a row's explanation and its links and nothing else, and
+    a link opens cards and the game's own tabs alone, so the button would be a patch that
+    copies the pane's place from vanilla's layout and reads a private field for the
+    selected row. The card also opens from a visitor's Gear tab and a trade row, where it
+    would need a rule for whose toy it is. Too much for what it gives: at the setting's
+    default a finished toy's animal cannot be changed at all.
 - Picker: our own `Window`. Vanilla has no reusable grid picker. Model the cells on
   `RimWorld/Dialog_SelectXenotypeIcon.cs`, the search on `QuickSearchWidget`, and the family's
   `~/dev/UniqueWeaponsUnbound/Source/1.6/UI/Dialog_WeaponCustomization.Texture.cs`. Commit on

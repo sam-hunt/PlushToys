@@ -259,6 +259,9 @@ What the design deliberately left out is in `TODOs.md`.
 - **The picker has an info card button after the selected look's name** (section 8, Decided
   2026-12-27), for the card of the animal's race. A race still hidden from the player has
   none, except in god mode.
+- **A toy's info card names its animal** (section 4.5, Decided 2026-12-27), in a row that
+  links to the animal's own card. The first cut named the animal in the label and the
+  inspect string alone, neither of which shows it for a named toy in a hand.
 - **The Sims Traits is supported** (sections 2, 7 and 12, Decided 2026-12-27). An adult with
   its Childish trait gets a child's mood from holding a toy, and takes the toy it fetched
   for toy play back to storage afterwards unless a setting has it keep the toy. The first

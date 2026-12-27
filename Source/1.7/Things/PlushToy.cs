@@ -96,8 +96,24 @@ namespace PlushToys;
 //
 // Inspect string. Its first line names the animal ("Animal: Husky"), as the line under a
 // pet's name does: a named toy's label no longer says, and a relic's never did.
+//
+// Info card. The same animal is a row of the toy's card, under its hit points, with a link
+// to the animal's own card: the one place that names the animal of a toy in a hand, which
+// cannot be selected for its inspect string (the Gear tab's info button opens the card of
+// the toy itself, as a trade or caravan row's does). The row and its link follow the one a
+// Gauranlen tree has for its dryad (CompTreeConnection.SpecialDisplayStats): the link is to
+// the kind's race, since a kind has no card, and a race still hidden from the player gets
+// the greyed "not yet discovered" link vanilla gives any hidden def. A card builds its rows
+// once, when it opens, and keeps them until StatsReportUtility is told to drop them
+// (cachedDrawEntries, cleared by Notify_QuickSearchChanged; 1.7.5041 rev1065), so SetLook
+// tells it: a card open on the toy then shows the new animal on its next draw, with the
+// row still selected.
 public partial class PlushToy : Apparel
 {
+    // Where the Animal row stands among the card's first rows: under the description and
+    // quality (99999) and the hit points (99998), which vanilla gives every such thing.
+    private const int AnimalRowPriority = 99997;
+
     private ToyLook look;
     private string nickname;
     private bool nicknameTyped;
@@ -157,6 +173,8 @@ public partial class PlushToy : Apparel
             nickname = ToyNames.Generate(look);
         graphicVersion = -1;
         cachedName = null;
+        // Has an open info card build its rows again ("Info card" above).
+        StatsReportUtility.Notify_QuickSearchChanged();
         // Refreshes the map mesh and selection state the way a recolour does.
         Notify_ColorChanged();
         Wearer?.Drawer?.renderer?.SetAllGraphicsDirty();
@@ -265,6 +283,18 @@ public partial class PlushToy : Apparel
             return rest;
         string animal = "PLT_ToyAnimal".Translate() + ": " + ToyUtility.LabelOf(look.kind).CapitalizeFirst();
         return rest.NullOrEmpty() ? animal : animal + "\n" + rest;
+    }
+
+    public override IEnumerable<StatDrawEntry> SpecialDisplayStats()
+    {
+        foreach (StatDrawEntry entry in base.SpecialDisplayStats())
+            yield return entry;
+        if (!look.IsValid)
+            yield break;
+        ThingDef race = look.kind.race;
+        yield return new StatDrawEntry(StatCategoryDefOf.BasicsImportant, "PLT_ToyAnimal".Translate(),
+            ToyUtility.LabelOf(look.kind).CapitalizeFirst(), "PLT_ToyAnimalDesc".Translate(), AnimalRowPriority,
+            hyperlinks: race == null ? null : new[] { new Dialog_InfoCard.Hyperlink(race) });
     }
 
     public override void PostMake()
