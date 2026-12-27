@@ -170,8 +170,8 @@ What the design deliberately left out is in `TODOs.md`.
   previews, and needs no colony. The first cut had no previews, so the effect of a size setting on a hard body
   type had to be tried in a colony.
 - **Undiscovered entities are kept out of new toys and out of the picker** (sections 4.1, 8
-  and 12): an Anomaly entity the game still hides from the player is in no roll and not in
-  the picker, behind the setting "Hide undiscovered entities", on by default and shown only
+  and 12): an Anomaly entity the entity codex has not recorded as discovered is in no roll
+  and not in the picker, behind the setting "Hide undiscovered entities", on by default and shown only
   with Anomaly. The first cut offered every entity, met or not, once Entities was ticked.
 - **A kind drawn in parts makes a toy of the whole animal** (sections 4.1, 4.2 and 4.6,
   Changed). Seven Anomaly kinds draw a head, spikes, tentacles or a shell on render nodes of

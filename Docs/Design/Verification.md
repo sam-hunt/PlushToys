@@ -218,11 +218,13 @@ Proved by the probe's checks:
   Seen on the size ladder: the revenant toy has its head, in a child's hand, an adult's and
   on the ground (on 1.7.5041 rev1065).
 - Undiscovered entities (4.1): in a new game with Entities ticked, none of 600 rolls gave an
-  entity the game still hid, the rolls with the entities alone ticked among them, and the
-  picker listed none but a toy's own. A race marked discovered came back into both, and
-  with the setting off every entity was in. One generated map had three entity kinds
-  discovered before the first tick, spawned by the map's own generation, and the next none
-  of the 14 (on 1.7.5041 rev1065).
+  entity the codex had not recorded, the rolls with the entities alone ticked among them,
+  and the picker listed none but a toy's own. A race written into the codex came back into
+  both with the game's hidden list untouched, a race with its codex entry taken away
+  followed the hidden list, and with the setting off every entity was in. On a map whose
+  ancient danger held sleeping fleshbeasts the game had unhidden the bulbfreak and the
+  trispike before the first tick, and both stayed out with the other twelve kinds; on
+  another map it had unhidden none (on 1.7.5041 rev1065).
 - The fit (4.7): every one of the game's 232 looks is measured in the running game, and the
   thrumbo, guinea pig, hare, hive queen, bison, rat and centurion come to the fits their art
   gives when measured outside the game, to within 0.01. Measuring all 216 textures took about

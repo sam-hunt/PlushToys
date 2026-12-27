@@ -102,26 +102,41 @@ public enum ToyCategory
 //     (LacksParts): the toy would be the body alone.
 //
 // Undiscovered entities. While the hideUndiscoveredEntities setting is on, an Anomaly entity
-// the game still hides from the player is kept out of every roll (RandomLook) and out of the
-// picker's list (LooksToOffer), as the game keeps a hidden def out of its storage filters and
-// its searches (Listing_TreeThingFilter, QuickSearchFilter). The test is the game's own,
-// Game.hiddenItemsManager's Hidden on the kind's race (1.7.5041 rev1065):
-//   - A new game hides every ThingDef flagged hiddenWhileUndiscovered, which every entity
-//     race of the DLC is, so a new colony's toys are no entity at all.
-//   - A race stops being hidden when the first thing of it spawns or is unfogged
-//     (Thing.SpawnSetup, Thing.Notify_Unfogged), whether or not the player has seen it: an
-//     unseen sightstealer on the map can already be a toy. The entity codex waits for it
-//     to be seen and is a store of its own; the picker's info card button reads Hidden
-//     too (Dialog_ChooseAnimal), so a toy can be an entity exactly when its card opens.
-//   - The answer is per game, changes while it is played and comes with no signal, so it is
-//     asked at each roll and each opening of the picker and never kept: the enabled lists
-//     and the counts the settings window shows are the same in every game.
-//   - Find.HiddenItemsManager throws with no game loaded, and the field itself is null
-//     until a save from before the game had it is fully loaded, so the manager is read
-//     through Current.Game and nothing is undiscovered without one.
+// the player has not discovered is kept out of every roll (RandomLook) and out of the
+// picker's list (LooksToOffer). The test is the entity codex's record of the kind's race,
+// EntityCodex.Discovered(ThingDef) (1.7.5041 rev1065):
+//   - The codex records a race when a thing of it is seen: spawned or unfogged where the
+//     player can see it, or grown visible (Thing.SpawnSetup, Thing.Notify_Unfogged and
+//     HediffComp_Invisibility, each through AnomalyUtility.ShouldNotifyCodex, which turns
+//     away a fogged thing, a pawn hidden from the player and a spawn during map
+//     generation). The fleshbeasts asleep in an ancient danger are discovered when it is
+//     opened, and a sightstealer when it shows itself.
+//   - It records under every Anomaly playstyle: the check for study being enabled comes
+//     after the record and decides only the message and the letter.
+//   - The record is per race and not per codex entry, so of the four fleshbeasts that share
+//     an entry only those seen can be toys.
+//   - A race no codex entry links (ThingDef.entityCodexEntry is null, as a mod's entity may
+//     be) is never recorded, so for it the test is the game's list of hidden defs,
+//     HiddenItemsManager.Hidden, which the game clears when the first thing of the race
+//     spawns or is unfogged, seen or not. That list is not the test for the rest because
+//     of when it is cleared: map generation clears the fleshbeasts of a sealed ancient
+//     danger, and a toy would tell the player what is inside. The picker's info card
+//     button does read it (Dialog_ChooseAnimal), as the game's own links do, and a race
+//     the codex records in play is unhidden in the same call (EntityCodex.SetDiscovered,
+//     the overload every such caller uses), so an entity that is offered has a card that
+//     opens. The codex's own dev action that discovers everything unhides nothing until
+//     the save is loaded again.
+//   - The answer is per game, changes while it is played and comes with no signal a cache
+//     could trust, so it is asked at each roll and each opening of the picker and never
+//     kept: the enabled lists and the counts the settings window shows are the same in
+//     every game.
+//   - Find.EntityCodex and Find.HiddenItemsManager throw with no game loaded, and either
+//     field is null until a save from before the game had it is fully loaded, so both are
+//     read through Current.Game and nothing is undiscovered without one.
 // Only a kind of the Entity category is asked about, as the setting names: the category
 // needs the DLC (RaceProperties.IsAnomalyEntity), so the setting, whose row is not shown
-// without it, does nothing there either.
+// without it, does nothing there either, and the codex is never asked without the DLC,
+// where it logs an error.
 public static class ToyPool
 {
     private static List<PawnKindDef> all;
@@ -366,7 +381,7 @@ public static class ToyPool
         return looks;
     }
 
-    // True while the kind is an Anomaly entity the game still hides from the player and the
+    // True while the kind is an Anomaly entity the player has not discovered and the
     // settings keep such a kind out of new toys and out of the picker (the header has the
     // test). Never with no game loaded.
     public static bool Undiscovered(PawnKindDef kind)
@@ -383,7 +398,7 @@ public static class ToyPool
     {
         EnsureBuilt();
         var looks = new List<ToyLook>(everything ? allLooks : enabledLooks);
-        HiddenItemsManager hiding = everything ? null : Hiding;
+        Game hiding = everything ? null : Hiding;
         if (hiding != null)
             looks.RemoveAll(look => Undiscovered(look.kind, hiding));
         current = Canonical(current);
@@ -403,7 +418,7 @@ public static class ToyPool
     public static ToyLook RandomLook()
     {
         EnsureBuilt();
-        HiddenItemsManager hiding = Hiding;
+        Game hiding = Hiding;
         if (TryRandomKind(enabled, hiding, out PawnKindDef kind) || TryRandomKind(all, hiding, out kind)
             || all.TryRandomElement(out kind))
             return RandomLookFor(kind);
@@ -508,19 +523,25 @@ public static class ToyPool
             Rebuild();
     }
 
-    // The game's record of the defs it hides, while the settings keep undiscovered entities
-    // back and a game is there to ask; null otherwise, when no kind is undiscovered.
-    private static HiddenItemsManager Hiding =>
-        PlushToysMod.Settings.hideUndiscoveredEntities ? Current.Game?.hiddenItemsManager : null;
+    // The game whose records say what is discovered, while the settings keep undiscovered
+    // entities back and a game is there to ask; null otherwise, when no kind is undiscovered.
+    private static Game Hiding => PlushToysMod.Settings.hideUndiscoveredEntities ? Current.Game : null;
 
-    private static bool Undiscovered(PawnKindDef kind, HiddenItemsManager hiding) =>
-        hiding != null && kind?.race != null
-        && categories.TryGetValue(kind, out ToyCategory category) && category == ToyCategory.Entity
-        && hiding.Hidden(kind.race);
+    // The codex's record for a race it has an entry for, the game's hidden defs for any
+    // other (the header has why).
+    private static bool Undiscovered(PawnKindDef kind, Game hiding)
+    {
+        if (hiding == null || kind?.race == null
+            || !categories.TryGetValue(kind, out ToyCategory category) || category != ToyCategory.Entity)
+            return false;
+        if (kind.race.entityCodexEntry != null && hiding.entityCodex != null)
+            return !hiding.entityCodex.Discovered(kind.race);
+        return hiding.hiddenItemsManager != null && hiding.hiddenItemsManager.Hidden(kind.race);
+    }
 
     // A uniform pick among the kinds of a list that are not undiscovered. False when it has
     // none.
-    private static bool TryRandomKind(List<PawnKindDef> from, HiddenItemsManager hiding, out PawnKindDef kind)
+    private static bool TryRandomKind(List<PawnKindDef> from, Game hiding, out PawnKindDef kind)
     {
         if (hiding == null)
             return from.TryRandomElement(out kind);

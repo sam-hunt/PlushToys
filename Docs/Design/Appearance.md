@@ -94,19 +94,31 @@ Source: every `PawnKindDef` that is not humanlike, has `lifeStages` and a non-nu
   changes switched off, which leaves no picker (section 8).
 - **Undiscovered entities are kept out of new toys and out of the picker (Decided
   2026-12-27).** Setting "Hide undiscovered entities", on by default. While it is on, an
-  Anomaly entity the game still hides from the player is in no roll and is not offered by
-  the animal picker (section 8), so a toy does not show a player an entity before the game
+  Anomaly entity the player has not discovered is in no roll and is not offered by the
+  animal picker (section 8), so a toy does not show a player an entity before the game
   does.
-  - **The test is the game's own,** `HiddenItemsManager.Hidden` on the kind's race, which
-    the picker's info card button reads too (section 8): a toy can be an entity exactly when
-    its card opens. A new game hides every entity race of the DLC, so with Entities ticked a
-    new colony still gets no entity toy until it meets one. A race stops being hidden when
-    the first of it spawns or is unfogged, seen or not, so a sightstealer nobody has noticed
-    can already be a toy, which the maintainer accepted. Rejected: the entity codex's
-    record, which waits for the entity to be seen. It is a second store, and can disagree
-    with the one the card reads.
+  - **The test is the entity codex's record of the race (Changed 2026-12-27, the same
+    day),** `EntityCodex.Discovered` on the kind's race. The codex records a race when a
+    thing of it is seen, spawned or unfogged in view or grown visible, under every Anomaly
+    playstyle, ambient horror included. With Entities ticked a new colony gets no entity
+    toy until it meets one. The record is per race, so of the four fleshbeasts that share
+    a codex entry only those seen can be toys.
+    - **It replaced the game's list of hidden defs,** `HiddenItemsManager.Hidden`, the
+      first choice because the picker's info card button reads it (section 8). The game
+      clears that list for a race when the first thing of it spawns, seen or not. Half of
+      all ancient dangers hold sleeping fleshbeasts while Anomaly is active, placed by the
+      map's generation, so on such a map a new colony could make fleshbeast toys from the
+      first day, and a toy told the player what was in the sealed vault. An unseen
+      sightstealer was the same leak, later and smaller.
+    - **A race no codex entry links still goes by the hidden list,** since the codex
+      never records it. Every entity race of the DLC has an entry; a mod's may not.
+    - The info card button stays on the hidden list, as the game's own links do. A race
+      the codex records in play is unhidden in the same call, so an entity that is offered
+      has a card that opens.
+    - Moving the colony empties the codex and not the hidden list, so the new colony's
+      toys are no entity again until it meets one.
   - **Every roll, not the bench's alone.** A trader's toy and an arriving child's come from
-    the same roll (section 3.7) and would show a hidden entity as well. Where the settings
+    the same roll (section 3.7) and would show an undiscovered entity as well. Where the settings
     then leave no kind (Entities alone ticked, none discovered) the roll takes the whole
     pool less the undiscovered, as it takes the whole pool when every category is off.
   - **God mode opens the picker, not the roll.** The picker lists the whole pool in god
