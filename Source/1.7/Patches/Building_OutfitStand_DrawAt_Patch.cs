@@ -22,10 +22,10 @@ namespace PlushToys.Patches;
 // runs in the draw phase, on the main thread (Thing.DynamicDrawPhaseAt).
 //
 // What is taken from the held toy, so the two cannot drift:
-//   - the offset for the facing, the tilt, the layer and the facings drawn, from the def's
-//     own node (the renderNodeProperties entry whose nodeClass is PawnRenderNode_HeldToy);
-//     the offset shrinks with the stand's body type as it does with a holder's
-//     (PawnRenderNodeWorker.OffsetFor, scaleOffsetByBodySize);
+//   - how far across the body it is held for the facing, the tilt, the layer and the
+//     facings drawn, from the def's own node (the renderNodeProperties entry whose
+//     nodeClass is PawnRenderNode_HeldToy); the offset shrinks with the stand's body type
+//     as it does with a holder's (PawnRenderNodeWorker.OffsetFor, scaleOffsetByBodySize);
 //   - the art, from PlushToy.HandGraphic, so a tainted toy is rotten here too, and the
 //     mirroring of art that ships facing west only (PawnRenderNode_HeldToy.FlipGraphic); a
 //     west-facing stand mirrors the toy as a west-facing holder's body mesh does;
@@ -45,11 +45,19 @@ namespace PlushToys.Patches;
 //     (ToyUtility.HandsFull). A weapon on a stand is told as the stand tells it
 //     (Notify_ItemAdded): a thing that is no apparel and whose def is a weapon.
 //
-// The one number of the stand's own is Lift. A holder's hand is at its hips, with the legs
-// under it. The mannequin is a torso on a base with no arms or legs, and the base is where a
-// holder's legs would be, so a toy at hand height lies across the base, under the torso.
-// Lift raises it to the middle of the torso that shows over the base; the kid stand's
-// torso is shorter and its base is drawn higher (DrawAt), so its lift is larger.
+// Height is the one thing not taken from the hand. A holder's hand is at its hips, with the
+// legs under it; the mannequin is a torso on a base with no arms or legs, and the base is
+// where a holder's legs would be, so a toy at hand height lies across the base. The toy's
+// middle is put level with the middle of the mannequin's torso instead, and both middles
+// are the same measure of art: ToyFit.CentreOf, which the toy shaders use to put an
+// animal's body at the middle of the toy's quad (ToyGraphics, "Place"), taken here of the
+// torso's texture for the facing. So the two bodies are centred on each other up the stand
+// with no number tuned by eye, on either stand and under a retexture of one. The torso is
+// the stand's own graphic, a private static of Building_OutfitStand that DrawAt has
+// resolved by the time this runs (InitGraphics), drawn about the stand's own place at the
+// graphic's draw size. Without it (a moved field), or for art that cannot be measured, the
+// toy is level with the middle of the torso's quad. The measurement is one GPU readback
+// per torso texture, kept by ToyFit until play data reloads.
 //
 // Altitude. The stand draws body apparel over the Item layer and the mannequin's head, its
 // headgear and its weapon over ItemImportant, each plus the pawn layer's share
@@ -62,14 +70,21 @@ namespace PlushToys.Patches;
 [HarmonyPatch(typeof(Building_OutfitStand), "DrawAt")]
 public static class Building_OutfitStand_DrawAt_Patch
 {
-    // How far up the mannequin a toy is drawn from where a holder's hand would be, in cells.
-    private const float Lift = 0.1f;
-    private const float LiftKid = 0.18f;
-
     // The stand's body type is a protected virtual property; a subclass's override is
     // reached through the base getter. Null if the property is gone, and the stand's class
     // then tells the kid stand.
     private static readonly Func<Building_OutfitStand, BodyTypeDef> bodyTypeOf = BodyTypeGetter();
+
+    // The mannequin's torso, the adult's and the child's: the graphics DrawAt draws. Null
+    // if the field is gone.
+    private static readonly AccessTools.FieldRef<Graphic_Multi> torso = TorsoField("bodyGraphic");
+    private static readonly AccessTools.FieldRef<Graphic_Multi> torsoKid = TorsoField("bodyGraphicChild");
+
+    private static AccessTools.FieldRef<Graphic_Multi> TorsoField(string name)
+    {
+        FieldInfo field = AccessTools.Field(typeof(Building_OutfitStand), name);
+        return field == null ? null : AccessTools.StaticFieldRefAccess<Graphic_Multi>(field);
+    }
 
     private static Func<Building_OutfitStand, BodyTypeDef> BodyTypeGetter()
     {
@@ -115,8 +130,9 @@ public static class Building_OutfitStand_DrawAt_Patch
                 offset *= (bodyType.bodyGraphicScale.x + bodyType.bodyGraphicScale.y) / 2f;
             tilt = node.drawData.RotationOffsetForRot(rot);
         }
-        Vector3 centre = drawLoc + offset;
-        centre.z += kid ? LiftKid : Lift;
+        Vector3 centre = drawLoc;
+        centre.x += offset.x;
+        centre.z += TorsoMiddle(kid ? torsoKid : torso, rot);
         float altitude = AltitudeLayer.ItemImportant.AltitudeFor();
         centre.y = altitude + PawnRenderUtility.AltitudeForLayer(node.baseLayer);
         Quaternion turn = Quaternion.AngleAxis(tilt, Vector3.up);
@@ -144,6 +160,18 @@ public static class Building_OutfitStand_DrawAt_Patch
         knot.y = altitude + PawnRenderUtility.AltitudeForLayer(node.baseLayer + 1f);
         float bow = side * ToyRibbon.Share;
         Graphics.DrawMesh(MeshPool.plane10, Matrix4x4.TRS(knot, turn, new Vector3(bow, 1f, bow)), ribbon, 0);
+    }
+
+    // How far up the stand's own place the middle of the mannequin's torso is, in cells.
+    private static float TorsoMiddle(AccessTools.FieldRef<Graphic_Multi> field, Rot4 rot)
+    {
+        Graphic_Multi graphic = field?.Invoke();
+        if (graphic == null)
+            return 0f;
+        Material mat = graphic.MatAt(rot);
+        if (mat == null)
+            return 0f;
+        return (ToyFit.CentreOf(mat.mainTexture).y - 0.5f) * graphic.drawSize.y;
     }
 
     // The def's node for a toy in the hand, which holds where and how it is drawn.

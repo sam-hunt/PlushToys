@@ -168,9 +168,10 @@ Proved by the probe's checks:
 - A selected toy on the ground offers exactly one toy gizmo, Choose animal, and so does a toy
   selected on an outfit stand, where it is not spawned. A selected holder offers none.
 - A toy on an outfit stand is drawn (section 5; 1.7.5041 rev1065, the `PLT_probe_stands`
-  shot): across the middle of the mannequin's torso and clear of the base, on the outfit
-  stand and the kid stand alike, facing south, east and west, with its ribbon, and over a
-  shirt or a romper on a dressed stand. A stand facing north shows no toy, and a stand that
+  shot): across the middle of the mannequin's torso, on the outfit stand and the kid stand
+  alike, facing south, east and west, with its ribbon, and over a shirt or a romper on a
+  dressed stand. Measured in the shot, the ribbon of a south-facing stand's toy is within
+  a hundredth of a cell of where the torso's measured middle puts it, on both stands. A stand facing north shows no toy, and a stand that
   holds a rifle shows the rifle and no toy. The postfix is applied and both stands accept
   the toy, the clothes and the weapon as a hauler would bring them.
 - A new toy has a nickname from its animal's namer and is labelled with it ("Name, plush

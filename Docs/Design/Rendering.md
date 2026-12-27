@@ -121,18 +121,20 @@ tentacle arm (`Hediffs_BodyParts_Prosthetic.xml`: `childScale`, per-facing flip)
   graphic over its mannequin and passes over apparel with none, which the toy has on purpose
   (section 3.3), so vanilla draws nothing for a toy. A postfix on
   `Building_OutfitStand.DrawAt` draws the toy and its ribbon as the two nodes would, from the
-  def's own node (offset, tilt, layer, facings) and the same art, so the hand and the stand
-  cannot drift. The kid stand does not override `DrawAt` and is covered by the same patch.
+  def's own node (how far across the body, tilt, layer, facings) and the same art, so the
+  hand and the stand cannot drift. The kid stand does not override `DrawAt` and is covered by the same patch.
   - The stand is an adult, the kid stand a child: the toy takes the "Size of toys held by
     adults" or "... by children" setting, of that body's width.
   - A holder's rules apply. "Show held toys" off hides the toy and "Ribbons on held toys" off
     its ribbon; a stand facing north shows no toy, as a holder seen from behind; and a stand
     that holds a weapon shows no toy, since the stand always draws its weapon where the toy
     would be, as a holder's drawn weapon fills its hands.
-  - The toy sits higher than in a hand. The mannequin is a torso on a base, with no arms or
-    legs, and the base is where a holder's legs would be, so a toy at hand height lay across
-    the base. It is raised to the middle of the torso, further on the kid stand, whose torso
-    is shorter.
+  - Height is not the hand's. The mannequin is a torso on a base, with no arms or legs, and
+    the base is where a holder's legs would be, so a toy at hand height lay across the base.
+    The toy's middle is level with the middle of the torso instead, and the two middles are
+    one measure of art: the point the toy shaders put at the middle of a toy's quad
+    (section 4.7), taken of the torso's own texture. No number is tuned by eye, so the kid
+    stand's short torso and a retextured stand need none of their own.
 - **In a bed that hides the body** (ordinary beds, hospital beds and bedrolls;
   `bed_showSleeperBody` false) the body and its apparel are not drawn, only the head, with the
   tree root shifted so the head lands on the pillow. The toy keeps its normal in-hand placement,

@@ -249,9 +249,9 @@ What the design deliberately left out is in `TODOs.md`.
   default, is the player's way out for what that does not catch, the one setting that
   redraws statues, and the row that shows a failure, ticked and locked.
 - **A toy on an outfit stand is drawn** (sections 5 and 11, Decided 2026-12-27), where a
-  person of the stand's size would hold it and a little higher, under the held toy's rules:
-  hidden with "Show held toys" off, on a stand facing north and on a stand that holds a
-  weapon. The first cut drew nothing: a stand draws worn graphics, and the toy has none.
+  person of the stand's size would hold it, level with the middle of the mannequin's
+  torso, under the held toy's rules: hidden with "Show held toys" off, on a stand facing
+  north and on a stand that holds a weapon. The first cut drew nothing: a stand draws worn graphics, and the toy has none.
 
 ## Engine facts
 
