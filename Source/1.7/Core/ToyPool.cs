@@ -100,6 +100,28 @@ public enum ToyCategory
 //     (AlternateGraphic.GetGraphic, 1.7.5028 rev893).
 //   - Any look of a kind drawn in parts whose race has no picture of the whole animal
 //     (LacksParts): the toy would be the body alone.
+//
+// Undiscovered entities. While the hideUndiscoveredEntities setting is on, an Anomaly entity
+// the game still hides from the player is kept out of every roll (RandomLook) and out of the
+// picker's list (LooksToOffer), as the game keeps a hidden def out of its storage filters and
+// its searches (Listing_TreeThingFilter, QuickSearchFilter). The test is the game's own,
+// Game.hiddenItemsManager's Hidden on the kind's race (1.7.5041 rev1065):
+//   - A new game hides every ThingDef flagged hiddenWhileUndiscovered, which every entity
+//     race of the DLC is, so a new colony's toys are no entity at all.
+//   - A race stops being hidden when the first thing of it spawns or is unfogged
+//     (Thing.SpawnSetup, Thing.Notify_Unfogged), whether or not the player has seen it: an
+//     unseen sightstealer on the map can already be a toy. The entity codex waits for it
+//     to be seen and is a store of its own; the picker's info card button reads Hidden
+//     too (Dialog_ChooseAnimal), so a toy can be an entity exactly when its card opens.
+//   - The answer is per game, changes while it is played and comes with no signal, so it is
+//     asked at each roll and each opening of the picker and never kept: the enabled lists
+//     and the counts the settings window shows are the same in every game.
+//   - Find.HiddenItemsManager throws with no game loaded, and the field itself is null
+//     until a save from before the game had it is fully loaded, so the manager is read
+//     through Current.Game and nothing is undiscovered without one.
+// Only a kind of the Entity category is asked about, as the setting names: the category
+// needs the DLC (RaceProperties.IsAnomalyEntity), so the setting, whose row is not shown
+// without it, does nothing there either.
 public static class ToyPool
 {
     private static List<PawnKindDef> all;
@@ -113,6 +135,7 @@ public static class ToyPool
     private static List<PawnKindDef> unsupported;
     private static readonly Dictionary<PawnRenderTreeDef, bool> treesWithParts = new Dictionary<PawnRenderTreeDef, bool>();
     private static readonly List<ToyLook> tmpLooks = new List<ToyLook>();
+    private static readonly List<PawnKindDef> tmpKinds = new List<PawnKindDef>();
 
     // Null when the game no longer has the field as named and typed here (AltField).
     private static readonly AccessTools.FieldRef<AlternateGraphic, string> AltTexPath = AltField<string>("texPath");
@@ -343,29 +366,48 @@ public static class ToyPool
         return looks;
     }
 
-    // The looks the picker offers a toy: the ones the settings allow, or every look in the
-    // pool when everything is asked for (god mode), plus the toy's own look where that list
-    // has since lost it, so the picker can always show what the toy is now. The toy's look is
-    // listed as Canonical gives it.
+    // True while the kind is an Anomaly entity the game still hides from the player and the
+    // settings keep such a kind out of new toys and out of the picker (the header has the
+    // test). Never with no game loaded.
+    public static bool Undiscovered(PawnKindDef kind)
+    {
+        EnsureBuilt();
+        return Undiscovered(kind, Hiding);
+    }
+
+    // The looks the picker offers a toy: the ones the settings allow, less those of an
+    // undiscovered entity, or every look in the pool when everything is asked for (god
+    // mode), plus the toy's own look where that list has since lost it, so the picker can
+    // always show what the toy is now. The toy's look is listed as Canonical gives it.
     public static List<ToyLook> LooksToOffer(ToyLook current, bool everything)
     {
         EnsureBuilt();
         var looks = new List<ToyLook>(everything ? allLooks : enabledLooks);
+        HiddenItemsManager hiding = everything ? null : Hiding;
+        if (hiding != null)
+            looks.RemoveAll(look => Undiscovered(look.kind, hiding));
         current = Canonical(current);
         if (current.IsValid && !looks.Contains(current))
             looks.Insert(looks.FindLastIndex(l => CompareKinds(l.kind, current.kind) <= 0) + 1, current);
         return looks;
     }
 
-    // A fresh toy's look: uniform over the enabled kinds, then a variant roll. With every
-    // category switched off the whole pool is used, unsupported kinds included, so a toy is
-    // never left blank by a setting.
+    // A fresh toy's look: uniform over the enabled kinds, less the undiscovered entities,
+    // then a variant roll. Where that leaves none (every category switched off, or entities
+    // alone enabled and none discovered) the whole pool is used, unsupported kinds included
+    // and undiscovered entities still left out, so a toy is never left blank by a setting.
+    // Every roll comes through here, god mode or not: a trader's toy and an arriving
+    // child's as well as a crafter's. A game whose every kind is an undiscovered entity
+    // rolls one of them all the same.
     // Invalid only when the game has no eligible kind at all.
     public static ToyLook RandomLook()
     {
         EnsureBuilt();
-        List<PawnKindDef> from = enabled.Count > 0 ? enabled : all;
-        return from.Count == 0 ? default : RandomLookFor(from.RandomElement());
+        HiddenItemsManager hiding = Hiding;
+        if (TryRandomKind(enabled, hiding, out PawnKindDef kind) || TryRandomKind(all, hiding, out kind)
+            || all.TryRandomElement(out kind))
+            return RandomLookFor(kind);
+        return default;
     }
 
     // The variant roll for one kind: an alternate skin by the kind's own chance and weights,
@@ -464,6 +506,31 @@ public static class ToyPool
     {
         if (all == null)
             Rebuild();
+    }
+
+    // The game's record of the defs it hides, while the settings keep undiscovered entities
+    // back and a game is there to ask; null otherwise, when no kind is undiscovered.
+    private static HiddenItemsManager Hiding =>
+        PlushToysMod.Settings.hideUndiscoveredEntities ? Current.Game?.hiddenItemsManager : null;
+
+    private static bool Undiscovered(PawnKindDef kind, HiddenItemsManager hiding) =>
+        hiding != null && kind?.race != null
+        && categories.TryGetValue(kind, out ToyCategory category) && category == ToyCategory.Entity
+        && hiding.Hidden(kind.race);
+
+    // A uniform pick among the kinds of a list that are not undiscovered. False when it has
+    // none.
+    private static bool TryRandomKind(List<PawnKindDef> from, HiddenItemsManager hiding, out PawnKindDef kind)
+    {
+        if (hiding == null)
+            return from.TryRandomElement(out kind);
+        tmpKinds.Clear();
+        foreach (PawnKindDef candidate in from)
+        {
+            if (!Undiscovered(candidate, hiding))
+                tmpKinds.Add(candidate);
+        }
+        return tmpKinds.TryRandomElement(out kind);
     }
 
     // The pool's order, and the picker's: by label as the player reads it, then by def name

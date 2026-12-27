@@ -86,6 +86,12 @@ namespace PlushToys;
 // from, which "Entities" alone would not, and it is the word "requires" that shows only
 // while unmet.
 //
+// Under the grid is the one row of the section, "Hide undiscovered entities", an ordinary
+// box and not a child of the Entities cell, which a row inside the grid would break up. It
+// is not drawn without Anomaly. The cells' counts and the summary say what the settings
+// allow and never follow it: what it hides differs from one game to the next, and the window
+// also opens with no game loaded.
+//
 // A DLC's localized name comes from its ExpansionDef, which Core ships whether or not the DLC
 // is owned; the lookup compares linkedMod case-insensitively because
 // ModLister.GetExpansionWithIdentifier compares exactly and the ids differ in case (verified in
@@ -276,6 +282,14 @@ public partial class PlushToysSettings
         ToyTypeCell(NextCell(), "PLT_ToyTypeDrones", ToyCategory.Drone, DronesDefault, ref drones,
             ModContentPack.OdysseyModPackageId, ColorLibrary.LightPurple);
         listing.Gap(Tunable.RowGap);
+        // Hidden without Anomaly, where Settings/CLAUDE.md rule 1 would show a gated row
+        // locked: it offers nothing a player without the DLC could want, only a change to how
+        // the Entities cell's toys are handed out, and that cell is what advertises them.
+        if (ModDetection.IsActive(ModContentPack.AnomalyModPackageId))
+        {
+            ToggleRow(listing, "PLT_HideUndiscoveredEntities".Translate(),
+                ToggleTip("PLT_HideUndiscoveredEntitiesDesc", HideUndiscoveredEntitiesDefault), ref hideUndiscoveredEntities);
+        }
         EndSection(listing);
     }
 

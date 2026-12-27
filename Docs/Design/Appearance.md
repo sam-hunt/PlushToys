@@ -92,6 +92,34 @@ Source: every `PawnKindDef` that is not humanlike, has `lifeStages` and a non-nu
   time, a deer toy a fawn, a stag or a doe a third each. The first cut rolled male or female
   art of the youngest stage. Rolling the older looks keeps every look obtainable with animal
   changes switched off, which leaves no picker (section 8).
+- **Undiscovered entities are kept out of new toys and out of the picker (Decided
+  2026-12-27).** Setting "Hide undiscovered entities", on by default. While it is on, an
+  Anomaly entity the game still hides from the player is in no roll and is not offered by
+  the animal picker (section 8), so a toy does not show a player an entity before the game
+  does.
+  - **The test is the game's own,** `HiddenItemsManager.Hidden` on the kind's race, which
+    the picker's info card button reads too (section 8): a toy can be an entity exactly when
+    its card opens. A new game hides every entity race of the DLC, so with Entities ticked a
+    new colony still gets no entity toy until it meets one. A race stops being hidden when
+    the first of it spawns or is unfogged, seen or not, so a sightstealer nobody has noticed
+    can already be a toy, which the maintainer accepted. Rejected: the entity codex's
+    record, which waits for the entity to be seen. It is a second store, and can disagree
+    with the one the card reads.
+  - **Every roll, not the bench's alone.** A trader's toy and an arriving child's come from
+    the same roll (section 3.7) and would show a hidden entity as well. Where the settings
+    then leave no kind (Entities alone ticked, none discovered) the roll takes the whole
+    pool less the undiscovered, as it takes the whole pool when every category is off.
+  - **God mode opens the picker, not the roll.** The picker lists the whole pool in god
+    mode as before (section 8). A roll is the same with god mode on, so a toy made while it
+    happens to be on gives nothing away.
+  - **A toy and a bill keep an animal they already have,** and the picker still lists a
+    toy's own look.
+  - **Asked at each roll and each opening of the picker, never kept.** The answer differs
+    from one game to the next and changes during one with no signal, so the pool's enabled
+    lists, the settings window's counts and its summary line do not follow it.
+  - **A setting, where the game has none for its own hiding,** because a player who ticks
+    Entities in a colony that never meets one would otherwise never see an entity toy.
+  - The cost is the setting and its two strings: no patch and no saved state.
 - Cache the pool per play-data load from a `StaticConstructorOnStartupUtility.CallAll` postfix
   (family pattern, `~/dev/PersonaWarcasketWeapons/Source/1.7/Startup.cs`), and re-filter when the
   category settings change.
@@ -659,6 +687,8 @@ toggle's two behaviours as a choice of "Editable" or "Random".)
   where the setting would hide it too, labelled "DEV: Choose animal", and the picker offers every look
   in the pool whatever the category toggles say. Proposed with it: the unsupported-animals toggle
   is passed over too, so a faint toy can be made on purpose to look at.
+- **Undiscovered entities are not offered (Decided 2026-12-27)** while their setting is on
+  (section 4.1), except in god mode and except the toy's own look.
 - **Changed: nothing on the holder.** The first cut also showed both gizmos on the bar of a
   selected pawn holding the toy (`Apparel.GetWornGizmos`) and gave Choose animal a fixed icon.
   They cluttered the holder's bar, so they are the toy's alone. Vanilla has no way to select a

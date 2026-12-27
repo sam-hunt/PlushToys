@@ -30,8 +30,10 @@ namespace PlushToys;
 // ones (Probe_ReplacedArms.cs: kept under every kind of arm, put back on, let go of as the
 // arms are lost), the fetch-then-play job queue, the setting that skips unsupported animals
 // (Probe_UnsupportedAnimals.cs, which places nothing), the toys of
-// kinds drawn in parts (Probe_WholeArt.cs, likewise), a mod's node patched onto one of Core's
-// render trees and the mesh of a mirrored toy on the ground (Probe_ModArt.cs, likewise),
+// kinds drawn in parts (Probe_WholeArt.cs, likewise), the setting that hides
+// undiscovered entities (Probe_UndiscoveredEntities.cs, likewise), a mod's node patched onto
+// one of Core's render trees and the mesh of a mirrored toy on the ground (Probe_ModArt.cs,
+// likewise),
 // the fit that
 // evens out toy sizes and the centre that places their bodies (Probe_Fit.cs, likewise), the
 // outline every toy is brought up to (Probe_Outline.cs, likewise), the toy shaders the game
@@ -884,6 +886,7 @@ public class VisualProbe : GameComponent
         Check("unfinished toy", () => CheckUnfinishedToy(map));
         Check("unsupported animals", Probe_UnsupportedAnimals.Check);
         Check("whole art", Probe_WholeArt.Check);
+        Check("undiscovered entities", Probe_UndiscoveredEntities.Check);
         Check("patched tree and mirrored ground toy", Probe_ModArt.Check);
         Check("looks", CheckLooks);
         Check("fit", Probe_Fit.Check);
@@ -1035,8 +1038,9 @@ public class VisualProbe : GameComponent
 
         int plain = ToyPool.LooksToOffer(enabled[0], false).Count;
         int everything = ToyPool.LooksToOffer(enabled[0], true).Count;
-        if (plain != enabled.Count)
-            problems.Add($"LooksToOffer(enabled look, false) has {plain}, enabled looks are {enabled.Count}");
+        int shown = enabled.Count(l => !ToyPool.Undiscovered(l.kind));
+        if (plain != shown)
+            problems.Add($"LooksToOffer(enabled look, false) has {plain}, enabled looks to show are {shown}");
         if (everything != all.Count)
             problems.Add($"LooksToOffer(enabled look, true) has {everything}, all looks are {all.Count}");
 
@@ -1054,12 +1058,13 @@ public class VisualProbe : GameComponent
                 ToyPool.RefreshEnabled();
                 enabled = ToyPool.EnabledLooks;
                 hidden = ToyPool.LooksOf(pig)[0];
+                shown = enabled.Count(l => !ToyPool.Undiscovered(l.kind));
             }
 
             List<ToyLook> offered = ToyPool.LooksToOffer(hidden, false);
             int copies = offered.Count(l => l == hidden);
-            if (offered.Count != enabled.Count + 1)
-                problems.Add($"LooksToOffer({LookText(hidden)}, false) has {offered.Count}, enabled looks are {enabled.Count}");
+            if (offered.Count != shown + 1)
+                problems.Add($"LooksToOffer({LookText(hidden)}, false) has {offered.Count}, enabled looks to show are {shown}");
             if (copies != 1)
                 problems.Add($"LooksToOffer({LookText(hidden)}, false) lists it {copies} times");
             var finished = new HashSet<PawnKindDef>();

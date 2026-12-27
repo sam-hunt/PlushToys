@@ -8,10 +8,12 @@ window follows them; a deviation needs the maintainer's sign-off and a comment s
 1. **Never hide a gated row that offers content.** A setting whose mod or DLC is missing stays
    visible, disabled, with the requirement in its label, so players can see what the integration
    would offer. The test is whether a player without the mod would learn of something they could
-   want. Two kinds of row fail it and hide with their gate instead, each with a comment at the hide
+   want. Three kinds of row fail it and hide with their gate instead, each with a comment at the hide
    site naming this exception: a row that only tunes a compat shim for that mod's own content (a
-   pose fix for a retexture), and a row derived from data that is absent (a per-def row, or a
-   trader row whose precondition no loaded def meets, which no single mod name could label). Def
+   pose fix for a retexture), a row derived from data that is absent (a per-def row, or a
+   trader row whose precondition no loaded def meets, which no single mod name could label), and a
+   row that only changes how gated content behaves where another row, itself shown locked, already
+   advertises that content (Plush Toys' "Hide undiscovered entities" under its Entities cell). Def
    rows an optional mod or DLC owns go under a grouped header that carries the requirement for
    them (Grouped def rows below).
 2. **A locked row shows a forced value, never the saved one.** A row a missing mod or DLC locks

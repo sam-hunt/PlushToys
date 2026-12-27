@@ -49,6 +49,7 @@ public partial class PlushToysSettings : ModSettings
     private const bool MechanoidsDefault = false;
     private const bool DronesDefault = false;
     private const bool EntitiesDefault = false;
+    private const bool HideUndiscoveredEntitiesDefault = true;
     private const bool TaintOnDeathDefault = true;
     private const bool DropOnDownedDefault = false;
     private const bool DropOnDeathDefault = false;
@@ -144,6 +145,11 @@ public partial class PlushToysSettings : ModSettings
     public bool drones = DronesDefault;
     public bool entities = EntitiesDefault;
 
+    // While true an Anomaly entity the player has not discovered in the game being played is
+    // kept out of new toys and out of the animal picker (ToyPool.Undiscovered). Per game,
+    // where every other row of the pool is the same in each.
+    public bool hideUndiscoveredEntities = HideUndiscoveredEntitiesDefault;
+
     // What becomes of a toy whose holder is downed or dies (Design.md section 3.3): tainted
     // by a death as clothes are (ToyUtility.ApplyTaintSetting), and dropped beside the holder
     // (Pawn_DropAndForbidEverything_Patch).
@@ -233,6 +239,7 @@ public partial class PlushToysSettings : ModSettings
         Scribe_Values.Look(ref mechanoids, "mechanoids", MechanoidsDefault);
         Scribe_Values.Look(ref drones, "drones", DronesDefault);
         Scribe_Values.Look(ref entities, "entities", EntitiesDefault);
+        Scribe_Values.Look(ref hideUndiscoveredEntities, "hideUndiscoveredEntities", HideUndiscoveredEntitiesDefault);
         Scribe_Values.Look(ref taintOnDeath, "taintOnDeath", TaintOnDeathDefault);
         Scribe_Values.Look(ref dropOnDowned, "dropOnDowned", DropOnDownedDefault);
         Scribe_Values.Look(ref dropOnDeath, "dropOnDeath", DropOnDeathDefault);
@@ -263,6 +270,7 @@ public partial class PlushToysSettings : ModSettings
         mechanoids = MechanoidsDefault;
         drones = DronesDefault;
         entities = EntitiesDefault;
+        hideUndiscoveredEntities = HideUndiscoveredEntitiesDefault;
         taintOnDeath = TaintOnDeathDefault;
         dropOnDowned = DropOnDownedDefault;
         dropOnDeath = DropOnDeathDefault;

@@ -147,6 +147,14 @@
   <PLT_ToyTypeEntitiesDesc>When enabled, new toys can look like entities. When disabled, they cannot. Default: {0}.</PLT_ToyTypeEntitiesDesc>
   <PLT_ToyTypeDrones>Drones</PLT_ToyTypeDrones>
   <PLT_ToyTypeDronesDesc>When enabled, new toys can look like drones. When disabled, they cannot. Default: {0}.</PLT_ToyTypeDronesDesc>
+  <!-- A toggle under the grid, shown only with the Anomaly DLC. "Entities" are Anomaly's
+       creatures, as in the grid above, and "discovered" is the game's own word for one the
+       player has met: until then the game calls it an "Undiscovered entity" in the entity
+       codex ("You have not discovered this entity."). While the toggle is on, a new toy is never one
+       of those, and the window for choosing a toy's animal leaves them out.
+       {0} is the default's word. -->
+  <PLT_HideUndiscoveredEntities>Hide undiscovered entities</PLT_HideUndiscoveredEntities>
+  <PLT_HideUndiscoveredEntitiesDesc>When enabled, new toys cannot look like entities you have not discovered yet, and those entities cannot be chosen for a toy. When disabled, new toys can look like any entity. Default: {0}.</PLT_HideUndiscoveredEntitiesDesc>
   <!-- The section for what a toy does to the pawn holding it: six sliders, in the
        window's order manipulation, rest, the three moods, learning. The manipulation row is
        the share of the game's Manipulation capacity a pawn keeps while one hand holds the

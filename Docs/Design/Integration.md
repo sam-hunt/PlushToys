@@ -53,6 +53,7 @@ coloured DLC names).
 | Dryads (Ideology) | toggle | on |
 | Entities (Anomaly) | toggle | off |
 | Drones (Odyssey) | toggle | off |
+| Hide undiscovered entities, under the grid (Anomaly, not shown without it; section 4.1) | toggle | on |
 | Held toy effects: Manipulation while holding a toy (section 6) | 50% to 110% in 5% steps | 70% |
 | Held toy effects: Rest rate bonus (section 7) | -10% to 25% in 1% steps | 5% |
 | Held toy effects: Mood of adults holding a toy (section 7) | -5 to +10 in steps of 1 | +2 |
@@ -216,6 +217,13 @@ the cell is locked. Player text says "toy types", not creatures, because mechano
 drones are not creatures. Rows sit 24 px in from their header, and the options under Animal
 choice a further 24. The earlier layout put the categories under a "Toy animals" header, one
 full-width row each with the box at the row's end, and sat 12 px in.
+
+**Decided 2026-12-27:** "Hide undiscovered entities" (section 4.1) is an ordinary row under
+the grid, not a child of the Entities cell, which a row inside the grid would break up. It
+is not drawn without Anomaly, where a gated row is otherwise shown locked: it offers a
+player without the DLC nothing to want, only a change to how the Entities cell's toys are
+handed out, and that cell, locked and visible, is what tells them the toys exist
+(`Source/1.7/Settings/CLAUDE.md`, rule 1).
 
 ## 13. Art and text needed
 
