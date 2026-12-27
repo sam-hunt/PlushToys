@@ -10,7 +10,7 @@ namespace PlushToys;
 // defs, then the player's values written onto them: PlushToysSettings.Effects.cs), the toy
 // def's tainted switch, which a setting holds (ToyUtility.ApplyTaintSetting), and what is
 // looked up or put right for another mod (CombatExtendedCompat,
-// VanillaExpandedFrameworkCompat, ToddlersCompat, SimpleBabyCarryCompat).
+// VanillaExpandedFrameworkCompat, ToddlersCompat, SimpleBabyCarryCompat, SimsTraitsCompat).
 // Idempotent, and run on every play-data load, not only the first: ModInit's static constructor
 // runs it once per process, and the postfix on StaticConstructorOnStartupUtility.CallAll
 // (Patches/StaticConstructorOnStartupUtility_CallAll_Patch.cs) again after every in-process
@@ -38,6 +38,7 @@ public static class Startup
         Step(VanillaExpandedFrameworkCompat.Resolve);
         Step(ToddlersCompat.Resolve);
         Step(SimpleBabyCarryCompat.Resolve);
+        Step(SimsTraitsCompat.Resolve);
     }
 
     // One step, so that defaults that failed to read are never written back onto the defs.

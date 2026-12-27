@@ -47,8 +47,8 @@ engine.OWN_PATTERNS = ["PlushToys", "[Plush Toys]", "PLT_"]
 
 # No integration mod is on the list above, so there is no seam to attribute
 # to one. The supported mods (Combat Extended, the Vanilla Expanded Framework,
-# Toddlers, Simple Baby Carry) are booted through the visual probe's
-# --extra-mod instead.
+# Toddlers, Simple Baby Carry, The Sims Traits) are booted through the visual
+# probe's --extra-mod instead.
 engine.INTEGRATION_PATTERNS = {}
 
 raise SystemExit(engine.main())

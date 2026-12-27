@@ -13,8 +13,8 @@ and Optional-Content Gating); the other three have no root, only code that matte
 their animals join the pool, and the relic and statue patches target vanilla code that runs
 only with Ideology and Odyssey. Combat Extended is supported as Biotech is, from
 `1.7/Mods/Combat Extended/` and `Source/1.7/Compat/`, with no reference to its assembly
-(Design.md section 2). The Vanilla Expanded Framework, Toddlers and Simple Baby Carry are
-supported from `Source/1.7/Compat/` alone, with no load root.
+(Design.md section 2). The Vanilla Expanded Framework, Toddlers, Simple Baby Carry and The
+Sims Traits are supported from `Source/1.7/Compat/` alone, with no load root.
 
 **Design:** `Docs/Design.md` is the index of the scoped design: its status, the markers
 (Decided / Proposed / Changed / Rejected / Verify) and a map from section number to the file

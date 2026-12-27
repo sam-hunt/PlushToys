@@ -105,6 +105,15 @@ no apparel that gives mood to every wearer. What changed, each under its item be
      `baseMoodEffect`, as the stat rows are written onto their def (item 2). Below zero
      the thought is a bad one, and at zero it is not given
      (`ThoughtWorker_HoldingToy`). Quality still multiplies the row.
+   - **Changed (2026-12-27, by the maintainer): a Childish adult gets the child's mood.**
+     With The Sims Traits (section 2), an adult with the Childish trait takes the child's
+     stage: its text, its +5 and its settings row. The child's number is what makes up for
+     a child's lack of a recreation need, and that trait takes the need from an adult too,
+     giving it the Learning need and toy play in its place. It is a stage the worker
+     picks and not a second thought, so there is still one mood thought, and no new text.
+     The first cut picked the stage by developmental stage alone. By default that adult
+     puts its toy away after toy play (section 2), so it has the mood while it plays and
+     while it holds a toy the player had it wear.
 2. **Stats.** `equippedStatOffsets` (applied to worn apparel by `StatWorker`):
    `RestRateMultiplier` +0.05. `LearningRateFactor` +0.05 is a Biotech stat, so add it with
    a patch from the Biotech compat root.

@@ -67,6 +67,7 @@ coloured DLC names).
 | Downed or dead holders: Drop toys on death (section 3.3) | toggle | off |
 | Compatibility: Skip unsupported modded animals (section 4.6) | toggle | on |
 | Compatibility: Use plain shaders (section 4.6) | toggle | off |
+| Compatibility: Childish adults put toys away (The Sims Traits, section 2) | toggle | on |
 | Misc: Children arriving with a toy | 0% to 100% in 5% steps | 25% |
 
 Display changes must dirty the render tree of every pawn holding a toy and the toy graphic
@@ -77,7 +78,11 @@ category rows, and so does the plain shaders toggle, which is a way out most pla
 need. That toggle swaps each toy's face for its plain one and is the one setting that
 redraws statues. While the mod has found a toy shader broken (section 4.6) the toys are
 plain whatever the box says, so its row is locked and shown ticked, with "(toy shaders
-failed to load)" closing its label; the stored choice is left as it was.
+failed to load)" closing its label; the stored choice is left as it was. The Sims Traits'
+row is shown only while that mod's Childish trait is in the game, with the mod's name in
+lime green closing its label: it offers nothing to a player without the mod, only a change
+to what that mod's trait has an adult do with a toy (`Source/1.7/Settings/CLAUDE.md`
+rule 1's first exception).
 
 "Allow changing a toy's animal" is the window's one row that picks from a list: its label,
 and at the row's end a button naming the option in force that opens a menu of the three, as

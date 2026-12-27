@@ -223,9 +223,19 @@
   <PLT_PlainShaders>Use plain shaders</PLT_PlainShaders>
   <PLT_PlainShadersForcedSuffix> (toy shaders failed to load)</PLT_PlainShadersForcedSuffix>
   <PLT_PlainShadersDesc>When enabled, toys will be drawn as their animals are, without the bolder outline a toy normally gets, so toys of large animals will look fainter. When disabled, toys will be drawn with the mod's own shaders. Default: {0}.\n\nEnable this if toys appear as solid pink shapes.</PLT_PlainShadersDesc>
+  <!-- A toggle shown only with the mod The Sims Traits, whose "childish" trait has an adult
+       play with toys as a child does: the adult fetches a toy from storage for toy play
+       (the learning activity further down), and this row decides whether it carries the
+       toy back afterwards or keeps holding it. The label ends on the mod's name in
+       brackets, added by the suffix below ("Childish adults put toys away (The Sims
+       Traits)"). In the tooltip {0} is the default's word and {1} is the coloured mod
+       name. -->
+  <PLT_ChildishAdultsPutToysAway>Childish adults put toys away</PLT_ChildishAdultsPutToysAway>
+  <PLT_ChildishAdultsPutToysAwayDesc>When enabled, an adult with the childish trait from {1} will take their toy back to storage after toy play, unless you forced them to wear it. When disabled, they will keep holding it. Default: {0}.</PLT_ChildishAdultsPutToysAwayDesc>
   <!-- Appended to the label of a category that comes from a DLC. {0} is the coloured DLC
        name. The first closes the label while the DLC is active, after the count
-       ("Entities (14) (Anomaly)"). The second replaces both while it is missing
+       ("Entities (14) (Anomaly)"), and closes the label of the row above with a mod's
+       name. The second replaces both while it is missing
        ("Entities (requires Anomaly)"), and also closes the label of a slider that needs
        Biotech while it is missing ("Learning rate bonus (requires Biotech)", "Size of toys
        held by babies (requires Biotech)") and of the pastel ribbon colors toggle while

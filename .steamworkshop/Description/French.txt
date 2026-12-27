@@ -38,7 +38,7 @@ Vos colons peuvent désormais coudre d'adorables peluches à l'image des animaux
 [h1]Compatibilité[/h1]
 [list]
 [*]Vous pouvez ajouter ce mod à une partie en cours, mais il est déconseillé de le retirer ensuite.
-[*]Prise en charge intégrée de Combat Extended, Simple Baby Carry, Toddlers et Vanilla Expanded Framework.
+[*]Prise en charge intégrée de Combat Extended, Simple Baby Carry, The Sims Traits, Toddlers et Vanilla Expanded Framework.
 [*]Fonctionnalités supplémentaires avec Biotech (enfants), Ideology (teinture, dryades), Anomaly (entités) et Odyssey (drones).
 [/list]
 

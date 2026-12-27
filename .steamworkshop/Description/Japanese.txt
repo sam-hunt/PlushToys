@@ -38,7 +38,7 @@
 [h1]互換性[/h1]
 [list]
 [*]プレイ中のセーブデータに途中から追加しても問題ありません。ただし、導入後に途中で外すと、セーブデータに不具合が出るおそれがあります。
-[*]Combat Extended、Simple Baby Carry、Toddlers、Vanilla Expanded Frameworkに標準で対応しています。
+[*]Combat Extended、Simple Baby Carry、The Sims Traits、Toddlers、Vanilla Expanded Frameworkに標準で対応しています。
 [*]Biotech（子供）、Ideology（染色、ドライアド）、Anomaly（「存在」）、Odyssey（ドローン）があれば、それぞれに合わせた要素も加わります。
 [/list]
 

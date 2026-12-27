@@ -53,7 +53,9 @@ namespace PlushToys;
 // (Probe_Shield.cs: no toy while the shield is drawn; each skipped without its mods), three
 // toddlers left of the lineup and Toddlers' baby apparel settings (Probe_Toddlers.cs: a
 // toddler holds a toy, and every setting leaves it wearable;
-// skipped without that mod), and the toy of the carried baby while "Show toys held by carried
+// skipped without that mod), an adult with The Sims Traits' Childish trait
+// (Probe_SimsTraits.cs: the child's mood from a held toy, and the toy taken back to storage
+// after toy play; skipped without that mod), and the toy of the carried baby while "Show toys held by carried
 // pawns" is off (Probe_CarriedHolder.cs: hidden with no redraw asked for, back when the adult
 // puts the baby down, gone again when it picks it up, shown again as the setting is put
 // back, with a shot of the baby in the adult's arms as PLT_probe_carried_holder; then the
@@ -278,6 +280,10 @@ public class VisualProbe : GameComponent
                     Check("toy play after settling", ToyPlayAfterSettling);
                     Check("bedroom play after settling", BedroomPlayAfterSettling);
                     Check("holding toy mood", () => CheckHoldingToyMood(Find.CurrentMap));
+                    Check("childish adult's toy mood", () => Probe_SimsTraits.CheckChildishMood(
+                        Find.CurrentMap, South(19, -12), ToyLineup.LookOf("Husky")));
+                    Check("childish adult puts its toy away", () => Probe_SimsTraits.CheckPutsToyAway(
+                        Find.CurrentMap, South(20, -12), South(20, -13), ToyLineup.LookOf("Husky")));
                     Check("show off", () => CheckShowOff(Find.CurrentMap));
                     Check("tainted toys", CheckTaintedToys);
                     Check("drop on downed", () => Probe_DownedAndDead.CheckDropOnDowned(Find.CurrentMap, Probe_DownedAndDead.Testbed(mapCenter)));
@@ -2056,14 +2062,17 @@ public class VisualProbe : GameComponent
     }
 
     // The holding mood is on at the stage for each age, scaled by the toy's quality, and does
-    // nothing for a Psychopath. Read from the lineup pawns after they have ticked.
+    // nothing for a Psychopath. Read from the lineup pawns after they have ticked. An adult
+    // that The Sims Traits has generated Childish is passed over: its stage is the child's
+    // (Probe_SimsTraits.cs has that check).
     private string CheckHoldingToyMood(Map map)
     {
         ThoughtDef def = DefDatabase<ThoughtDef>.GetNamed("PLT_HoldingToyMood");
         var notes = new List<string>();
         bool pass = true;
         List<Pawn> holders = lineup.Select(e => e.pawn)
-            .Where(p => p.Spawned && p.HeldToy() != null && !ThoughtUtility.ThoughtNullified(p, def)).ToList();
+            .Where(p => p.Spawned && p.HeldToy() != null && !ThoughtUtility.ThoughtNullified(p, def)
+                && !SimsTraitsCompat.IsChildish(p)).ToList();
         Pawn Pick(DevelopmentalStage stage, Pawn other) => holders.FirstOrDefault(p => p != other && p.DevelopmentalStage == stage);
 
         float Measure(string label, Pawn pawn, QualityCategory quality, int stage, bool needsBiotech)

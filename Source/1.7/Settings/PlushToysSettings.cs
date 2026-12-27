@@ -55,6 +55,7 @@ public partial class PlushToysSettings : ModSettings
     private const bool DropOnDeathDefault = false;
     private const bool SkipUnsupportedAnimalsDefault = true;
     private const bool PlainShadersDefault = false;
+    private const bool ChildishAdultsPutToysAwayDefault = true;
 
     public bool showHeldToys = ShowHeldToysDefault;
 
@@ -164,6 +165,11 @@ public partial class PlushToysSettings : ModSettings
     // While true every toy is drawn without the toy shaders (ToyGraphics.PlainShaders).
     public bool plainShaders = PlainShadersDefault;
 
+    // While true an adult with The Sims Traits' Childish trait takes its toy back to storage
+    // when its toy play ends (JobDriver_ToyPlay), where a child keeps the toy it fetched. A
+    // toy the player had it wear is kept either way.
+    public bool childishAdultsPutToysAway = ChildishAdultsPutToysAwayDefault;
+
     // What plainShaders was when the statues were last redrawn for it (Apply).
     private bool plainShadersOnStatues = PlainShadersDefault;
 
@@ -245,6 +251,7 @@ public partial class PlushToysSettings : ModSettings
         Scribe_Values.Look(ref dropOnDeath, "dropOnDeath", DropOnDeathDefault);
         Scribe_Values.Look(ref skipUnsupportedAnimals, "skipUnsupportedAnimals", SkipUnsupportedAnimalsDefault);
         Scribe_Values.Look(ref plainShaders, "plainShaders", PlainShadersDefault);
+        Scribe_Values.Look(ref childishAdultsPutToysAway, "childishAdultsPutToysAway", ChildishAdultsPutToysAwayDefault);
     }
 
     public void ResetToDefaults()
@@ -276,6 +283,7 @@ public partial class PlushToysSettings : ModSettings
         dropOnDeath = DropOnDeathDefault;
         skipUnsupportedAnimals = SkipUnsupportedAnimalsDefault;
         plainShaders = PlainShadersDefault;
+        childishAdultsPutToysAway = ChildishAdultsPutToysAwayDefault;
     }
 
     // Makes the game match the stored values after they change: the pool is re-filtered, every

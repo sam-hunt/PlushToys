@@ -69,6 +69,7 @@ Subscribe on the [Steam Workshop](https://steamcommunity.com/sharedfiles/filedet
 - Safe to add, not safe to remove.
 - Built-in support for [Combat Extended](https://steamcommunity.com/sharedfiles/filedetails/?id=2890901044),
   [Simple Baby Carry](https://steamcommunity.com/sharedfiles/filedetails/?id=3692756679),
+  [The Sims Traits](https://steamcommunity.com/sharedfiles/filedetails/?id=3604588393),
   [Toddlers](https://steamcommunity.com/sharedfiles/filedetails/?id=2903359152), and
   [Vanilla Expanded Framework](https://steamcommunity.com/sharedfiles/filedetails/?id=2023507013).
 - Extra integration with Biotech (children), Ideology (dye, dryads), Anomaly (entities) and

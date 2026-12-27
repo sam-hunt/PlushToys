@@ -62,6 +62,14 @@ namespace PlushToys;
 // toil after a load: a job without a valid target A (one a dev tool made) is given the
 // child's own cell by the first toil instead of the walk being left out.
 //
+// Afterwards a child keeps its toy. An adult at toy play is one with The Sims Traits'
+// Childish trait (SimsTraitsCompat), and it takes the toy back to storage unless a setting
+// says otherwise or the player had it wear the toy: however the play ends, vanilla's own job
+// for apparel a policy no longer allows (JobGiver_OptimizeApparel, 1.7.5041 rev1065) is put
+// first in the pawn's queue, which takes the toy off and hauls it to the best storage that
+// takes it, or leaves it at the pawn's feet when none does. A queue the game clears before
+// the job is reached (a draft, a player's order) leaves the toy in hand until the next play.
+//
 // Nothing to reserve: the child plays with a toy it already holds. The job ends if the toy
 // leaves the hand, which includes a queued job whose fetch failed (it fails before the walk and
 // is not requeued).
@@ -127,6 +135,7 @@ public class JobDriver_ToyPlay : JobDriver
     {
         this.FailOnChildLearningConditions();
         this.FailOn(() => pawn.HeldToy() == null);
+        AddFinishAction(_ => QueuePuttingToyAway());
         yield return Toils_General.DoAtomic(() =>
         {
             if (!job.targetA.IsValid)
@@ -163,6 +172,21 @@ public class JobDriver_ToyPlay : JobDriver
 
     // One tick interval of play, walking or stopped: the bonus share of the toy and the toy
     // box, vanilla's plain share with its end check, and the end of the play's own length.
+    private void QueuePuttingToyAway()
+    {
+        if (!PlushToysMod.Settings.childishAdultsPutToysAway || !SimsTraitsCompat.IsChildishAdult(pawn))
+            return;
+        PlushToy toy = pawn.HeldToy();
+        if (toy == null || !pawn.Spawned || pawn.Dead || pawn.outfits == null
+            || !pawn.outfits.forcedHandler.AllowedToAutomaticallyDrop(toy) || pawn.apparel.IsLocked(toy))
+        {
+            return;
+        }
+        Job putAway = JobMaker.MakeJob(JobDefOf.RemoveApparel, toy);
+        putAway.haulDroppedApparel = true;
+        pawn.jobs.jobQueue.EnqueueFirst(putAway);
+    }
+
     private void Play(int delta)
     {
         for (int i = toyMotes.Count - 1; i >= 0; i--)

@@ -132,6 +132,9 @@ public partial class PlushToysSettings
     // the nearest pastel blue ColorLibrary has.
     private static readonly Color BiotechColor = ColorLibrary.BabyBlue;
 
+    // The Sims Traits' name colour (Settings/CLAUDE.md table).
+    private static readonly Color SimsTraitsColor = ColorLibrary.LimeGreen;
+
     // A box's state as its tooltip's default names it, "enabled" or "disabled", in the colours
     // of the box's states: pure green for the tick, vanilla's readable red for the cross.
     private static readonly Color EnabledColor = Color.green;
@@ -369,7 +372,9 @@ public partial class PlushToysSettings
     // behind the window does; the holders and the statues there follow when the window
     // closes (Apply). While the game cannot draw with a toy shader the toys are drawn
     // plain whatever the box says (ToyShaders), so the row is locked and shown ticked, with
-    // the reason in its label (Settings/CLAUDE.md rules 2 and 5).
+    // the reason in its label (Settings/CLAUDE.md rules 2 and 5). The last row is for The
+    // Sims Traits' Childish adults, with that mod's name closing its label as a DLC's
+    // closes a toy type's.
     private void DrawCompatibilitySection(Listing_Standard listing)
     {
         BeginSection(listing, "PLT_Compatibility", null);
@@ -381,6 +386,19 @@ public partial class PlushToysSettings
             plain += "PLT_PlainShadersForcedSuffix".Translate();
         ToggleRow(listing, plain, ToggleTip("PLT_PlainShadersDesc", PlainShadersDefault), ref plainShaders,
             ToyShaders.AnyBroken ? true : null);
+        // Hidden without The Sims Traits' Childish trait (the mod, and Biotech for the trait),
+        // where Settings/CLAUDE.md rule 1 would show a gated row locked: it offers nothing a
+        // player without the mod could want, only a change to what that mod's own trait
+        // has an adult do with a toy.
+        if (SimsTraitsCompat.HasChildishTrait)
+        {
+            string simsTraits = ModName(SimsTraitsCompat.PackageId, SimsTraitsColor);
+            string putAway = "PLT_ChildishAdultsPutToysAway".Translate().Resolve()
+                + "PLT_DlcSuffix".Translate(simsTraits).Resolve();
+            string putAwayTip = "PLT_ChildishAdultsPutToysAwayDesc"
+                .Translate(StateWord(ChildishAdultsPutToysAwayDefault), simsTraits).Resolve();
+            ToggleRow(listing, putAway, putAwayTip, ref childishAdultsPutToysAway);
+        }
         EndSection(listing);
     }
 
@@ -699,6 +717,15 @@ public partial class PlushToysSettings
             }
         }
         name ??= packageId.Substring(packageId.LastIndexOf('.') + 1).CapitalizeFirst();
+        return name.Colorize(color);
+    }
+
+    // An active mod's name as its About file has it, coloured, or the package id's last
+    // segment when the mod is not active.
+    private static string ModName(string packageId, Color color)
+    {
+        string name = ModLister.GetActiveModWithIdentifier(packageId, ignorePostfix: true)?.Name
+            ?? packageId.Substring(packageId.LastIndexOf('.') + 1).CapitalizeFirst();
         return name.Colorize(color);
     }
 }

@@ -38,7 +38,7 @@
 [h1]Совместимость[/h1]
 [list]
 [*]Мод можно спокойно добавить в уже начатую игру, но удалять его из сохранения небезопасно.
-[*]Встроенная поддержка Combat Extended, Simple Baby Carry, Toddlers и Vanilla Expanded Framework.
+[*]Встроенная поддержка Combat Extended, Simple Baby Carry, The Sims Traits, Toddlers и Vanilla Expanded Framework.
 [*]Дополнительные возможности с Biotech (дети), Ideology (красители, дриады), Anomaly (твари) и Odyssey (дроны).
 [/list]
 

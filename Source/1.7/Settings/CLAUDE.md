@@ -57,6 +57,7 @@ Settled per name. Add a line when the maintainer colours a new name.
 | Vanilla Skills Expanded | `ColorLibrary.Yellow` | The yellow of its preview art. Unique Weapons Unbound. |
 | Anomaly | `GenColor.FromHex("d6e685")` | The pale yellow-green of its DLC icon. `ColorLibrary` has none, so it is the hue of the badge fill, (58, 62, 41), lifted to a pale tint. First used by Plush Toys. |
 | Biotech | `ColorLibrary.BabyBlue` | The soft blue of its DLC icon. Its badge fill, (125, 179, 179), is too muted for text, and `ColorLibrary` has no soft or pastel blue by name, so it is the palest blue there that still reads as blue. First used by Plush Toys. |
+| The Sims Traits | `ColorLibrary.LimeGreen` | Lime green, the maintainer's pick. First used by Plush Toys. |
 
 A DLC's localized name does
 come from its ExpansionDef, which Core ships whether or not the DLC is owned, but look it up by

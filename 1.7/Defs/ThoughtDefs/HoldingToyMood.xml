@@ -6,7 +6,8 @@
        long as the toy is in hand (Defs/HediffDefs/HoldingToy.xml is the price).
 
        Stage index follows the holder's developmental stage (ThoughtWorker_HoldingToy): baby 0,
-       child 1, adult 2. Balanced against vanilla's comfort thoughts: an adult's +2 is below a
+       child 1, adult 2. An adult with The Sims Traits' Childish trait takes the child's stage,
+       text and number (SimsTraitsCompat). Balanced against vanilla's comfort thoughts: an adult's +2 is below a
        fine meal's +5 and equal to a decent bedroom, which is not worth a 30% manipulation
        loss on its own, so adults only gain from a toy when they have no work to do. A child's
        +5 equals a fine meal and makes up for the child's lack of a recreation need. A baby's

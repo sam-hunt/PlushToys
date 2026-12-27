@@ -259,6 +259,12 @@ What the design deliberately left out is in `TODOs.md`.
 - **The picker has an info card button after the selected look's name** (section 8, Decided
   2026-12-27), for the card of the animal's race. A race still hidden from the player has
   none, except in god mode.
+- **The Sims Traits is supported** (sections 2, 7 and 12, Decided 2026-12-27). An adult with
+  its Childish trait gets a child's mood from holding a toy, and takes the toy it fetched
+  for toy play back to storage afterwards unless a setting has it keep the toy. The first
+  cut picked the mood by developmental stage alone, so that adult had the adult's, though
+  the trait already has it play with a toy as a child does, and it kept the toy it had
+  fetched as a child does.
 
 ## Engine facts
 
@@ -374,5 +380,35 @@ XML only, one def:
     put down to play with another). A new one would meet the same list.
   - Putting on a toy has a carrier set its baby down and take it up again, as the mod has
     it do for any apparel. Left alone.
+- **The Sims Traits (`Goji.TheSimsTraits`; Decided 2026-12-27, by the maintainer).**
+  Supported from code alone (`Source/1.7/Compat/SimsTraitsCompat.cs`, which has the facts
+  as read from its source), with no load root, no reference to its assembly and no patch on
+  it. Two things change, both for an adult with its Childish trait. The mood is in
+  section 7, item 1: it takes the child's stage of the holding thought. The other is
+  below: it puts its toy away after toy play. The trait is looked up by name and
+  nothing in the XML names it, so there is no def and no def text to gate.
+  Everything else already works: the trait gives an adult the Learning need in place of
+  recreation and lets it do a child's learning activities, toy play among them.
+  `Scripts/visual-probe.py --extra-mod Goji.TheSimsTraits` is the test bed.
+  - **A Childish adult puts its toy away after toy play (Decided 2026-12-27, by the
+    maintainer).** Toy play fetches a toy from storage for whoever plays. A child keeps
+    it, trading chores for it; a Childish adult would keep it too, at the Manipulation
+    cost for all its work, and under the default apparel policy nothing takes it off
+    again. So when its toy play ends, however it ends, it takes the toy off and carries
+    it back to storage, by the job vanilla gives a pawn for apparel its policy no longer
+    allows; with no storage for it the toy is left at its feet. A toy the player had it
+    wear is kept, which is the way to have one Childish adult hold a toy all day, and
+    the child's mood then lasts as long as the toy is held. "Childish adults put toys
+    away" (section 12), on by default, turns it off for all of them. A queue the game
+    clears first (a draft, a player's order) leaves the toy in hand until the next play.
+  - A Childish adult does not pick up a toy unasked, as a child does (section 3.5). Toy
+    play fetches one for it. Left alone.
+  - **Rejected (2026-12-27, by the maintainer): a mood from Vanilla Traits Expanded's
+    animal traits** (`VTE_AnimalLover`, `VTE_AnimalHater`, `VTE_CatPerson`,
+    `VTE_DogPerson`). That mod gives a cat person or a dog person no mood for a live animal,
+    only a bond chance, from two fixed lists of def names that no other mod's cats and dogs
+    are on; its animal lover and animal hater react to bonded animals and to nuzzles, never
+    to an animal's likeness. Each would need thought text of its own, and a mood by the
+    toy's animal is the bonus section 7 took out (item 5).
 - Without Biotech every pawn is the Adult stage, so the toy is an adult comfort item with the mood
   thought, the stat offsets and the manipulation cost only.

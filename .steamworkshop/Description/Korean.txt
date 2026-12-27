@@ -38,7 +38,7 @@
 [h1]호환성[/h1]
 [list]
 [*]진행 중인 세이브에 추가해도 문제없습니다. 다만 한번 추가한 세이브에서는 모드를 제거하지 마세요.
-[*]Combat Extended, Simple Baby Carry, Toddlers, Vanilla Expanded Framework를 자체 지원합니다.
+[*]Combat Extended, Simple Baby Carry, The Sims Traits, Toddlers, Vanilla Expanded Framework를 자체 지원합니다.
 [*]바이오테크(아이), 이데올로기(염색, 나무지기), 아노말리(실체), 오디세이(드론) DLC가 있으면 관련 기능이 추가됩니다.
 [/list]
 

@@ -22,6 +22,8 @@ namespace PlushToys;
 //
 // The thought's stages are a baby's, a child's and anyone older's, in that order
 // (ThoughtWorker_HoldingToy), and the rows run from the oldest down as the held size rows do.
+// The child's row is also the one for an adult with The Sims Traits' Childish trait, who
+// takes the child's stage (SimsTraitsCompat).
 //
 // Signed rows. Each row reaches a little past zero, onto the side the toy was not designed
 // for (a toy that distracts a child, a toy that upsets its holder).

@@ -38,7 +38,7 @@ Llena tu colonia de peluches adorables. Tus colonos podrán coserlos, llevarlos 
 [h1]Compatibilidad[/h1]
 [list]
 [*]Puedes añadirlo sin problemas a una partida ya empezada, pero quitarlo después puede dar errores.
-[*]Compatible de serie con Combat Extended, Simple Baby Carry, Toddlers y Vanilla Expanded Framework.
+[*]Compatible de serie con Combat Extended, Simple Baby Carry, The Sims Traits, Toddlers y Vanilla Expanded Framework.
 [*]Con los DLC da más de sí: Biotech (niños), Ideology (tinte y dríadas), Anomaly (entidades) y Odyssey (drones).
 [/list]
 

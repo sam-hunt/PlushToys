@@ -15,7 +15,8 @@ namespace PlushToys;
 //   zero, where the thought is not given: it would sit in the Needs tab as a mood of nothing.
 // - Pawn.Inhumanized() returns false unless Anomaly is active, so it is safe to call always.
 //
-// Stage 0 is a baby, 1 a child, 2 anyone older.
+// Stage 0 is a baby, 1 a child, 2 anyone older. An adult with The Sims Traits' Childish trait
+// takes the child's stage (SimsTraitsCompat has why).
 public class ThoughtWorker_HoldingToy : ThoughtWorker
 {
     protected override ThoughtState CurrentStateInternal(Pawn p)
@@ -23,7 +24,7 @@ public class ThoughtWorker_HoldingToy : ThoughtWorker
         if (p.HeldToy() == null || p.Inhumanized())
             return ThoughtState.Inactive;
         DevelopmentalStage stage = p.DevelopmentalStage;
-        int index = stage.Baby() ? 0 : stage.Child() ? 1 : 2;
+        int index = stage.Baby() ? 0 : stage.Child() || SimsTraitsCompat.IsChildish(p) ? 1 : 2;
         if (index < def.stages.Count && def.stages[index].baseMoodEffect == 0f)
             return ThoughtState.Inactive;
         return ThoughtState.ActiveAtStage(index);

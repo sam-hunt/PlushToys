@@ -38,7 +38,7 @@
 [h1]相容性[/h1]
 [list]
 [*]可以中途加入現有的存檔，但加入之後就不建議再移除了。
-[*]內建支援 Combat Extended、Simple Baby Carry、Toddlers 和 Vanilla Expanded Framework。
+[*]內建支援 Combat Extended、Simple Baby Carry、The Sims Traits、Toddlers 和 Vanilla Expanded Framework。
 [*]搭配各個DLC還有額外連動：「生機」(兒童)、「理念」(染料、樹精)、「異邪」(實體)和「漫遊」(無人機)。
 [/list]
 
