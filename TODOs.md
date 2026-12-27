@@ -2,7 +2,6 @@
 
 ## Future
 
-- ensure toys render while on outfit stands
 - **Toy mood shaped by other mods' traits:** traits that could raise or lower an adult's mood from holding a toy, where today only Psychopath and Inhumanized switch it off. The Sims Traits has Childish (`ST_Childish`), who might get a child's mood from a toy; Vanilla Traits Expanded has Animal Lover and Animal Hater (`VTE_AnimalLover`, `VTE_AnimalHater`), and Cat Person and Dog Person (`VTE_CatPerson`, `VTE_DogPerson`), who might care which animal the toy is. Not scoped: whether it is a stage picked by the worker or a separate thought, and how each trait's text is gated on its mod.
 - Animal type on the toy's info card? does this allow custom detail rhs ui? could we show a button going to the picker on the row's detail pane if the mod setting allows it? so it's accessible to players without dropping the toy
 - **Show-off bubble with the toy really held:** specified in `Docs/Specs/DynamicShowOffBubble.md`, not built. Until then the show-off symbol is the fixed thrumbo silhouette with its bow.

@@ -18,6 +18,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- A plush toy on an outfit stand is now drawn on the stand.
+
 ### Changed
 
 - The mod's preview picture now has snow falling in it.

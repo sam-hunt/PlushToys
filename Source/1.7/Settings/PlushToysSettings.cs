@@ -178,6 +178,11 @@ public partial class PlushToysSettings : ModSettings
         return (statue ? size.DefaultValue : size.Value) / 100f;
     }
 
+    // The same share for a toy on an outfit stand, which holds it as a person of its size
+    // would: the adult's slider, or the child's on a kid stand
+    // (Building_OutfitStand_DrawAt_Patch).
+    public float HeldToyShareOnStand(bool kid) => (kid ? heldToySizeChild : heldToySizeAdult).Value / 100f;
+
     // The side of a ribbon's quad as a share of a typical toy's: the slider's value, or its
     // default for a statue, which no setting resizes. Read from the parallel pre-draw
     // (PawnRenderNodeWorker_ToyRibbon), as HeldToyShare is.

@@ -23,6 +23,7 @@ reference to "section N" may point into another file.
 | `Widgets.ColorSelector` | prefix | the styling station's colour row shows the toy with its ribbon in the picked colour, and offers it the pastels (Ideology, section 4.8) |
 | `GenRecipe.PostProcessProduct` | prefix | a toy finished at a bench takes the animal and ribbon colour of its unfinished toy, before the method's own craft letter names it (section 8) |
 | `BillUtility.MakeNewBill` | postfix | the toy's recipe makes our bill, which can name the animal (section 8) |
+| `Building_OutfitStand.DrawAt` | postfix | a toy on an outfit stand is drawn where a holder of the stand's size would hold it (Odyssey, section 5) |
 
 Patch from `ModInit`'s static constructor, each class in its own try/catch (template pattern).
 

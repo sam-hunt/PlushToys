@@ -33,7 +33,9 @@
        Each apparel line switches off a vanilla system that would misfire on a held toy; the
        table in Design.md section 3.3 has the reason per line. wornGraphicPath stays empty so
        no default apparel node is built (ApparelGraphicRecordGetter returns early), only the
-       renderNodeProperties entry.
+       renderNodeProperties entry. An outfit stand draws worn graphics alone, so it draws
+       nothing for a toy; Building_OutfitStand_DrawAt_Patch draws it there, from this def's
+       node: its offsets, tilt, layer and visibleFacing place the toy on a stand too.
 
        careIfWornByCorpse is on (the base game's default, written out because it is a choice):
        a toy is tainted by its holder's death as clothes are. The "Taint toys on death"

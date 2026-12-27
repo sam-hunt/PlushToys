@@ -116,6 +116,23 @@ tentacle arm (`Hediffs_BodyParts_Prosthetic.xml`: `childScale`, per-facing flip)
   (the Statue face in `ToyGraphics`), under the `Cutout` toy shader, so the statue's toy
   keeps the outline and the place the toy has (section 4.6). The "Show held toys" setting
   does not apply to a statue: the toy is part of the sculpture.
+- **On an outfit stand (Decided 2026-12-27)** the toy is drawn as a person of the stand's
+  size would hold it. A stand has no render tree: it draws each stored apparel's worn
+  graphic over its mannequin and passes over apparel with none, which the toy has on purpose
+  (section 3.3), so vanilla draws nothing for a toy. A postfix on
+  `Building_OutfitStand.DrawAt` draws the toy and its ribbon as the two nodes would, from the
+  def's own node (offset, tilt, layer, facings) and the same art, so the hand and the stand
+  cannot drift. The kid stand does not override `DrawAt` and is covered by the same patch.
+  - The stand is an adult, the kid stand a child: the toy takes the "Size of toys held by
+    adults" or "... by children" setting, of that body's width.
+  - A holder's rules apply. "Show held toys" off hides the toy and "Ribbons on held toys" off
+    its ribbon; a stand facing north shows no toy, as a holder seen from behind; and a stand
+    that holds a weapon shows no toy, since the stand always draws its weapon where the toy
+    would be, as a holder's drawn weapon fills its hands.
+  - The toy sits higher than in a hand. The mannequin is a torso on a base, with no arms or
+    legs, and the base is where a holder's legs would be, so a toy at hand height lay across
+    the base. It is raised to the middle of the torso, further on the kid stand, whose torso
+    is shorter.
 - **In a bed that hides the body** (ordinary beds, hospital beds and bedrolls;
   `bed_showSleeperBody` false) the body and its apparel are not drawn, only the head, with the
   tree root shifted so the head lands on the pillow. The toy keeps its normal in-hand placement,

@@ -89,7 +89,9 @@ namespace PlushToys;
 // authored animals (a child, an adult and a toy on the ground per column) is shot whole and by
 // halves (PLT_probe_sizes*). With -pltdumptex it also writes each ladder animal's texture and
 // mask as PLT_probe_tex_*.png and traces the material's details. With -pltshadercost it ends
-// by timing the toy shaders against the art's own materials (Probe_ShaderCost.cs).
+// by timing the toy shaders against the art's own materials (Probe_ShaderCost.cs). The very
+// last case stands two rows of outfit stands with toys on them further north still, on ground
+// cleared then, shot as PLT_probe_stands (Probe_OutfitStands.cs; Odyssey, skipped without it).
 //
 // Engine facts relied on (1.7.5028 rev893, decompile-verified):
 //   - The game instantiates every GameComponent subclass with a Game argument and calls
@@ -717,6 +719,29 @@ public class VisualProbe : GameComponent
                 Probe_PlainShaders.SetBroken(false);
                 CloseWindow();
                 PlushToysMod.Settings.Apply();
+                Advance();
+                break;
+            // Toys on outfit stands (Probe_OutfitStands.cs), on ground cleared for them now.
+            case 78:
+                if (!ModsConfig.OdysseyActive)
+                {
+                    Check("toys on outfit stands", () => "SKIP no Odyssey");
+                    Advance();
+                    break;
+                }
+                SetNoon(Find.CurrentMap);
+                Find.Selector.ClearSelection();
+                Find.UIRoot.screenshotMode.Active = true;
+                Probe_OutfitStands.SetUp(Find.CurrentMap, ToyLineup.LookOf("Husky"));
+                Frame(Probe_OutfitStands.Center(mapCenter), Probe_OutfitStands.FrameSize);
+                Advance(TransitionGapFrames);
+                break;
+            case 79:
+                if (ModsConfig.OdysseyActive)
+                {
+                    Shot("PLT_probe_stands");
+                    Check("toys on outfit stands", Probe_OutfitStands.Check);
+                }
                 Advance();
                 break;
             default:
