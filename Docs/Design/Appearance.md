@@ -115,8 +115,10 @@ Source: every `PawnKindDef` that is not humanlike, has `lifeStages` and a non-nu
     - The info card button stays on the hidden list, as the game's own links do. A race
       the codex records in play is unhidden in the same call, so an entity that is offered
       has a card that opens.
-    - Moving the colony empties the codex and not the hidden list, so the new colony's
-      toys are no entity again until it meets one.
+    - The archonexus quest's move to a new colony (`MoveColonyUtility.MoveColonyAndReset`)
+      empties the codex and not the hidden list, so the new colony's toys are no entity
+      again until it meets one. Nothing else empties it: abandoning a map, settling another
+      tile and flying a gravship all leave the codex as it was.
   - **Every roll, not the bench's alone.** A trader's toy and an arriving child's come from
     the same roll (section 3.7) and would show an undiscovered entity as well. Where the settings
     then leave no kind (Entities alone ticked, none discovered) the roll takes the whole
