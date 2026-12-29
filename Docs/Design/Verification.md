@@ -185,7 +185,14 @@ Proved by the probe's checks:
   dressed stand. Measured in the shot, the ribbon of a south-facing stand's toy is within
   a hundredth of a cell of where the torso's measured middle puts it, on both stands. A stand facing north shows no toy, and a stand that
   holds a rifle shows the rifle and no toy. The postfix is applied and both stands accept
-  the toy, the clothes and the weapon as a hauler would bring them.
+  the toy, the clothes and the weapon as a hauler would bring them. With "Show held toys"
+  off every stand keeps its toy (`PLT_probe_stands_held_off`), and with "Show toys on
+  outfit stands" off no stand shows one, the clothes and the rifle still drawn
+  (`PLT_probe_stands_hidden`). The row is the last of the Display section, ticked
+  (`PLT_probe_settings_display_foot`), and without Odyssey (`--mods core`) it is greyed
+  and unticked with "(requires Odyssey)" in its label. With "Show held toys" off and the
+  stands' toggle on, the held ribbon's box and the adults' and children's sizes stay live
+  under it while the other three rows grey (the second settings shot).
 - A new toy has a nickname from its animal's namer and is labelled with it ("Name, plush
   toy"), and its inspect string opens with the animal's line. The nickname is
   kept across a change to another animal of the same namer and rolled again on a change to a

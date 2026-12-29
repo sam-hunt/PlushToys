@@ -125,10 +125,17 @@ tentacle arm (`Hediffs_BodyParts_Prosthetic.xml`: `childScale`, per-facing flip)
   hand and the stand cannot drift. The kid stand does not override `DrawAt` and is covered by the same patch.
   - The stand is an adult, the kid stand a child: the toy takes the "Size of toys held by
     adults" or "... by children" setting, of that body's width.
-  - A holder's rules apply. "Show held toys" off hides the toy and "Ribbons on held toys" off
+  - A holder's rules apply. "Ribbons on held toys" off hides
     its ribbon; a stand facing north shows no toy, as a holder seen from behind; and a stand
     that holds a weapon shows no toy, since the stand always draws its weapon where the toy
     would be, as a holder's drawn weapon fills its hands.
+  - **"Show toys on outfit stands" (section 12, Changed 2026-12-30, by the maintainer), on
+    by default, hides the toy when off.** "Show held toys" does not reach a stand, where
+    as first built it hid the toy there too: a stand is there to show what is on it, so a
+    player who hides toys in hands can still have one on show. It is also the way out
+    where the drawing goes wrong on another mod's stand, the one draw path here that
+    reads a building's own art. A statue has no such toggle: its toy is part of the
+    sculpture (above).
   - Height is not the hand's. The mannequin is a torso on a base, with no arms or legs, and
     the base is where a holder's legs would be, so a toy at hand height lay across the base.
     The toy's middle is level with the middle of the torso instead, and the two middles are

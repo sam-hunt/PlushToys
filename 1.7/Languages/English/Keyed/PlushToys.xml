@@ -62,7 +62,9 @@
   <!-- Every toy has a ribbon tied on it, a bow in the toy's own colour. Two toggles say
        where it is drawn: this one on a toy in a pawn's hand, and the one further down on a
        toy anywhere else. This one sits indented under "Show held toys", above the held
-       sizes, and is greyed out while that is disabled. -->
+       sizes, and is greyed out while that is disabled, unless toys on outfit stands are
+       shown (the toggle further down), since a toy on a stand has its ribbon by this
+       toggle too. -->
   <PLT_RibbonOnHeldToys>Ribbons on held toys</PLT_RibbonOnHeldToys>
   <PLT_RibbonOnHeldToysDesc>When enabled, a held toy's ribbon will be visible. When disabled, it will be hidden. Default: {0}.</PLT_RibbonOnHeldToysDesc>
 
@@ -76,6 +78,8 @@
   <!-- The size sliders of a toy in a hand, one for each age of holder. Each row shows a
        percentage beside its slider: how large the toy is against the pawn holding it. The
        four sit indented under "Show held toys" and are greyed out while that is disabled.
+       The adults' and the children's rows also size a toy on an outfit stand, so those two
+       stay in use while toys on outfit stands are shown (the toggle further down).
        A teenager counts as an adult. A preteen is a child of 9 to 12, the game's own name
        for that life stage (its label in the game's files is "preteen"), and the children's
        row is then for a child younger than that. The preteens', children's and babies' rows
@@ -114,10 +118,18 @@
        same tab as its clothes and from the same list of colours. A new toy is made with a
        ribbon in one of five pastel colours (pink, blue, yellow, green, lavender), and that
        list has none of them. This toggle adds the five to the toy's row there. It is the
-       last row of the Display section. Without Ideology its label ends on the
+       last row but one of the Display section. Without Ideology its label ends on the
        "(requires ...)" suffix further down. -->
   <PLT_PastelRibbonColors>Pastel ribbon colors at styling stations</PLT_PastelRibbonColors>
   <PLT_PastelRibbonColorsDesc>When enabled, a styling station will also offer the pastel ribbon colors that new toys are made with. When disabled, a toy will only be offered the same colors as clothing. Default: {0}.</PLT_PastelRibbonColorsDesc>
+  <!-- An outfit stand (Odyssey) is a mannequin that stores a set of clothes and shows them,
+       and "outfit stand" is the game's own name for it. It can store a toy too, which is
+       then drawn across the mannequin's body as a person would hold it. This toggle says
+       if it is, whatever "Show held toys" says: the toy stays on the stand either way. It
+       is the last row of the Display section. Without Odyssey its label ends on the
+       "(requires ...)" suffix further down. -->
+  <PLT_ShowToysOnStands>Show toys on outfit stands</PLT_ShowToysOnStands>
+  <PLT_ShowToysOnStandsDesc>When enabled, a toy placed on an outfit stand will be visible on the stand. When disabled, it will be hidden while it is there. Default: {0}.</PLT_ShowToysOnStandsDesc>
 
   <!-- Under the Display section's rows for held toys the window shows small pictures of
        pawns holding a toy, which follow the rows above as they are changed, and after
@@ -242,8 +254,8 @@
        name. The second replaces both while it is missing
        ("Entities (requires Anomaly)"), and also closes the label of a slider that needs
        Biotech while it is missing ("Learning rate bonus (requires Biotech)", "Size of toys
-       held by babies (requires Biotech)") and of the pastel ribbon colors toggle while
-       Ideology is missing. -->
+       held by babies (requires Biotech)"), of the pastel ribbon colors toggle while
+       Ideology is missing and of the outfit stands toggle while Odyssey is missing. -->
   <PLT_DlcSuffix> ({0})</PLT_DlcSuffix>
   <PLT_RequiresSuffix> (requires {0})</PLT_RequiresSuffix>
 

@@ -98,7 +98,9 @@ namespace PlushToys;
 // mask as PLT_probe_tex_*.png and traces the material's details. With -pltshadercost it ends
 // by timing the toy shaders against the art's own materials (Probe_ShaderCost.cs). The very
 // last case stands two rows of outfit stands with toys on them further north still, on ground
-// cleared then, shot as PLT_probe_stands (Probe_OutfitStands.cs; Odyssey, skipped without it).
+// cleared then, shot as PLT_probe_stands and again under each of the two settings that could
+// hide them (Probe_OutfitStands.cs; Odyssey, skipped without it), and the settings window
+// scrolled to the foot of its Display section (PLT_probe_settings_display_foot).
 //
 // Engine facts relied on (1.7.5028 rev893, decompile-verified):
 //   - The game instantiates every GameComponent subclass with a Game argument and calls
@@ -204,6 +206,9 @@ public class VisualProbe : GameComponent
     // PlushToy.DrawWornExtras reacts a frame late and a re-bake of the atlas frame follows
     // a frame after that, so the check waits well past both.
     private const int TransitionGapFrames = 20;
+
+    // How far down the settings window is scrolled for the shot of its Display section's foot.
+    private const float DisplayFootScroll = 220f;
 
     // Zoomed out beyond this camera root size a humanlike pawn is drawn from a baked atlas
     // frame (PawnRenderer.CachedPawnTextureMinCameraZoom).
@@ -793,6 +798,57 @@ public class VisualProbe : GameComponent
                     Shot("PLT_probe_stands");
                     Check("toys on outfit stands", Probe_OutfitStands.Check);
                 }
+                Advance();
+                break;
+            // The same stands under the two settings: a stand does not follow "Show held
+            // toys", and "Show toys on outfit stands" hides every stand's toy.
+            case 87:
+                if (ModsConfig.OdysseyActive)
+                {
+                    PlushToysMod.Settings.showHeldToys = false;
+                    PlushToysMod.Settings.Apply();
+                }
+                Advance();
+                break;
+            case 88:
+                if (ModsConfig.OdysseyActive)
+                    Shot("PLT_probe_stands_held_off");
+                Advance();
+                break;
+            case 89:
+                if (ModsConfig.OdysseyActive)
+                {
+                    PlushToysMod.Settings.showHeldToys = true;
+                    PlushToysMod.Settings.showToysOnStands = false;
+                    PlushToysMod.Settings.Apply();
+                }
+                Advance();
+                break;
+            case 90:
+                if (ModsConfig.OdysseyActive)
+                    Shot("PLT_probe_stands_hidden");
+                Advance();
+                break;
+            // The settings window once more, scrolled to the foot of its Display section for
+            // the rows the earlier shots end above, "Show toys on outfit stands" the last of
+            // them. The scroll position is the window's own private field.
+            case 91:
+                PlushToysMod.Settings.showToysOnStands = true;
+                PlushToysMod.Settings.Apply();
+                Find.UIRoot.screenshotMode.Active = false;
+                AccessTools.Field(typeof(PlushToysSettings), "scrollPosition")
+                    ?.SetValue(PlushToysMod.Settings, new Vector2(0f, DisplayFootScroll));
+                OpenWindow(() => new ProbeModSettingsDialog(LoadedModManager.GetMod<PlushToysMod>()));
+                Advance();
+                break;
+            case 92:
+                WindowShot("PLT_probe_settings_display_foot");
+                Advance();
+                break;
+            case 93:
+                CloseWindow();
+                AccessTools.Field(typeof(PlushToysSettings), "scrollPosition")
+                    ?.SetValue(PlushToysMod.Settings, Vector2.zero);
                 Advance();
                 break;
             default:

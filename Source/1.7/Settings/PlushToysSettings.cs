@@ -36,6 +36,7 @@ public partial class PlushToysSettings : ModSettings
     private const bool ShowToysOfCarriedPawnsDefault = true;
     private const bool RibbonOnLooseToysDefault = true;
     private const bool PastelRibbonColorsDefault = true;
+    private const bool ShowToysOnStandsDefault = true;
     private const float RibbonSizeDefault = 40f;
     private const AnimalChange AnimalChangeDefault = AnimalChange.WhileUnfinished;
     private const float ChildToyChanceDefault = 25f;
@@ -68,7 +69,8 @@ public partial class PlushToysSettings : ModSettings
     // adult's. A preteen has a child's mesh and body with the head set higher
     // (ToyUtility.IsOlderChild), so the same share is the same toy on more visible body.
     // The four sit under "Show held toys" in the window, further in by ChildIndent, and do
-    // nothing while that is off.
+    // nothing while that is off, but for the adult's and the child's while a toy on an
+    // outfit stand is shown, which they size too (HeldToyShareOnStand).
     public readonly Tunable heldToySizeAdult = new("HeldToySizeAdult", 20f, 80f, 5f, Percent)
     {
         DefaultValue = HeldToySizeAdultDefault,
@@ -100,7 +102,8 @@ public partial class PlushToysSettings : ModSettings
 
     // Where a toy's ribbon is drawn (ToyRibbon): on a toy in a hand, and on a toy anywhere
     // else, which takes the icons this mod draws with it. The first sits under "Show held
-    // toys" in the window, as the held sizes do, and does nothing while that is off.
+    // toys" in the window, as the held sizes do, and does nothing while that is off and no
+    // toy on an outfit stand is shown: a stand's toy is drawn as a held one is.
     public bool ribbonOnHeldToys = RibbonOnHeldToysDefault;
     public bool ribbonOnLooseToys = RibbonOnLooseToysDefault;
 
@@ -108,6 +111,12 @@ public partial class PlushToysSettings : ModSettings
     // from, after its own colours (Widgets_ColorSelector_Patch). Does nothing without
     // Ideology, whose station it is, and the window locks its row then.
     public bool pastelRibbonColors = PastelRibbonColorsDefault;
+
+    // While true a toy on an outfit stand is drawn on it (Building_OutfitStand_DrawAt_Patch),
+    // whatever "Show held toys" says: a stand is there to show what is on it, and this is
+    // also the way out where that drawing goes wrong on another mod's stand. Does nothing
+    // without Odyssey, whose stands they are, and the window locks its row then.
+    public bool showToysOnStands = ShowToysOnStandsDefault;
 
     // How large a toy's ribbon is drawn (Design.md section 4.8, ToyRibbon): the side of its
     // quad as a percentage of a typical toy's, in steps of five, the same in the hand, on
@@ -233,6 +242,7 @@ public partial class PlushToysSettings : ModSettings
         Scribe_Values.Look(ref ribbonOnHeldToys, "ribbonOnHeldToys", RibbonOnHeldToysDefault);
         Scribe_Values.Look(ref ribbonOnLooseToys, "ribbonOnLooseToys", RibbonOnLooseToysDefault);
         Scribe_Values.Look(ref pastelRibbonColors, "pastelRibbonColors", PastelRibbonColorsDefault);
+        Scribe_Values.Look(ref showToysOnStands, "showToysOnStands", ShowToysOnStandsDefault);
         ribbonSize.ExposeData();
         Scribe_Values.Look(ref showToysOfCarriedPawns, "showToysOfCarriedPawns", ShowToysOfCarriedPawnsDefault);
         Scribe_Values.Look(ref animalChange, "animalChange", AnimalChangeDefault);
@@ -265,6 +275,7 @@ public partial class PlushToysSettings : ModSettings
         ribbonOnHeldToys = RibbonOnHeldToysDefault;
         ribbonOnLooseToys = RibbonOnLooseToysDefault;
         pastelRibbonColors = PastelRibbonColorsDefault;
+        showToysOnStands = ShowToysOnStandsDefault;
         ribbonSize.Reset();
         showToysOfCarriedPawns = ShowToysOfCarriedPawnsDefault;
         animalChange = AnimalChangeDefault;

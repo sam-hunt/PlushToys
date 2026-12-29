@@ -37,8 +37,10 @@ namespace PlushToys.Patches;
 //   - the ribbon's size, drop and colour (PawnRenderNodeWorker_ToyRibbon), one layer over
 //     the toy, under "Ribbons on held toys".
 //
+// "Show toys on outfit stands" off hides the toy, and "Show held toys" does not reach a
+// stand: a toy on one is on show, not in a hand.
+//
 // The rules of a holder that apply to a stand:
-//   - "Show held toys" off hides the toy;
 //   - no toy on a stand facing north, as on a holder seen from behind (visibleFacing);
 //   - no toy while the stand holds a weapon: the stand draws it always, where the toy would
 //     be (PawnRenderUtility.DrawCarriedWeapon), as a holder's drawn weapon fills its hands
@@ -94,7 +96,7 @@ public static class Building_OutfitStand_DrawAt_Patch
 
     public static void Postfix(Building_OutfitStand __instance, Vector3 drawLoc, bool flip)
     {
-        if (!PlushToysMod.Settings.showHeldToys)
+        if (!PlushToysMod.Settings.showToysOnStands)
             return;
         PlushToy toy = null;
         IReadOnlyList<Thing> items = __instance.HeldItems;

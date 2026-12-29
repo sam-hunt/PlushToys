@@ -254,8 +254,13 @@ What the design deliberately left out is in `TODOs.md`.
   redraws statues, and the row that shows a failure, ticked and locked.
 - **A toy on an outfit stand is drawn** (sections 5 and 11, Decided 2026-12-27), where a
   person of the stand's size would hold it, level with the middle of the mannequin's
-  torso, under the held toy's rules: hidden with "Show held toys" off, on a stand facing
+  torso, under the held toy's rules: hidden on a stand facing
   north and on a stand that holds a weapon. The first cut drew nothing: a stand draws worn graphics, and the toy has none.
+  - **"Show toys on outfit stands" hides it (sections 5 and 12, Changed 2026-12-30, by the
+    maintainer).** As first built the stand followed "Show held toys". A stand is there to
+    show what is on it, and a player who hides toys in hands may still want one shown
+    there, so the stand has a toggle of its own, on by default, and "Show held toys"
+    no longer reaches it.
 - **The picker has an info card button after the selected look's name** (section 8, Decided
   2026-12-27), for the card of the animal's race. A race still hidden from the player has
   none, except in god mode.

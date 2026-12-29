@@ -55,6 +55,10 @@ namespace PlushToys;
 // unticked with the requirement in its label, and its stored value is left alone
 // (ToggleRow's forced).
 //
+// The row that needs Odyssey. "Show toys on outfit stands" follows it, the DLCs in the order
+// they were released: the outfit stand is Odyssey's. Without it the row is locked the same
+// way.
+//
 // Choice row. "Allow changing a toy's animal" picks one of three and is the one row with a
 // button (ChoiceRow). It leads the Display section, above the boxes. Its tooltip has a
 // paragraph for each option, opening on the option's name in OptionColor.
@@ -67,6 +71,9 @@ namespace PlushToys;
 // unticked instead (ChildToggleRow), as a locked box does under Settings/CLAUDE.md's rule 2
 // and as HemophageWarcasket's and BetterTradersGuild's child boxes do: a greyed tick would
 // read as something still drawn. A toggle's child boxes come before its child sliders.
+// Three of the rows under "Show held toys" also shape a toy on an outfit stand, which is
+// drawn as a held one is: the held ribbon's box and the adults' and the children's sizes.
+// They stay live while either toggle shows a toy, so no greyed row is still at work.
 //
 // Toy types. The categories are a grid of cells, three to a row, each with its box before its
 // label as the cells of XenogermTraderStock's xenotype grid are (its XenotypeGridUI), and
@@ -205,23 +212,27 @@ public partial class PlushToysSettings
     // The previews sit under every row for a held toy, the ribbon's size included, and the
     // two rows for toys not being held come after them, right under the previews' last
     // tile, which is the one that shows them: with those two above, the previews would
-    // open below the window's foot. The styling station's pastels come last: no tile shows
-    // them, and theirs is the one row here that needs Ideology.
+    // open below the window's foot. The two rows that need a DLC come last, and no tile
+    // shows either: the styling station's pastels (Ideology), then the toys on outfit stands
+    // (Odyssey).
     private void DrawDisplaySection(Listing_Standard listing)
     {
         bool biotech = ModDetection.IsActive(ModContentPack.BiotechModPackageId);
         bool ideology = ModDetection.IsActive(ModContentPack.IdeologyModPackageId);
+        bool odyssey = ModDetection.IsActive(ModContentPack.OdysseyModPackageId);
+        // What a stand's toy is drawn with as well as a held one's (the header's child rows).
+        bool heldOrOnStand = showHeldToys || (odyssey && showToysOnStands);
         BeginSection(listing, "PLT_SectionDisplay", null, first: true);
         ChoiceRow(listing, "PLT_AnimalChange".Translate(), AnimalChangeTip(),
             animalChange, AnimalChangeLabel, chosen => animalChange = chosen);
         ToggleRow(listing, "PLT_ShowHeldToys".Translate(), ToggleTip("PLT_ShowHeldToysDesc", ShowHeldToysDefault), ref showHeldToys);
         ChildToggleRow(listing, "PLT_RibbonOnHeldToys".Translate(), ToggleTip("PLT_RibbonOnHeldToysDesc", RibbonOnHeldToysDefault),
-            ref ribbonOnHeldToys, showHeldToys);
+            ref ribbonOnHeldToys, heldOrOnStand);
         ChildToggleRow(listing, "PLT_ShowToysOfCarriedPawns".Translate(),
             ToggleTip("PLT_ShowToysOfCarriedPawnsDesc", ShowToysOfCarriedPawnsDefault), ref showToysOfCarriedPawns, showHeldToys);
-        ChildSliderRow(listing, heldToySizeAdult, showHeldToys);
+        ChildSliderRow(listing, heldToySizeAdult, heldOrOnStand);
         BiotechChildSliderRow(listing, heldToySizePreteen, "HeldToySizePreteen", biotech, showHeldToys);
-        BiotechChildSliderRow(listing, heldToySizeChild, "HeldToySizeChild", biotech, showHeldToys);
+        BiotechChildSliderRow(listing, heldToySizeChild, "HeldToySizeChild", biotech, heldOrOnStand);
         BiotechChildSliderRow(listing, heldToySizeBaby, "HeldToySizeBaby", biotech, showHeldToys);
         ribbonSize.DoRow(listing);
         PreviewRow(listing);
@@ -232,6 +243,11 @@ public partial class PlushToysSettings
             pastels += "PLT_RequiresSuffix".Translate(ExpansionName(ModContentPack.IdeologyModPackageId, ColorLibrary.Salmon)).Resolve();
         ToggleRow(listing, pastels, ToggleTip("PLT_PastelRibbonColorsDesc", PastelRibbonColorsDefault), ref pastelRibbonColors,
             ideology ? null : false);
+        string onStands = "PLT_ShowToysOnStands".Translate().Resolve();
+        if (!odyssey)
+            onStands += "PLT_RequiresSuffix".Translate(ExpansionName(ModContentPack.OdysseyModPackageId, ColorLibrary.LightPurple)).Resolve();
+        ToggleRow(listing, onStands, ToggleTip("PLT_ShowToysOnStandsDesc", ShowToysOnStandsDefault), ref showToysOnStands,
+            odyssey ? null : false);
         EndSection(listing);
     }
 

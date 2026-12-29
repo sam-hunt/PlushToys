@@ -635,7 +635,8 @@ dyed toy looked no different.
     section 9 has what the icon adds).
 - **Two settings say where it is drawn (Decided), both on by default** (section 12):
   ribbons on held toys, a
-  child row of "Show held toys" since a hidden toy has no ribbon, and
+  child row of "Show held toys" since a hidden toy has no ribbon (it is also the ribbon's
+  on an outfit stand, section 5), and
   ribbons on toys not being held, which takes the mod's own icons with it. The colour picker's
   row always shows the ribbon, since the ribbon is what it colours. A statue's toy always
   has one, in the statue's stone colour, as the held-toy setting leaves a statue alone.

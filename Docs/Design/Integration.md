@@ -47,6 +47,7 @@ coloured DLC names).
 | Display: Size of toys not being held (section 4.4) | 0.5 to 1.5 cells in 0.05 steps | 0.9 cells |
 | Display: Ribbons on toys not being held (section 4.8) | toggle | on |
 | Display: Pastel ribbon colors at styling stations (Ideology, section 4.8) | toggle | on |
+| Display: Show toys on outfit stands (Odyssey, section 5) | toggle | on |
 | Animals | toggle | on |
 | Insectoids | toggle | off |
 | Mechanoids | toggle | off |
@@ -145,7 +146,11 @@ factor (0.35 for a child, 0.58 for a preteen), so the same toy sits on more visi
 cells, 0.5 to 1.5, 0.9 by default, the size every toy face is built at. The rows are in the
 order adults, preteens, children, babies. None touches the toy's face, so the fit, the outline and
 every icon are the same at any setting, and none moves another's size. The outline is a
-share of the toy, so a toy set larger has a heavier line. The held rows do nothing while
+share of the toy, so a toy set larger has a heavier line. A toy on an outfit stand is drawn
+as a held one is, with the held ribbon's box and the adults' or the children's size, so
+those three rows stay live while "Show toys on outfit stands" shows one, whatever "Show held
+toys" says; that toggle is the Display section's last row, locked without Odyssey as the
+pastels' row is without Ideology. The held rows do nothing while
 "Show held toys" is off, so each is a child row of that toggle: it sits under it, further
 in, and while the toggle is off it is greyed and takes no input, its stored value shown and
 kept. Vanilla greys a slider under its toggle the same way (the fixed wealth mode's in

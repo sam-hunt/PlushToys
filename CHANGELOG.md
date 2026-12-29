@@ -20,7 +20,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- A plush toy on an outfit stand is now drawn on the stand.
+- A plush toy on an outfit stand is now drawn on the stand. A new setting hides it.
 - The animal picker now has a button that opens the selected animal's info card.
 - A plush toy's info card now names its animal, with a link to that animal's info card.
 - With Anomaly, new toys no longer look like entities you have not discovered yet, and the animal picker leaves those out. A new setting turns this off.

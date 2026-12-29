@@ -10,7 +10,10 @@ namespace PlushToys;
 
 // Probe case for the toy drawn on an outfit stand (Building_OutfitStand_DrawAt_Patch), which
 // only a running game shows: PLT_probe_stands, and the check "toys on outfit stands".
-// Compiled only with -p:VisualProbe=true; VisualProbe runs it as the last case.
+// Compiled only with -p:VisualProbe=true; VisualProbe runs it as the last case, and shoots
+// the same stands twice more: with "Show held toys" off, which a stand does not follow
+// (PLT_probe_stands_held_off, every toy still there), and with "Show toys on outfit stands"
+// off (PLT_probe_stands_hidden, no toy on any stand).
 //
 // SetUp clears a patch of its own north of the size ladder and outside the cleared area, and
 // stands two rows of stands in it, one empty cell between neighbours. West to east:
@@ -83,9 +86,10 @@ public static class Probe_OutfitStands
         bool patched = method != null
             && (Harmony.GetPatchInfo(method)?.Postfixes.Any(p => p.owner == "shunter.plushtoys") ?? false);
         bool weapon = armed?.HeldWeapon != null;
-        bool pass = patched && Refused.Count == 0 && weapon;
+        bool shown = PlushToysMod.Settings.showToysOnStands;
+        bool pass = patched && Refused.Count == 0 && weapon && shown;
         return (pass ? "PASS " : "FAIL ") + $"postfix applied {patched}, {stands} stands ({kidStands} of them kid stands), "
-            + $"{toys} toys, {clothes} clothes, weapon held {weapon}, held toys shown {PlushToysMod.Settings.showHeldToys}"
+            + $"{toys} toys, {clothes} clothes, weapon held {weapon}, toys on stands shown {shown}"
             + (Refused.Count > 0 ? "; problems: " + string.Join("; ", Refused) : "");
     }
 
