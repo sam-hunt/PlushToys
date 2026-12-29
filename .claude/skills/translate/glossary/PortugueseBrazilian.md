@@ -32,10 +32,17 @@ and shared vocabulary: `l10n/languages/PortugueseBrazilian.md`.
 | storage | armazenamento | Core Keyed `MessageAlreadyInStorage` | |
 | work to make | trabalho para fazer | Core `WorkToMake.label` | |
 | Show ... (toggle) | Exibir ... | Core Keyed `ShowApparel`, `ShowHeadgear` | |
+| Hide ... (toggle) | Esconder ... | Core Keyed `CommandHideLabel` "Esconder", `HideAllZones` | In tooltips a hidden toy or ribbon `ficará oculto(a)` |
 | Misc | Diversos | Core `PawnMisc.label` | |
 | held (layer) | na mão | coined, beside Core "pele", "meio", "exterior" | |
 | held / not being held | na mão / fora da mão | coined | One pair across all settings |
 | raider / blunt weapon (page) | invasor / arma contundente | Ideology `Raider_All.label`; Core `MeleeWeapon_Warhammer.description` "impactos contundentes" | |
+| outfit stand | expositor de roupas (m.) | Odyssey `Building_OutfitStand.label` "Expositor de Roupas" | Lowercase in prose. Odyssey Keyed `OutfitStandEmpty` and `EjectApparelTooltip` say "suporte de roupas"; the building's own label wins |
+| undiscovered entity (label) | entidade desconhecida | Anomaly Keyed `UndiscoveredEntity` "Entidade desconhecida" | The codex's own name for it |
+| discover (an entity) | descobrir (`entidades que você ainda não descobriu`) | Anomaly Keyed `UndiscoveredEntityDesc` "Você não descobriu esta entidade.", `MessageEntityDiscovered` | Tooltips say it this way, which also explains the label's `desconhecidas` |
+| childish (The Sims Traits' trait) | infantil, pl. infantis | coined: that mod ships English only | Pending native review. `traço infantil` with Core Keyed `Traits` "Traços" |
+| put away / take back to storage | guardar / levar de volta ao armazenamento | coined, on Core Keyed `MessageAlreadyInStorage` "armazenamento" | |
+| forced to wear | forçado a vestir | Core Keyed `ForceWear` "Forçar a vestir {1_labelShort}", `ForcedApparel` "Vestuário Forçado" | `vestir` is odd for a toy but is the menu's verb |
 
 ## Phrasing decisions
 
@@ -59,3 +66,4 @@ and shared vocabulary: `l10n/languages/PortugueseBrazilian.md`.
 - `na mão` as an apparel layer name on the info card.
 - `Ao ser abatido ou morrer` as a section heading.
 - `variação {0}` and `versão mais velha` in the animal picker.
+- `infantil` for the childish trait of The Sims Traits, and `Adultos infantis` in the toggle label.

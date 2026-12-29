@@ -49,6 +49,12 @@ Chinese labels do not inflect.
 | requires | 需要 | Anomaly `HoldingPlatformRequiresStrength` 需要{0} | |
 | mod, mod settings | Mod, Mod 设置 | Core Keyed `ModSettings` | Vanilla Keyed prefers Mod over 模组 |
 | shader | 着色器 | no vanilla term; the standard graphics word | |
+| outfit stand | 服装架 | Odyssey `Building_OutfitStand.label` | |
+| undiscovered entity / not discovered yet | 未发现的实体 / 尚未发现 | Anomaly Keyed `UndiscoveredEntity`, `UndiscoveredEntityDesc` | Label takes the first, prose the second |
+| trait | 特性 | Core Keyed `Traits` | |
+| childish (The Sims Traits' trait) | 孩子气 | coined; the mod ships English only | In curly quotes when cited as the trait, “孩子气”特性; bare in a label. Pending native review |
+| put a toy away / back to storage | 收好玩偶 / 放回储存点 | 储存点 from Core Keyed `NoEmptyPlaceLower`, 放回 from Odyssey Keyed `SwapOutfitDesc`; 收好 is plain usage | |
+| forced to wear | 强制穿戴 | Core Keyed `ForceWear` | |
 
 ## Phrasing decisions
 
@@ -76,3 +82,4 @@ Chinese labels do not inflect.
 - 过家家 for toy play: is it clear enough without 玩偶 in the label?
 - 老龄 (`PLT_LookOlder`), which also covers worn, century-old mechanoids.
 - The milk tea joke.
+- 孩子气 for The Sims Traits' childish trait.

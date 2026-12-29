@@ -16,6 +16,9 @@
   <!-- EN: Animal -->
   <PLT_ToyAnimal>Tier</PLT_ToyAnimal>
 
+  <!-- EN: The animal this toy looks like. -->
+  <PLT_ToyAnimalDesc>Das Tier, das dieses Kuscheltier darstellt.</PLT_ToyAnimalDesc>
+
   <!-- EN: {0} {1} -->
   <PLT_StatueDescriptionWithToy>{0} {1}</PLT_StatueDescriptionWithToy>
 
@@ -115,6 +118,12 @@
   <!-- EN: When enabled, a styling station will also offer the pastel ribbon colors that new toys are made with. When disabled, a toy will only be offered the same colors as clothing. Default: {0}. -->
   <PLT_PastelRibbonColorsDesc>Wenn aktiviert, kannst du Schleifen an einer Styling-Station auch in den Pastellfarben färben, die sie bei neuen Kuscheltieren haben. Wenn deaktiviert, stehen für Schleifen nur dieselben Farben wie für Kleidung zur Auswahl. Standard: {0}.</PLT_PastelRibbonColorsDesc>
 
+  <!-- EN: Show toys on outfit stands -->
+  <PLT_ShowToysOnStands>Kuscheltiere an Outfitständern anzeigen</PLT_ShowToysOnStands>
+
+  <!-- EN: When enabled, a toy placed on an outfit stand will be visible on the stand. When disabled, it will be hidden while it is there. Default: {0}. -->
+  <PLT_ShowToysOnStandsDesc>Wenn aktiviert, sind Kuscheltiere an einem Outfitständer zu sehen. Wenn deaktiviert, werden sie ausgeblendet, solange sie dort hängen. Standard: {0}.</PLT_ShowToysOnStandsDesc>
+
   <!-- EN: Previews of held toys will be shown here once a colony is loaded. -->
   <PLT_HeldToyPreviewNeedsColony>Sobald eine Kolonie geladen ist, siehst du hier eine Vorschau mit Kuscheltieren in der Hand.</PLT_HeldToyPreviewNeedsColony>
 
@@ -168,6 +177,12 @@
 
   <!-- EN: When enabled, new toys can look like drones. When disabled, they cannot. Default: {0}. -->
   <PLT_ToyTypeDronesDesc>Wenn aktiviert, können neue Kuscheltiere Drohnen darstellen. Wenn deaktiviert, gibt es keine neuen Drohnen-Kuscheltiere. Standard: {0}.</PLT_ToyTypeDronesDesc>
+
+  <!-- EN: Hide undiscovered entities -->
+  <PLT_HideUndiscoveredEntities>Unentdeckte Entitäten ausblenden</PLT_HideUndiscoveredEntities>
+
+  <!-- EN: When enabled, new toys cannot look like entities you have not discovered yet, and those entities cannot be chosen for a toy. When disabled, new toys can look like any entity. Default: {0}. -->
+  <PLT_HideUndiscoveredEntitiesDesc>Wenn aktiviert, können neue Kuscheltiere keine Entitäten darstellen, die du noch nicht entdeckt hast. Unentdeckte Entitäten fehlen dann auch in der Tierauswahl. Wenn deaktiviert, kommen für neue Kuscheltiere alle Entitäten infrage. Standard: {0}.</PLT_HideUndiscoveredEntitiesDesc>
 
   <!-- EN: Held toy effects -->
   <PLT_SectionHolding>Effekte von Kuscheltieren in der Hand</PLT_SectionHolding>
@@ -267,6 +282,12 @@
 
   <!-- EN: When enabled, toys will be drawn as their animals are, without the bolder outline a toy normally gets, so toys of large animals will look fainter. When disabled, toys will be drawn with the mod's own shaders. Default: {0}.\n\nEnable this if toys appear as solid pink shapes. -->
   <PLT_PlainShadersDesc>Wenn aktiviert, werden Kuscheltiere genauso gezeichnet wie die echten Tiere. Die Umrisse sind dann weniger kräftig, und Kuscheltiere, die große Tiere darstellen, sind schlechter zu erkennen. Wenn deaktiviert, werden sie mit den eigenen Shadern der Mod gezeichnet. Standard: {0}.\n\nAktiviere diese Option, wenn du statt der Kuscheltiere nur rosa Flächen siehst.</PLT_PlainShadersDesc>
+
+  <!-- EN: Childish adults put toys away -->
+  <PLT_ChildishAdultsPutToysAway>Kindische Erwachsene räumen Kuscheltiere weg</PLT_ChildishAdultsPutToysAway>
+
+  <!-- EN: When enabled, an adult with the childish trait from {1} will take their toy back to storage after toy play, unless you forced them to wear it. When disabled, they will keep holding it. Default: {0}. -->
+  <PLT_ChildishAdultsPutToysAwayDesc>Wenn aktiviert, bringen Erwachsene mit dem Merkmal 'kindisch' aus der Mod {1} ihr Kuscheltier nach dem Spielen zurück ins Lager, es sei denn, du hast das Tragen erzwungen. Wenn deaktiviert, behalten sie es in der Hand. Standard: {0}.</PLT_ChildishAdultsPutToysAwayDesc>
 
   <!-- EN:  ({0}) -->
   <PLT_DlcSuffix> ({0})</PLT_DlcSuffix>

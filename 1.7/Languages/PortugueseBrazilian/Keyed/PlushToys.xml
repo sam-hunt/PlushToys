@@ -16,6 +16,9 @@
   <!-- EN: Animal -->
   <PLT_ToyAnimal>Animal</PLT_ToyAnimal>
 
+  <!-- EN: The animal this toy looks like. -->
+  <PLT_ToyAnimalDesc>O animal que esta pelúcia representa.</PLT_ToyAnimalDesc>
+
   <!-- EN: {0} {1} -->
   <PLT_StatueDescriptionWithToy>{0} {1}</PLT_StatueDescriptionWithToy>
 
@@ -115,6 +118,12 @@
   <!-- EN: When enabled, a styling station will also offer the pastel ribbon colors that new toys are made with. When disabled, a toy will only be offered the same colors as clothing. Default: {0}. -->
   <PLT_PastelRibbonColorsDesc>Quando ativado, a estação de estilismo também permitirá tingir os laços com os tons pastel que as pelúcias novas usam. Quando desativado, os laços só terão as mesmas cores das roupas. Padrão: {0}.</PLT_PastelRibbonColorsDesc>
 
+  <!-- EN: Show toys on outfit stands -->
+  <PLT_ShowToysOnStands>Exibir pelúcias em expositores de roupas</PLT_ShowToysOnStands>
+
+  <!-- EN: When enabled, a toy placed on an outfit stand will be visible on the stand. When disabled, it will be hidden while it is there. Default: {0}. -->
+  <PLT_ShowToysOnStandsDesc>Quando ativado, uma pelúcia colocada em um expositor de roupas ficará visível. Quando desativado, ficará oculta enquanto estiver lá. Padrão: {0}.</PLT_ShowToysOnStandsDesc>
+
   <!-- EN: Previews of held toys will be shown here once a colony is loaded. -->
   <PLT_HeldToyPreviewNeedsColony>As prévias das pelúcias na mão aparecerão aqui quando uma colônia estiver carregada.</PLT_HeldToyPreviewNeedsColony>
 
@@ -168,6 +177,12 @@
 
   <!-- EN: When enabled, new toys can look like drones. When disabled, they cannot. Default: {0}. -->
   <PLT_ToyTypeDronesDesc>Quando ativado, as pelúcias novas poderão ter a forma de drones. Quando desativado, não poderão. Padrão: {0}.</PLT_ToyTypeDronesDesc>
+
+  <!-- EN: Hide undiscovered entities -->
+  <PLT_HideUndiscoveredEntities>Esconder entidades desconhecidas</PLT_HideUndiscoveredEntities>
+
+  <!-- EN: When enabled, new toys cannot look like entities you have not discovered yet, and those entities cannot be chosen for a toy. When disabled, new toys can look like any entity. Default: {0}. -->
+  <PLT_HideUndiscoveredEntitiesDesc>Quando ativado, as pelúcias novas não poderão ter a forma de entidades que você ainda não descobriu, e não será possível escolher essas entidades para uma pelúcia. Quando desativado, as pelúcias novas poderão ter a forma de qualquer entidade. Padrão: {0}.</PLT_HideUndiscoveredEntitiesDesc>
 
   <!-- EN: Held toy effects -->
   <PLT_SectionHolding>Efeitos das pelúcias na mão</PLT_SectionHolding>
@@ -267,6 +282,12 @@
 
   <!-- EN: When enabled, toys will be drawn as their animals are, without the bolder outline a toy normally gets, so toys of large animals will look fainter. When disabled, toys will be drawn with the mod's own shaders. Default: {0}.\n\nEnable this if toys appear as solid pink shapes. -->
   <PLT_PlainShadersDesc>Quando ativado, as pelúcias usarão os mesmos shaders dos animais: perderão o contorno mais grosso, e as de animais grandes ficarão com traços finos, mais difíceis de enxergar. Quando desativado, usarão os shaders do próprio mod. Padrão: {0}.\n\nAtive esta opção se as pelúcias aparecerem como manchas cor-de-rosa.</PLT_PlainShadersDesc>
+
+  <!-- EN: Childish adults put toys away -->
+  <PLT_ChildishAdultsPutToysAway>Adultos infantis guardam as pelúcias</PLT_ChildishAdultsPutToysAway>
+
+  <!-- EN: When enabled, an adult with the childish trait from {1} will take their toy back to storage after toy play, unless you forced them to wear it. When disabled, they will keep holding it. Default: {0}. -->
+  <PLT_ChildishAdultsPutToysAwayDesc>Quando ativado, um adulto com o traço infantil de {1} levará a pelúcia de volta ao armazenamento depois de brincar com ela, a não ser que você o tenha forçado a vesti-la. Quando desativado, continuará com ela na mão. Padrão: {0}.</PLT_ChildishAdultsPutToysAwayDesc>
 
   <!-- EN:  ({0}) -->
   <PLT_DlcSuffix> ({0})</PLT_DlcSuffix>

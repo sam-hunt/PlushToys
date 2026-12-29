@@ -16,6 +16,9 @@
   <!-- EN: Animal -->
   <PLT_ToyAnimal>Животное</PLT_ToyAnimal>
 
+  <!-- EN: The animal this toy looks like. -->
+  <PLT_ToyAnimalDesc>На какое животное похожа эта игрушка.</PLT_ToyAnimalDesc>
+
   <!-- EN: {0} {1} -->
   <PLT_StatueDescriptionWithToy>{0} {1}</PLT_StatueDescriptionWithToy>
 
@@ -115,6 +118,12 @@
   <!-- EN: When enabled, a styling station will also offer the pastel ribbon colors that new toys are made with. When disabled, a toy will only be offered the same colors as clothing. Default: {0}. -->
   <PLT_PastelRibbonColorsDesc>Если включено, на туалетном столике бантик можно будет перекрасить и в пастельные цвета, как у новых игрушек. Если отключено, будут доступны только те же цвета, что и для одежды. По умолчанию: {0}.</PLT_PastelRibbonColorsDesc>
 
+  <!-- EN: Show toys on outfit stands -->
+  <PLT_ShowToysOnStands>Показывать игрушки на стойках для одежды</PLT_ShowToysOnStands>
+
+  <!-- EN: When enabled, a toy placed on an outfit stand will be visible on the stand. When disabled, it will be hidden while it is there. Default: {0}. -->
+  <PLT_ShowToysOnStandsDesc>Если включено, игрушку на стойке для одежды будет видно. Если отключено, она будет скрыта, пока её не уберут со стойки. По умолчанию: {0}.</PLT_ShowToysOnStandsDesc>
+
   <!-- EN: Previews of held toys will be shown here once a colony is loaded. -->
   <PLT_HeldToyPreviewNeedsColony>Загрузите поселение, и здесь будет видно, как игрушки смотрятся в руках.</PLT_HeldToyPreviewNeedsColony>
 
@@ -168,6 +177,12 @@
 
   <!-- EN: When enabled, new toys can look like drones. When disabled, they cannot. Default: {0}. -->
   <PLT_ToyTypeDronesDesc>Если включено, новые игрушки смогут изображать дронов. Если отключено, таких игрушек больше не появится. По умолчанию: {0}.</PLT_ToyTypeDronesDesc>
+
+  <!-- EN: Hide undiscovered entities -->
+  <PLT_HideUndiscoveredEntities>Скрывать необнаруженных тварей</PLT_HideUndiscoveredEntities>
+
+  <!-- EN: When enabled, new toys cannot look like entities you have not discovered yet, and those entities cannot be chosen for a toy. When disabled, new toys can look like any entity. Default: {0}. -->
+  <PLT_HideUndiscoveredEntitiesDesc>Если включено, новые игрушки не смогут изображать тварей, которых вы ещё не обнаружили. Выбрать такую тварь для игрушки тоже будет нельзя. Если отключено, новые игрушки смогут изображать любых тварей. По умолчанию: {0}.</PLT_HideUndiscoveredEntitiesDesc>
 
   <!-- EN: Held toy effects -->
   <PLT_SectionHolding>Эффекты игрушки в руке</PLT_SectionHolding>
@@ -267,6 +282,12 @@
 
   <!-- EN: When enabled, toys will be drawn as their animals are, without the bolder outline a toy normally gets, so toys of large animals will look fainter. When disabled, toys will be drawn with the mod's own shaders. Default: {0}.\n\nEnable this if toys appear as solid pink shapes. -->
   <PLT_PlainShadersDesc>Если включено, игрушки будут нарисованы так же, как сами животные, без обычного для игрушек толстого контура. Игрушки в виде крупных животных станет труднее разглядеть. Если отключено, для игрушек будут использоваться собственные шейдеры мода. По умолчанию: {0}.\n\nВключите, если вместо игрушек вы видите сплошные розовые пятна.</PLT_PlainShadersDesc>
+
+  <!-- EN: Childish adults put toys away -->
+  <PLT_ChildishAdultsPutToysAway>Ребячливые взрослые убирают игрушки на место</PLT_ChildishAdultsPutToysAway>
+
+  <!-- EN: When enabled, an adult with the childish trait from {1} will take their toy back to storage after toy play, unless you forced them to wear it. When disabled, they will keep holding it. Default: {0}. -->
+  <PLT_ChildishAdultsPutToysAwayDesc>Если включено, взрослый с чертой «ребячливость» из мода {1} после игры с игрушкой отнесёт её обратно на склад. Игрушку, которую вы приказали ему надеть, он оставит в руке. Если отключено, он будет держать игрушку и дальше. По умолчанию: {0}.</PLT_ChildishAdultsPutToysAwayDesc>
 
   <!-- EN:  ({0}) -->
   <PLT_DlcSuffix> ({0})</PLT_DlcSuffix>

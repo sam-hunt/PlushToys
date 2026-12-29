@@ -33,6 +33,11 @@ and vocabulary live in `l10n/languages/German.md`.
 | Any animal | Beliebiges Tier | Core Keyed `AnyLower` (beliebig) | Cited in ASCII single quotes |
 | held (apparel layer) | in der Hand | Coined: vanilla's layers are places (`Haut`, `außen`) | |
 | not being held | abgelegt | Coined | |
+| outfit stand | Outfitständer (m.), pl. Outfitständer | Odyssey ThingDef `Building_OutfitStand.label` | With `an`, and a toy there `hängt`: Odyssey JobDef `PutApparelOnOutfitStand.reportString` (hängt TargetA an TargetB.) |
+| undiscovered entity, discover | unentdeckte Entität, entdecken | Anomaly Keyed `UndiscoveredEntity`, `UndiscoveredEntityDesc`, `VoidMonolithRequiresDiscoveryShort` (Unentdeckte Entitäten) | |
+| childish (the trait of The Sims Traits) | kindisch, cited as `Merkmal 'kindisch'` | Coined, pending native review: the mod ships English only. Merkmal is Core Keyed `Traits` | Not kindlich, which is childlike and approving |
+| put toys away, take back to storage | wegräumen, zurück ins Lager bringen | wegräumen coined, the everyday word for tidying toys up. Lager is Core Keyed `MessageAlreadyInStorage` (im Lager) | |
+| forced to wear | das Tragen erzwungen | Core Keyed `ApparelForcedLower` (erzwungen), `ForcedApparel` (Erzwungene Kleidung) | The order itself is `Bekleide dich mit ...` (Core Keyed `ForceWear`), which names no force |
 
 ## Phrasing decisions
 
@@ -68,5 +73,6 @@ and vocabulary live in `l10n/languages/German.md`.
 - Kuscheltier for mechanoids, entities and drones (Militor-Kuscheltier).
 - Erholungsratebonus, and Arbeitsfähigkeit beside the health tab's `Arbeiten`.
 - `abgelegt` for toys on the ground or in storage.
+- `kindisch` for The Sims Traits' childish trait, whose own label stays English in game.
 - Animal labels of several words from other mods keep their space
   (`Arctic Wolf-Kuscheltier`), where German spelling wants a second hyphen.

@@ -16,6 +16,9 @@
   <!-- EN: Animal -->
   <PLT_ToyAnimal>動物</PLT_ToyAnimal>
 
+  <!-- EN: The animal this toy looks like. -->
+  <PLT_ToyAnimalDesc>このぬいぐるみのモデルになった動物です.</PLT_ToyAnimalDesc>
+
   <!-- EN: {0} {1} -->
   <PLT_StatueDescriptionWithToy>{0}{1}</PLT_StatueDescriptionWithToy>
 
@@ -115,6 +118,12 @@
   <!-- EN: When enabled, a styling station will also offer the pastel ribbon colors that new toys are made with. When disabled, a toy will only be offered the same colors as clothing. Default: {0}. -->
   <PLT_PastelRibbonColorsDesc>有効にすると,新品のぬいぐるみのリボンに使われるパステルカラーを,化粧台でも選べるようになります.無効にすると,選べる色は衣服と同じになります.デフォルト: {0}.</PLT_PastelRibbonColorsDesc>
 
+  <!-- EN: Show toys on outfit stands -->
+  <PLT_ShowToysOnStands>衣服スタンドのぬいぐるみを表示</PLT_ShowToysOnStands>
+
+  <!-- EN: When enabled, a toy placed on an outfit stand will be visible on the stand. When disabled, it will be hidden while it is there. Default: {0}. -->
+  <PLT_ShowToysOnStandsDesc>有効にすると,衣服スタンドに置いたぬいぐるみが表示されます.無効にすると,スタンドに置いてある間は表示されません.デフォルト: {0}.</PLT_ShowToysOnStandsDesc>
+
   <!-- EN: Previews of held toys will be shown here once a colony is loaded. -->
   <PLT_HeldToyPreviewNeedsColony>コロニーを読み込むと,ぬいぐるみを持った姿のプレビューがここに表示されます.</PLT_HeldToyPreviewNeedsColony>
 
@@ -168,6 +177,12 @@
 
   <!-- EN: When enabled, new toys can look like drones. When disabled, they cannot. Default: {0}. -->
   <PLT_ToyTypeDronesDesc>有効にすると,新しいぬいぐるみがドローンの姿になることがあります.無効にすると,ドローンの姿にはなりません.デフォルト: {0}.</PLT_ToyTypeDronesDesc>
+
+  <!-- EN: Hide undiscovered entities -->
+  <PLT_HideUndiscoveredEntities>未知の「存在」を非表示</PLT_HideUndiscoveredEntities>
+
+  <!-- EN: When enabled, new toys cannot look like entities you have not discovered yet, and those entities cannot be chosen for a toy. When disabled, new toys can look like any entity. Default: {0}. -->
+  <PLT_HideUndiscoveredEntitiesDesc>有効にすると,まだ発見していない「存在」は新しいぬいぐるみの姿に選ばれなくなり,ぬいぐるみの動物として選択することもできなくなります.無効にすると,どの「存在」も新しいぬいぐるみの姿に選ばれるようになります.デフォルト: {0}.</PLT_HideUndiscoveredEntitiesDesc>
 
   <!-- EN: Held toy effects -->
   <PLT_SectionHolding>手に持ったぬいぐるみの効果</PLT_SectionHolding>
@@ -267,6 +282,12 @@
 
   <!-- EN: When enabled, toys will be drawn as their animals are, without the bolder outline a toy normally gets, so toys of large animals will look fainter. When disabled, toys will be drawn with the mod's own shaders. Default: {0}.\n\nEnable this if toys appear as solid pink shapes. -->
   <PLT_PlainShadersDesc>有効にすると,ぬいぐるみは元の動物と同じ方法で描画されます.輪郭線を太くする処理がなくなるため,大きな動物のぬいぐるみは輪郭が細くなり,見えにくくなります.無効にすると,このMOD専用のシェーダーで描画されます.デフォルト: {0}.\n\nぬいぐるみがピンク一色で表示される場合は,有効にしてください.</PLT_PlainShadersDesc>
+
+  <!-- EN: Childish adults put toys away -->
+  <PLT_ChildishAdultsPutToysAway>子供っぽい大人がぬいぐるみを片付ける</PLT_ChildishAdultsPutToysAway>
+
+  <!-- EN: When enabled, an adult with the childish trait from {1} will take their toy back to storage after toy play, unless you forced them to wear it. When disabled, they will keep holding it. Default: {0}. -->
+  <PLT_ChildishAdultsPutToysAwayDesc>有効にすると,{1}の「子供っぽい」性格を持つ大人は,ぬいぐるみ遊びが済んだらぬいぐるみを保管場所に戻します.ただし,着用を強制したぬいぐるみは戻しません.無効にすると,遊び終わっても持ち続けます.デフォルト: {0}.</PLT_ChildishAdultsPutToysAwayDesc>
 
   <!-- EN:  ({0}) -->
   <PLT_DlcSuffix> ({0})</PLT_DlcSuffix>

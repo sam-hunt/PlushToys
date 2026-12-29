@@ -16,6 +16,9 @@
   <!-- EN: Animal -->
   <PLT_ToyAnimal>Animal</PLT_ToyAnimal>
 
+  <!-- EN: The animal this toy looks like. -->
+  <PLT_ToyAnimalDesc>El animal al que se parece este peluche.</PLT_ToyAnimalDesc>
+
   <!-- EN: {0} {1} -->
   <PLT_StatueDescriptionWithToy>{0} {1}</PLT_StatueDescriptionWithToy>
 
@@ -115,6 +118,12 @@
   <!-- EN: When enabled, a styling station will also offer the pastel ribbon colors that new toys are made with. When disabled, a toy will only be offered the same colors as clothing. Default: {0}. -->
   <PLT_PastelRibbonColorsDesc>Cuando esté activado, el tocador ofrecerá también los colores pastel que traen los lazos de los peluches nuevos. Cuando esté desactivado, solo ofrecerá para los peluches los mismos colores que para la ropa. Por defecto: {0}.</PLT_PastelRibbonColorsDesc>
 
+  <!-- EN: Show toys on outfit stands -->
+  <PLT_ShowToysOnStands>Mostrar los peluches en los soportes de atuendo</PLT_ShowToysOnStands>
+
+  <!-- EN: When enabled, a toy placed on an outfit stand will be visible on the stand. When disabled, it will be hidden while it is there. Default: {0}. -->
+  <PLT_ShowToysOnStandsDesc>Cuando esté activado, se verán los peluches que se coloquen en un soporte de atuendo. Cuando esté desactivado, quedarán ocultos mientras estén ahí. Por defecto: {0}.</PLT_ShowToysOnStandsDesc>
+
   <!-- EN: Previews of held toys will be shown here once a colony is loaded. -->
   <PLT_HeldToyPreviewNeedsColony>Cuando haya una colonia cargada, aquí se verá cómo quedan los peluches en la mano.</PLT_HeldToyPreviewNeedsColony>
 
@@ -168,6 +177,12 @@
 
   <!-- EN: When enabled, new toys can look like drones. When disabled, they cannot. Default: {0}. -->
   <PLT_ToyTypeDronesDesc>Cuando esté activado, los peluches nuevos podrán tener forma de dron. Cuando esté desactivado, no podrán. Por defecto: {0}.</PLT_ToyTypeDronesDesc>
+
+  <!-- EN: Hide undiscovered entities -->
+  <PLT_HideUndiscoveredEntities>Ocultar las entidades no descubiertas</PLT_HideUndiscoveredEntities>
+
+  <!-- EN: When enabled, new toys cannot look like entities you have not discovered yet, and those entities cannot be chosen for a toy. When disabled, new toys can look like any entity. Default: {0}. -->
+  <PLT_HideUndiscoveredEntitiesDesc>Cuando esté activado, los peluches nuevos no podrán tener forma de entidades que aún no hayas descubierto, y tampoco podrás elegirlas para un peluche. Cuando esté desactivado, los peluches nuevos podrán tener forma de cualquier entidad. Por defecto: {0}.</PLT_HideUndiscoveredEntitiesDesc>
 
   <!-- EN: Held toy effects -->
   <PLT_SectionHolding>Efectos de llevar un peluche</PLT_SectionHolding>
@@ -267,6 +282,12 @@
 
   <!-- EN: When enabled, toys will be drawn as their animals are, without the bolder outline a toy normally gets, so toys of large animals will look fainter. When disabled, toys will be drawn with the mod's own shaders. Default: {0}.\n\nEnable this if toys appear as solid pink shapes. -->
   <PLT_PlainShadersDesc>Cuando esté activado, los peluches se dibujarán igual que sus animales, sin el contorno más grueso que suelen llevar, así que los de animales grandes se distinguirán peor. Cuando esté desactivado, se dibujarán con los shaders propios del mod. Por defecto: {0}.\n\nActiva esta opción si los peluches aparecen como siluetas de color rosa.</PLT_PlainShadersDesc>
+
+  <!-- EN: Childish adults put toys away -->
+  <PLT_ChildishAdultsPutToysAway>Los adultos infantiles guardan los peluches</PLT_ChildishAdultsPutToysAway>
+
+  <!-- EN: When enabled, an adult with the childish trait from {1} will take their toy back to storage after toy play, unless you forced them to wear it. When disabled, they will keep holding it. Default: {0}. -->
+  <PLT_ChildishAdultsPutToysAwayDesc>Cuando esté activado, un adulto con el rasgo "infantil" de {1} devolverá su peluche al almacén después de jugar con él, salvo que lo hayas forzado a llevarlo. Cuando esté desactivado, lo seguirá llevando en la mano. Por defecto: {0}.</PLT_ChildishAdultsPutToysAwayDesc>
 
   <!-- EN:  ({0}) -->
   <PLT_DlcSuffix> ({0})</PLT_DlcSuffix>

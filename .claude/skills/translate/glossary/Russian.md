@@ -29,6 +29,7 @@ mod's terms and decisions; mechanics and shared vocabulary live in
 | baby / child / adult | младенец / ребёнок / взрослый | Biotech Keyed `DevelopmentStage_*` | |
 | preteen | ребёнок от 9 до 12 лет | Biotech `HumanlikePreTeenager.label` is `ребёнок`, the same word as for a child | The ages (Core `Races_Humanlike.xml`: 9, teenager at 13) tell the two size rows apart, so the children's row says `до 9 лет` |
 | entities | твари | Anomaly `Entities.pawnsPlural` | `тёмные феномены` is the faction and the codex section |
+| (un)discovered entity | (не)обнаруженная тварь; `Скрывать необнаруженных тварей` | Anomaly Keyed `VoidMonolithRequiresDiscoveryShort` `Необнаруженные твари`, `MessageEntityDiscovered` `Обнаружена новая тварь` | The codex tile (`UndiscoveredEntity`) says `Тварь не найдена`, a sentence that does not fit a label |
 | insectoids / mechanoids / dryads / drones | инсектоиды / механоиды / дриады / дроны | Core, Ideology `DryadPlural`, Odyssey `Drone_*` | |
 | downed | обездвижен | Anomaly Keyed `EntityDowned`, Biotech `MechControllerDowned` | |
 | tainted | снято с трупа | Core Keyed `WasWornByCorpse`, `NotTainted` | |
@@ -36,6 +37,10 @@ mod's terms and decisions; mechanics and shared vocabulary live in
 | blunt weapon | дробящее оружие | Core `MeleeBlunt.label` `дробящее ближнего боя` | Workshop FAQ |
 | enabled / disabled | включено / отключено | Core Keyed `Enabled`, `Disabled` | |
 | cells | {0} кл | Core `MoveSpeed.formatString` `{0} кл/с` | No full stop, as in the move speed |
+| outfit stand | стойка для одежды (f.) | Odyssey `Building_OutfitStand.label`; taking a thing off it is `убрать со стойки`, Odyssey Keyed `EjectApparelTooltip` | |
+| childish (The Sims Traits' trait) | ребячливый; as a trait, черта «ребячливость» | Coined, the mod ships English only; pending native review | Core's trait labels are nouns and never adjectives (`трудолюбие`, `доброта`), so the cited trait is a noun. Not `инфантильный`, which is a reproach |
+| put toys away / back to storage | убирать на место (label), отнести обратно на склад (tooltip) | `склад` per Core Keyed `Stockpile`, `TabStorage`; `убирать на место` is ordinary Russian for tidying up | |
+| forced to wear | приказать надеть | Core Keyed `ForceWear` `Надеть ...`, the order the player clicks | `принудительно` (Core `ApparelForcedLower`) is the mark in the outfit column |
 | Misc | Прочее | Core Keyed `MiscRecordsCategory` | |
 
 ## Label composition and `WordInfo`

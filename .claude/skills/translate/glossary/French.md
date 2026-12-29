@@ -36,6 +36,12 @@ Machine-assisted, pending native review. Mechanics and shared vocabulary:
 | toy type (counted kind) | modèle | coined | the numbers in the summaries; `type` would clash with the toggles |
 | force target to wear | Obliger la cible à porter | Core Keyed `ForceTargetToWear` | cited on the Workshop page |
 | storage | stockée(s) | plain French, `Zones de stockage` in Core Keyed `StockpilePlural` | `un stockage` is not idiomatic |
+| back to storage | rapporter au stockage | Core Keyed `StockpileGroup` `stockage`, `LowFoodDesc` `dans le stockage` | the verb is coined; `au stockage` with the definite article only |
+| put away (label) | ranger | coined, the everyday verb | `PLT_ChildishAdultsPutToysAway` |
+| forced to wear | obligé à porter | Core Keyed `ForceWear` `Obliger à porter` | not `forcé`, which vanilla keeps for the apparel itself (`ApparelForcedLower`) |
+| outfit stand | porte-vêtements (invariable) | Odyssey `Building_OutfitStand.label` | |
+| undiscovered entity | entité non découverte | Anomaly Keyed `UndiscoveredEntity`, `UndiscoveredEntityDesc` | |
+| childish (trait) | puéril | coined, pending native review: The Sims Traits ships English only; the dictionary word | the game shows the English label. `le trait puéril du mod {1}`, bare like Biotech's `le trait asexué` |
 | Misc | Divers | Core `PawnMisc.label` | |
 | mod settings | paramètres du mod | Core Keyed `ModSettings` | |
 
@@ -65,6 +71,8 @@ Machine-assisted, pending native review. Mechanics and shared vocabulary:
 ## For a native speaker
 
 - `âge avancé` (`PLT_LookOlder`), chosen because it needs no agreement.
+- `puéril` for the childish trait: it leans pejorative, and `enfantin` is the milder
+  alternative.
 - `shaders simples` and `moddés`, community usage with no vanilla term.
 - The Workshop headings (`À vos aiguilles !`, `Place aux câlins !`, `Et un
   joli ruban !`), freer than the English ones.

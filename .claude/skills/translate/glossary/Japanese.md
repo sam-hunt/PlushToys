@@ -34,12 +34,18 @@ Machine-assisted first pass, pending native review. Shared mechanics and vocabul
 | insectoid | 虫 | Core `Insect.pawnSingular`, `CorpsesInsect.label` | |
 | mechanoid / dryad / drone | メカノイド / ドライアド / ドローン | Core, Ideology `DryadPlural`, Odyssey `Drone.label` | |
 | entity | 「存在」 | Anomaly `Entities.label` | The brackets are part of vanilla's term |
+| undiscovered entity | 未知の「存在」 | Anomaly Keyed `UndiscoveredEntity` | In a sentence, まだ発見していない「存在」 (Anomaly Keyed `UndiscoveredItemDesc`) |
+| outfit stand | 衣服スタンド | Odyssey `Building_OutfitStand.label` | The kid outfit stand is 子供服スタンド |
 | statue | 像, 彫像 | Odyssey `ArtDescription_Statue` | |
 | raider | 襲撃者 | Core `QuestPartRaidsDelayDesc` | |
 | blunt weapon | 鈍器 | Core `Blunt.deathMessage` | |
 | cells, c | セル | Core `MoveSpeed.formatString` | |
 | Misc / default / enabled / disabled | その他 / デフォルト / 有効 / 無効 | Core | |
 | mod settings | Mod 設定 | Core Keyed `ModSettings` | |
+| childish (trait, The Sims Traits) | 子供っぽい | coined, the mod ships English only | The trait is 「子供っぽい」性格, with 性格 from Core Keyed `Traits` 才能・性格 |
+| storage | 保管場所 | Core Keyed `StockpilePlural` | |
+| put away / take back to storage | 片付ける / 保管場所に戻す | coined, no vanilla term | Label / tooltip |
+| forced to wear | 着用を強制 | Core Keyed `ApparelForcedLower` 服装を強制 | 着用, since a toy is not 服装. The menu option `ForceWear` is 着させる |
 
 ## Phrasing decisions
 
@@ -65,5 +71,7 @@ Machine-assisted first pass, pending native review. Shared mechanics and vocabul
 
 - 別パターン{0} (alternate look) and 高齢 (older look, mechanoids included) in the animal picker.
 - 手持ち for the apparel layer.
+- 子供っぽい for The Sims Traits' childish trait, which the game itself shows in English.
+- 着用を強制 for a toy the player forced someone to wear.
 - 指の機能 on the Workshop page: vanilla's term, but odd to anyone who plays in English.
 - The 大トロ joke and its punchline.

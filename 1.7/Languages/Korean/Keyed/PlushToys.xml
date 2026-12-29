@@ -16,6 +16,9 @@
   <!-- EN: Animal -->
   <PLT_ToyAnimal>동물</PLT_ToyAnimal>
 
+  <!-- EN: The animal this toy looks like. -->
+  <PLT_ToyAnimalDesc>이 인형이 본뜬 동물입니다.</PLT_ToyAnimalDesc>
+
   <!-- EN: {0} {1} -->
   <PLT_StatueDescriptionWithToy>{0} {1}</PLT_StatueDescriptionWithToy>
 
@@ -115,6 +118,12 @@
   <!-- EN: When enabled, a styling station will also offer the pastel ribbon colors that new toys are made with. When disabled, a toy will only be offered the same colors as clothing. Default: {0}. -->
   <PLT_PastelRibbonColorsDesc>활성화하면 새 인형의 리본에 쓰이는 파스텔 색상을 화장대에서도 고를 수 있습니다. 비활성화하면 옷과 같은 색상만 고를 수 있습니다. 기본값: {0}.</PLT_PastelRibbonColorsDesc>
 
+  <!-- EN: Show toys on outfit stands -->
+  <PLT_ShowToysOnStands>의상 거치대에 놓인 인형 표시</PLT_ShowToysOnStands>
+
+  <!-- EN: When enabled, a toy placed on an outfit stand will be visible on the stand. When disabled, it will be hidden while it is there. Default: {0}. -->
+  <PLT_ShowToysOnStandsDesc>활성화하면 의상 거치대에 놓은 인형이 보입니다. 비활성화하면 거치대에 놓여 있는 동안 인형을 숨깁니다. 기본값: {0}.</PLT_ShowToysOnStandsDesc>
+
   <!-- EN: Previews of held toys will be shown here once a colony is loaded. -->
   <PLT_HeldToyPreviewNeedsColony>정착지를 불러오면 인형을 든 모습을 여기서 미리 볼 수 있습니다.</PLT_HeldToyPreviewNeedsColony>
 
@@ -168,6 +177,12 @@
 
   <!-- EN: When enabled, new toys can look like drones. When disabled, they cannot. Default: {0}. -->
   <PLT_ToyTypeDronesDesc>활성화하면 새 인형이 드론 모양으로 나올 수 있습니다. 비활성화하면 나오지 않습니다. 기본값: {0}.</PLT_ToyTypeDronesDesc>
+
+  <!-- EN: Hide undiscovered entities -->
+  <PLT_HideUndiscoveredEntities>발견하지 못한 실체 숨기기</PLT_HideUndiscoveredEntities>
+
+  <!-- EN: When enabled, new toys cannot look like entities you have not discovered yet, and those entities cannot be chosen for a toy. When disabled, new toys can look like any entity. Default: {0}. -->
+  <PLT_HideUndiscoveredEntitiesDesc>활성화하면 아직 발견하지 못한 실체는 새 인형으로 나오지 않고, 인형의 동물을 선택할 때도 고를 수 없습니다. 비활성화하면 어떤 실체든 새 인형으로 나올 수 있습니다. 기본값: {0}.</PLT_HideUndiscoveredEntitiesDesc>
 
   <!-- EN: Held toy effects -->
   <PLT_SectionHolding>들고 있는 인형의 효과</PLT_SectionHolding>
@@ -267,6 +282,12 @@
 
   <!-- EN: When enabled, toys will be drawn as their animals are, without the bolder outline a toy normally gets, so toys of large animals will look fainter. When disabled, toys will be drawn with the mod's own shaders. Default: {0}.\n\nEnable this if toys appear as solid pink shapes. -->
   <PLT_PlainShadersDesc>활성화하면 인형을 특유의 굵은 윤곽선 없이 원래 동물과 똑같은 방식으로 그립니다. 그래서 큰 동물의 인형은 더 흐릿하게 보입니다. 비활성화하면 인형을 이 모드의 전용 셰이더로 그립니다. 기본값: {0}.\n\n인형이 분홍색 덩어리로 보인다면 활성화하세요.</PLT_PlainShadersDesc>
+
+  <!-- EN: Childish adults put toys away -->
+  <PLT_ChildishAdultsPutToysAway>아이 같은 성인의 인형 정리</PLT_ChildishAdultsPutToysAway>
+
+  <!-- EN: When enabled, an adult with the childish trait from {1} will take their toy back to storage after toy play, unless you forced them to wear it. When disabled, they will keep holding it. Default: {0}. -->
+  <PLT_ChildishAdultsPutToysAwayDesc>활성화하면 {1}의 '아이 같음' 특성을 지닌 성인이 인형놀이를 마친 뒤 인형을 보관 장소에 다시 가져다 둡니다. 강제 착용을 지시한 인형은 가져다 두지 않습니다. 비활성화하면 놀이가 끝나도 인형을 계속 들고 있습니다. 기본값: {0}.</PLT_ChildishAdultsPutToysAwayDesc>
 
   <!-- EN:  ({0}) -->
   <PLT_DlcSuffix> ({0})</PLT_DlcSuffix>

@@ -39,6 +39,12 @@ review. Shared mechanics and vocabulary: `l10n/languages/ChineseTraditional.md`.
 | fainter (outline) | 輪廓不明顯 | coined | about line weight, not colour |
 | shader | 著色器 | coined, the usual Taiwan term | |
 | Compatibility / Misc | 相容性 / 雜項 | 相容 in Core prose; `ItemsMisc.label` | |
+| outfit stand | 服裝架 | Odyssey `Building_OutfitStand.label` | Keyed `OutfitStandEmpty` says 裝備架; the building's label wins. The child-sized one is 兒童服裝架 |
+| undiscovered entity (label) / not discovered yet (prose) | 未探索實體 / 尚未發現的實體 | Anomaly Keyed `UndiscoveredEntity`, `UndiscoveredEntityDesc` 你尚未發現此實體 | vanilla itself uses two words |
+| trait | 特性 | Core Keyed `Traits` | not Odyssey's weapon-trait 特質. With a person: 帶有…特性 (`DrugUsageTipForJoy`) |
+| childish (The Sims Traits' trait) | 孩子氣 | coined, pending native review; that mod ships English only, no vanilla hit | 幼稚 is a put-down |
+| put away (label) / take back to storage (prose) | 收起 / 放回儲存的地方 | 收起 as in Core 把TargetA收起; 儲存 is Core Keyed `TabStorage` | 儲存區 is only a stockpile zone |
+| forced to wear | 強制裝備 | Core Keyed `ForcedApparel`, `ForceEquipApparel` | |
 
 ## Phrasing decisions
 
@@ -59,6 +65,9 @@ review. Shared mechanics and vocabulary: `l10n/languages/ChineseTraditional.md`.
 
 ## For native review
 
-A blind native-style read was applied to all of this text; still open to a real one:
+A blind native-style read was applied to the first pass's text, and the strings added
+since (the info card's animal row and the outfit stand, undiscovered entity and childish
+adult toggles) had the translator's own read alone; still open to a real one:
 絨毛玩偶 against 絨毛娃娃 or 布偶; 玩偶家家酒 as a label; 抱好抱滿 and the
-bubble tea joke; 其他外觀{0} and 較老 in the animal picker.
+bubble tea joke; 其他外觀{0} and 較老 in the animal picker; 孩子氣 for the
+childish trait.

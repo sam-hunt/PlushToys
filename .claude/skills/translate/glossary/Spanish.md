@@ -36,6 +36,11 @@ blind read of the Spanish alone. Shared mechanics and vocabulary are in
 | raider / blunt weapon | asaltante / arma contundente | Ideology `Raider.label` (MemeDef), Core `Apparel_AdvancedHelmet.description` | |
 | Rename / Misc / Default | Renombrar / Varios / Por defecto | Core Keyed `RenameAnimal`, `MiscRecordsCategory`, `Default` | |
 | DLC names | English | Core `ExpansionDef` labels | |
+| outfit stand | soporte de atuendo (pl. soportes de atuendo) | Odyssey `Building_OutfitStand.label`, Keyed `OutfitStandEmpty` | |
+| undiscovered entity / discover | entidad no descubierta / descubrir | Anomaly Keyed `UndiscoveredEntity`, `UndiscoveredEntityDesc` | Not `sin descubrir` (`UndiscoveredItemLabel`, for items) |
+| childish (The Sims Traits' trait) | infantil; `el rasgo "infantil"` in prose | coined, pending native review: the mod ships English only. The quoted frame is in `l10n/languages/Spanish.md` | The same form for any gender. Not `aniñado`, which mostly describes looks |
+| put away / take back to storage | guardar / devolver al almacén | Core Keyed `DesignatorZoneCreateStorageResourcesDesc` (`guardarán`), `TabStorage` (`Almacén`) | |
+| forced to wear (a toy) | forzado a llevarlo | Core Keyed `ForceWear` (`Forzar a vestir`), `ForcedApparel` (`forzadas`) | `llevar` in place of `vestir`: a toy is held, not worn as clothing |
 
 ## Phrasing decisions
 
@@ -59,5 +64,6 @@ blind read of the Spanish alone. Shared mechanics and vocabulary are in
 
 - `presumir de peluche` as the interaction label and log line.
 - `con más años` as the qualifier of an older look.
+- `infantil` for the childish trait, and `Los adultos infantiles` in its toggle label.
 - `achucharlo` in the baby's thought (peninsular, meant so).
 - The ham joke and `¡Un peluche siempre a mano!` on the Workshop page.

@@ -40,6 +40,12 @@ common vocabulary live in `l10n/languages/Korean.md`.
 | cells (`{0}c`) | {0}칸 | Core `MoveSpeed.formatString` | |
 | enabled / disabled | 활성화됨 / 비활성화됨 | Core `Enabled`; Odyssey hack inspect string | Core `Disabled` 사용 안 함 does not pair with the frame |
 | requires {0} | {0} 필요 | Anomaly `HoldingPlatformRequiresStrength` | |
+| outfit stand | 의상 거치대 | Odyssey `Building_OutfitStand.label` | 거치대 alone once named. A toy is put on it with 놓다, as in Odyssey `PutApparelOnOutfitStand.reportString` |
+| undiscovered entity | (아직) 발견하지 못한 실체 | Anomaly Keyed `UndiscoveredEntity`, `UndiscoveredEntityDesc` | |
+| childish (The Sims Traits' trait) | 아이 같은; the trait itself '아이 같음' 특성 | coined, pending native review: the mod ships English only | 유치한 is avoided as an insult. The trait shows in game as "Childish" |
+| trait | 특성 | Core Keyed `Traits`; `특성을 지닌` in `MessageInsectTameDesignated` | |
+| put away / take back to storage | 정리 / 보관 장소에 다시 가져다 두다 | 보관 장소 from Core Keyed `TheOnlyAvailableFoodIsInStorageOfHigherPriority`; the verbs are coined | 저장구역 (Core `Stockpile`) is the zone alone and leaves out shelves |
+| force to wear | 강제 착용 | Core Keyed `ForceWear` | Prose: 강제 착용을 지시한 인형 |
 
 ## Phrasing decisions
 

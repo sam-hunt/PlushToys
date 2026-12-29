@@ -16,6 +16,9 @@
   <!-- EN: Animal -->
   <PLT_ToyAnimal>動物</PLT_ToyAnimal>
 
+  <!-- EN: The animal this toy looks like. -->
+  <PLT_ToyAnimalDesc>這隻玩偶的動物造型。</PLT_ToyAnimalDesc>
+
   <!-- EN: {0} {1} -->
   <PLT_StatueDescriptionWithToy>{0}{1}</PLT_StatueDescriptionWithToy>
 
@@ -115,6 +118,12 @@
   <!-- EN: When enabled, a styling station will also offer the pastel ribbon colors that new toys are made with. When disabled, a toy will only be offered the same colors as clothing. Default: {0}. -->
   <PLT_PastelRibbonColorsDesc>啟用時，梳妝台會多出幾種粉彩色，和新玩偶蝴蝶結的顏色相同。停用時，蝴蝶結只能染成一般衣物可用的顏色。預設值：{0}。</PLT_PastelRibbonColorsDesc>
 
+  <!-- EN: Show toys on outfit stands -->
+  <PLT_ShowToysOnStands>顯示服裝架上的玩偶</PLT_ShowToysOnStands>
+
+  <!-- EN: When enabled, a toy placed on an outfit stand will be visible on the stand. When disabled, it will be hidden while it is there. Default: {0}. -->
+  <PLT_ShowToysOnStandsDesc>啟用時，可以看到放在服裝架上的玩偶。停用時，服裝架上的玩偶會隱藏起來。預設值：{0}。</PLT_ShowToysOnStandsDesc>
+
   <!-- EN: Previews of held toys will be shown here once a colony is loaded. -->
   <PLT_HeldToyPreviewNeedsColony>載入殖民地後，這裡會顯示手上玩偶的預覽。</PLT_HeldToyPreviewNeedsColony>
 
@@ -168,6 +177,12 @@
 
   <!-- EN: When enabled, new toys can look like drones. When disabled, they cannot. Default: {0}. -->
   <PLT_ToyTypeDronesDesc>啟用時，新玩偶可以做成無人機的造型。停用時則不會。預設值：{0}。</PLT_ToyTypeDronesDesc>
+
+  <!-- EN: Hide undiscovered entities -->
+  <PLT_HideUndiscoveredEntities>隱藏未探索實體</PLT_HideUndiscoveredEntities>
+
+  <!-- EN: When enabled, new toys cannot look like entities you have not discovered yet, and those entities cannot be chosen for a toy. When disabled, new toys can look like any entity. Default: {0}. -->
+  <PLT_HideUndiscoveredEntitiesDesc>啟用時，新玩偶不會做成你尚未發現的實體，選擇玩偶造型時也選不到這些實體。停用時，新玩偶可以做成任何實體的造型。預設值：{0}。</PLT_HideUndiscoveredEntitiesDesc>
 
   <!-- EN: Held toy effects -->
   <PLT_SectionHolding>抱著玩偶的效果</PLT_SectionHolding>
@@ -267,6 +282,12 @@
 
   <!-- EN: When enabled, toys will be drawn as their animals are, without the bolder outline a toy normally gets, so toys of large animals will look fainter. When disabled, toys will be drawn with the mod's own shaders. Default: {0}.\n\nEnable this if toys appear as solid pink shapes. -->
   <PLT_PlainShadersDesc>啟用時，玩偶會直接照動物原本的樣子顯示，沒有平常加粗的輪廓線，因此大型動物的玩偶輪廓會比較不明顯。停用時，玩偶會使用本模組的著色器。預設值：{0}。\n\n如果玩偶變成一整塊粉紅色，請啟用此選項。</PLT_PlainShadersDesc>
+
+  <!-- EN: Childish adults put toys away -->
+  <PLT_ChildishAdultsPutToysAway>孩子氣的成人會收起玩偶</PLT_ChildishAdultsPutToysAway>
+
+  <!-- EN: When enabled, an adult with the childish trait from {1} will take their toy back to storage after toy play, unless you forced them to wear it. When disabled, they will keep holding it. Default: {0}. -->
+  <PLT_ChildishAdultsPutToysAwayDesc>啟用時，帶有「{1}」模組孩子氣特性的成人在玩偶家家酒結束後，會把玩偶放回儲存的地方，但你強制裝備的玩偶除外。停用時，他們會繼續抱著玩偶。預設值：{0}。</PLT_ChildishAdultsPutToysAwayDesc>
 
   <!-- EN:  ({0}) -->
   <PLT_DlcSuffix>({0})</PLT_DlcSuffix>
