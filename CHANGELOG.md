@@ -18,6 +18,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-30
+
 ### Added
 
 - A plush toy on an outfit stand is now drawn on the stand. A new setting hides it.
@@ -53,5 +55,6 @@ Initial release.
 - Machine-assisted translations for nine languages.
 - Requires RimWorld 1.7; 1.6 is not supported.
 
-[Unreleased]: https://github.com/sam-hunt/PlushToys/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/sam-hunt/PlushToys/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/sam-hunt/PlushToys/releases/tag/v1.1.0
 [1.0.0]: https://github.com/sam-hunt/PlushToys/releases/tag/v1.0.0
