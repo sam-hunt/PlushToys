@@ -23,8 +23,9 @@ namespace PlushToys;
 // Putting the toy away is read off the job the pawn takes when a toy play ends: vanilla's
 // job for taking apparel off and storing it, aimed at the toy, under the setting and for a
 // toy the pawn was not made to wear, and anything else for a forced toy, with the setting
-// off, and for a child with the trait. The play is started and ended in one go, so nothing
-// here waits on a need; the pawns are destroyed afterwards.
+// off, for a child with the trait, and for a play cut short by a draft, an order or a job
+// it resumes after. The play is started and ended in one go, so nothing here waits on a
+// need; the pawns are destroyed afterwards.
 public static class Probe_SimsTraits
 {
     private const string ChildishDefName = "ST_Childish";
@@ -108,13 +109,16 @@ public static class Probe_SimsTraits
 
         var notes = new List<string>();
         bool pass = true;
-        void Record(string label, Pawn pawn, PlushToy toy, bool wantPutAway)
+        // The play ends by `end`, or by succeeding where there is none.
+        void Record(string label, Pawn pawn, PlushToy toy, bool wantPutAway, Action<Pawn> end = null)
         {
             Job play = toyPlay.Worker.TryGiveJob(pawn);
             if (play != null)
                 pawn.jobs.StartJob(play, JobCondition.InterruptForced);
             bool played = play != null && pawn.CurJob == play;
-            if (played)
+            if (played && end != null)
+                end(pawn);
+            else if (played)
                 pawn.jobs.EndCurrentJob(JobCondition.Succeeded);
             // A job that succeeds while its pawn stands still is followed by a wait of one
             // tick before the pawn looks for the next (Pawn_JobTracker.EndCurrentJob,
@@ -136,6 +140,20 @@ public static class Probe_SimsTraits
         {
             settings.childishAdultsPutToysAway = true;
             Record("adult", adult, adultToy, true);
+            // The three ways the game cuts a play short by force, each of which clears the
+            // queue before the play's finish action runs (Pawn_DraftController.Drafted,
+            // Pawn_JobTracker.TryTakeOrderedJob and SuspendCurrentJob, 1.7.5041 rev1065):
+            // the toy stays in hand and nothing is queued ahead of what the game does next.
+            Record("adult, drafted", adult, adultToy, false, p => p.drafter.Drafted = true);
+            adult.drafter.Drafted = false;
+            Job order = JobMaker.MakeJob(JobDefOf.Wait);
+            order.expiryInterval = 600;
+            Record("adult, ordered", adult, adultToy, false, p => p.jobs.TryTakeOrderedJob(order));
+            notes.Add($"the order is the job {adult.CurJob == order}");
+            pass &= adult.CurJob == order;
+            Record("adult, play to be resumed", adult, adultToy, false, p => p.jobs.StartJob(
+                JobMaker.MakeJob(JobDefOf.Vomit), JobCondition.InterruptForced, null, resumeCurJobAfterwards: true));
+            adult.jobs.ClearQueuedJobs();
             adult.outfits.forcedHandler.SetForced(adultToy, true);
             Record("adult, toy forced", adult, adultToy, false);
             adult.outfits.forcedHandler.SetForced(adultToy, false);

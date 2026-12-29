@@ -397,13 +397,14 @@ XML only, one def:
     maintainer).** Toy play fetches a toy from storage for whoever plays. A child keeps
     it, trading chores for it; a Childish adult would keep it too, at the Manipulation
     cost for all its work, and under the default apparel policy nothing takes it off
-    again. So when its toy play ends, however it ends, it takes the toy off and carries
+    again. So when its toy play ends it takes the toy off and carries
     it back to storage, by the job vanilla gives a pawn for apparel its policy no longer
     allows; with no storage for it the toy is left at its feet. A toy the player had it
     wear is kept, which is the way to have one Childish adult hold a toy all day, and
     the child's mood then lasts as long as the toy is held. "Childish adults put toys
-    away" (section 12), on by default, turns it off for all of them. A queue the game
-    clears first (a draft, a player's order) leaves the toy in hand until the next play.
+    away" (section 12), on by default, turns it off for all of them. A play cut short
+    by force (a draft, a player's order, a job the play resumes after) leaves the toy in
+    hand until the next play.
   - A Childish adult does not pick up a toy unasked, as a child does (section 3.5). Toy
     play fetches one for it. Left alone.
   - **Rejected (2026-12-27, by the maintainer): a mood from Vanilla Traits Expanded's

@@ -168,6 +168,15 @@ Proved by the probe's checks:
   and no weapon has no request for its toy, and the lineup shot shows the shield with no toy
   over it. Undrafted, the request is back within a few frames, and drafted again it is gone.
   Every other check passes as without the mods.
+- The Sims Traits (sections 2, 7 and 12; Workshop item 3604588393 on 1.7.5041 rev1065, with
+  `visual-probe.py --extra-mod Goji.TheSimsTraits`): the game starts with no error from
+  either mod. An adult with the Childish trait holding a normal toy has the child's stage of
+  the holding mood at the child's number. When its toy play ends it takes vanilla's job that
+  takes the toy off and stores it. It does not when the toy is forced, with "Childish adults
+  put toys away" off, or when the play is cut short by a draft, a player's order or a job
+  the play resumes after: drafted it stands ready, ordered it starts the order, and nothing
+  is queued ahead of a resumed play. A child with the trait keeps its toy. Every other check
+  passes as without the mod.
 - A selected toy on the ground offers exactly one toy gizmo, Choose animal, and so does a toy
   selected on an outfit stand, where it is not spawned. A selected holder offers none.
 - A toy on an outfit stand is drawn (section 5; 1.7.5041 rev1065, the `PLT_probe_stands`
