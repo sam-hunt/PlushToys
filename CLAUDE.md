@@ -10,8 +10,9 @@ mood, learning, play and social benefits that are strongest for children and bab
 to Manipulation. Requires Harmony (bootstrapped in `ModInit.cs`). Biotech, Ideology, Anomaly and
 Odyssey are soft dependencies. Biotech's content is gated by a compat load root (see Localization
 and Optional-Content Gating); the other three have no root, only code that matters with them:
-their animals join the pool, and the relic and statue patches target vanilla code that runs
-only with Ideology and Odyssey. Combat Extended is supported as Biotech is, from
+their animals join the pool (Anomaly's entities only once discovered, by default), and the
+relic, statue and outfit stand patches target vanilla code that runs only with Ideology and
+Odyssey. Combat Extended is supported as Biotech is, from
 `1.7/Mods/Combat Extended/` and `Source/1.7/Compat/`, with no reference to its assembly
 (Design.md section 2). The Vanilla Expanded Framework, Toddlers, Simple Baby Carry and The
 Sims Traits are supported from `Source/1.7/Compat/` alone, with no load root.

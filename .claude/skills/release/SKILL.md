@@ -196,10 +196,11 @@ python3 Scripts/integration-smoke-test.py
   attributed to Plush Toys. It boots whatever Steam branch is installed;
   this mod is 1.7-only, so the 1.7 branch must be the installed one. Every
   DLC is on the list because the DLC seams are code, not load roots: the
-  Biotech root, the DLC animals in the toy pool, and the relic and statue
+  Biotech root, the DLC animals in the toy pool, the undiscovered entities
+  kept out of it with Anomaly, and the relic, statue and outfit stand
   patches that only run with Ideology and Odyssey. The supported mods
   (Combat Extended, the Vanilla Expanded Framework, Toddlers, Simple Baby
-  Carry) are not on the list; boot one with
+  Carry, The Sims Traits) are not on the list; boot one with
   `python3 Scripts/visual-probe.py --extra-mod <packageId>`. It exists
   because the BetterTradersGuild v1.1.0 CWTL regression showed a load-time
   problem can be invisible until the game actually boots with the mod (see

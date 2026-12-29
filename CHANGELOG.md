@@ -23,6 +23,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A plush toy on an outfit stand is now drawn on the stand.
 - The animal picker now has a button that opens the selected animal's info card.
 - A plush toy's info card now names its animal, with a link to that animal's info card.
+- With Anomaly, new toys no longer look like entities you have not discovered yet, and the animal picker leaves those out. A new setting turns this off.
 - With The Sims Traits, an adult with the childish trait now gets a child's mood from holding a toy.
 - With The Sims Traits, an adult with the childish trait now puts their toy away after toy play. A new setting lets them keep it.
 
