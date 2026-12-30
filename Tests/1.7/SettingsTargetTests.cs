@@ -52,13 +52,34 @@ public class SettingsTargetTests
         Assert.Equal(0, work % 300);
     }
 
-    // The cloth row writes the one Cloth entry of the cost list, in steps of five.
+    // The textiles row writes the one Cloth entry of the cost list, in steps of five.
     [Fact]
     public void Toy_HasTheClothCostItsRowWrites_OnAStepOfTheRow()
     {
         int cloth = (int)ToyDef().Element("costList")!.Element("Cloth")!;
         Assert.InRange(cloth, 5, 150);
         Assert.Equal(0, cloth % 5);
+    }
+
+    // The cost list is Cloth alone: the generated recipe is built from it, ToyRecipe finds
+    // the recipe's ingredient by the cloth it takes, and the toy's market value is its sum.
+    [Fact]
+    public void Toy_CostListIsClothAlone()
+    {
+        XElement entry = Assert.Single(ToyDef().Element("costList")!.Elements());
+        Assert.Equal("Cloth", entry.Name.LocalName);
+    }
+
+    // A new bill takes cloth alone, though the recipe takes any textile (ToyRecipe.cs): the
+    // recipeMaker's default filter is what a new bill allows, and what Bill_PlushToy gives a
+    // loaded bill whose filter is empty.
+    [Fact]
+    public void Toy_NewBillsTakeClothAlone()
+    {
+        XElement filter = ToyDef().Element("recipeMaker")!.Element("defaultIngredientFilter")!;
+        XElement thingDefs = Assert.Single(filter.Elements());
+        Assert.Equal("thingDefs", thingDefs.Name.LocalName);
+        Assert.Equal("Cloth", (string)Assert.Single(thingDefs.Elements("li")));
     }
 
     [Fact]

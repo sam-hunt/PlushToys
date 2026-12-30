@@ -10,9 +10,10 @@ namespace PlushToys;
 //
 // Where the section goes. Dialog_BillConfig.DoWindowContents lays its three columns out in
 // locals and offers one seam, DoIngredientConfigPane, the right column, which
-// Dialog_MechBillConfig overrides to draw under vanilla's pane (1.7.5041 rev1065). The toy's
-// recipe has fixed ingredients only, so vanilla draws no ingredient filter there, just the
-// search radius slider, and the rest of the column is empty. The section sits under the
+// Dialog_MechBillConfig overrides to draw under vanilla's pane (1.7.5041 rev1065). Vanilla
+// fills that column with the list of textiles the bill may take (ToyRecipe.cs) and the
+// search radius slider under it, and sizes the list from the height it is handed, so the
+// override hands it the column less the section's height and the section sits under the
 // slider. Vanilla's own style button is at the foot of the left column, drawn inline, with
 // no seam; in an Ideology classic mode game that spot says the toy has no styles.
 //
@@ -32,6 +33,10 @@ public class Dialog_PlushToyBillConfig : Dialog_BillConfig
     private const float PreviewSize = 128f;
     private const float TitleIconSize = 34f;
 
+    // What the Animal section takes of the right column: the gap, the heading, the button,
+    // the gap and the picture, as DoIngredientConfigPane lays them out.
+    private static float SectionHeight => SectionGap + Text.LineHeight + 2f + ButtonHeight + SectionGap + PreviewSize;
+
     private readonly Bill_PlushToy toyBill;
 
     public Dialog_PlushToyBillConfig(Bill_PlushToy bill, IntVec3 billGiverPos)
@@ -50,9 +55,12 @@ public class Dialog_PlushToyBillConfig : Dialog_BillConfig
 
     protected override void DoIngredientConfigPane(float x, ref float y, float width, float height)
     {
-        base.DoIngredientConfigPane(x, ref y, width, height);
         if (!Bill_PlushToy.AnimalChoiceAllowed)
+        {
+            base.DoIngredientConfigPane(x, ref y, width, height);
             return;
+        }
+        base.DoIngredientConfigPane(x, ref y, width, height - SectionHeight);
 
         y += SectionGap;
         var heading = new Rect(x, y, width, Text.LineHeight);

@@ -29,6 +29,13 @@ namespace PlushToys;
 // has no Animal section, the label is the recipe's own and the animal is not handed over
 // (NamesAnimal). The stored animal is kept and counts again once the setting is changed.
 //
+// What it is made of. The toy's recipe takes any textile (ToyRecipe.cs), and the bill's
+// filter, cloth alone on a new bill, says which. A bill saved while the recipe's ingredient
+// was a fixed one has an empty filter, since the recipe then had none to copy, and would
+// never find anything to work with. A loaded bill with an empty filter therefore takes the
+// recipe's default, as a new one does. A filter the player has emptied by hand goes the
+// same way, and that bill could not be done either.
+//
 // It is an IToyDesign so the animal picker can edit it. A bill has no ribbon colour, as each
 // toy rolls its own, so wherever the bill's toy is drawn its ribbon is white: the ribbon's
 // art with no tint, which is none of the colours a toy rolls.
@@ -95,8 +102,19 @@ public class Bill_PlushToy : Bill_ProductionWithUft, IToyDesign
     {
         base.ExposeData();
         ToyLook.Expose(ref look);
-        if (Scribe.mode == LoadSaveMode.PostLoadInit && look.IsValid)
+        if (Scribe.mode != LoadSaveMode.PostLoadInit)
+            return;
+        if (look.IsValid)
             look = ToyPool.Sanitized(look);
+        FillEmptyFilter();
+    }
+
+    // Gives a bill whose filter allows nothing the recipe's default filter (the header says
+    // which bills those are).
+    public void FillEmptyFilter()
+    {
+        if (ingredientFilter != null && ingredientFilter.AllowedDefCount == 0 && recipe?.defaultIngredientFilter != null)
+            ingredientFilter.CopyAllowancesFrom(recipe.defaultIngredientFilter);
     }
 
     protected override Window GetBillDialog() =>

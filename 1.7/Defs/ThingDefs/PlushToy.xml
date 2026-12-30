@@ -85,18 +85,27 @@
        market-value pool then includes the toy at a low chance, and every such trader buys it.
        The bulk goods traders also stock it outright (Patches/TraderStock.xml).
 
+       Any textile but human leather makes a toy, mixed freely, and the toy still has no
+       stuff: the recipe generated from the recipeMaker and the costList below takes Cloth
+       alone, and ToyRecipe.cs widens its ingredient to the Textiles category at startup.
+       defaultIngredientFilter is what a new bill allows, so a bill takes cloth until the
+       player ticks another textile in its Details window. The costList stays Cloth: it is
+       what the generated recipe is built from, and the game works the toy's market value out
+       from it, so a toy is worth its count of cloth whatever it was made of.
+
        Balance: 50 cloth, and 6000 work, well above a kid romper (2000 work): what a toy gives
        sits on top of anything vanilla apparel offers, and the longer make is also how long
        the unfinished toy's animal can still be changed (Things/UnfinishedPlushToy.cs). The
        work is 100 as the game shows it, a sixtieth of the stat. Both are the defaults of
        settings rows, which write the player's own onto this def and its recipe
-       (PlushToysSettings.Crafting.cs), so the stat and the cloth must stay named here. Mass and
+       (PlushToysSettings.Crafting.cs), so the stat and the cloth must stay named here; the count
+       is of whatever textiles go in. Mass and
        hit points are a small soft object's. No Biotech stat may be named here (a cross-ref
        error without Biotech); LearningRateFactor is patched in from the Biotech compat root. -->
   <ThingDef ParentName="ApparelBase">
     <defName>PLT_PlushToy</defName>
     <label>plush toy</label>
-    <description>A soft cloth toy, stuffed and sewn in the shape of an animal. It can be held in one hand by people of any age.\n\nHolding a plush toy is comforting, most of all for children and babies. It takes up one hand, so the holder's manipulation will be lower.</description>
+    <description>A soft toy, stuffed and sewn in the shape of an animal. It can be held in one hand by people of any age.\n\nHolding a plush toy is comforting, most of all for children and babies. It takes up one hand, so the holder's manipulation will be lower.</description>
     <thingClass>PlushToys.PlushToy</thingClass>
     <techLevel>Neolithic</techLevel>
     <drawerType>RealtimeOnly</drawerType>
@@ -139,6 +148,11 @@
         <li>ElectricTailoringBench</li>
       </recipeUsers>
       <unfinishedThingDef>PLT_UnfinishedPlushToy</unfinishedThingDef>
+      <defaultIngredientFilter>
+        <thingDefs>
+          <li>Cloth</li>
+        </thingDefs>
+      </defaultIngredientFilter>
       <useIngredientsForColor>false</useIngredientsForColor>
     </recipeMaker>
     <apparel>

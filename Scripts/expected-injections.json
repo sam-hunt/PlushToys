@@ -110,7 +110,7 @@
         "english": "PLT_HeldToy"
       },
       "PLT_PlushToy.description": {
-        "english": "A soft cloth toy, stuffed and sewn in the shape of an animal. It can be held in one hand by people of any age.\n\nHolding a plush toy is comforting, most of all for children and babies. It takes up one hand, so the holder's manipulation will be lower.",
+        "english": "A soft toy, stuffed and sewn in the shape of an animal. It can be held in one hand by people of any age.\n\nHolding a plush toy is comforting, most of all for children and babies. It takes up one hand, so the holder's manipulation will be lower.",
         "required": true
       },
       "PLT_PlushToy.label": {

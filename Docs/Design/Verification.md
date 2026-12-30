@@ -78,6 +78,11 @@ by eye):
   draw under the `CutoutSkin` toy shader) keeps its pink shading and carries the outline, and
   the antlered elk, the stag and the doe, the dark ostrich and the worn scyther each draw as
   their own art.
+- The toy bill's Details window with the textiles in it (10; on 1.7.5041 rev1065): the left
+  column reads "Requires: 50x textiles", and the right column holds vanilla's list, with
+  Leathers and Wools as folded groups over cloth, devilstrand, hyperweave and synthread, the
+  search radius slider under it and the Animal section under that, the picture whole and
+  nothing overlapping.
 
 Proved by the probe's checks:
 
@@ -272,6 +277,14 @@ Proved by the probe's checks:
 - The toy's recipe leaves our own unfinished thing with no stuff, labelled "Unfinished plush
   toy" and untinted, drawing our own texture. In the lineup shot it is a white half-sewn toy
   on its cloth.
+- What a toy can be made of (10; on 1.7.5041 rev1065, every DLC): the recipe's ingredient
+  and its filter allow all 37 textiles but human leather, the recipe mixes them and reads
+  "textiles". A new bill allows cloth alone, takes plainleather once it is ticked and never
+  human leather, and a bill with an empty filter is given cloth as it loads while one that
+  allows something is left alone. A colonist with 30 cloth and 30 plainleather and a bill
+  that allows both made a toy of 30 cloth and 20 plainleather, and neither the unfinished
+  toy nor the toy had a stuff. The crafting rows still move the recipe's count and the
+  toy's market value together.
 - A toy whose holder dies (3.3): with "Drop toys on death" off it stays worn by the dead
   holder, and with it on it lies beside the corpse, not forbidden for a colonist. Either
   way it is tainted with "Taint toys on death" on and clean with it off. Dropped by a

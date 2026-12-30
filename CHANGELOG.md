@@ -18,6 +18,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- A plush toy can now be made from leather, wool and other textiles as well as cloth, mixed freely. A toy's bill takes cloth only until you tick other textiles in its details. Human leather cannot be used.
+
 ## [1.1.0] - 2026-12-30
 
 ### Added

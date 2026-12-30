@@ -133,8 +133,13 @@ What the design deliberately left out is in `TODOs.md`.
   The first cut decided against a choice on the bill.
 - **A toy takes 6000 work and 50 cloth** (section 10, Changed). The first cut had 2500 and 35.
 - **Settings set what a toy takes to make** (sections 10 and 12, Changed): two sliders under
-  "Crafting", the work, 100 by default as the game shows it, and the cloth, 50 by default.
+  "Crafting", the work, 100 by default as the game shows it, and the textiles, 50 by default.
   The first cut fixed both in XML.
+- **A toy can be made from any textile but human leather** (section 10, Changed): cloth,
+  leathers, wools and whatever a mod adds to the game's Textiles category, mixed freely. A
+  new bill takes cloth alone until the player ticks another textile in its Details window,
+  and the toy still has no stuff, so it looks, is named and is worth the same whatever went
+  in. The first cut took cloth only.
 - **Every toy has a ribbon in a colour of its own, and a dye colours the ribbon** (section
   4.8). The first cut had none: a dyed toy looked unchanged, and the styling station showed
   the def's stand-in icon for a toy.

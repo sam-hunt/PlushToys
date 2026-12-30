@@ -25,11 +25,15 @@ namespace PlushToys;
 //     "DEV: ", and one not so labelled at Any time.
 //   - The hand-over ("unfinished toy hand-over") through the vanilla path with no stand-in: a
 //     colonist is given the job the bench's work giver gives for the toy's bill, walks to the
-//     cloth, makes the unfinished toy at the bench and works on it. The probe then gives the
+//     textiles, makes the unfinished toy at the bench and works on it. The probe then gives the
 //     unfinished toy another animal and a ribbon colour no toy rolls (the stored colour is a
 //     private field, set by reflection), marks it complete (UnfinishedThing.debugCompleted, the
 //     vanilla dev button's flag) and lets the colonist finish. The toy that comes off the bench
 //     must have that look and that ribbon colour.
+//   - "toy from mixed textiles": the crafter has a stack of cloth and one of plainleather,
+//     each smaller than the recipe's count, and the bill allows both, so the toy takes some of
+//     each. The unfinished toy, when first found, holds both and no others, as many in all as
+//     the ingredient's count, and neither it nor the finished toy has a stuff.
 //   - "unfinished toy label": the unfinished toy, once the bench has bound its recipe, is
 //     labelled "unfinished <animal> plush toy" for the animal it was given (read as the probe
 //     gives it, before the finish destroys it).
@@ -57,11 +61,16 @@ namespace PlushToys;
 //   - WorkGiver_DoBill.JobOnThing(pawn, bench, forced) returns the DoBill job for the first
 //     bill the pawn can start: it finds the ingredients (TryFindBestBillIngredients) and
 //     queues them as target B. Pawn_JobTracker.TryTakeOrderedJob starts it.
+//   - For a recipe that allows mixing, TryFindBestBillIngredientsInSet_AllowMix sorts what
+//     was found by value per unit and then by distance from the bench's interaction cell, and
+//     takes from each stack in turn until the ingredient's count is met, among the things the
+//     bill's filter allows.
 //   - Toils_Recipe.MakeUnfinishedThingIfNeeded makes the unfinished thing through
 //     ThingMaker, sets its Creator to the crafter and spawns it on the bench's cell as the
-//     job's target B; DoRecipeWork then counts the work down every tick interval and reads
-//     UnfinishedThing.debugCompleted each time, zeroing the work left when it is set, so
-//     setting it at any point finishes the toy on the next tick interval.
+//     job's target B, with the things the job gathered as its ingredients; DoRecipeWork then
+//     counts the work down every tick interval and reads UnfinishedThing.debugCompleted each
+//     time, zeroing the work left when it is set, so setting it at any point finishes the toy
+//     on the next tick interval.
 //   - FinishRecipeAndStartStoringProduct makes the products and spawns them at the crafter's
 //     feet for a bill that drops on the floor (the default of a new bill).
 //   - The crafting spot has an interaction cell one south of it, where the crafter stands,
@@ -70,9 +79,13 @@ public static class Probe_UnfinishedToy
 {
     // The crafting area: a free rectangle of this size in the cleared area, with the crafter at
     // its south-west corner, the crafting spot one east and one north of that (its interaction
-    // cell is the one south of it, in the rectangle) and the cloth three east of the corner.
+    // cell is the one south of it, in the rectangle), the cloth three east and one north of the
+    // corner and the leather one north of the cloth.
     private const int AreaWidth = 4;
     private const int AreaHeight = 3;
+
+    // The size of each of the two textile stacks, less than the recipe's count of 50.
+    private const int TextileStack = 30;
 
     private static string Verdict(bool pass, string detail) => (pass ? "PASS " : "FAIL ") + detail;
 
@@ -203,6 +216,7 @@ public static class Probe_UnfinishedToy
     private static Building bench;
     private static Pawn crafter;
     private static Thing cloth;
+    private static Thing leather;
     private static RecipeDef recipe;
     private static string startError;
     private static bool started;
@@ -229,6 +243,8 @@ public static class Probe_UnfinishedToy
     private static bool billAnimalOk;
     private static string billSeenText = "the unfinished toy was not seen";
     private static bool billSeenOk;
+    private static bool mixedOk;
+    private static string mixedText = "the unfinished toy was not seen";
 
     // The bill the crafter works from and the bench it is on, for the bill's window; null until
     // SetUpCrafting has made them.
@@ -238,8 +254,9 @@ public static class Probe_UnfinishedToy
 
     public static Vector3 BenchDrawPos => bench.DrawPos;
 
-    // Lays out the bench, the cloth, the crafter and the bill, which is given an animal; the
-    // crafter has no job yet (StartJob). A failure is kept and told by the checks, not thrown.
+    // Lays out the bench, the textiles, the crafter and the bill, which is given an animal and
+    // allows the leather; the crafter has no job yet (StartJob). A failure is kept and told by
+    // the checks, not thrown.
     public static void SetUpCrafting(Map map, IntVec3 mapCenter)
     {
         setUp = false;
@@ -251,6 +268,8 @@ public static class Probe_UnfinishedToy
         billAnimalOk = false;
         billSeenText = "the unfinished toy was not seen";
         billSeenOk = false;
+        mixedOk = false;
+        mixedText = "the unfinished toy was not seen";
         try
         {
             startError = TrySetUpCrafting(map, mapCenter);
@@ -286,15 +305,22 @@ public static class Probe_UnfinishedToy
         bench.SetFaction(Faction.OfPlayer);
         GenSpawn.Spawn(bench, new IntVec3(area.minX + 1, 0, area.minZ + 1), map);
 
+        ThingDef leatherDef = DefDatabase<ThingDef>.GetNamedSilentFail("Leather_Plain");
+        if (leatherDef == null)
+            return "no Leather_Plain def";
         cloth = ThingMaker.MakeThing(ThingDefOf.Cloth);
-        cloth.stackCount = cloth.def.stackLimit;
+        cloth.stackCount = TextileStack;
         GenSpawn.Spawn(cloth, new IntVec3(area.minX + 3, 0, area.minZ + 1), map);
+        leather = ThingMaker.MakeThing(leatherDef);
+        leather.stackCount = TextileStack;
+        GenSpawn.Spawn(leather, new IntVec3(area.minX + 3, 0, area.minZ + 2), map);
 
         billGiver = bench as IBillGiver;
         if (billGiver == null)
             return benchDef.defName + " is not a bill giver";
         Bill bill = recipe.MakeNewBill();
         billGiver.BillStack.AddBill(bill);
+        bill.ingredientFilter.SetAllow(leatherDef, true);
         CheckBillAnimalAtSetUp(bill);
 
         crafter = ToyLineup.MakePawn(DevelopmentalStage.Adult, false);
@@ -409,7 +435,32 @@ public static class Probe_UnfinishedToy
             return true;
         unfinished = crafter.Map?.listerThings.ThingsOfDef(UnfinishedDef).OfType<UnfinishedPlushToy>()
             .FirstOrDefault(u => u.Creator == crafter && !u.Destroyed);
-        return unfinished != null;
+        if (unfinished == null)
+            return false;
+        ReadIngredients();
+        return true;
+    }
+
+    // The unfinished toy's side of "toy from mixed textiles", read as it is first found, since
+    // finishing the toy consumes its ingredients.
+    private static void ReadIngredients()
+    {
+        IngredientCount material = ToyRecipe.Material(PLT_DefOf.PLT_PlushToy, out RecipeDef toyRecipe);
+        if (material == null)
+        {
+            mixedOk = false;
+            mixedText = "no recipe for the toy has an ingredient that cloth can be";
+            return;
+        }
+        int required = material.CountRequiredOfFor(ThingDefOf.Cloth, toyRecipe);
+        List<Thing> held = unfinished.ingredients;
+        int total = held.Sum(t => t.stackCount);
+        int clothCount = held.Where(t => t.def == cloth.def).Sum(t => t.stackCount);
+        int leatherCount = held.Where(t => t.def == leather.def).Sum(t => t.stackCount);
+        mixedOk = clothCount > 0 && leatherCount > 0 && clothCount + leatherCount == total && total == required
+            && unfinished.Stuff == null;
+        mixedText = $"unfinished toy holds {string.Join(", ", held.Select(t => $"{t.stackCount} {t.def.defName}"))} "
+            + $"({total} of {required}), stuff {unfinished.Stuff?.defName ?? "none"}";
     }
 
     // Gives the unfinished toy another animal and a ribbon colour of its own, remembers both,
@@ -507,6 +558,15 @@ public static class Probe_UnfinishedToy
         return Verdict(billAnimalOk && billSeenOk, $"{billAnimalNotes}; {billSeenText} ({(billSeenOk ? "ok" : "BAD")})");
     }
 
+    public static string CheckMixed()
+    {
+        if (!started)
+            return "FAIL crafting did not start: " + startError;
+        if (product == null)
+            return "FAIL no toy came off the bench; " + mixedText;
+        return Verdict(mixedOk && product.Stuff == null, $"{mixedText}; finished toy stuff {product.Stuff?.defName ?? "none"}");
+    }
+
     public static string CheckLabel()
     {
         if (!started)
@@ -529,7 +589,7 @@ public static class Probe_UnfinishedToy
                     crafter.DeSpawn();
                 Find.WorldPawns.PassToWorld(crafter, PawnDiscardDecideMode.Discard);
             }
-            foreach (Thing thing in new Thing[] { product, unfinished, cloth, bench })
+            foreach (Thing thing in new Thing[] { product, unfinished, cloth, leather, bench })
             {
                 if (thing != null && !thing.Destroyed)
                     thing.Destroy();
@@ -540,6 +600,7 @@ public static class Probe_UnfinishedToy
             bench = null;
             crafter = null;
             cloth = null;
+            leather = null;
             product = null;
             unfinished = null;
             recipe = null;

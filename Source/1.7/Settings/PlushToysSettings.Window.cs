@@ -39,7 +39,7 @@ namespace PlushToys;
 // follow as one run: the child's and the baby's mood, the ages from the oldest down as the
 // held sizes run, and the learning stat.
 //
-// Crafting. Two sliders for what a toy takes to make, its work and its cloth
+// Crafting. Two sliders for what a toy takes to make, its work and its textiles
 // (PlushToysSettings.Crafting.cs), in the game's own numbers for them.
 //
 // Rows that need Biotech. Those three, and in the Display section the held sizes of a

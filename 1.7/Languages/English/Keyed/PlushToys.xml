@@ -200,15 +200,16 @@
 
   <!-- The section for what a toy takes to make at a workbench: two sliders. The work row
        shows the number the game shows for the toy's "work to make" on its info card and for
-       the "work amount" of its bill ("100"), which has no unit. The cloth row shows how many
-       pieces of cloth one toy takes ("50"). The section's tooltip speaks of a toy's market
+       the "work amount" of its bill ("100"), which has no unit. The textiles row shows how many
+       pieces of cloth, leather, wool or any other textile one toy takes ("50"). "Textiles" is
+       the game's own name for that group of materials, as its stockpile filter shows it. The section's tooltip speaks of a toy's market
        value, which the game works out from both. -->
   <PLT_SectionCrafting>Crafting</PLT_SectionCrafting>
-  <PLT_SectionCraftingDesc>What a toy takes to make. A toy that takes more work or more cloth will also be worth more.</PLT_SectionCraftingDesc>
+  <PLT_SectionCraftingDesc>What a toy takes to make. A toy that takes more work or more textiles will also be worth more.</PLT_SectionCraftingDesc>
   <PLT_ToyWork>Work to make a toy</PLT_ToyWork>
   <PLT_ToyWorkDesc>The amount of work it takes to make a toy.</PLT_ToyWorkDesc>
-  <PLT_ToyCloth>Cloth to make a toy</PLT_ToyCloth>
-  <PLT_ToyClothDesc>The amount of cloth needed to make one toy.</PLT_ToyClothDesc>
+  <PLT_ToyCloth>Textiles to make a toy</PLT_ToyCloth>
+  <PLT_ToyClothDesc>The amount of cloth or other textiles needed to make one toy.</PLT_ToyClothDesc>
 
   <!-- The section for what becomes of a toy whose holder is downed or dies. "Tainted" is
        the game's own word for apparel taken from a corpse. A downed pawn drops its weapon

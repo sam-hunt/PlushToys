@@ -347,6 +347,32 @@ the manipulation factor in section 6. The toy is not drawn while the weapon is (
 - `costList`: **50 Cloth** (Decided 2026-12-21, **Changed**: the first cut had 35, and
   it rose with the work below), the default of a settings row (section 12). Not stuff-based
   (stuff colour would tint the animal texture and enable the human leather thought).
+- **Any textile but human leather makes a toy** (Decided 2026-12-30, **Changed**: the first
+  cut took cloth only), for a colony that has moved past cloth or sits where cotton does not
+  grow. The 50 can be cloth, leathers, wools and whatever a mod has put in the game's
+  `Textiles` category, mixed freely.
+  - The toy still has no stuff, so a toy looks, is named and is worth the same whatever went
+    in, and no thought follows from it. A toy's market value is the game's sum over the cost
+    list, which stays Cloth, so costly textiles put into a toy are lost to its value: 50
+    thrumbofur make a toy worth what 50 cloth make.
+  - It is vanilla's patchleather recipe over again (`Make_Patchleather`): a category for an
+    ingredient, a product with no stuff, `allowMixingIngredients`, and human leather left out,
+    which a toy with no stuff would take with nothing to show for it.
+  - A generated recipe can only take the cost list as fixed ingredients and no def field
+    widens one, so `ToyRecipe.cs` opens the generated recipe's Cloth ingredient to the
+    category at startup. A hand-written `RecipeDef` in place of the `recipeMaker` was
+    **Rejected**: its label, job string and description would be ours to translate, where
+    the generated recipe takes the game's.
+  - A new bill takes cloth alone (`recipeMaker.defaultIngredientFilter`), and the player
+    ticks other textiles in the bill's Details window, where vanilla draws the list for any
+    recipe with such an ingredient. So nothing is made of leather or of a costly fabric
+    until the player says so, and no setting gates it: the bill's own list is the choice.
+    A default of every cheap textile, by a cut-off on market value, was **Rejected** as a
+    rule of our own beside vanilla's list.
+  - No migration. A bill saved while the ingredient was fixed has an empty list, which
+    `Bill_PlushToy` fills with the recipe's default as it loads. The Details window gives
+    vanilla's list the right column less the height of the Animal section (section 8), which
+    sits under it.
 - `WorkToMake` 6000 (Decided 2026-12-24, **Changed**; vanilla kid romper 2000, T-shirt 1600,
   cowboy hat 1800; Thrumbo Plushie 3200), the default of a settings row (section 12). The
   first cut had 2500, then it was 5000, and 6000 reads as a clean 100 in the unit the game

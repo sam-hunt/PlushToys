@@ -25,7 +25,8 @@ namespace PlushToys;
 // settings change), the first-load allowance, generated children,
 // trader stock, the settings rows for what a held toy does (Probe_EffectSettings.cs, which
 // destroys its one holder), the settings rows for what a toy takes to make
-// (Probe_CraftingSettings.cs, which places nothing), a holder losing both hands, a holder with
+// (Probe_CraftingSettings.cs, which places nothing), what the toy can be made of
+// (Probe_ToyRecipe.cs, likewise), a holder losing both hands, a holder with
 // both arms replaced by artificial
 // ones (Probe_ReplacedArms.cs: kept under every kind of arm, put back on, let go of as the
 // arms are lost), the fetch-then-play job queue, the setting that skips unsupported animals
@@ -90,8 +91,8 @@ namespace PlushToys;
 // a finished toy offers the Choose animal button only in god mode, labelled "DEV: ", checked as
 // "dev gizmos"). Last, a crafting spot with the toy's bill, an animal set on it, has its Details
 // window shot (PLT_probe_bill), then with the game running a colonist crafts a
-// toy at the bench and the unfinished toy's design reaches the finished one
-// (Probe_UnfinishedToy.cs).
+// toy at the bench from cloth and leather mixed, and the unfinished toy's design reaches the
+// finished one (Probe_UnfinishedToy.cs).
 // North of the lineup, outside every close-up frame, a size ladder of toys from small to large
 // authored animals (a child, an adult and a toy on the ground per column) is shot whole and by
 // halves (PLT_probe_sizes*). With -pltdumptex it also writes each ladder animal's texture and
@@ -197,7 +198,7 @@ public class VisualProbe : GameComponent
     private const int StepGapFrames = 10;
 
     // How many frames a crafting stage waits for the colonist's work before it gives up: the
-    // walk to the cloth and the bench, the crafter making the unfinished toy, and the
+    // walk to the textiles and the bench, the crafter making the unfinished toy, and the
     // finishing, at the fast speed.
     private const int CraftWaitFrames = 3000;
     private const int PlayWaitFrames = 3000;
@@ -617,7 +618,7 @@ public class VisualProbe : GameComponent
                 Advance();
                 break;
             // The unfinished toy (Probe_UnfinishedToy.cs): its look and its gizmo, then the bench,
-            // the cloth, the crafter and the toy's bill with an animal on it, and
+            // the textiles, the crafter and the toy's bill with an animal on it, and
             // the bill's Details window shot with the game still paused. Then a colonist crafts a
             // toy at the bench with the game running, the probe reads the unfinished toy's
             // animal, changes it and completes it, and the finished toy is read. The game runs
@@ -672,6 +673,7 @@ public class VisualProbe : GameComponent
                 Check("bill animal", Probe_UnfinishedToy.CheckBillAnimal);
                 Check("unfinished toy hand-over", Probe_UnfinishedToy.CheckHandOver);
                 Check("unfinished toy label", Probe_UnfinishedToy.CheckLabel);
+                Check("toy from mixed textiles", Probe_UnfinishedToy.CheckMixed);
                 Probe_UnfinishedToy.CleanUp();
                 Advance();
                 break;
@@ -972,6 +974,7 @@ public class VisualProbe : GameComponent
         Check("toy play jobs", () => CheckToyPlayJobs(map, husky));
         Check("effect settings", () => Probe_EffectSettings.Check(map));
         Check("crafting settings", () => Probe_CraftingSettings.Check(map));
+        Check("toy recipe textiles", Probe_ToyRecipe.Check);
         Check("unfinished toy", () => CheckUnfinishedToy(map));
         Check("unsupported animals", Probe_UnsupportedAnimals.Check);
         Check("whole art", Probe_WholeArt.Check);

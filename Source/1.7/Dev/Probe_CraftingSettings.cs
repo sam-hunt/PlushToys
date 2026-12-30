@@ -14,8 +14,8 @@ namespace PlushToys;
 // calls it and logs the verdict. It makes one loose toy, never spawned, and destroys it.
 //
 // What Check proves:
-//   - With both rows unset the toy's recipe takes the def's WorkToMake and the cloth of its
-//     cost list.
+//   - With both rows unset the toy's recipe takes the def's WorkToMake and as many textiles,
+//     counted as cloth, as its cost list has cloth.
 //   - With values below the defaults and Apply run, the recipe's work and cloth and the def's
 //     cost list follow, and the def's market value is the cloth's plus the work's share.
 //   - A toy made before the rows changed, and asked for both stats before, loses market
@@ -57,9 +57,9 @@ public static class Probe_CraftingSettings
             ?? DefDatabase<RecipeDef>.AllDefsListForReading.FirstOrDefault(r => r.ProducedThingDef == toyDef);
         if (recipe == null)
             return "FAIL no recipe makes the toy";
-        IngredientCount ingredient = recipe.ingredients.Find(i => i.IsFixedIngredient && i.FixedIngredient == ThingDefOf.Cloth);
+        IngredientCount ingredient = recipe.ingredients.Find(i => i.filter.Allows(ThingDefOf.Cloth));
         if (ingredient == null)
-            return "FAIL the toy's recipe has no Cloth ingredient";
+            return "FAIL the toy's recipe has no ingredient that cloth can be";
         StatModifier work = toyDef.statBases.Find(m => m.stat == StatDefOf.WorkToMake);
         ThingDefCountClass cloth = toyDef.costList.Find(c => c.thingDef == ThingDefOf.Cloth);
 
