@@ -92,7 +92,7 @@ public static class Probe_ToyInfoCard
     public static void ChangeAnimal()
     {
         string now = ValueFor(toy.Look);
-        changedTo = ToyPool.AllLooks.FirstOrDefault(l => l.kind != toy.Kind && ValueFor(l) != now);
+        changedTo = ToyPool.AllLooks.FirstOrDefault(l => l.kind != null && l.kind != toy.Kind && ValueFor(l) != now);
         if (changedTo.IsValid)
             toy.SetLook(changedTo);
     }
@@ -116,7 +116,7 @@ public static class Probe_ToyInfoCard
     private static string RowLabel => ((string)"PLT_ToyAnimal".Translate()).CapitalizeFirst();
 
     private static string ValueFor(ToyLook look) =>
-        look.IsValid ? ToyUtility.LabelOf(look.kind).CapitalizeFirst() : "none";
+        look.IsValid ? ToyUtility.LabelOf(look).CapitalizeFirst() : "none";
 
     private static bool IsAnimalRow(StatDrawEntry entry) => entry.stat == null && entry.LabelCap == RowLabel;
 

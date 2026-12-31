@@ -28,7 +28,7 @@ Adds cute craftable plush toys that can be taken everywhere, played with, and sh
 [hr][/hr]
 [h1]Settings[/h1]
 [list]
-[*]Include or exclude insectoids, mechanoids, drones, and entities.
+[*]Include or exclude fish, insectoids, mechanoids, drones, and entities.
 [*]Change how big toys are drawn, or hide held toys without losing their effects.
 [*]Tweak the balance of bonuses and the manipulation penalty.
 [*]Tune how much work and how many textiles it takes to craft them.
@@ -39,7 +39,7 @@ Adds cute craftable plush toys that can be taken everywhere, played with, and sh
 [list]
 [*]Safe to add, not safe to remove.
 [*]Built-in support for Combat Extended, Simple Baby Carry, The Sims Traits, Toddlers, and Vanilla Expanded Framework.
-[*]Extra integration with Biotech (children), Ideology (dye, dryads), Anomaly (entities) and Odyssey (drones).
+[*]Extra integration with Biotech (children), Ideology (dye, dryads), Anomaly (entities) and Odyssey (drones, fish).
 [/list]
 
 [hr][/hr]

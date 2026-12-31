@@ -95,6 +95,6 @@ public class UnfinishedPlushToy : UnfinishedThing, IToyDesignThing
         Scribe_Values.Look(ref ribbonColor, "toyRibbon", Color.white);
         Scribe_Values.Look(ref billDesignTaken, "toyBillDesignTaken", false);
         if (Scribe.mode == LoadSaveMode.PostLoadInit)
-            look = look.kind == null ? ToyPool.RandomLook() : ToyPool.Sanitized(look);
+            look = look.IsValid ? ToyPool.Sanitized(look) : ToyPool.RandomLook();
     }
 }

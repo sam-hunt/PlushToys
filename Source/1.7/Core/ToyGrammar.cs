@@ -5,8 +5,8 @@ namespace PlushToys;
 
 // The grammar rules that name a toy in generated text: the sentence a statue's description
 // gains (CompStatue_GenerateImageDescription_Patch). A rule pack reads them as:
-//   - [ANIMAL_label], [ANIMAL_indefinite], [ANIMAL_labelPlural], ... for a kind that has a
-//     label;
+//   - [ANIMAL_label], [ANIMAL_indefinite], [ANIMAL_labelPlural], ... for a toy type that
+//     has a label, the look's kind or its fish (ToyLook.Source);
 //   - [TOY_name] and the constant TOY_hasName set to true, for a nickname.
 //
 // Engine facts (1.7.5041 rev1065, decompile-verified):
@@ -23,17 +23,17 @@ public static class ToyGrammar
     private const string NameRule = "TOY_name";
     private const string HasNameConstant = "TOY_hasName";
 
-    public static bool HasLabel(PawnKindDef kind) => kind != null && !kind.label.NullOrEmpty();
+    public static bool HasLabel(Def type) => type != null && !type.label.NullOrEmpty();
 
     // True for a name the grammar resolver would leave as it is.
     private static bool Resolvable(string name) =>
         !name.NullOrEmpty() && !GrammarResolver.ContainsSpecialChars(name);
 
-    // Adds the toy's rules and constant. The kind and the name may each be null.
-    public static void AddToyRules(ref GrammarRequest request, PawnKindDef kind, string name)
+    // Adds the toy's rules and constant. The type and the name may each be null.
+    public static void AddToyRules(ref GrammarRequest request, Def type, string name)
     {
-        if (HasLabel(kind))
-            request.Rules.AddRange(GrammarUtility.RulesForDef(AnimalPrefix, kind));
+        if (HasLabel(type))
+            request.Rules.AddRange(GrammarUtility.RulesForDef(AnimalPrefix, type));
         if (Resolvable(name))
         {
             request.Rules.Add(new Rule_String(NameRule, name));

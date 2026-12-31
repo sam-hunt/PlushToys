@@ -78,7 +78,7 @@ namespace PlushToys;
 // Toy types. The categories are a grid of cells, three to a row, each with its box before its
 // label as the cells of XenogermTraderStock's xenotype grid are (its XenotypeGridUI), and
 // like them one click-and-paint target. A cell's label ends on how many toy types its
-// category offers (ToyPool.KindsOffered), so the ticked cells add up to the summary's count.
+// category offers (ToyPool.TypesOffered), so the ticked cells add up to the summary's count.
 // An unticked cell keeps its label at full brightness, where that grid dims it: grey here
 // means locked. The categories of the game alone come first, then those a DLC brings, in
 // the order the DLCs were released.
@@ -92,6 +92,14 @@ namespace PlushToys;
 // rule 4, which names a DLC only while it is missing: the name says where the category comes
 // from, which "Entities" alone would not, and it is the word "requires" that shows only
 // while unmet.
+//
+// Fish follows Drones, the other category Odyssey brings, and is the one a mod can bring
+// without its DLC: a fishing mod that has fish of its own where Odyssey is missing
+// (ToyPool, "Fish"). With Odyssey the cell is as the three above, the mod's fish counted
+// with the DLC's as a mod's animals are with Animals. Without it the cell is locked on
+// Odyssey only while the game has no fish at all; where a mod has brought some it is a cell
+// of the game alone, with its count and no name after it. The label never names the mod: a
+// cell has no room for a second name beside the DLC's, in any language.
 //
 // Under the grid is the one row of the section, "Hide undiscovered entities", an ordinary
 // box and not a child of the Entities cell, which a row inside the grid would break up. It
@@ -300,6 +308,11 @@ public partial class PlushToysSettings
             ModContentPack.AnomalyModPackageId, AnomalyColor);
         ToyTypeCell(NextCell(), "PLT_ToyTypeDrones", ToyCategory.Drone, DronesDefault, ref drones,
             ModContentPack.OdysseyModPackageId, ColorLibrary.LightPurple);
+        // Odyssey's cell with the DLC, and without it while the game has no fish to offer
+        // (the header's "Fish").
+        bool fishOfOdyssey = ModDetection.IsActive(ModContentPack.OdysseyModPackageId) || !ToyPool.HasAny(ToyCategory.Fish);
+        ToyTypeCell(NextCell(), "PLT_ToyTypeFish", ToyCategory.Fish, FishDefault, ref fish,
+            fishOfOdyssey ? ModContentPack.OdysseyModPackageId : null, ColorLibrary.LightPurple);
         listing.Gap(Tunable.RowGap);
         // Hidden without Anomaly, where Settings/CLAUDE.md rule 1 would show a gated row
         // locked: it offers nothing a player without the DLC could want, only a change to how
@@ -395,7 +408,7 @@ public partial class PlushToysSettings
     {
         BeginSection(listing, "PLT_Compatibility", null);
         string tooltip = "PLT_SkipUnsupportedAnimalsDesc".Translate(StateWord(SkipUnsupportedAnimalsDefault),
-            ToyPool.UnsupportedKinds.Count, ToyPool.AllKinds.Count).Resolve();
+            ToyPool.UnsupportedTypes.Count, ToyPool.AllTypes.Count).Resolve();
         ToggleRow(listing, "PLT_SkipUnsupportedAnimals".Translate(), tooltip, ref skipUnsupportedAnimals);
         string plain = "PLT_PlainShaders".Translate();
         if (ToyShaders.AnyBroken)
@@ -431,15 +444,15 @@ public partial class PlushToysSettings
     // Every row the pool's filter reads (ToyPool.RefreshEnabled), packed so a change shows.
     private int PoolRows() =>
         (animals ? 1 : 0) | (dryads ? 2 : 0) | (insectoids ? 4 : 0) | (mechanoids ? 8 : 0)
-        | (drones ? 16 : 0) | (entities ? 32 : 0) | (skipUnsupportedAnimals ? 64 : 0);
+        | (drones ? 16 : 0) | (entities ? 32 : 0) | (skipUnsupportedAnimals ? 64 : 0) | (fish ? 128 : 0);
 
     // What the toy type cells and the unsupported-animals row amount to: how many of the
     // game's toy types a new toy can be. With none left the roll takes the whole pool
     // (ToyPool.RandomLook), and the line says that instead.
     private static string ToyTypesSummary()
     {
-        int enabled = ToyPool.EnabledKinds.Count;
-        int all = ToyPool.AllKinds.Count;
+        int enabled = ToyPool.EnabledTypes.Count;
+        int all = ToyPool.AllTypes.Count;
         return enabled > 0
             ? "PLT_ToyTypesSummary".Translate(enabled, all)
             : "PLT_ToyTypesSummaryNone".Translate(all);
@@ -685,7 +698,7 @@ public partial class PlushToysSettings
         bool locked = packageId != null && !ModDetection.IsActive(packageId);
         string label = key.Translate().Resolve();
         if (!locked)
-            label += "PLT_CountSuffix".Translate(ToyPool.KindsOffered(category)).Resolve();
+            label += "PLT_CountSuffix".Translate(ToyPool.TypesOffered(category)).Resolve();
         if (packageId != null)
         {
             label += (locked ? "PLT_RequiresSuffix" : "PLT_DlcSuffix")

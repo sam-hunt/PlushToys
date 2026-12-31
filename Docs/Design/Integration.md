@@ -54,6 +54,7 @@ coloured DLC names).
 | Dryads (Ideology) | toggle | on |
 | Entities (Anomaly) | toggle | off |
 | Drones (Odyssey) | toggle | off |
+| Fish (Odyssey, or a fishing mod; section 4.1) | toggle | on |
 | Hide undiscovered entities, under the grid (Anomaly, not shown without it; section 4.1) | toggle | on |
 | Held toy effects: Manipulation while holding a toy (section 6) | 50% to 110% in 5% steps | 70% |
 | Held toy effects: Rest rate bonus (section 7) | -10% to 25% in 1% steps | 5% |
@@ -216,7 +217,7 @@ a box and the choice row in the tooltip), the chance slider is the family's shar
 cells leave for new toys. The first cut was a plain list of rows with headers over the last
 two groups only, and wrote the chance into the slider's label.
 
-**Changed:** the six category toggles are a grid of cells, three to a row, each with its box
+**Changed:** the category toggles are a grid of cells, three to a row, each with its box
 before its label, as the xenotype grid of the sibling mod XenogermTraderStock lays out its
 cells. A click anywhere on a cell flips it and a drag paints the state across cells. Each
 label ends with a parenthesized count of the toy types the category offers to the pool (the
@@ -229,6 +230,27 @@ the cell is locked. Player text says "toy types", not creatures, because mechano
 drones are not creatures. Rows sit 24 px in from their header, and the options under Animal
 choice a further 24. The earlier layout put the categories under a "Toy animals" header, one
 full-width row each with the box at the row's end, and sat 12 px in.
+
+**Changed (2027-01-01, decided by the maintainer): a seventh cell, Fish** (section 4.1), on by
+default and saved as `fish`. It follows Drones, the other category Odyssey brings, and stands
+alone on a third row. A fishing mod can bring fish without the DLC, so its label goes three
+ways:
+
+- With Odyssey it is "Fish (32) (Odyssey)", a mod's fish counted with the DLC's, as a mod's
+  animals are counted under Animals.
+- Without Odyssey and with no fish in the game it is locked, "Fish (requires Odyssey)".
+- Without Odyssey and with a mod's fish it is an ordinary cell of the game alone, "Fish (25)",
+  with no name after the count.
+
+The label never names the mod. A cell has about 235 px for its label: "Fish (32) (Odyssey)"
+takes about 125 and "Fish (requires Odyssey)" about 151, but a label that names Vanilla
+Fishing Expanded takes about 230 with the mod alone and from 290 to over 370 with both
+names, the longest in German, French and Russian, which even the tiny font does not fit.
+The widths are worked out from a screenshot of the window, not measured in game.
+
+- **Rejected:** naming both sources in the label, which does not fit, and letting the lone
+  cell run into the two empty columns of its row. It would fit there, but only while the
+  number of categories stays at seven.
 
 **Decided 2026-12-27:** "Hide undiscovered entities" (section 4.1) is an ordinary row under
 the grid, not a child of the Entities cell, which a row inside the grid would break up. It

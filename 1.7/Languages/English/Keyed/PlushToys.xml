@@ -163,6 +163,11 @@
   <PLT_ToyTypeEntitiesDesc>When enabled, new toys can look like entities. When disabled, they cannot. Default: {0}.</PLT_ToyTypeEntitiesDesc>
   <PLT_ToyTypeDrones>Drones</PLT_ToyTypeDrones>
   <PLT_ToyTypeDronesDesc>When enabled, new toys can look like drones. When disabled, they cannot. Default: {0}.</PLT_ToyTypeDronesDesc>
+  <!-- The fish a colonist can catch, from the Odyssey DLC or a fishing mod. The game has
+       them as food items and not as creatures, so this is the plural for many kinds of
+       fish. -->
+  <PLT_ToyTypeFish>Fish</PLT_ToyTypeFish>
+  <PLT_ToyTypeFishDesc>When enabled, new toys can look like fish. When disabled, they cannot. Default: {0}.</PLT_ToyTypeFishDesc>
   <!-- A toggle under the grid, shown only with the Anomaly DLC. "Entities" are Anomaly's
        creatures, as in the grid above, and "discovered" is the game's own word for one the
        player has met: until then the game calls it an "Undiscovered entity" in the entity

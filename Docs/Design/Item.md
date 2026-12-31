@@ -180,6 +180,9 @@ hits to that hand. Vanilla has no item repair, so this is a small permanent risk
 Saved in `ExposeData`:
 
 - `PawnKindDef kind` (`Scribe_Defs`, so it survives mod list changes)
+- `ThingDef item` (`Scribe_Defs`, saved as `toyItem` beside `toyKind`), the fish of a fish toy
+  (section 4.1, **Changed** 2027-01-01). A look has a kind or an item, never both. A save from
+  before fish has no such node and loads unchanged.
 - `int lifeStageIndex` (always 0 in the first cut, stored for later)
 - `bool female`, `int altIndex` (-1 for none)
 - `string nickname` (null for none) and `bool nicknameTyped` (section 4.5)
@@ -188,7 +191,8 @@ Behaviour:
 
 - Roll in `PostMake` (runs for every `ThingMaker.MakeThing`: crafting, trader stock, quest
   rewards, debug spawn). Loading a save does not call it.
-- If `kind` is null after load (its mod was removed), re-roll once and log one line.
+- If both `kind` and `item` are null after load (the mod of either was removed), re-roll once
+  and log one line.
 - `CanStackWith` false. With `stackLimit` 1 a toy is never split, so no copy has to carry the
   state.
 - `Notify_Equipped(Pawn)` and `Notify_Unequipped(Pawn)` are the wear hooks (virtual on `Thing`;

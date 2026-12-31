@@ -94,7 +94,7 @@ public static class Probe_PlainShaders
             {
                 Graphic_ToyFace face = ToyGraphics.FaceFor(look);
                 if (face == null || face.ToyMat != null || face.WorldMat != face.MatSingle)
-                    problems.Add($"{look.kind.defName} has a toy material while a toy shader is broken");
+                    problems.Add($"{look.Source.defName} has a toy material while a toy shader is broken");
             }
             if (ToyRibbon.GraphicFor(Color.white).Shader != ShaderDatabase.Cutout)
                 problems.Add("the ribbon is not under Cutout while a toy shader is broken");
@@ -107,9 +107,9 @@ public static class Probe_PlainShaders
         foreach (ToyLook look in looks)
         {
             if (ToyGraphics.FaceFor(look)?.ToyMat == null)
-                problems.Add($"{look.kind.defName} has no toy material once the shaders work again");
+                problems.Add($"{look.Source.defName} has no toy material once the shaders work again");
         }
-        return (problems.Count == 0 ? "PASS " : "FAIL ") + "tried on " + string.Join(", ", looks.Select(look => look.kind.defName))
+        return (problems.Count == 0 ? "PASS " : "FAIL ") + "tried on " + string.Join(", ", looks.Select(look => look.Source.defName))
             + (problems.Count == 0 ? "" : "; " + string.Join("; ", problems));
     }
 
@@ -166,7 +166,7 @@ public static class Probe_PlainShaders
                     problems.Add($"no look draws under {defName}");
                     continue;
                 }
-                string name = look.kind.defName;
+                string name = look.Source.defName;
                 tried.Add($"{name} ({defName})");
                 Material toyMat = face.ToyMat;
                 Material own = face.MatSingle;

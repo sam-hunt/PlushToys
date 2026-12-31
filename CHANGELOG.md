@@ -18,6 +18,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Plush toys can now look like fish, from Odyssey or from fishing mods such as Vanilla Fishing Expanded. A new Fish toy type in the mod settings turns them off.
+
 ## [1.2.0] - 2026-12-31
 
 ### Changed

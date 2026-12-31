@@ -1,5 +1,6 @@
 #if PLT_VISUAL_PROBE
 using System.Collections.Generic;
+using System.Linq;
 using RimWorld;
 using Verse;
 
@@ -48,7 +49,7 @@ public static class Probe_PickerInfoCard
             problems.Add($"window order is wrong: picker at {pickerAt}, card at {cardAt}");
 
         string hiddenText = "no hidden race in the pool";
-        foreach (ToyLook other in ToyPool.AllLooks)
+        foreach (ToyLook other in ToyPool.AllLooks.Where(l => l.kind != null))
         {
             ThingDef race = other.kind.race;
             if (race == null || !Find.HiddenItemsManager.Hidden(race))

@@ -132,6 +132,16 @@ public enum ToyFaceKind
 // below and is measured, fitted, centred and inked as any other art. Should the picture fail
 // to load, the toy falls back to the body art.
 //
+// A fish (ToyPool, "Fish") has no body art: its look is an item, and the toy borrows the
+// item's picture of a single fish (ItemArt). The game draws a fish by its stack
+// (Graphic_StackCount: one fish, a few, a pile), and the item's icon is the pile's
+// (Graphic_StackCount.MatSingle is the last of them; 1.7.5041 rev1065), so the picture is
+// asked for as the art of a stack of one, which is how the game draws a lone fish on the
+// ground. It is one picture for every facing, a row of the matrix below by its shader as any
+// kind's art is, and measured, fitted, centred and inked the same. The game's fish and
+// Vanilla Fishing Expanded's are all drawn head to the west, where a kind's side view
+// faces east, so a fish's face is mirrored and a fish toy faces as every other toy does.
+//
 // Which materials a face gets depends on its kind and on the shader of the animal's own
 // material. This is the whole matrix; a new shader path means a new row, in Build and
 // ToyMaterialFor together:
@@ -333,8 +343,8 @@ public static class ToyGraphics
             catch (System.Exception e)
             {
                 face = null;
-                Log.ErrorOnce($"[Plush Toys] Could not build the toy art of {look.kind.defName}, so its toys are drawn "
-                    + $"with the plain toy art: {e}", FaceErrorKey ^ look.kind.shortHash);
+                Log.ErrorOnce($"[Plush Toys] Could not build the toy art of {look.Source.defName}, so its toys are drawn "
+                    + $"with the plain toy art: {e}", FaceErrorKey ^ look.Source.shortHash);
             }
             faces[(look, kind, plain)] = face;
         }
@@ -471,24 +481,12 @@ public static class ToyGraphics
 
     private static Graphic_ToyFace Build(ToyLook look, ToyFaceKind faceKind, bool plain)
     {
-        PawnKindDef kind = look.kind;
-        if (kind.lifeStages.NullOrEmpty())
-            return null;
-        PawnKindLifeStage stage = kind.lifeStages[Mathf.Clamp(look.lifeStageIndex, 0, kind.lifeStages.Count - 1)];
-        Graphic source = stage?.bodyGraphicData?.Graphic;
-        if (source == null)
-            return null;
-        Graphic whole = WholeArt(kind, source);
-        if (whole != null)
-            source = whole;
-        else if (look.altIndex >= 0 && kind.alternateGraphics != null && look.altIndex < kind.alternateGraphics.Count)
-            source = kind.alternateGraphics[look.altIndex].GetGraphic(source);
-        else if (look.female && stage.femaleGraphicData != null)
-            source = stage.femaleGraphicData.Graphic;
+        bool fish = look.kind == null;
+        Graphic source = fish ? ItemArt(look.item) : KindArt(look);
         if (source == null)
             return null;
 
-        Material mat = source.MatEast;
+        Material mat = fish ? source.MatSingle : source.MatEast;
         if (mat == null || mat == BaseContent.BadMat)
             return null;
 
@@ -513,7 +511,42 @@ public static class ToyGraphics
         float fit = ToyFit.For(mat.mainTexture, size);
         size *= GroundSize * fit / Mathf.Max(size.x, size.y);
         Material toyMat = plain ? null : ToyMaterialFor(mat, longest, size);
-        return new Graphic_ToyFace(mat, toyMat, source, color, size, fit, mirrored: source.EastFlipped);
+        return new Graphic_ToyFace(mat, toyMat, source, color, size, fit, mirrored: fish || source.EastFlipped);
+    }
+
+    // The graphic a kind's look draws (the header has the path), or null where the kind has
+    // no art for it.
+    private static Graphic KindArt(ToyLook look)
+    {
+        PawnKindDef kind = look.kind;
+        if (kind.lifeStages.NullOrEmpty())
+            return null;
+        PawnKindLifeStage stage = kind.lifeStages[Mathf.Clamp(look.lifeStageIndex, 0, kind.lifeStages.Count - 1)];
+        Graphic source = stage?.bodyGraphicData?.Graphic;
+        if (source == null)
+            return null;
+        Graphic whole = WholeArt(kind, source);
+        if (whole != null)
+            return whole;
+        if (look.altIndex >= 0 && kind.alternateGraphics != null && look.altIndex < kind.alternateGraphics.Count)
+            return kind.alternateGraphics[look.altIndex].GetGraphic(source);
+        if (look.female && stage.femaleGraphicData != null)
+            return stage.femaleGraphicData.Graphic;
+        return source;
+    }
+
+    // An item's picture of one of it: the art of a stack of one where the item is drawn by
+    // its stack, from under the wrapper that turns an item on the ground (GraphicData.Init
+    // adds a Graphic_RandomRotated for onGroundRandomRotateAngle; 1.7.5041 rev1065). Null
+    // for an item with no art.
+    private static Graphic ItemArt(ThingDef item)
+    {
+        Graphic source = item?.graphicData?.Graphic;
+        if (source is Graphic_RandomRotated rotated)
+            source = rotated.SubGraphic;
+        if (source is Graphic_StackCount stack)
+            source = stack.SubGraphicForStackCount(1, item);
+        return source;
     }
 
     // The picture of the whole animal that a kind drawn in parts is borrowed from, as a

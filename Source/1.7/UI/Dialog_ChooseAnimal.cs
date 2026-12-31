@@ -45,7 +45,8 @@ namespace PlushToys;
 // The info card (1.7.5041 rev1065). The button is vanilla's own (Widgets.InfoCardButton, its
 // icon and tooltip), and the card is the one for the look's race, as vanilla's links from a
 // pawn kind to its animal are (the mech charger's, a Gauranlen mode's): a kind has no card of
-// its own, so every look of an animal opens the same one. The name and the button are centred
+// its own, so every look of an animal opens the same one. A fish's look opens the fish's
+// own card, the item's. The name and the button are centred
 // as a pair, and a long name is cut short to leave the button room. The card opens over this
 // window, as it does over vanilla's bill details (Dialog_BillConfig), and is the top window
 // while it is open, so Enter, Escape and a click outside it close the card alone.
@@ -173,14 +174,15 @@ public class Dialog_ChooseAnimal : Window
         }
     }
 
-    // The def whose info card a look's button opens, its animal's race, or null for a look
-    // that gets no button: one whose race is still hidden from the player, unless in god mode.
+    // The def whose info card a look's button opens, its animal's race or its fish, or null
+    // for a look that gets no button: one whose def is still hidden from the player, unless
+    // in god mode.
     public static ThingDef InfoCardDefFor(ToyLook look, bool godMode)
     {
-        ThingDef race = look.kind?.race;
-        if (race == null)
+        ThingDef animal = ToyUtility.InfoCardDefOf(look);
+        if (animal == null)
             return null;
-        return godMode || !Find.HiddenItemsManager.Hidden(race) ? race : null;
+        return godMode || !Find.HiddenItemsManager.Hidden(animal) ? animal : null;
     }
 
     private void RebuildFiltered()
@@ -252,11 +254,11 @@ public class Dialog_ChooseAnimal : Window
 
     // A look's name in the picker: the animal, and in parentheses what sets this look apart
     // from the animal's first. The first look (the youngest stage's normal art) is the
-    // animal's name alone.
+    // animal's name alone, as a fish's one look is.
     public static string LabelFor(ToyLook look)
     {
-        string animal = ToyUtility.LabelOf(look.kind).CapitalizeFirst();
-        string qualifier = QualifierFor(look);
+        string animal = ToyUtility.LabelOf(look).CapitalizeFirst();
+        string qualifier = look.kind == null ? null : QualifierFor(look);
         return qualifier == null ? animal : (string)"PLT_LookQualified".Translate(animal, qualifier);
     }
 

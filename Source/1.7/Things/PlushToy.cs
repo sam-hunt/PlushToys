@@ -102,8 +102,9 @@ namespace PlushToys;
 // cannot be selected for its inspect string (the Gear tab's info button opens the card of
 // the toy itself, as a trade or caravan row's does). The row and its link follow the one a
 // Gauranlen tree has for its dryad (CompTreeConnection.SpecialDisplayStats): the link is to
-// the kind's race, since a kind has no card, and a race still hidden from the player gets
-// the greyed "not yet discovered" link vanilla gives any hidden def. A card builds its rows
+// the kind's race, since a kind has no card (a fish's is to the fish itself), and a race
+// still hidden from the player gets the greyed "not yet discovered" link vanilla gives any
+// hidden def. A card builds its rows
 // once, when it opens, and keeps them until StatsReportUtility is told to drop them
 // (cachedDrawEntries, cleared by Notify_QuickSearchChanged; 1.7.5041 rev1065), so SetLook
 // tells it: a card open on the toy then shows the new animal on its next draw, with the
@@ -138,7 +139,8 @@ public partial class PlushToy : Apparel
 
     public ToyLook Look => look;
 
-    // The animal the toy is modeled on, or null for a blank toy (no eligible animal).
+    // The animal kind the toy is modeled on, or null for a toy of a fish (ToyLook.item) and
+    // for a blank toy (no eligible animal).
     public PawnKindDef Kind => look.kind;
 
     public bool IsRelic => StyleSourcePrecept is Precept_Relic;
@@ -155,7 +157,7 @@ public partial class PlushToy : Apparel
 
     // The unnamed label of a toy of that look, or the toy def's own for no look.
     public static string PlainLabelFor(ToyLook look, ThingDef toyDef) =>
-        look.IsValid ? (string)"PLT_ToyLabel".Translate(ToyUtility.LabelOf(look.kind)) : toyDef.label;
+        look.IsValid ? (string)"PLT_ToyLabel".Translate(ToyUtility.LabelOf(look)) : toyDef.label;
 
     public void SetNickname(string name, bool typed)
     {
@@ -281,7 +283,7 @@ public partial class PlushToy : Apparel
         string rest = base.GetInspectString();
         if (!look.IsValid)
             return rest;
-        string animal = "PLT_ToyAnimal".Translate() + ": " + ToyUtility.LabelOf(look.kind).CapitalizeFirst();
+        string animal = "PLT_ToyAnimal".Translate() + ": " + ToyUtility.LabelOf(look).CapitalizeFirst();
         return rest.NullOrEmpty() ? animal : animal + "\n" + rest;
     }
 
@@ -291,10 +293,10 @@ public partial class PlushToy : Apparel
             yield return entry;
         if (!look.IsValid)
             yield break;
-        ThingDef race = look.kind.race;
+        ThingDef animal = ToyUtility.InfoCardDefOf(look);
         yield return new StatDrawEntry(StatCategoryDefOf.BasicsImportant, "PLT_ToyAnimal".Translate(),
-            ToyUtility.LabelOf(look.kind).CapitalizeFirst(), "PLT_ToyAnimalDesc".Translate(), AnimalRowPriority,
-            hyperlinks: race == null ? null : new[] { new Dialog_InfoCard.Hyperlink(race) });
+            ToyUtility.LabelOf(look).CapitalizeFirst(), "PLT_ToyAnimalDesc".Translate(), AnimalRowPriority,
+            hyperlinks: animal == null ? null : new[] { new Dialog_InfoCard.Hyperlink(animal) });
     }
 
     public override void PostMake()
@@ -367,10 +369,10 @@ public partial class PlushToy : Apparel
         Scribe_Values.Look(ref nicknameTyped, "toyNameTyped", false);
         if (Scribe.mode == LoadSaveMode.PostLoadInit)
         {
-            if (look.kind == null)
+            if (!look.IsValid)
             {
                 look = ToyPool.RandomLook();
-                Log.Message($"[Plush Toys] {ThingID} lost its animal (its mod was removed?) and was given a new one: {look.kind?.defName ?? "none"}.");
+                Log.Message($"[Plush Toys] {ThingID} lost its animal (its mod was removed?) and was given a new one: {look.Source?.defName ?? "none"}.");
             }
             else
             {

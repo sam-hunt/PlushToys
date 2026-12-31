@@ -43,7 +43,7 @@ public static class ToyLineup
     {
         var entries = new List<LineupEntry>();
         ToyLook small = LookOf("Husky");
-        string smallName = small.IsValid ? small.kind.defName : "random";
+        string smallName = small.IsValid ? small.Source.defName : "random";
         ToyLook large = LargeLook();
 
         int row = 0;
@@ -55,7 +55,7 @@ public static class ToyLineup
         }
         SpawnRow(map, origin, row++, entries, small, DevelopmentalStage.Adult, true, "adult, rifle, drafted (toy hidden), " + smallName);
         SpawnRow(map, origin, row, entries, large, DevelopmentalStage.Adult, false,
-            "adult, no weapon, " + (large.IsValid ? large.kind.defName : "random"));
+            "adult, no weapon, " + (large.IsValid ? large.Source.defName : "random"));
         return entries;
     }
 

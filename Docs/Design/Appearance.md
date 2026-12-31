@@ -9,9 +9,10 @@ reference to "section N" may point into another file.
 ### 4.1 Pool
 
 Source: every `PawnKindDef` that is not humanlike, has `lifeStages` and a non-null
-`bodyGraphicData`. Modded kinds come in automatically. Survey of the base game and DLCs:
+`bodyGraphicData`, and every fish, which is an item (**Changed**, below). Modded ones come in
+automatically. Survey of the base game and DLCs:
 
-| Category | Kinds | Comes from | Default (Decided) |
+| Category | Toy types | Comes from | Default (Decided) |
 |---|---|---|---|
 | Animals | 101 | Core 58, Biotech 2, Odyssey 41 | on |
 | Dryads | 8 | Ideology | on |
@@ -19,9 +20,27 @@ Source: every `PawnKindDef` that is not humanlike, has `lifeStages` and a non-nu
 | Mechanoids | 24 | Core 7, Biotech 16, Odyssey 1 | off |
 | Drones | 3 | Odyssey | off |
 | Anomaly entities | 15 | Anomaly | off |
+| Fish | 14 | Odyssey (13 without Biotech, which the toxfish needs) | on |
 
-- Classify with `RaceProperties`: `Animal`, `Insect`, `Dryad`, `IsMechanoid`, `IsDrone`,
+- Classify a kind with `RaceProperties`: `Animal`, `Insect`, `Dryad`, `IsMechanoid`, `IsDrone`,
   `IsAnomalyEntity`. Check the narrower flags before `Animal`.
+- **Changed (2027-01-01, decided by the maintainer): a catchable fish is a toy type, in a
+  category of its own.** The first cut's pool was pawn kinds alone. The game has no fish
+  creature: Odyssey has each fish as an item in the thing category `Fish`, which is the
+  game's only marker of one (`ThingRequestGroup.Fish` tests that category). A fishing mod
+  adds its fish to the same category. Vanilla Fishing Expanded adds 18 species with Odyssey
+  active, dropping the 7 it shares with the DLC, and without Odyssey has 25 in a category of
+  its own, `VCEF_RawFishCategory`.
+  - Every item within either category is a toy type ("anything in the fish category"), so
+    another mod's fish come in on their own, as modded animals do. The two categories are
+    found by name, so nothing references Odyssey or the mod and there is no compat load root.
+  - A toy's look is a kind or an item, never both (section 3.4). A fish has one look: no life
+    stages, sex or alternate skins.
+  - The pool lists kinds and fish together as toy types, and the roll for a new toy is
+    uniform over the enabled ones, fish included: with every DLC and the default categories,
+    14 of the survey's 123, and with Vanilla Fishing Expanded as well, 32 of 141.
+  - A relic's venerated animal (section 9) is a pawn kind, since only an animal can be
+    venerated.
 - Exclude any kind whose graphic class is `Graphic_ActivityStaged` (the fleshmass nucleus); it
   needs a live pawn's comp.
 - **Changed (2026-12-21): a kind drawn in parts borrows its race's picture of the whole
@@ -158,6 +177,20 @@ Mirror `Verse/PawnRenderNode_AnimalPart.cs` `GraphicFor`:
 5. A kind that ships only a west texture has `EastFlipped` set; the wrapper then mirrors its
    mesh, and the in-hand node flips once more.
 
+**A fish (Changed 2027-01-01)** has no body art, so its toy borrows the item's picture of one
+fish, in place of steps 1 to 3 and the facing of step 4.
+
+- The game draws a fish by its stack (`Graphic_StackCount`: one fish, a few, a pile), and the
+  item's own icon is the pile. The picture is therefore asked for as the art of a stack of one
+  (`SubGraphicForStackCount(1, def)`), which is how the game draws a lone fish on the ground.
+- Odyssey's pictures are 64 by 64 px and Vanilla Fishing Expanded's 128 by 128. They are
+  `Cutout` art authored one cell long, so they get the toy shader (4.6) and the size fit (4.7)
+  as any animal does, and none is unsupported.
+- Every fish in both sets is drawn head to the west, where an animal's side view faces east,
+  so a fish's face is mirrored and a fish toy faces as the others do.
+- **Verify:** another mod's fish drawn facing east would come out backwards, and no fishing
+  mod's fish have been looked at in game. The game's own have (section 15).
+
 Facts that shape this:
 
 - Several kinds share a texture and differ only by tint (grizzly and polar bear, cougar and
@@ -179,7 +212,8 @@ Facts that shape this:
 Changed by the maintainer on 2026-12-14; the first cut had a "Toy pose" setting with a Front
 option (the south-facing sprite). A toy is always drawn with the animal's side view (its
 east-facing sprite), on the ground, in icons and in the hand. In the hand the sprite is
-mirrored when the holder faces west (section 5).
+mirrored when the holder faces west (section 5). A fish has one picture, drawn mirrored so
+that it faces the same way (4.2).
 
 ### 4.4 Item graphic and icons
 
@@ -244,7 +278,10 @@ mirrored when the holder faces west (section 5).
 ### 4.5 Name (Decided: in scope; Changed)
 
 - Unnamed label: the animal's label plus "plush toy", via a Keyed string with a placeholder
-  ("deer plush toy").
+  ("deer plush toy"). A fish toy takes the fish's label the same way, and is an animal in
+  player text: its inspect line and card row read "Animal: Salmon", the row's link and the
+  picker's info card button (section 8) open the fish item's own card, and a statue's sentence
+  takes the fish's label through the grammar rules a kind's goes through (section 3.4).
 - **Changed: with a nickname the label reads `Name, plush toy`**, the comma form vanilla
   gives a persona weapon ("Name, persona monosword (legendary)"), without the animal. The
   first cut read `Name (deer plush toy)` and called that the persona weapon's form, which it
@@ -269,6 +306,9 @@ mirrored when the holder faces west (section 5).
   generator): the animal pair for animals, insectoids and dryads, `NamerMech` for mechanoids
   and drones with Biotech. A kind with no namer (every Anomaly entity; mechanoids without
   Biotech) makes an unnamed toy. The first cut made every toy unnamed.
+  - **A fish toy is made unnamed (Decided 2027-01-01, for now).** A fish is no pawn kind and
+    has no race, so it has no name maker, and the rename window offers no Randomize, as for an
+    Anomaly entity. A typed name works as on any toy.
 - **Changed: renamed like a colony animal.** No gizmo: the rename button vanilla draws in the
   inspect pane's header for any `IRenameable` thing, which a Harmony prefix points at our own
   "Rename toy" window (section 11). The window is vanilla's `Dialog_NamePawn` rebuilt for a
@@ -746,6 +786,8 @@ toggle's two behaviours as a choice of "Editable" or "Random".)
     from the player (an Anomaly entity the colony has not met) gets no button, as vanilla
     kills its own links to a hidden def, except in god mode. The cost is the one window: no
     patch, no saved state and no text of the mod's own.
+  - **Fish (Changed 2027-01-01)** are merged with the animals, alphabetically by label, one
+    cell each, named by the fish alone. Its info card button opens the fish item's own card.
   - The window is sized from its cells, so the grid is a whole number of columns and rows
     with one gap all round, and it opens scrolled to the toy's own look. It pauses the game and has Cancel and
     Accept at vanilla's button size, as vanilla's larger editing windows do, and a close X

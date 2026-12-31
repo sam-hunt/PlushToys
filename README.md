@@ -37,7 +37,7 @@ Adds cute craftable plush toys that can be taken everywhere, played with, and sh
 
 ## Settings
 
-- Include or exclude insectoids, mechanoids, drones, and entities.
+- Include or exclude fish, insectoids, mechanoids, drones, and entities.
 - Change how big toys are drawn, or hide held toys without losing their effects.
 - Tweak the balance of bonuses and the manipulation penalty.
 - Tune how much work and how many textiles it takes to craft them.
@@ -73,7 +73,7 @@ Subscribe on the [Steam Workshop](https://steamcommunity.com/sharedfiles/filedet
   [Toddlers](https://steamcommunity.com/sharedfiles/filedetails/?id=2903359152), and
   [Vanilla Expanded Framework](https://steamcommunity.com/sharedfiles/filedetails/?id=2023507013).
 - Extra integration with Biotech (children), Ideology (dye, dryads), Anomaly (entities) and
-  Odyssey (drones).
+  Odyssey (drones, fish).
 
 ## FAQ
 

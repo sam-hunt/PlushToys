@@ -31,7 +31,8 @@ namespace PlushToys;
 // ones (Probe_ReplacedArms.cs: kept under every kind of arm, put back on, let go of as the
 // arms are lost), the fetch-then-play job queue, the setting that skips unsupported animals
 // (Probe_UnsupportedAnimals.cs, which places nothing), the toys of
-// kinds drawn in parts (Probe_WholeArt.cs, likewise), the setting that hides
+// kinds drawn in parts (Probe_WholeArt.cs, likewise), the toys of fish and their setting
+// (Probe_Fish.cs, likewise), the setting that hides
 // undiscovered entities (Probe_UndiscoveredEntities.cs, likewise), a mod's node patched onto
 // one of Core's render trees and the mesh of a mirrored toy on the ground (Probe_ModArt.cs,
 // likewise),
@@ -101,7 +102,8 @@ namespace PlushToys;
 // last case stands two rows of outfit stands with toys on them further north still, on ground
 // cleared then, shot as PLT_probe_stands and again under each of the two settings that could
 // hide them (Probe_OutfitStands.cs; Odyssey, skipped without it), and the settings window
-// scrolled to the foot of its Display section (PLT_probe_settings_display_foot).
+// scrolled to the foot of its Display section (PLT_probe_settings_display_foot) and on to its
+// Toy types section (PLT_probe_settings_toy_types).
 //
 // Engine facts relied on (1.7.5028 rev893, decompile-verified):
 //   - The game instantiates every GameComponent subclass with a Game argument and calls
@@ -210,6 +212,9 @@ public class VisualProbe : GameComponent
 
     // How far down the settings window is scrolled for the shot of its Display section's foot.
     private const float DisplayFootScroll = 220f;
+
+    // And for the shot of its Toy types section, whose header is then near the top.
+    private const float ToyTypesScroll = 720f;
 
     // Zoomed out beyond this camera root size a humanlike pawn is drawn from a baked atlas
     // frame (PawnRenderer.CachedPawnTextureMinCameraZoom).
@@ -847,7 +852,17 @@ public class VisualProbe : GameComponent
                 WindowShot("PLT_probe_settings_display_foot");
                 Advance();
                 break;
+            // And once scrolled on to the Toy types section, for its grid of category cells.
             case 93:
+                AccessTools.Field(typeof(PlushToysSettings), "scrollPosition")
+                    ?.SetValue(PlushToysMod.Settings, new Vector2(0f, ToyTypesScroll));
+                Advance();
+                break;
+            case 94:
+                WindowShot("PLT_probe_settings_toy_types");
+                Advance();
+                break;
+            case 95:
                 CloseWindow();
                 AccessTools.Field(typeof(PlushToysSettings), "scrollPosition")
                     ?.SetValue(PlushToysMod.Settings, Vector2.zero);
@@ -978,6 +993,7 @@ public class VisualProbe : GameComponent
         Check("unfinished toy", () => CheckUnfinishedToy(map));
         Check("unsupported animals", Probe_UnsupportedAnimals.Check);
         Check("whole art", Probe_WholeArt.Check);
+        Check("fish", Probe_Fish.Check);
         Check("undiscovered entities", Probe_UndiscoveredEntities.Check);
         Check("patched tree and mirrored ground toy", Probe_ModArt.Check);
         Check("looks", CheckLooks);
@@ -994,11 +1010,11 @@ public class VisualProbe : GameComponent
 
     // "Elk (stage 1, female, alt 2)": a look as a trace line names it.
     internal static string LookText(ToyLook look) =>
-        $"{look.kind?.defName ?? "no kind"} (stage {look.lifeStageIndex}"
+        $"{look.Source?.defName ?? "no look"} (stage {look.lifeStageIndex}"
         + (look.female ? ", female" : "") + (look.altIndex >= 0 ? $", alt {look.altIndex}" : "") + ")";
 
     // The pool's looks (ToyPool): the counts and shapes of a few vanilla kinds, that every look
-    // builds a face and no two looks of a kind build the same art, that the roll reaches every
+    // builds a face and no two looks of a type build the same art, that the roll reaches every
     // look of a kind, that a look left out as a repeat is named by the listed one (Canonical),
     // and the picker's list (LooksToOffer). A kind that is absent or not in the
     // pool is skipped.
@@ -1033,13 +1049,13 @@ public class VisualProbe : GameComponent
             "the body then the two shells that differ from it");
         Shape("Mech_Scyther", 2, l => l[1].lifeStageIndex == 1, "the plain art then the second stage's");
 
-        // Every look builds a face, and a kind's looks build different art (alternates may
+        // Every look builds a face, and a type's looks build different art (alternates may
         // differ in colour alone).
         int built = 0;
-        foreach (IGrouping<PawnKindDef, ToyLook> kindLooks in ToyPool.AllLooks.GroupBy(l => l.kind))
+        foreach (IGrouping<Def, ToyLook> typeLooks in ToyPool.AllLooks.GroupBy(l => l.Source))
         {
             var seen = new Dictionary<(Texture, Color, Shader, Texture), ToyLook>();
-            foreach (ToyLook look in kindLooks)
+            foreach (ToyLook look in typeLooks)
             {
                 Graphic_ToyFace face = ToyGraphics.FaceFor(look);
                 if (face == null)
@@ -1112,14 +1128,14 @@ public class VisualProbe : GameComponent
         string offer = CheckLooksToOffer(problems);
 
         return Verdict(problems.Count == 0,
-            $"{ToyPool.AllLooks.Count} looks of {ToyPool.AllKinds.Count} kinds, {built} faces built, Elk rolls {roll}; {offer}"
+            $"{ToyPool.AllLooks.Count} looks of {ToyPool.AllTypes.Count} toy types, {built} faces built, Elk rolls {roll}; {offer}"
             + (skipped.Count > 0 ? $"; skipped [{string.Join(", ", skipped)}]" : "")
             + $"; female and older-stage looks [{beyond}]"
             + (problems.Count > 0 ? $"; problems [{string.Join("; ", problems)}]" : ""));
     }
 
     // ToyPool.LooksToOffer: the enabled looks, every look when asked, and a current look the
-    // settings have filtered out put back once with its kind's looks together. When nothing is
+    // settings have filtered out put back once with its type's looks together. When nothing is
     // filtered out, the Animals category is switched off for the third case and put back.
     private static string CheckLooksToOffer(List<string> problems)
     {
@@ -1159,15 +1175,15 @@ public class VisualProbe : GameComponent
                 problems.Add($"LooksToOffer({LookText(hidden)}, false) has {offered.Count}, enabled looks to show are {shown}");
             if (copies != 1)
                 problems.Add($"LooksToOffer({LookText(hidden)}, false) lists it {copies} times");
-            var finished = new HashSet<PawnKindDef>();
-            PawnKindDef run = null;
+            var finished = new HashSet<Def>();
+            Def run = null;
             foreach (ToyLook look in offered)
             {
-                if (look.kind == run)
+                if (look.Source == run)
                     continue;
                 if (run != null)
                     finished.Add(run);
-                run = look.kind;
+                run = look.Source;
                 if (finished.Contains(run))
                 {
                     problems.Add($"LooksToOffer({LookText(hidden)}, false) splits the looks of {run.defName}");
@@ -2262,7 +2278,8 @@ public class VisualProbe : GameComponent
     //
     // Under it, at z = c.z + 10 and in the whole-ladder shot only, a row of toys on the ground
     // in older-stage looks, each beside its animal's first look: the pig's is the one world
-    // draw under PLT_ToyCutoutSkin, so that shader is compiled in every run.
+    // draw under PLT_ToyCutoutSkin, so that shader is compiled in every run. The row ends on
+    // fish (Odyssey), each on the ground and held by an adult facing south right of it.
 
     private static readonly string[] LadderKindNames =
     {
@@ -2272,6 +2289,8 @@ public class VisualProbe : GameComponent
     };
 
     private static readonly string[] OlderLookKindNames = { "Pig", "Elk", "Deer", "Ostrich", "Mech_Scyther" };
+
+    private static readonly string[] LadderFishNames = { "Fish_Salmon", "Fish_Marlin", "Fish_Guppy" };
 
     private int LadderLast => ladderKinds.Count - 1;
 
@@ -2332,6 +2351,20 @@ public class VisualProbe : GameComponent
                 olderX++;
             }
             olderX++;
+        }
+
+        foreach (string name in LadderFishNames)
+        {
+            ThingDef fish = DefDatabase<ThingDef>.GetNamedSilentFail(name);
+            var cell = new IntVec3(olderX, 0, c.z + 10);
+            IntVec3 beside = cell + IntVec3.East;
+            if (fish == null || !ToyPool.Contains(fish) || !cell.InBounds(map) || !beside.InBounds(map))
+                continue;
+            var look = new ToyLook(fish);
+            GroundToy(map, cell, look, null);
+            AddLadderPawn(map, 2, olderX - (c.x - 14), beside, Rot4.South, DevelopmentalStage.Adult, look, "ladder adult, " + name);
+            Trace($"probe: ladder fish x={olderX} {name}");
+            olderX += 3;
         }
 
         if (GenCommandLine.CommandLineArgPassed("pltdumptex"))

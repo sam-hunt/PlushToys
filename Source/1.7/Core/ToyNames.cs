@@ -13,7 +13,8 @@ namespace PlushToys;
 // back to the general one. In the game's own defs that is the animal pair on AnimalThingBase
 // (animals, insectoids and dryads) and NamerMech on mechanoids and drones, which exists only
 // with Biotech. A kind with neither, as every Anomaly entity is, has no namer: its toys are
-// made without a nickname and the rename window offers no Randomize.
+// made without a nickname and the rename window offers no Randomize. Nor has a fish, which
+// is an item with no kind at all (ToyPool).
 //
 // A toy has no gender. The female art is named from the female pack, the body art of a life
 // stage that has female art from the male one (a bull, a stag), and any other look from

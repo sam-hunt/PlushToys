@@ -131,7 +131,7 @@ public static class Probe_WholeArt
             ToyPool.Rebuild();
             noArt = ToyPool.WholeArtOf(revenant) == null;
             lacks = ToyPool.LacksParts(revenant);
-            flagged = ToyPool.UnsupportedKinds.Contains(revenant);
+            flagged = ToyPool.UnsupportedTypes.Contains(revenant);
             outWhenOn = !ToyPool.EnabledKinds.Contains(revenant);
             settings.skipUnsupportedAnimals = false;
             ToyPool.RefreshEnabled();

@@ -126,9 +126,9 @@ public static class Probe_UnfinishedToy
         {
             ToyLook rolled = unfinished.Look;
             bool poolEmpty = ToyPool.AllLooks.Count == 0;
-            bool rolledOk = poolEmpty || (rolled.IsValid && ToyPool.Contains(rolled.kind));
+            bool rolledOk = poolEmpty || (rolled.IsValid && ToyPool.Contains(rolled.Source));
 
-            ToyLook other = ToyPool.AllLooks.FirstOrDefault(l => l.kind != rolled.kind);
+            ToyLook other = ToyPool.AllLooks.FirstOrDefault(l => l.Source != rolled.Source);
             bool changedOk = true;
             string changed = "no other look in the pool";
             if (other.IsValid)
@@ -138,7 +138,7 @@ public static class Probe_UnfinishedToy
                 changed = $"set {VisualProbe.LookText(other)}, reads {VisualProbe.LookText(unfinished.Look)}";
             }
             return Verdict(rolledOk && changedOk, $"pool of {ToyPool.AllLooks.Count} looks, rolled {VisualProbe.LookText(rolled)} "
-                + $"(valid {rolled.IsValid}, in the pool {rolled.IsValid && ToyPool.Contains(rolled.kind)}), ribbon {unfinished.RibbonColor}; {changed}");
+                + $"(valid {rolled.IsValid}, in the pool {rolled.IsValid && ToyPool.Contains(rolled.Source)}), ribbon {unfinished.RibbonColor}; {changed}");
         }
         finally
         {
@@ -345,7 +345,7 @@ public static class Probe_UnfinishedToy
             billLook = ToyPool.AllLooks.FirstOrDefault();
         toyBill.SetLook(billLook);
         billLook = toyBill.Look;
-        string animal = billLook.kind?.label ?? "none";
+        string animal = billLook.Source?.label ?? "none";
         string label = toyBill.Label;
         bool labelNames = billLook.IsValid && label.IndexOf(animal, StringComparison.OrdinalIgnoreCase) >= 0;
 
@@ -370,7 +370,7 @@ public static class Probe_UnfinishedToy
         {
             PlushToysMod.Settings.animalChange = AnimalChange.Never;
             neverLabel = toyBill.Label;
-            ToyLook own = ToyPool.AllLooks.FirstOrDefault(l => l.kind != billLook.kind);
+            ToyLook own = ToyPool.AllLooks.FirstOrDefault(l => l.Source != billLook.Source);
             if (own.IsValid)
             {
                 asked.SetLook(own);
@@ -485,7 +485,7 @@ public static class Probe_UnfinishedToy
             + (toyBill == null ? "none (no Bill_PlushToy)" : VisualProbe.LookText(billLook));
 
         // Another animal than the bill's, whatever the toy had.
-        bool Differs(ToyLook l) => l.kind != rolled.kind && l.kind != billLook.kind;
+        bool Differs(ToyLook l) => l.Source != rolled.Source && l.Source != billLook.Source;
         ToyLook other = ToyLineup.LookOf("Thrumbo");
         if (!Differs(other))
             other = ToyLineup.LookOf("Husky");
@@ -500,10 +500,10 @@ public static class Probe_UnfinishedToy
         // bound to it.
         string label = unfinished.LabelNoCount;
         string expected = "PLT_UnfinishedToyLabel".Translate(PlushToy.PlainLabelFor(chosenLook, PLT_DefOf.PLT_PlushToy));
-        bool names = !chosenLook.IsValid || label.IndexOf(chosenLook.kind.label, StringComparison.OrdinalIgnoreCase) >= 0;
+        bool names = !chosenLook.IsValid || label.IndexOf(chosenLook.Source.label, StringComparison.OrdinalIgnoreCase) >= 0;
         labelOk = unfinished.Recipe == recipe && names && label == expected;
         labelText = $"recipe bound {unfinished.Recipe?.defName ?? "none"}, label '{label}' (expected '{expected}', "
-            + $"names the animal '{chosenLook.kind?.label ?? "none"}' {names})";
+            + $"names the animal '{chosenLook.Source?.label ?? "none"}' {names})";
 
         unfinished.debugCompleted = true;
         VisualProbe.Trace($"probe: unfinished toy at {unfinished.Position}: rolled {VisualProbe.LookText(rolled)}, "

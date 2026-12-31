@@ -8,6 +8,7 @@ using Verse;
 namespace PlushToys;
 
 // The settings' animal categories. A kind belongs to the first that matches, in this order.
+// Fish is the one category of items, which no kind is in.
 public enum ToyCategory
 {
     Animal,
@@ -16,11 +17,14 @@ public enum ToyCategory
     Mechanoid,
     Drone,
     Entity,
+    Fish,
 }
 
-// The pool of pawn kinds a toy can be modeled on, and the looks each kind offers: every
+// The pool of toy types a toy can be modeled on, and the looks each offers: every
 // non-humanlike PawnKindDef whose youngest life stage has body art we can borrow, modded kinds
-// included, sorted into the settings' categories.
+// included, and every fish, which the game has as an item alone ("Fish" below), sorted into
+// the settings' categories. A type is the def a toy is named after, a PawnKindDef or a fish's
+// ThingDef, and the pool lists the two together.
 //
 // Read from def data: no graphic is built here (ToyGraphics does that, on demand). Rebuilt on
 // every play-data load (Startup.Run), because a reload replaces every def instance, and built
@@ -40,6 +44,22 @@ public enum ToyCategory
 //
 // A kind whose body graphic class is Graphic_ActivityStaged (the fleshmass nucleus) is left
 // out: that graphic needs a live pawn's activity comp.
+//
+// Fish. A fish is no pawn: Odyssey has each as an item in the thing category Fish, which is
+// all that marks one (ThingRequestGroup.Fish tests that category alone; 1.7.5041 rev1065),
+// and a mod's fish join the same category, as Vanilla Fishing Expanded's do. Without
+// Odyssey that mod keeps its fish in a category of its own (VCEF_RawFishCategory). Every
+// item within either category, by its own categories or a parent of one, is a toy type with
+// one look (ToyLook.item): the picture of a single fish, where the item's art is a stack's
+// (ToyGraphics.Build). The categories are found by name, so neither Odyssey nor the mod has
+// to be there. A fish has no race, life stage, sex or alternate skin, so it has no name
+// maker either and its toys are made without a nickname (ToyNames). An item whose mod is
+// gone leaves its toy with no look, as a kind's does.
+//
+// Types by reference. Def has an equality of its own, the hash of its def name and its type
+// (IEquatable<Def>, 1.7.5041 rev1065), which a collection typed for Def uses where one typed
+// for PawnKindDef compares the defs themselves. The pool's dictionaries are keyed by the def
+// itself, so two types are never taken for one by a shared hash.
 //
 // Looks. A kind's looks are its distinct art, in the order the picker shows them: each life
 // stage's body and female art from the youngest stage up, wherever that art has not been seen
@@ -139,26 +159,35 @@ public enum ToyCategory
 // where it logs an error.
 public static class ToyPool
 {
-    private static List<PawnKindDef> all;
-    private static List<PawnKindDef> enabled;
+    // The thing categories whose items are fish: Odyssey's, and the one Vanilla Fishing
+    // Expanded has without Odyssey.
+    private static readonly string[] FishCategories = { "Fish", "VCEF_RawFishCategory" };
+
+    private static readonly int CategoryCount = Enum.GetValues(typeof(ToyCategory)).Length;
+
+    private static List<Def> all;
+    private static List<Def> enabled;
+    private static List<PawnKindDef> allKinds;
+    private static List<PawnKindDef> enabledKinds;
+    private static int[] present;
     private static int[] offered;
-    private static Dictionary<PawnKindDef, ToyCategory> categories;
-    private static Dictionary<PawnKindDef, List<ToyLook>> looksByKind;
+    private static Dictionary<Def, ToyCategory> categories;
+    private static Dictionary<Def, List<ToyLook>> looksByType;
     private static List<ToyLook> allLooks;
     private static List<ToyLook> enabledLooks;
     private static HashSet<ToyLook> unsupportedLooks;
-    private static List<PawnKindDef> unsupported;
+    private static List<Def> unsupported;
     private static readonly Dictionary<PawnRenderTreeDef, bool> treesWithParts = new Dictionary<PawnRenderTreeDef, bool>();
     private static readonly List<ToyLook> tmpLooks = new List<ToyLook>();
-    private static readonly List<PawnKindDef> tmpKinds = new List<PawnKindDef>();
+    private static readonly List<Def> tmpTypes = new List<Def>();
 
     // Null when the game no longer has the field as named and typed here (AltField).
     private static readonly AccessTools.FieldRef<AlternateGraphic, string> AltTexPath = AltField<string>("texPath");
     private static readonly AccessTools.FieldRef<AlternateGraphic, Color?> AltColor = AltField<Color?>("color");
     private static readonly AccessTools.FieldRef<AlternateGraphic, Color?> AltColorTwo = AltField<Color?>("colorTwo");
 
-    // Every eligible kind, whatever the settings say.
-    public static IReadOnlyList<PawnKindDef> AllKinds
+    // Every toy type, kinds and fish, whatever the settings say.
+    public static IReadOnlyList<Def> AllTypes
     {
         get
         {
@@ -167,8 +196,8 @@ public static class ToyPool
         }
     }
 
-    // The eligible kinds the settings leave at least one look of.
-    public static IReadOnlyList<PawnKindDef> EnabledKinds
+    // The toy types the settings leave at least one look of.
+    public static IReadOnlyList<Def> EnabledTypes
     {
         get
         {
@@ -177,9 +206,9 @@ public static class ToyPool
         }
     }
 
-    // The eligible kinds with a look that would make a poor toy (Unsupported), whatever the
+    // The toy types with a look that would make a poor toy (Unsupported), whatever the
     // settings say.
-    public static IReadOnlyList<PawnKindDef> UnsupportedKinds
+    public static IReadOnlyList<Def> UnsupportedTypes
     {
         get
         {
@@ -188,16 +217,43 @@ public static class ToyPool
         }
     }
 
-    // How many kinds a category puts in the pool while it is enabled, whether or not it is: the
-    // kinds of that category the unsupported-animals setting leaves a look of. Over the enabled
-    // categories these add up to EnabledKinds.
-    public static int KindsOffered(ToyCategory category)
+    // The pawn kinds among AllTypes: every eligible kind, whatever the settings say.
+    public static IReadOnlyList<PawnKindDef> AllKinds
+    {
+        get
+        {
+            EnsureBuilt();
+            return allKinds;
+        }
+    }
+
+    // The pawn kinds among EnabledTypes.
+    public static IReadOnlyList<PawnKindDef> EnabledKinds
+    {
+        get
+        {
+            EnsureBuilt();
+            return enabledKinds;
+        }
+    }
+
+    // How many types a category puts in the pool while it is enabled, whether or not it is: the
+    // types of that category the unsupported-animals setting leaves a look of. Over the enabled
+    // categories these add up to EnabledTypes.
+    public static int TypesOffered(ToyCategory category)
     {
         EnsureBuilt();
         return offered[(int)category];
     }
 
-    // Every look of every eligible kind, in the picker's order: by kind, then as LooksOf.
+    // True when the game has a toy type of the category at all, whatever the settings say.
+    public static bool HasAny(ToyCategory category)
+    {
+        EnsureBuilt();
+        return present[(int)category] > 0;
+    }
+
+    // Every look of every toy type, in the picker's order: by type, then as LooksOf.
     public static IReadOnlyList<ToyLook> AllLooks
     {
         get
@@ -219,9 +275,10 @@ public static class ToyPool
 
     public static void Rebuild()
     {
-        var kinds = new List<PawnKindDef>();
-        var kindCategories = new Dictionary<PawnKindDef, ToyCategory>();
-        var kindLooks = new Dictionary<PawnKindDef, List<ToyLook>>();
+        // Keyed by the def itself (the header's "Types by reference").
+        var types = new List<Def>();
+        var typeCategories = new Dictionary<Def, ToyCategory>(ReferenceEqualityComparer.Instance);
+        var typeLooks = new Dictionary<Def, List<ToyLook>>(ReferenceEqualityComparer.Instance);
         var poorLooks = new HashSet<ToyLook>();
         treesWithParts.Clear();
         foreach (PawnKindDef kind in DefDatabase<PawnKindDef>.AllDefsListForReading)
@@ -233,9 +290,9 @@ public static class ToyPool
                 List<ToyLook> looks = BuildLooks(kind);
                 List<ToyLook> poor = looks.FindAll(Unsupported);
                 // Kept only once all of it is worked out, so a kind that throws leaves nothing.
-                kinds.Add(kind);
-                kindCategories[kind] = category;
-                kindLooks[kind] = looks;
+                types.Add(kind);
+                typeCategories[kind] = category;
+                typeLooks[kind] = looks;
                 poorLooks.UnionWith(poor);
             }
             catch (Exception e)
@@ -243,24 +300,58 @@ public static class ToyPool
                 Log.Error($"[Plush Toys] {kind.defName} is left out of the toy pool, since its defs could not be read: {e}");
             }
         }
-        kinds.Sort(CompareKinds);
+
+        var fishCategories = new List<ThingCategoryDef>();
+        foreach (string name in FishCategories)
+        {
+            ThingCategoryDef fishCategory = DefDatabase<ThingCategoryDef>.GetNamedSilentFail(name);
+            if (fishCategory != null)
+                fishCategories.Add(fishCategory);
+        }
+        if (fishCategories.Count > 0)
+        {
+            foreach (ThingDef item in DefDatabase<ThingDef>.AllDefsListForReading)
+            {
+                try
+                {
+                    if (!IsFish(item, fishCategories))
+                        continue;
+                    var look = new ToyLook(item);
+                    bool poor = Unsupported(look);
+                    types.Add(item);
+                    typeCategories[item] = ToyCategory.Fish;
+                    typeLooks[item] = new List<ToyLook> { look };
+                    if (poor)
+                        poorLooks.Add(look);
+                }
+                catch (Exception e)
+                {
+                    Log.Error($"[Plush Toys] {item.defName} is left out of the toy pool, since its defs could not be read: {e}");
+                }
+            }
+        }
+        types.Sort(CompareTypes);
 
         var looksInOrder = new List<ToyLook>();
-        var poorKinds = new List<PawnKindDef>();
-        foreach (PawnKindDef kind in kinds)
+        var poorTypes = new List<Def>();
+        var kinds = new List<PawnKindDef>();
+        foreach (Def type in types)
         {
-            List<ToyLook> looks = kindLooks[kind];
+            List<ToyLook> looks = typeLooks[type];
             looksInOrder.AddRange(looks);
             if (looks.Exists(poorLooks.Contains))
-                poorKinds.Add(kind);
+                poorTypes.Add(type);
+            if (type is PawnKindDef kind)
+                kinds.Add(kind);
         }
 
-        all = kinds;
-        categories = kindCategories;
-        looksByKind = kindLooks;
+        all = types;
+        allKinds = kinds;
+        categories = typeCategories;
+        looksByType = typeLooks;
         allLooks = looksInOrder;
         unsupportedLooks = poorLooks;
-        unsupported = poorKinds;
+        unsupported = poorTypes;
         RefreshEnabled();
     }
 
@@ -273,15 +364,18 @@ public static class ToyPool
             return;
         }
         PlushToysSettings settings = PlushToysMod.Settings;
-        enabled = new List<PawnKindDef>();
+        enabled = new List<Def>();
+        enabledKinds = new List<PawnKindDef>();
         enabledLooks = new List<ToyLook>();
-        offered = new int[(int)ToyCategory.Entity + 1];
-        foreach (PawnKindDef kind in all)
+        present = new int[CategoryCount];
+        offered = new int[CategoryCount];
+        foreach (Def type in all)
         {
-            ToyCategory category = categories[kind];
+            ToyCategory category = categories[type];
+            present[(int)category]++;
             bool categoryOn = settings.CategoryEnabled(category);
             bool anyLook = false;
-            foreach (ToyLook look in looksByKind[kind])
+            foreach (ToyLook look in looksByType[type])
             {
                 if (settings.skipUnsupportedAnimals && unsupportedLooks.Contains(look))
                     continue;
@@ -292,8 +386,11 @@ public static class ToyPool
             if (!anyLook)
                 continue;
             offered[(int)category]++;
-            if (categoryOn)
-                enabled.Add(kind);
+            if (!categoryOn)
+                continue;
+            enabled.Add(type);
+            if (type is PawnKindDef kind)
+                enabledKinds.Add(kind);
         }
     }
 
@@ -330,7 +427,7 @@ public static class ToyPool
 
     // True when a toy of this look would be a faint miniature: its art is authored larger than
     // a toy and no toy shader can add to its outline. Takes any look whose kind has body art,
-    // pooled or not. Whole art is drawn under Cutout, so it is never unstyled.
+    // pooled or not, and a fish's. Whole art is drawn under Cutout, so it is never unstyled.
     public static bool DrawsUnstyled(ToyLook look)
     {
         if (WholeArtOf(look.kind) != null)
@@ -343,17 +440,17 @@ public static class ToyPool
             && !ToyGraphics.HasToyShader((art.shaderType ?? ShaderTypeDefOf.Cutout).Shader);
     }
 
-    public static bool Contains(PawnKindDef kind)
+    public static bool Contains(Def type)
     {
         EnsureBuilt();
-        return kind != null && categories.ContainsKey(kind);
+        return type != null && categories.ContainsKey(type);
     }
 
-    public static bool TryGetCategory(PawnKindDef kind, out ToyCategory category)
+    public static bool TryGetCategory(Def type, out ToyCategory category)
     {
         EnsureBuilt();
         category = default;
-        return kind != null && categories.TryGetValue(kind, out category);
+        return type != null && categories.TryGetValue(type, out category);
     }
 
     // Every distinct look of a kind, the youngest stage's normal art first (the header has
@@ -365,7 +462,7 @@ public static class ToyPool
         EnsureBuilt();
         if (kind == null)
             return Array.Empty<ToyLook>();
-        if (!looksByKind.TryGetValue(kind, out List<ToyLook> looks))
+        if (!looksByType.TryGetValue(kind, out List<ToyLook> looks))
         {
             try
             {
@@ -376,7 +473,7 @@ public static class ToyPool
                 Log.Error($"[Plush Toys] {kind.defName} has one plain look, since its defs could not be read: {e}");
                 looks = new List<ToyLook> { new ToyLook(kind) };
             }
-            looksByKind[kind] = looks;
+            looksByType[kind] = looks;
         }
         return looks;
     }
@@ -387,7 +484,7 @@ public static class ToyPool
     public static bool Undiscovered(PawnKindDef kind)
     {
         EnsureBuilt();
-        return Undiscovered(kind, Hiding);
+        return Undiscovered((Def)kind, Hiding);
     }
 
     // The looks the picker offers a toy: the ones the settings allow, less those of an
@@ -400,28 +497,29 @@ public static class ToyPool
         var looks = new List<ToyLook>(everything ? allLooks : enabledLooks);
         Game hiding = everything ? null : Hiding;
         if (hiding != null)
-            looks.RemoveAll(look => Undiscovered(look.kind, hiding));
+            looks.RemoveAll(look => Undiscovered(look.Source, hiding));
         current = Canonical(current);
         if (current.IsValid && !looks.Contains(current))
-            looks.Insert(looks.FindLastIndex(l => CompareKinds(l.kind, current.kind) <= 0) + 1, current);
+            looks.Insert(looks.FindLastIndex(l => CompareTypes(l.Source, current.Source) <= 0) + 1, current);
         return looks;
     }
 
-    // A fresh toy's look: uniform over the enabled kinds, less the undiscovered entities,
-    // then a variant roll. Where that leaves none (every category switched off, or entities
-    // alone enabled and none discovered) the whole pool is used, unsupported kinds included
-    // and undiscovered entities still left out, so a toy is never left blank by a setting.
+    // A fresh toy's look: uniform over the enabled types, less the undiscovered entities,
+    // then a kind's variant roll (a fish has the one look). Where that leaves none (every
+    // category switched off, or entities alone enabled and none discovered) the whole pool is
+    // used, unsupported types included and undiscovered entities still left out, so a toy is
+    // never left blank by a setting.
     // Every roll comes through here, god mode or not: a trader's toy and an arriving
-    // child's as well as a crafter's. A game whose every kind is an undiscovered entity
+    // child's as well as a crafter's. A game whose every type is an undiscovered entity
     // rolls one of them all the same.
-    // Invalid only when the game has no eligible kind at all.
+    // Invalid only when the game has no toy type at all.
     public static ToyLook RandomLook()
     {
         EnsureBuilt();
         Game hiding = Hiding;
-        if (TryRandomKind(enabled, hiding, out PawnKindDef kind) || TryRandomKind(all, hiding, out kind)
-            || all.TryRandomElement(out kind))
-            return RandomLookFor(kind);
+        if (TryRandomType(enabled, hiding, out Def type) || TryRandomType(all, hiding, out type)
+            || all.TryRandomElement(out type))
+            return type is PawnKindDef kind ? RandomLookFor(kind) : new ToyLook((ThingDef)type);
         return default;
     }
 
@@ -455,10 +553,10 @@ public static class ToyPool
     // The look LooksOf lists for the art this look draws: the look itself where it is listed,
     // otherwise the listed one it repeats (an alternate skin that is the body's own art, a
     // stage's female art that a younger stage already has, any look of a kind that borrows
-    // its whole art).
+    // its whole art). A fish's one look is itself.
     public static ToyLook Canonical(ToyLook look)
     {
-        if (!look.IsValid)
+        if (look.kind == null)
             return look;
         bool keyed = TryKeyOf(look, out var key);
         ToyLook same = look;
@@ -477,11 +575,13 @@ public static class ToyPool
     }
 
     // Brings a look loaded from a save back in range after a mod-list change: an alternate
-    // index the kind no longer has, or a life stage it no longer has art for.
+    // index the kind no longer has, or a life stage it no longer has art for. A fish's look
+    // has the item alone.
     public static ToyLook Sanitized(ToyLook look)
     {
         if (look.kind == null)
-            return default;
+            return look.item == null ? default : new ToyLook(look.item);
+        look.item = null;
         if (look.lifeStageIndex < 0 || look.lifeStageIndex >= (look.kind.lifeStages?.Count ?? 0)
             || !Borrowable(look.kind.lifeStages[look.lifeStageIndex]?.bodyGraphicData))
             look.lifeStageIndex = 0;
@@ -503,7 +603,7 @@ public static class ToyPool
     // antlered art first shows on the juvenile and is the adult male's.
     public static int OldestStageOf(ToyLook look)
     {
-        if (look.altIndex >= 0 || !TryKeyOf(look, out var key))
+        if (look.kind == null || look.altIndex >= 0 || !TryKeyOf(look, out var key))
             return look.lifeStageIndex;
         for (int i = look.kind.lifeStages.Count - 1; i > look.lifeStageIndex; i--)
         {
@@ -529,9 +629,9 @@ public static class ToyPool
 
     // The codex's record for a race it has an entry for, the game's hidden defs for any
     // other (the header has why).
-    private static bool Undiscovered(PawnKindDef kind, Game hiding)
+    private static bool Undiscovered(Def type, Game hiding)
     {
-        if (hiding == null || kind?.race == null
+        if (hiding == null || type is not PawnKindDef { race: not null } kind
             || !categories.TryGetValue(kind, out ToyCategory category) || category != ToyCategory.Entity)
             return false;
         if (kind.race.entityCodexEntry != null && hiding.entityCodex != null)
@@ -539,27 +639,30 @@ public static class ToyPool
         return hiding.hiddenItemsManager != null && hiding.hiddenItemsManager.Hidden(kind.race);
     }
 
-    // A uniform pick among the kinds of a list that are not undiscovered. False when it has
+    // A uniform pick among the types of a list that are not undiscovered. False when it has
     // none.
-    private static bool TryRandomKind(List<PawnKindDef> from, Game hiding, out PawnKindDef kind)
+    private static bool TryRandomType(List<Def> from, Game hiding, out Def type)
     {
         if (hiding == null)
-            return from.TryRandomElement(out kind);
-        tmpKinds.Clear();
-        foreach (PawnKindDef candidate in from)
+            return from.TryRandomElement(out type);
+        tmpTypes.Clear();
+        foreach (Def candidate in from)
         {
             if (!Undiscovered(candidate, hiding))
-                tmpKinds.Add(candidate);
+                tmpTypes.Add(candidate);
         }
-        return tmpKinds.TryRandomElement(out kind);
+        return tmpTypes.TryRandomElement(out type);
     }
 
     // The pool's order, and the picker's: by label as the player reads it, then by def name
-    // so two kinds of one label keep their places.
-    private static int CompareKinds(PawnKindDef a, PawnKindDef b)
+    // so two types of one label keep their places, a kind before a fish of its def name.
+    private static int CompareTypes(Def a, Def b)
     {
         int byLabel = string.Compare(ToyUtility.LabelOf(a), ToyUtility.LabelOf(b), StringComparison.CurrentCulture);
-        return byLabel != 0 ? byLabel : string.CompareOrdinal(a.defName, b.defName);
+        if (byLabel != 0)
+            return byLabel;
+        int byName = string.CompareOrdinal(a.defName, b.defName);
+        return byName != 0 ? byName : (a is PawnKindDef ? 0 : 1) - (b is PawnKindDef ? 0 : 1);
     }
 
     private static bool HasSupportedLook(IReadOnlyList<ToyLook> looks)
@@ -631,10 +734,12 @@ public static class ToyPool
     }
 
     // The graphic data a look draws: the stage's female art when asked for and present,
-    // otherwise its body, which is also what an alternate skin is built from. Null when the
-    // kind has no such stage.
+    // otherwise its body, which is also what an alternate skin is built from, or a fish's
+    // own. Null when the kind has no such stage.
     private static GraphicData ArtOf(ToyLook look)
     {
+        if (look.kind == null && look.item != null)
+            return look.item.graphicData;
         if (look.kind == null || look.lifeStageIndex < 0 || look.lifeStageIndex >= (look.kind.lifeStages?.Count ?? 0))
             return null;
         PawnKindLifeStage stage = look.kind.lifeStages[look.lifeStageIndex];
@@ -703,6 +808,19 @@ public static class ToyPool
                 + $"listed as a toy of its own, alike or not: {e.Message}");
             return null;
         }
+    }
+
+    // True for an item of one of the fish categories with art a toy can borrow.
+    private static bool IsFish(ThingDef item, List<ThingCategoryDef> fishCategories)
+    {
+        if (item.category != ThingCategory.Item || !Borrowable(item.graphicData))
+            return false;
+        foreach (ThingCategoryDef fishCategory in fishCategories)
+        {
+            if (item.IsWithinCategory(fishCategory))
+                return true;
+        }
+        return false;
     }
 
     private static bool TryClassify(PawnKindDef kind, out ToyCategory category)

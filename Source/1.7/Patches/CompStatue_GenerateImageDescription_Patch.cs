@@ -28,12 +28,12 @@ public static class CompStatue_GenerateImageDescription_Patch
         if (__result.NullOrEmpty())
             return;
         PlushToy toy = ___fakePawn.HeldToy();
-        if (toy == null || !ToyGrammar.HasLabel(toy.Kind))
+        if (toy == null || !ToyGrammar.HasLabel(toy.Look.Source))
             return;
         GrammarRequest request = default;
         request.Includes.Add(PLT_DefOf.PLT_StatueToy);
         request.Rules.AddRange(GrammarUtility.RulesForPawn("SUBJECT", ___fakePawn, request.Constants));
-        ToyGrammar.AddToyRules(ref request, toy.Kind, toy.Nickname);
+        ToyGrammar.AddToyRules(ref request, toy.Look.Source, toy.Nickname);
         string sentence;
         Rand.PushState(___descriptionSeed);
         try

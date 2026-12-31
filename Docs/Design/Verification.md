@@ -47,8 +47,9 @@ by eye):
   hidden in a new game, has a button in god mode alone (1.7.5041 rev1065). The rename window
   opens on the toy's nickname with its art and a Randomize button,
   and the settings window lays out every row under its header in a list that scrolls, with
-  the chance beside its slider, the count of toy types under Toy types, and the six
-  categories three to a row, each with its box before its label and its own count after it.
+  the chance beside its slider, the count of toy types under Toy types, and the seven
+  categories three to a row, each with its box before its label and its own count after it,
+  "Fish (14) (Odyssey)" alone on the third row (the toy types shot).
 - A selected toy on the ground shows the Choose animal gizmo, drawn with the toy's animal,
   and the rename button in the inspect pane's header.
 - A tainted toy is rotten brown all over wherever it is: held by a fresh, a rotting and a
@@ -318,5 +319,16 @@ Proved by the probe's checks:
   shot and at 80% in the third they still fit their tiles. The last tile is the husky toy
   on its own, upright with its ribbon: it stays in the second shot, and in the third, at
   1.5 cells, it fills its tile and stops short of the scrollbar.
+- Fish toys (4.1 and 4.2; on 1.7.5041 rev1065, every DLC and no other mod): the pool's fish
+  are the 14 items of the game's Fish category, each one toy type with one look, none
+  unsupported, and each toy's face is the picture of a single fish, not the pile the item's
+  icon shows, mirrored and under a toy shader. A fish toy is labelled by its fish, has the
+  fish's own info card and no nickname. With the Fish cell unticked no fish is rolled or
+  listed, a fish toy's own look aside, and with it alone ticked every roll is a fish. A
+  salmon, a marlin and a guppy toy lie under the size ladder and are held by an adult each,
+  one fish apiece with the ribbon on its body, facing as the animal toys beside them do, and
+  the god mode picker lists the fish among the animals by name. The fit, the centre and the
+  outline checks pass with the fish's art among the looks they measure. Not seen: a fishing
+  mod's fish, and the cell without Odyssey.
 
 What the probe cannot show is checked by eye in a colony and is not recorded here.

@@ -55,6 +55,7 @@ public static class Probe_UndiscoveredEntities
         bool wasMechanoids = settings.mechanoids;
         bool wasDrones = settings.drones;
         bool wasEntities = settings.entities;
+        bool wasFish = settings.fish;
         bool wasHiding = settings.hideUndiscoveredEntities;
         // What the check has changed and not yet put back; null where there is nothing to undo.
         ThingDef recorded = null;
@@ -127,6 +128,7 @@ public static class Probe_UndiscoveredEntities
                 settings.insectoids = false;
                 settings.mechanoids = false;
                 settings.drones = false;
+                settings.fish = false;
                 ToyPool.RefreshEnabled();
                 CheckRolls("with entities alone", ShortRolls, EntitiesAloneRoll(), problems);
 
@@ -262,6 +264,7 @@ public static class Probe_UndiscoveredEntities
             settings.mechanoids = wasMechanoids;
             settings.drones = wasDrones;
             settings.entities = wasEntities;
+            settings.fish = wasFish;
             settings.hideUndiscoveredEntities = wasHiding;
         }
     }
@@ -270,8 +273,8 @@ public static class Probe_UndiscoveredEntities
         ToyPool.TryGetCategory(kind, out ToyCategory category) && category == ToyCategory.Entity;
 
     // What a roll may give while the entities are the only category on: an enabled entity
-    // that is not undiscovered, and where there is none, any kind that is not (the fallback
-    // to the whole pool).
+    // that is not undiscovered, and where there is none, anything that is not (the fallback
+    // to the whole pool, fish included, whose looks have no kind).
     private static Func<PawnKindDef, bool> EntitiesAloneRoll()
     {
         var open = new HashSet<PawnKindDef>(ToyPool.EnabledKinds.Where(k => !ToyPool.Undiscovered(k)));
@@ -287,7 +290,7 @@ public static class Probe_UndiscoveredEntities
             ToyLook look = ToyPool.RandomLook();
             if (look.IsValid && allowed(look.kind))
                 continue;
-            problems.Add($"{when}, roll {i} gave {(look.IsValid ? look.kind.defName : "no look")}");
+            problems.Add($"{when}, roll {i} gave {(look.IsValid ? look.Source.defName : "no look")}");
             return;
         }
     }

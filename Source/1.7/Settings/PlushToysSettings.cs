@@ -19,8 +19,8 @@ public enum AnimalChange
 // The mod's settings: the stored values and their defaults. The window that edits them is the
 // other half of this partial class (PlushToysSettings.Window.cs).
 //
-// Defaults follow Design.md section 12: animals and dryads are in the pool, the categories a
-// colony would not sew a cuddly toy of are out. Each default is one constant here, which the
+// Defaults follow Design.md section 12: animals, dryads and fish are in the pool, the
+// categories a colony would not sew a cuddly toy of are out. Each default is one constant here, which the
 // field, the scribe, the reset and the row's tooltip all read.
 //
 // The sliders are the warcasket family's Tunable, which saves a value only once the player
@@ -50,6 +50,7 @@ public partial class PlushToysSettings : ModSettings
     private const bool MechanoidsDefault = false;
     private const bool DronesDefault = false;
     private const bool EntitiesDefault = false;
+    private const bool FishDefault = true;
     private const bool HideUndiscoveredEntitiesDefault = true;
     private const bool TaintOnDeathDefault = true;
     private const bool DropOnDownedDefault = false;
@@ -154,6 +155,7 @@ public partial class PlushToysSettings : ModSettings
     public bool mechanoids = MechanoidsDefault;
     public bool drones = DronesDefault;
     public bool entities = EntitiesDefault;
+    public bool fish = FishDefault;
 
     // While true an Anomaly entity the player has not discovered in the game being played is
     // kept out of new toys and out of the animal picker (ToyPool.Undiscovered). Per game,
@@ -227,6 +229,7 @@ public partial class PlushToysSettings : ModSettings
         ToyCategory.Mechanoid => mechanoids,
         ToyCategory.Drone => drones,
         ToyCategory.Entity => entities,
+        ToyCategory.Fish => fish,
         _ => false,
     };
 
@@ -255,6 +258,7 @@ public partial class PlushToysSettings : ModSettings
         Scribe_Values.Look(ref mechanoids, "mechanoids", MechanoidsDefault);
         Scribe_Values.Look(ref drones, "drones", DronesDefault);
         Scribe_Values.Look(ref entities, "entities", EntitiesDefault);
+        Scribe_Values.Look(ref fish, "fish", FishDefault);
         Scribe_Values.Look(ref hideUndiscoveredEntities, "hideUndiscoveredEntities", HideUndiscoveredEntitiesDefault);
         Scribe_Values.Look(ref taintOnDeath, "taintOnDeath", TaintOnDeathDefault);
         Scribe_Values.Look(ref dropOnDowned, "dropOnDowned", DropOnDownedDefault);
@@ -288,6 +292,7 @@ public partial class PlushToysSettings : ModSettings
         mechanoids = MechanoidsDefault;
         drones = DronesDefault;
         entities = EntitiesDefault;
+        fish = FishDefault;
         hideUndiscoveredEntities = HideUndiscoveredEntitiesDefault;
         taintOnDeath = TaintOnDeathDefault;
         dropOnDowned = DropOnDownedDefault;

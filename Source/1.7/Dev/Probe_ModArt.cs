@@ -63,7 +63,7 @@ public static class Probe_ModArt
             return "patched tree not checked";
         }
 
-        var unsupportedBefore = new HashSet<PawnKindDef>(ToyPool.UnsupportedKinds);
+        var unsupportedBefore = new HashSet<Def>(ToyPool.UnsupportedTypes);
         int inPartsBefore = ToyPool.AllKinds.Count(ToyPool.DrawnInParts);
         var drawsParts = AccessTools.Method(typeof(ToyPool), "DrawsParts");
         List<PawnRenderNodeProperties> children = tree.root.children;
@@ -82,7 +82,7 @@ public static class Probe_ModArt
             inParts = ToyPool.DrawnInParts(kind);
             lacks = ToyPool.LacksParts(kind);
             inPartsAfter = ToyPool.AllKinds.Count(ToyPool.DrawnInParts);
-            added = string.Join(", ", ToyPool.UnsupportedKinds.Where(k => !unsupportedBefore.Contains(k)).Select(k => k.defName));
+            added = string.Join(", ", ToyPool.UnsupportedTypes.Where(k => !unsupportedBefore.Contains(k)).Select(k => k.defName));
         }
         finally
         {

@@ -278,6 +278,9 @@ What the design deliberately left out is in `TODOs.md`.
   cut picked the mood by developmental stage alone, so that adult had the adult's, though
   the trait already has it play with a toy as a child does, and it kept the toy it had
   fetched as a child does.
+- **A toy can be of a fish** (sections 2, 3.4, 4.1, 4.2, 4.5, 8 and 12, Decided 2027-01-01):
+  a seventh toy type category, on by default, of the catchable fish of Odyssey and of fishing
+  mods, which the game has as items. The first cut's pool was pawn kinds alone.
 
 ## Engine facts
 
@@ -424,5 +427,9 @@ XML only, one def:
     are on; its animal lover and animal hater react to bonded animals and to nuzzles, never
     to an animal's likeness. Each would need thought text of its own, and a mood by the
     toy's animal is the bonus section 7 took out (item 5).
+- **Vanilla Fishing Expanded (`VanillaExpanded.VCEF`; Decided 2027-01-01).** Supported from
+  code alone, with no load root, no reference to its assembly and no patch on it: its fish are
+  toy types (section 4.1), found by thing category, the game's `Fish` with Odyssey and the
+  mod's own `VCEF_RawFishCategory` without it.
 - Without Biotech every pawn is the Adult stage, so the toy is an adult comfort item with the mood
   thought, the stat offsets and the manipulation cost only.

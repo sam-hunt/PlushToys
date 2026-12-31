@@ -16,8 +16,9 @@ namespace PlushToys;
 //   - The pool's verdict, read from def data, matches the material ToyGraphics really builds,
 //     for every look in the pool. A toy shader that failed to compile shows here too: every
 //     shrunk look would then be drawn unstyled while the pool calls it styled.
-//   - None of the game's own kinds is unsupported (ToyPool.UnsupportedKinds: a look drawn
-//     unstyled, or a kind drawn in parts with no whole art; Probe_WholeArt covers the latter). The
+//   - None of the game's own toy types, fish included, is unsupported (ToyPool.UnsupportedTypes:
+//     a look drawn unstyled, or a kind drawn in parts with no whole art; Probe_WholeArt covers the
+//     latter). The
 //     probe boots the game and its DLCs with no other mod, so a hit means a game update put an
 //     animal under a shader the toy shaders do not cover, and the setting's default would drop
 //     it from new toys unnoticed.
@@ -48,9 +49,9 @@ public static class Probe_UnsupportedAnimals
             if (pool != built)
                 disagree.Add($"{VisualProbe.LookText(look)} (pool {pool}, built {built}, shader {face.MatSingle.shader.name})");
         }
-        string ownUnsupported = string.Join(", ", ToyPool.UnsupportedKinds.Select(k => k.defName));
-        bool pass = disagree.Count == 0 && ToyPool.UnsupportedKinds.Count == 0 && styled > 0;
-        string detail = $"{ToyPool.AllLooks.Count} looks of {ToyPool.AllKinds.Count} kinds, {styled} under a toy shader, "
+        string ownUnsupported = string.Join(", ", ToyPool.UnsupportedTypes.Select(k => k.defName));
+        bool pass = disagree.Count == 0 && ToyPool.UnsupportedTypes.Count == 0 && styled > 0;
+        string detail = $"{ToyPool.AllLooks.Count} looks of {ToyPool.AllTypes.Count} toy types, {styled} under a toy shader, "
             + $"disagreements [{string.Join("; ", disagree)}], unsupported among the game's own [{ownUnsupported}]";
 
         PawnKindDef thrumbo = DefDatabase<PawnKindDef>.GetNamedSilentFail("Thrumbo");
@@ -72,8 +73,8 @@ public static class Probe_UnsupportedAnimals
             settings.skipUnsupportedAnimals = true;
             ToyPool.Rebuild();
             pooled = ToyPool.Contains(faint) && ToyPool.Contains(small);
-            flagged = ToyPool.UnsupportedKinds.Contains(faint);
-            smallFlagged = ToyPool.UnsupportedKinds.Contains(small);
+            flagged = ToyPool.UnsupportedTypes.Contains(faint);
+            smallFlagged = ToyPool.UnsupportedTypes.Contains(small);
             outWhenOn = !ToyPool.EnabledKinds.Contains(faint) && ToyPool.EnabledKinds.Contains(small);
             settings.skipUnsupportedAnimals = false;
             ToyPool.RefreshEnabled();
@@ -102,14 +103,22 @@ public static class Probe_UnsupportedAnimals
     }
 
     // What ToyGraphics did for the look's plain face: a shrunk look left on the animal's own
-    // material. The art is the look's stage's female art when it is asked for and
-    // present, otherwise the stage's body art, which an alternate skin copies.
+    // material. A fish's art is its item's own. A kind's is the look's stage's female art when
+    // it is asked for and present, otherwise the stage's body art, which an alternate skin copies.
     private static bool BuiltUnstyled(ToyLook look, Graphic_ToyFace face)
     {
-        PawnKindLifeStage stage = look.kind.lifeStages[look.lifeStageIndex];
-        GraphicData female = stage.femaleGraphicData;
-        bool useFemale = look.altIndex < 0 && look.female && female != null && !female.texPath.NullOrEmpty();
-        GraphicData art = useFemale ? female : stage.bodyGraphicData;
+        GraphicData art;
+        if (look.item != null)
+        {
+            art = look.item.graphicData;
+        }
+        else
+        {
+            PawnKindLifeStage stage = look.kind.lifeStages[look.lifeStageIndex];
+            GraphicData female = stage.femaleGraphicData;
+            bool useFemale = look.altIndex < 0 && look.female && female != null && !female.texPath.NullOrEmpty();
+            art = useFemale ? female : stage.bodyGraphicData;
+        }
         Vector2 size = art.drawSize;
         return ToyGraphics.IsShrunk(Mathf.Max(size.x, size.y)) && face.WorldMat == face.MatSingle;
     }
@@ -123,13 +132,17 @@ public static class Probe_UnsupportedAnimals
         body.shaderType = shader;
         if (drawSize.HasValue)
             body.drawSize = drawSize.Value;
-        return new PawnKindDef
+        var standIn = new PawnKindDef
         {
             defName = defName,
             label = defName,
             race = model.race,
             lifeStages = new List<PawnKindLifeStage> { new PawnKindLifeStage { bodyGraphicData = body } },
         };
+        // A loaded def has the hash of its name, which Def's own equality compares: without
+        // it the two stand-ins would be one def to a list of toy types.
+        standIn.ResolveDefNameHash();
+        return standIn;
     }
 }
 #endif

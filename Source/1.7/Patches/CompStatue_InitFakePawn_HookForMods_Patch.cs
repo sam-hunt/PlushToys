@@ -30,7 +30,7 @@ public static class CompStatue_InitFakePawn_HookForMods_Patch
             && additionalSavedPawnDataForMods.TryGetValue(ToySnapshot.Key, out object value))
             snapshot = value as ToySnapshot;
         toy.SetNickname(snapshot?.nickname, typed: true);
-        if (snapshot is { look.kind: not null })
+        if (snapshot is { look.IsValid: true })
             toy.SetLook(snapshot.look);
         else if (toy.Look.IsValid && additionalSavedPawnDataForMods != null)
             additionalSavedPawnDataForMods[ToySnapshot.Key] = new ToySnapshot(toy.Look, snapshot?.nickname);

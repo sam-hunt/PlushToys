@@ -7,15 +7,23 @@ namespace PlushToys;
 // Shared lookups and numbers for held toys.
 public static class ToyUtility
 {
-    // An animal kind's name as the player reads it. A kind takes no label from its race, so
-    // a mod's kind may have none, and its race's then stands in, or failing that its def name.
-    public static string LabelOf(PawnKindDef kind)
+    // A toy type's name as the player reads it: an animal kind's, or a fish's (ToyPool). A
+    // kind takes no label from its race, so a mod's kind may have none, and its race's then
+    // stands in, or failing that its def name.
+    public static string LabelOf(Def type)
     {
-        if (!kind.label.NullOrEmpty())
-            return kind.label;
-        string race = kind.race?.label;
-        return race.NullOrEmpty() ? kind.defName : race;
+        if (!type.label.NullOrEmpty())
+            return type.label;
+        string race = (type as PawnKindDef)?.race?.label;
+        return race.NullOrEmpty() ? type.defName : race;
     }
+
+    // The same for a look, which must be valid.
+    public static string LabelOf(ToyLook look) => LabelOf(look.Source);
+
+    // The def whose info card tells of a look's animal: the kind's race, since a kind has no
+    // card, or the fish itself. Null for no look.
+    public static ThingDef InfoCardDefOf(ToyLook look) => look.kind != null ? look.kind.race : look.item;
 
     // The plush toy a pawn holds, or null. One toy per pawn: two toys share a layer and a body
     // part group, so they can never be worn together.
