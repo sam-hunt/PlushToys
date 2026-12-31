@@ -16,7 +16,7 @@ Adds cute craftable plush toys that can be taken everywhere, played with, and sh
 
 ### Making toys!
 
-- Made from cloth at a crafting spot or a tailor bench, no research needed.
+- Made from cloth, leather, wool or other textiles at a crafting spot or a tailor bench, no research needed.
 - Choose the animal on the bill dialog, unfinished thing, or wait and see what you get. Supports
   most modded animals out of the box.
 - Children will go and get toys by themselves, adults will not.
@@ -40,7 +40,7 @@ Adds cute craftable plush toys that can be taken everywhere, played with, and sh
 - Include or exclude insectoids, mechanoids, drones, and entities.
 - Change how big toys are drawn, or hide held toys without losing their effects.
 - Tweak the balance of bonuses and the manipulation penalty.
-- Tune how much work and cloth it takes to craft them.
+- Tune how much work and how many textiles it takes to craft them.
 
 ## Requirements
 
