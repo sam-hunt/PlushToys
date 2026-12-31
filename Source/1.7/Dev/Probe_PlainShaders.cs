@@ -181,8 +181,10 @@ public static class Probe_PlainShaders
                         problems.Add($"{name}'s plain face has a toy material");
                     if (plain.WorldMat != own || plain.NodeGetMat(default) != own || plain.MatSingleFor(null) != own || plain.MatSingle != own)
                         problems.Add($"{name}'s plain face is not drawn with its animal's material");
-                    if (plain.drawSize != face.drawSize || plain.fit != face.fit || plain.mirrored != face.mirrored)
-                        problems.Add($"{name}'s plain face is not sized as its toy face is");
+                    Vector2 withRoom = plain.drawSize * face.room;
+                    if (Mathf.Abs(withRoom.x - face.drawSize.x) > 0.0001f || Mathf.Abs(withRoom.y - face.drawSize.y) > 0.0001f
+                        || plain.fit != face.fit || plain.room != 1f || plain.turn != face.turn || plain.mirrored != face.mirrored)
+                        problems.Add($"{name}'s plain face is not sized as its toy face is without the room");
                     if (ToyGraphics.FaceFor(look) != plain)
                         problems.Add($"{name}'s plain face is built again on every call");
                 }

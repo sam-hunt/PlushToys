@@ -190,6 +190,40 @@ fish, in place of steps 1 to 3 and the facing of step 4.
   so a fish's face is mirrored and a fish toy faces as the others do.
 - **Verify:** another mod's fish drawn facing east would come out backwards. The game's own
   and Vanilla Fishing Expanded's have been looked at in game (section 15).
+- **Changed (2027-01-01, asked for by the maintainer): a fish's picture is drawn level.**
+  Every fish in both sets is drawn on one diagonal, head down, where an animal's side view
+  is level. Measured over the single-fish art of the game's 14 and Vanilla Fishing
+  Expanded's 26 (the long axis of each silhouette), the 33 with an axis to read lean 25.4
+  degrees on average with a spread of 4, the two sets alike; the other 7 are round. So a
+  fish's art is turned 25 degrees (`ToyGraphics.FishLean`), one angle for the category. The
+  first cut of the fish drew the picture as it is, so every fish toy pointed nose down
+  beside the level toys of the other categories.
+  - **Rejected: an angle per def or per texture**, whether listed by hand or read from each
+    texture's own axis. A list has to be kept for every fishing mod. A measured axis is
+    nonsense on a round body (13 degrees for the flounder, 88 for a picture drawn upright)
+    and no better than the one angle on the rest, whose spread is mostly fins and tails.
+  - **Done in the toy shaders**, which turn the art inside the quad about the centre of
+    its body (`_PLT_Turn`, `PLT_ToyInk.glsl`), as they centre it (4.7). The ground, the
+    hand, the mirrored meshes and our own icons follow with no geometry of their own, and
+    the ribbon, a quad of its own over the middle, stays upright. **Rejected: turning the
+    quad**, for the reasons 4.7 gives against moving it, and it would take the ribbon
+    with it on every path.
+  - **The quad has room for the turn.** Levelled, three of the game's fish are as long as
+    their texture is wide or longer (the dogfish, the marlin and the tuna), and a turned
+    texture's corners pass its own sides. The quad of a turned face is therefore larger
+    than the art, by the least that holds the turned texture whole (1.33 times for a
+    square at 25 degrees, `ToyFit.Room`), and the shader draws the art that much smaller
+    in it, so the body's size is the fit's as before and nothing is cut off.
+  - **The art is measured as it is drawn**: the fit and the centre (4.7) are those of the
+    levelled body. Level, a fish is a little longer than the bounds of its leaning
+    picture are wide, so a fit taken from those bounds would draw it too large (the
+    toxfish by most, about a tenth).
+  - **Not levelled:** what is drawn without a toy shader, as with the centre: every toy
+    under "Use plain shaders", the icons the game draws and a greyed-out Choose animal
+    gizmo. Those show the fish leaning, at the size the levelled fit gives.
+  - **Verify:** another mod's fish drawn level would be tipped nose up by the same 25
+    degrees, and one drawn steeper keeps the difference (Vanilla Fishing Expanded's
+    lobster, at 49 degrees, still leans).
 
 Facts that shape this:
 
@@ -213,7 +247,7 @@ Changed by the maintainer on 2026-12-14; the first cut had a "Toy pose" setting 
 option (the south-facing sprite). A toy is always drawn with the animal's side view (its
 east-facing sprite), on the ground, in icons and in the hand. In the hand the sprite is
 mirrored when the holder faces west (section 5). A fish has one picture, drawn mirrored so
-that it faces the same way (4.2).
+that it faces the same way and turned level as a side view is (4.2).
 
 ### 4.4 Item graphic and icons
 
@@ -606,6 +640,8 @@ drops the draw size, so the padding is all that is left.
   - **Not centred:** what is drawn without a toy shader. Art the toy shaders cannot
     restyle (4.6), the icons the game draws and a greyed-out Choose animal gizmo. A
     statue's toy is centred, since it has one (4.6).
+  - A fish's leaning picture (4.2) is measured as levelled, for the fit and for the
+    centre, and its centre is held inside the larger quad a turned face has.
 - **Cost:** under 2 ms a texture, once per load, the outline (4.6) included (measured by
   the visual probe's "fit" check: 0.37 s for all 216). The picker builds only the looks of
   the rows in view, so its first opening pays for a screenful of cells and scrolling for a

@@ -31,6 +31,17 @@ namespace PlushToys;
 // moving it to the middle never pushes art off the quad. ToyGraphics hands it to the toy
 // shaders, which shift the art inside the quad; the quad itself stays where it is drawn.
 //
+// Leaning art. A fish's picture is drawn on a diagonal (ToyGraphics.FishLean), and its toy is
+// drawn level: the toy shaders turn the art inside the quad, about the centre. Such art is
+// measured as it will be drawn. Each pixel is put where the turn takes it (Level) before it is
+// counted, so the bounds, the fit and the centre are those of the levelled body, and the
+// centre is then put back into the texture's own UV (Unlevel), which is what the shader
+// takes. A turned square reaches past its own sides, so the quad of a turned face is Room
+// times the art's size, with the art drawn that much smaller in it: no corner of the texture
+// can leave the quad, whatever the art. The centre is held inside that larger frame. The
+// turn is a turn of the quad, not of the UV, so an oblong quad's proportions go into the
+// measuring, and a measurement is kept per texture, turn and proportions.
+//
 // Measuring (1.7.5041 rev1065). Game textures are not CPU-readable, so the texture is drawn
 // into a small render texture and read back from there, with the calls of vanilla's
 // TextureAtlasHelper.MakeReadableTextureInstance but at SampleSize and without keeping the
@@ -71,7 +82,8 @@ public static class ToyFit
     private const int SampleSize = 256;
 
     // What was measured of a texture, in shares of it (the outline of its longer side; the
-    // centre in UV, v up). All zero when it could not be measured.
+    // centre in UV, v up). The bounds are the levelled body's, so those of leaning art can
+    // pass 1. All zero when it could not be measured.
     private readonly struct Body
     {
         public readonly float width;
@@ -93,7 +105,10 @@ public static class ToyFit
     // The middle of a texture: the centre of art that was not measured.
     private static readonly Vector2 Middle = new Vector2(0.5f, 0.5f);
 
-    private static readonly Dictionary<Texture, Body> bodies = new Dictionary<Texture, Body>();
+    // By texture, turn in degrees and the quad's width over its height. An unturned
+    // measurement does not depend on the quad and is kept under proportions of 1.
+    private static readonly Dictionary<(Texture texture, float turn, float aspect), Body> bodies =
+        new Dictionary<(Texture texture, float turn, float aspect), Body>();
 
     private static bool warned;
 
@@ -102,36 +117,45 @@ public static class ToyFit
 
     public static void Clear() => bodies.Clear();
 
-    // The factor for a texture drawn on a quad of the given proportions. Main thread only.
-    public static float For(Texture texture, Vector2 quad)
+    // The factor for a texture drawn on a quad of the given proportions, its art levelled
+    // from a lean of `turn` degrees: the scale of the art, to which a turned face's quad
+    // adds its Room. Main thread only.
+    public static float For(Texture texture, Vector2 quad, float turn = 0f)
     {
         if (texture == null)
             return 1f;
-        Body body = BodyOf(texture);
+        Body body = BodyOf(texture, quad, turn);
         return Factor(body.width, body.height, body.filled, quad.x, quad.y);
     }
 
     // The width of a texture's dark outline as a share of its longer side (ToyOutline.Measure),
-    // or 0 when it has none that can be told from its fill or could not be measured. Main
-    // thread only.
-    public static float OutlineOf(Texture texture) => texture == null ? 0f : BodyOf(texture).outline;
+    // or 0 when it has none that can be told from its fill or could not be measured. A turn
+    // does not change it; quad and turn name the measurement to read it from, so that turned
+    // art is not measured a second time. Main thread only.
+    public static float OutlineOf(Texture texture, Vector2 quad = default, float turn = 0f) =>
+        texture == null ? 0f : BodyOf(texture, quad, turn).outline;
 
-    // The point of a texture to draw at the middle of its quad, in UV (Centre on each axis),
+    // The point of a texture to draw at the middle of its quad, in UV (Centre on each axis,
+    // of the body levelled from a lean of `turn` degrees on a quad of the given proportions),
     // or the texture's own middle when it could not be measured. Main thread only.
-    public static Vector2 CentreOf(Texture texture)
+    public static Vector2 CentreOf(Texture texture, Vector2 quad = default, float turn = 0f)
     {
         if (texture == null)
             return Middle;
-        Body body = BodyOf(texture);
+        Body body = BodyOf(texture, quad, turn);
         return body.filled > 0f ? body.centre : Middle;
     }
 
-    private static Body BodyOf(Texture texture)
+    private static Body BodyOf(Texture texture, Vector2 quad, float turn)
     {
-        if (!bodies.TryGetValue(texture, out Body body))
+        // Rounded, so that one quad at two scales is one measurement.
+        float aspect = turn != 0f && quad.x > 0f && quad.y > 0f ? MathF.Round(quad.x / quad.y * 1024f) / 1024f : 1f;
+        if (!(aspect > 0f))
+            aspect = 1f;
+        if (!bodies.TryGetValue((texture, turn, aspect), out Body body))
         {
-            body = Measure(texture);
-            bodies[texture] = body;
+            body = Measure(texture, turn, aspect);
+            bodies[(texture, turn, aspect)] = body;
         }
         return body;
     }
@@ -152,16 +176,45 @@ public static class ToyFit
 
     // The point to draw at the middle of the quad along one axis, as a share of the texture:
     // midway between the centre of the body's bounds (min to max) and its centre of mass, held
-    // where the bounds stay inside the texture once that point is in the middle. No engine
-    // calls: the unit tests run it.
-    public static float Centre(float min, float max, float mass)
+    // where the bounds stay inside the quad once that point is in the middle. The quad is
+    // `room` times the texture, 1 but for turned art. No engine calls: the unit tests run it.
+    public static float Centre(float min, float max, float mass, float room = 1f)
     {
         if (!(max > min))
             return 0.5f;
-        return Math.Clamp(((min + max) / 2f + mass) / 2f, max - 0.5f, min + 0.5f);
+        float low = max - room / 2f, high = min + room / 2f;
+        return low > high ? (min + max) / 2f : Math.Clamp(((min + max) / 2f + mass) / 2f, low, high);
     }
 
-    private static Body Measure(Texture texture)
+    // How many times the art's own size the quad of a face turned by `turn` degrees is, for
+    // art drawn quadWidth by quadHeight (any unit): the least that holds the turned art
+    // whole on a quad of the same proportions. 1 for no turn. No engine calls: the unit
+    // tests run it.
+    public static float Room(float quadWidth, float quadHeight, float turn)
+    {
+        if (turn == 0f || !(quadWidth > 0f) || !(quadHeight > 0f))
+            return 1f;
+        float cos = MathF.Abs(MathF.Cos(turn * MathF.PI / 180f)), sin = MathF.Abs(MathF.Sin(turn * MathF.PI / 180f));
+        return Math.Max((quadWidth * cos + quadHeight * sin) / quadWidth, (quadWidth * sin + quadHeight * cos) / quadHeight);
+    }
+
+    // Where a point of a texture (UV, v up) is once art that leans `turn` degrees is drawn
+    // level: turned clockwise by that much about the texture's middle, on a quad `aspect`
+    // times as wide as it is high. In shares of the texture, so a point near a corner comes
+    // out past 0 or 1. No engine calls: the unit tests run it.
+    public static (float u, float v) Level(float u, float v, float turn, float aspect) =>
+        Turned(u, v, MathF.Cos(turn * MathF.PI / 180f), MathF.Sin(turn * MathF.PI / 180f), aspect);
+
+    // The point of the texture that Level puts at (u, v).
+    public static (float u, float v) Unlevel(float u, float v, float turn, float aspect) => Level(u, v, -turn, aspect);
+
+    private static (float u, float v) Turned(float u, float v, float cos, float sin, float aspect)
+    {
+        float x = (u - 0.5f) * aspect, y = v - 0.5f;
+        return ((x * cos + y * sin) / aspect + 0.5f, y * cos - x * sin + 0.5f);
+    }
+
+    private static Body Measure(Texture texture, float turn, float aspect)
     {
         float shrink = Mathf.Min(1f, SampleSize / (float)Mathf.Max(texture.width, texture.height));
         int width = Mathf.Max(1, Mathf.RoundToInt(texture.width * shrink));
@@ -176,7 +229,7 @@ public static class ToyFit
             copy = new Texture2D(width, height);
             copy.ReadPixels(new Rect(0f, 0f, width, height), 0, 0);
             copy.Apply();
-            return BodyIn(copy.GetPixels32(), width, height);
+            return BodyIn(copy.GetPixels32(), width, height, turn, aspect);
         }
         catch (Exception ex)
         {
@@ -196,10 +249,14 @@ public static class ToyFit
         }
     }
 
-    private static Body BodyIn(Color32[] pixels, int width, int height)
+    // The body is measured where its pixels are once levelled (Level): each pixel by its
+    // middle, the bounds then let out by the half pixel either side of that.
+    private static Body BodyIn(Color32[] pixels, int width, int height, float turn, float aspect)
     {
-        int minX = width, maxX = -1, minY = height, maxY = -1, count = 0;
-        long sumX = 0, sumY = 0;
+        float cos = MathF.Cos(turn * MathF.PI / 180f), sin = MathF.Sin(turn * MathF.PI / 180f);
+        float minX = float.MaxValue, maxX = float.MinValue, minY = float.MaxValue, maxY = float.MinValue;
+        double sumX = 0d, sumY = 0d;
+        int count = 0;
         var luma = new byte[width * height];
         var alpha = new byte[width * height];
         for (int y = 0; y < height; y++)
@@ -212,26 +269,32 @@ public static class ToyFit
                 alpha[row + x] = pixel.a;
                 if (pixel.a < ToyOutline.Opaque)
                     continue;
+                // Row 0 is the bottom of the texture.
+                (float u, float v) = Turned((x + 0.5f) / width, (y + 0.5f) / height, cos, sin, aspect);
                 count++;
-                sumX += x;
-                sumY += y;
-                if (x < minX)
-                    minX = x;
-                if (x > maxX)
-                    maxX = x;
-                if (y < minY)
-                    minY = y;
-                if (y > maxY)
-                    maxY = y;
+                sumX += u;
+                sumY += v;
+                if (u < minX)
+                    minX = u;
+                if (u > maxX)
+                    maxX = u;
+                if (v < minY)
+                    minY = v;
+                if (v > maxY)
+                    maxY = v;
             }
         }
         if (count == 0)
             return default;
-        // A pixel's own middle is half a pixel in, and row 0 is the bottom of the texture.
-        var centre = new Vector2(
-            Centre(minX / (float)width, (maxX + 1) / (float)width, (sumX / (float)count + 0.5f) / width),
-            Centre(minY / (float)height, (maxY + 1) / (float)height, (sumY / (float)count + 0.5f) / height));
-        return new Body((maxX - minX + 1) / (float)width, (maxY - minY + 1) / (float)height, count / (float)(width * height),
-            ToyOutline.Measure(luma, alpha, width, height), centre);
+        minX -= 0.5f / width;
+        maxX += 0.5f / width;
+        minY -= 0.5f / height;
+        maxY += 0.5f / height;
+        // The centre of the levelled body, held inside the quad, as a point of the texture.
+        float room = Room(aspect, 1f, turn);
+        (float centreU, float centreV) = Turned(
+            Centre(minX, maxX, (float)(sumX / count), room), Centre(minY, maxY, (float)(sumY / count), room), cos, -sin, aspect);
+        return new Body(maxX - minX, maxY - minY, count / (float)(width * height),
+            ToyOutline.Measure(luma, alpha, width, height), new Vector2(centreU, centreV));
     }
 }

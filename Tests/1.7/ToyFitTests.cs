@@ -1,4 +1,5 @@
 using System;
+using UnityEngine;
 using Xunit;
 
 namespace PlushToys.Tests;
@@ -142,5 +143,164 @@ public class ToyFitTests
     public void ArtWithNoExtent_IsLeftAtTheMiddle(float min, float max, float mass)
     {
         Assert.Equal(0.5f, ToyFit.Centre(min, max, mass));
+    }
+
+    // A face that is not turned needs no room, and neither does a quad with no size to take
+    // proportions from.
+    [Theory]
+    [InlineData(1f, 1f, 0f)]
+    [InlineData(2f, 1f, 0f)]
+    [InlineData(1f, 3f, 0f)]
+    [InlineData(0f, 0f, 25f)]
+    [InlineData(1f, 0f, 25f)]
+    public void NoTurnOrNoQuad_NeedsNoRoom(float width, float height, float turn)
+    {
+        Assert.Equal(1f, ToyFit.Room(width, height, turn));
+    }
+
+    // A square turned either way reaches past its sides by the sum of the cosine and sine.
+    [Theory]
+    [InlineData(25f)]
+    [InlineData(-25f)]
+    public void ASquareQuad_NeedsTheCosinePlusTheSine(float turn)
+    {
+        float expected = MathF.Cos(25f * MathF.PI / 180f) + MathF.Sin(25f * MathF.PI / 180f);
+        Assert.Equal(expected, ToyFit.Room(1f, 1f, turn), 5);
+        Assert.InRange(ToyFit.Room(1f, 1f, turn), 1.328f, 1.330f);
+    }
+
+    // On an oblong quad the two axes need different room, and the quad takes the larger.
+    [Fact]
+    public void AnOblongQuad_TakesTheLargerOfItsTwoRatios()
+    {
+        float cos = MathF.Cos(25f * MathF.PI / 180f), sin = MathF.Sin(25f * MathF.PI / 180f);
+        float across = (2f * cos + 1f * sin) / 2f, up = (2f * sin + 1f * cos) / 1f;
+        Assert.Equal(Math.Max(across, up), ToyFit.Room(2f, 1f, 25f), 5);
+        Assert.Equal(Math.Max(across, up), ToyFit.Room(1f, 2f, 25f), 5);
+    }
+
+    // The room holds the turned art whole: no corner leaves the enlarged quad.
+    [Theory]
+    [InlineData(1f, 1f, 25f)]
+    [InlineData(2f, 1f, 25f)]
+    [InlineData(1f, 2f, 25f)]
+    [InlineData(1.5f, 1f, -40f)]
+    [InlineData(1f, 1f, 90f)]
+    [InlineData(3f, 1f, 60f)]
+    public void EveryTurnedCorner_StaysOnTheQuad(float width, float height, float turn)
+    {
+        float room = ToyFit.Room(width, height, turn);
+        float cos = MathF.Cos(turn * MathF.PI / 180f), sin = MathF.Sin(turn * MathF.PI / 180f);
+        foreach (float x in new[] { -width / 2f, width / 2f })
+        {
+            foreach (float y in new[] { -height / 2f, height / 2f })
+            {
+                Assert.InRange(MathF.Abs(x * cos - y * sin), 0f, room * width / 2f + 0.0001f);
+                Assert.InRange(MathF.Abs(x * sin + y * cos), 0f, room * height / 2f + 0.0001f);
+            }
+        }
+    }
+
+    // Art that leans 25 degrees has its head towards the lower left; levelled, that point is
+    // due west of the middle.
+    [Fact]
+    public void Level_TurnsALeaningHeadDueWest()
+    {
+        const float r = 0.4f;
+        float direction = (180f + 25f) * MathF.PI / 180f;
+        (float u, float v) = ToyFit.Level(0.5f + r * MathF.Cos(direction), 0.5f + r * MathF.Sin(direction), 25f, 1f);
+        Assert.Equal(0.5f - r, u, 5);
+        Assert.Equal(0.5f, v, 5);
+    }
+
+    [Fact]
+    public void Level_WithNoTurn_MovesNothing()
+    {
+        (float u, float v) = ToyFit.Level(0.1f, 0.8f, 0f, 2f);
+        Assert.Equal(0.1f, u, 5);
+        Assert.Equal(0.8f, v, 5);
+    }
+
+    // The centre is measured on the levelled body and handed back in the texture's own UV.
+    [Theory]
+    [InlineData(1f)]
+    [InlineData(2f)]
+    [InlineData(0.5f)]
+    public void Unlevel_UndoesLevel(float aspect)
+    {
+        foreach ((float u, float v) in new[] { (0.1f, 0.2f), (0.9f, 0.3f), (0.5f, 0.5f), (0f, 1f) })
+        {
+            (float levelU, float levelV) = ToyFit.Level(u, v, 25f, aspect);
+            (float backU, float backV) = ToyFit.Unlevel(levelU, levelV, 25f, aspect);
+            Assert.InRange(backU, u - 0.00001f, u + 0.00001f);
+            Assert.InRange(backV, v - 0.00001f, v + 0.00001f);
+        }
+    }
+
+    // The turn is of the quad, not of the UV: distances from the middle are kept as measured
+    // on the quad, where an oblong one stretches u.
+    [Theory]
+    [InlineData(1f)]
+    [InlineData(2f)]
+    [InlineData(0.5f)]
+    public void Level_KeepsDistancesOnTheQuad(float aspect)
+    {
+        (float u, float v) = ToyFit.Level(0.8f, 0.7f, 25f, aspect);
+        float before = MathF.Sqrt(MathF.Pow(0.3f * aspect, 2f) + MathF.Pow(0.2f, 2f));
+        float after = MathF.Sqrt(MathF.Pow((u - 0.5f) * aspect, 2f) + MathF.Pow(v - 0.5f, 2f));
+        Assert.Equal(before, after, 5);
+    }
+
+    // A levelled body can be wider than its texture; on a quad with room for it, the centre
+    // is still held where the bounds stay inside.
+    [Theory]
+    [InlineData(-0.01f, 1.01f, 0.5f)]
+    [InlineData(-0.01f, 1.01f, 0f)]
+    [InlineData(-0.01f, 1.01f, 1f)]
+    public void ABodyWiderThanItsTexture_IsHeldInsideTheRoom(float min, float max, float mass)
+    {
+        const float room = 1.329f;
+        float centre = ToyFit.Centre(min, max, mass, room);
+        Assert.InRange(max - centre, 0f, room / 2f + 0.0001f);
+        Assert.InRange(centre - min, 0f, room / 2f + 0.0001f);
+    }
+
+    // Bounds too long for the room cannot be held inside it, so they are centred.
+    [Fact]
+    public void ABodyLongerThanTheRoom_IsCentredOnItsBounds()
+    {
+        Assert.Equal(0.25f, ToyFit.Centre(-0.5f, 1f, 0.9f, 1.329f), 5);
+    }
+
+    // Mirrors PLT_ToyUv in 1.7/Shaders/PLT_ToyInk.glsl with no ink: the quad's UV in, the
+    // art's UV out, v running down in both.
+    private static (float u, float v) ShaderUv(float u, float v, Vector4 centre, Vector4 turn)
+    {
+        float x = (u - 0.5f) * turn.w, y = v - 0.5f;
+        float turnedX = (x * turn.x + y * turn.y) * turn.z;
+        float turnedY = (y * turn.x - x * turn.y) * turn.z;
+        return (turnedX * (1f / turn.w) + centre.x, turnedY + centre.y);
+    }
+
+    // What the shader samples at a point of the quad is what ToyFit says is drawn there. The
+    // quad is room times the art, so a point of the quad is that much further out on the art.
+    [Theory]
+    [InlineData(1f, 1f)]
+    [InlineData(2f, 1f)]
+    [InlineData(1f, 2f)]
+    public void TheShadersTurn_SamplesWhereToyFitPutsTheArt(float width, float height)
+    {
+        var artSize = new Vector2(width, height);
+        Vector4 turn = ToyGraphics.ShaderTurn(artSize, 25f);
+        float room = ToyFit.Room(width, height, 25f);
+        var centre = new Vector4(0.5f, 0.5f, 0f, 0f);
+        foreach ((float qx, float qy) in new[] { (0.5f, 0.5f), (0.2f, 0.5f), (0.8f, 0.5f), (0.5f, 0.9f), (0.3f, 0.2f), (0.9f, 0.7f) })
+        {
+            (float u, float vDown) = ShaderUv(qx, 1f - qy, centre, turn);
+            (float wantU, float wantV) = ToyFit.Unlevel(
+                0.5f + (qx - 0.5f) * room, 0.5f + (qy - 0.5f) * room, 25f, width / height);
+            Assert.InRange(u, wantU - 0.0001f, wantU + 0.0001f);
+            Assert.InRange(1f - vDown, wantV - 0.0001f, wantV + 0.0001f);
+        }
     }
 }

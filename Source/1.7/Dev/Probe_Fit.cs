@@ -19,8 +19,9 @@ namespace PlushToys;
 //   - The fit does what it is for: over the game's own looks, the bodies' sizes (the
 //     geometric mean ToyFit evens out) all come to ToyFit.TypicalFill, bar the long thin
 //     ones that ToyFit.MaxLength holds back.
-//   - What the measuring costs: every texture is measured again and timed, which is what the
-//     animal picker's first opening pays.
+//   - What the measuring costs: every texture is measured again as its face measured it (on
+//     the art's own size, with its turn) and timed, which is what the animal picker's first
+//     opening pays.
 //
 // The trace line also lists every look's fit, for comparing a run against another.
 //
@@ -29,7 +30,7 @@ namespace PlushToys;
 // outside the game, which proves the readback's orientation and arithmetic: the thrumbo's
 // body sits high and the goat's low, so a readback that came back upside down fails both.
 // And over every look, the centre lies near the texture's middle, and a toy material carries
-// the centre its texture measures. Which way the art then moves on screen it cannot see: the
+// the centre its face's measurement gives. Which way the art then moves on screen it cannot see: the
 // ladder's last columns (VisualProbe.LadderKindNames) and the picker's cells show that.
 //
 // That check measures from the game's update. In play most art is first measured while the
@@ -96,7 +97,7 @@ public static class Probe_Fit
     {
         var problems = new List<string>();
         var fits = new List<string>();
-        var textures = new Dictionary<Texture, Vector2>();
+        var textures = new Dictionary<Texture, (Vector2 size, float turn)>();
         float min = float.MaxValue, max = 0f;
         int looks = 0;
         foreach (ToyLook look in ToyPool.AllLooks)
@@ -108,12 +109,12 @@ public static class Probe_Fit
             min = Mathf.Min(min, face.fit);
             max = Mathf.Max(max, face.fit);
             fits.Add($"{VisualProbe.LookText(look)}={face.fit:0.000}");
-            textures[face.MatSingle.mainTexture] = face.drawSize;
+            textures[face.MatSingle.mainTexture] = (face.ArtSize, face.turn);
             if (face.fit == 1f)
                 problems.Add($"{VisualProbe.LookText(look)} was not measured");
             float longest = Mathf.Max(face.drawSize.x, face.drawSize.y);
-            if (Mathf.Abs(longest - ToyGraphics.GroundSize * face.fit) > 0.001f)
-                problems.Add($"{VisualProbe.LookText(look)} is drawn {longest:0.000} long, not its fit of {face.fit:0.000}");
+            if (Mathf.Abs(longest - ToyGraphics.GroundSize * face.fit * face.room) > 0.001f)
+                problems.Add($"{VisualProbe.LookText(look)} is drawn {longest:0.000} long, not its fit of {face.fit:0.000} with a room of {face.room:0.000}");
         }
 
         var seen = new List<string>();
@@ -135,8 +136,8 @@ public static class Probe_Fit
         // The cost of measuring every texture afresh. The faces keep the fits they have.
         ToyFit.Clear();
         Stopwatch watch = Stopwatch.StartNew();
-        foreach (KeyValuePair<Texture, Vector2> texture in textures)
-            ToyFit.For(texture.Key, texture.Value);
+        foreach (KeyValuePair<Texture, (Vector2 size, float turn)> texture in textures)
+            ToyFit.For(texture.Key, texture.Value.size, texture.Value.turn);
         watch.Stop();
 
         string detail = $"{looks} looks on {textures.Count} textures, fits {min:0.000} to {max:0.000}, "
@@ -171,7 +172,7 @@ public static class Probe_Fit
             if (face == null)
                 continue;
             looks++;
-            Vector2 centre = ToyFit.CentreOf(face.MatSingle.mainTexture);
+            Vector2 centre = ToyFit.CentreOf(face.MatSingle.mainTexture, face.ArtSize, face.turn);
             float off = Mathf.Max(Mathf.Abs(centre.x - 0.5f), Mathf.Abs(centre.y - 0.5f));
             if (off > MostOffMiddle)
                 problems.Add($"{VisualProbe.LookText(look)} has a centre of ({centre.x:0.000}, {centre.y:0.000}), too far from the middle");
@@ -180,7 +181,7 @@ public static class Probe_Fit
             if (face.ToyMat != null)
             {
                 Vector4 carried = face.ToyMat.GetVector(CentreId);
-                Vector4 want = ToyGraphics.ShaderCentre(face.MatSingle.mainTexture);
+                Vector4 want = ToyGraphics.ShaderCentre(face.MatSingle.mainTexture, face.ArtSize, face.turn);
                 if (Mathf.Abs(carried.x - want.x) > 0.0001f || Mathf.Abs(carried.y - want.y) > 0.0001f)
                     problems.Add($"{VisualProbe.LookText(look)} carries a centre of ({carried.x:0.000}, {carried.y:0.000}), not its texture's ({want.x:0.000}, {want.y:0.000})");
             }

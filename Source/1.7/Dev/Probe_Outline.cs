@@ -95,8 +95,8 @@ public static class Probe_Outline
             if (face == null)
                 continue;
             looks++;
-            float outline = ToyFit.OutlineOf(face.MatSingle.mainTexture);
-            float longest = Mathf.Max(face.drawSize.x, face.drawSize.y);
+            float outline = ToyFit.OutlineOf(face.MatSingle.mainTexture, face.ArtSize, face.turn);
+            float longest = Mathf.Max(face.ArtSize.x, face.ArtSize.y);
             float own = outline > 0f ? outline * longest / ToyGraphics.GroundSize : 0f;
             float width = 0f;
             if (outline <= 0f)
@@ -107,7 +107,7 @@ public static class Probe_Outline
             if (face.WorldMat != face.MatSingle)
             {
                 shadedLooks++;
-                width = face.WorldMat.GetVector(InkId).x * face.drawSize.x / ToyGraphics.GroundSize;
+                width = face.WorldMat.GetVector(InkId).x * face.ArtSize.x / ToyGraphics.GroundSize;
                 if (width > ToyOutline.Target + Slack)
                     problems.Add($"{VisualProbe.LookText(look)} is given an ink {width:0.0000} wide, over the target of {ToyOutline.Target:0.0000}");
             }

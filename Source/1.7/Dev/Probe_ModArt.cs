@@ -121,7 +121,8 @@ public static class Probe_ModArt
         var found = new List<string>();
         foreach (bool mirrored in new[] { true, false })
         {
-            var copy = new Graphic_ToyFace(face.MatSingle, face.ToyMat, face, face.color, face.drawSize, face.fit, mirrored);
+            var copy = new Graphic_ToyFace(face.MatSingle, face.ToyMat, face, face.color, face.drawSize, face.fit, mirrored,
+                face.room, face.turn);
             var onGround = new Graphic_ToyOnGround(copy, null, 0f);
             Vector2 size = onGround.drawSize;
             Mesh plain = MeshPool.GridPlane(size);

@@ -123,6 +123,36 @@ public class ShaderTests
         }
     }
 
+    // Every toy shader takes the turn that levels leaning art from _PLT_Turn, defaulting to
+    // no turn on a quad of the art's own size. A zero default would divide by zero and
+    // collapse the art, which only shows in the running game.
+    [Fact]
+    public void EveryToyShader_TakesItsTurnFromTheMaterial()
+    {
+        var declared = new Regex(@"vec4\s+_PLT_Turn\s*;\s*//\s*@default\s*=\s*vec4\(\s*1(\.0)?\s*,\s*0(\.0)?\s*,\s*1(\.0)?\s*,\s*1(\.0)?\s*\)");
+        var toyShaders = Directory.EnumerateFiles(ShaderDir, "*.frag.glsl", SearchOption.AllDirectories)
+            .Select(file => (name: Path.GetFileName(file), source: File.ReadAllText(file).Replace("\r\n", "\n")))
+            .Where(shader => shader.source.Contains("#include \"PLT_ToyInk.glsl\"", StringComparison.Ordinal))
+            .ToList();
+        Assert.NotEmpty(toyShaders);
+        foreach (var (name, source) in toyShaders)
+        {
+            Assert.True(declared.IsMatch(source), name + " declares no _PLT_Turn defaulting to vec4(1.0, 0.0, 1.0, 1.0)");
+            Assert.True(Regex.IsMatch(source, @"PLT_ToyUv\([^;]*uMaterial\._PLT_Turn"), name + " does not hand uMaterial._PLT_Turn to PLT_ToyUv(");
+        }
+    }
+
+    // ToyFitTests mirrors the shader's turn in C# to check it against ToyFit, so the line it
+    // mirrors must not change unnoticed.
+    [Fact]
+    public void TheShadersTurn_IsTheOneTheTestsMirror()
+    {
+        string source = File.ReadAllText(Path.Combine(ShaderDir, "PLT_ToyInk.glsl"));
+        string line = "p = vec2(p.x * turn.x + p.y * turn.y, p.y * turn.x - p.x * turn.y) * turn.z;";
+        string pattern = Regex.Escape(line).Replace("\\ ", "\\s*");
+        Assert.True(Regex.IsMatch(source, pattern), "PLT_ToyInk.glsl no longer turns with: " + line);
+    }
+
     // ToyOutline works the ink width out for the shader's split between the rim outside the
     // silhouette and the share drawn over the art's own outline, so the two numbers must agree.
     [Fact]

@@ -18,6 +18,16 @@
 // and what moves past the quad's edge is the texture's empty margin. The default is the
 // texture's own middle.
 //
+// _PLT_Turn levels art that is drawn leaning (a fish's picture, ToyGraphics.FishLean): the
+// art is turned about that same point, inside the quad, so every draw of the material
+// follows and a mirrored mesh mirrors the turn with the art.
+//   xy  the cosine and sine of the lean, the sine as a fragment's v-down UV takes it
+//   z   room: the quad is this many times the art's own size, so that no corner of the
+//       turned art leaves it (ToyFit.Room)
+//   w   the quad's width over its height, since the turn is a turn on the quad and not in
+//       UV, which an oblong quad stretches
+// The default is no turn on a quad of the art's own size.
+//
 // The edge. Cutout and its kin cut their art out at half opacity, a hard edge. That shows as
 // stair-steps on a toy, whose outline is thin and drawn small, so the toy shaders leave the
 // edge for the pipeline to blend, in the world and in the GUI alike, and cut only where it
@@ -42,11 +52,13 @@ float PLT_Luma(vec3 rgb)
     return dot(rgb, vec3(0.2126, 0.7152, 0.0722));
 }
 
-// The quad's UV, pulled in about the middle so the outer rim has room inside the quad, with
-// the body's centre at the middle.
-vec2 PLT_ToyUv(vec2 uv, vec4 ink, vec4 centre)
+// The quad's UV as the art's: turned about the middle and spread by the room, pulled in so
+// the outer rim has room inside the quad, with the body's centre at the middle.
+vec2 PLT_ToyUv(vec2 uv, vec4 ink, vec4 centre, vec4 turn)
 {
-    return (uv - 0.5) * (1.0 + 2.0 * PLT_RIM_OUT * ink.xy) + centre.xy;
+    vec2 p = (uv - 0.5) * vec2(turn.w, 1.0);
+    p = vec2(p.x * turn.x + p.y * turn.y, p.y * turn.x - p.x * turn.y) * turn.z;
+    return p * vec2(1.0 / turn.w, 1.0) * (1.0 + 2.0 * PLT_RIM_OUT * ink.xy) + centre.xy;
 }
 
 // A texel, transparent outside the texture.

@@ -57,16 +57,29 @@ public class Graphic_ToyFace : Graphic
     // texture: Graphic_Multi.EastFlipped).
     public readonly bool mirrored;
 
-    // How far the quad is scaled from ToyGraphics.GroundSize to bring the body to toy size
+    // How far the art is scaled from ToyGraphics.GroundSize to bring the body to toy size
     // (ToyFit). drawSize already holds it.
     public readonly float fit;
 
-    public Graphic_ToyFace(Material mat, Material toyMat, Graphic source, Color color, Vector2 drawSize, float fit, bool mirrored)
+    // How many times the art's size the quad is: over 1 on a face whose toy material turns
+    // its art level, which needs the room for the art's corners (ToyFit.Room), else 1.
+    // drawSize already holds it.
+    public readonly float room;
+
+    // The lean, in degrees, that the art was measured as levelled from (ToyGraphics.FishLean),
+    // whether or not the face has a toy material to turn it with. It names the measurement
+    // ToyFit keeps for the face.
+    public readonly float turn;
+
+    public Graphic_ToyFace(Material mat, Material toyMat, Graphic source, Color color, Vector2 drawSize, float fit, bool mirrored,
+        float room = 1f, float turn = 0f)
     {
         this.mat = mat;
         this.toyMat = toyMat;
         this.mirrored = mirrored;
         this.fit = fit;
+        this.room = room;
+        this.turn = turn;
         this.drawSize = drawSize;
         this.color = color;
         path = source.path;
@@ -82,10 +95,13 @@ public class Graphic_ToyFace : Graphic
     // May be null or destroyed (the footgun above): test it with `!= null` before drawing.
     public Material ToyMat => toyMat;
 
-    // The scale that draws the art in an icon's rect with its body at the size the fit gives
+    // The art's own size on the quad, in cells.
+    public Vector2 ArtSize => drawSize / room;
+
+    // The scale that draws the quad in an icon's rect with its body at the size the fit gives
     // it. No body is longer than ToyFit.MaxLength, so none leaves the rect; the transparent
-    // rest of a padded texture does.
-    public float IconScale => fit / ToyFit.MaxLength;
+    // rest of a padded texture does, and the room of a turned face.
+    public float IconScale => fit * room / ToyFit.MaxLength;
 
     public override Material MatSingleFor(Thing thing) => WorldMat;
 
@@ -141,6 +157,8 @@ public enum ToyFaceKind
 // kind's art is, and measured, fitted, centred and inked the same. The game's fish and
 // Vanilla Fishing Expanded's are all drawn head to the west, where a kind's side view
 // faces east, so a fish's face is mirrored and a fish toy faces as every other toy does.
+// They are also all drawn on one diagonal, head down (FishLean), where a kind's side view
+// is level, so a fish's toy material turns the art level (Turn, below).
 //
 // Which materials a face gets depends on its kind and on the shader of the animal's own
 // material. This is the whole matrix; a new shader path means a new row, in Build and
@@ -199,9 +217,10 @@ public enum ToyFaceKind
 //
 // Size. A toy's quad is GroundSize on its longer side times the fit of its art (ToyFit),
 // which evens out how much of its texture each animal's body fills, so the bodies come out
-// about one size. Every draw path takes it from the face: the ground and the hand through
-// drawSize, the icons this class draws through IconScale. The icons vanilla draws for a toy
-// (a Gear tab or trade row) fit the whole texture to their rect and do not take it.
+// about one size (a turned face's quad has its room on top; Turn, below). Every draw path
+// takes it from the face: the ground and the hand through drawSize, the icons this class
+// draws through IconScale. The icons vanilla draws for a toy (a Gear tab or trade row) fit
+// the whole texture to their rect and do not take it.
 // The two size settings are applied on top, each by the path it is for and never to the
 // face (Graphic_ToyOnGround's own drawSize, PawnRenderNodeWorker_HeldToy.ScaleFor), so a
 // face, its outline and the icons are the same at any setting. The outline is a share of
@@ -214,6 +233,17 @@ public enum ToyFaceKind
 // meshes and an icon's rect all stay as they are. A draw without a ToyMat shows the art
 // where its texture has it: the "anything else" row, the game's own icons and a greyed-out
 // gizmo.
+//
+// Turn. Leaning art (a fish's) is levelled the same way: the toy shaders turn it about that
+// centre, inside the quad (_PLT_Turn), so the ground, the hand, the mirrored meshes, the
+// icons and the ribbon over the quad's middle all stay as they are. ToyFit measures such art
+// as levelled, so its fit and centre are the level body's. A turned texture reaches past
+// its own sides, so the quad of a face with a toy material is ToyFit.Room times the art's
+// size and the shader draws the art that much smaller in it: the face's drawSize and
+// IconScale hold the room, its fit does not, and the ink is worked out on the art's own
+// size (Graphic_ToyFace.ArtSize). A face with no toy material has nothing to turn it: it
+// keeps the levelled fit, so its body is the size the turned one is, with no room, and shows
+// the art leaning as its texture has it, as do the game's own icons.
 //
 // Icons. Two paths draw a toy's art in the GUI. The icons this class draws (DrawIcon: the
 // picker's cells for a look, the rename window's art and the Choose animal gizmo for a toy)
@@ -270,6 +300,16 @@ public static class ToyGraphics
     private static readonly int InkId = Shader.PropertyToID("_PLT_Ink");
 
     private static readonly int CentreId = Shader.PropertyToID("_PLT_Centre");
+
+    private static readonly int TurnId = Shader.PropertyToID("_PLT_Turn");
+
+    // The lean of a fish's picture, in degrees: its body rises this far from level towards
+    // the tail, head to the west and down. Measured over the single-fish art of the game's
+    // 14 fish and Vanilla Fishing Expanded's 26 (1.7.5041 rev1065): the long axis of the 33
+    // that have one (the rest are round) averages 25.4 degrees with a spread of 4, and both
+    // sets sit on it, so one turn for the category levels them all. A fish drawn at another
+    // angle is turned by this much all the same.
+    public const float FishLean = 25f;
 
     private static readonly List<Material> toyMaterials = new List<Material>();
 
@@ -471,11 +511,14 @@ public static class ToyGraphics
         ToyRibbon.DrawIcon(rect.center, ToySide(rect, toy.HandGraphic.drawSize, scale * toy.IconScale), color);
     }
 
+    // ThingIcon fits the art's whole texture to the rect, so it takes the icon scale without
+    // the room of a turned face.
     private static void DrawToy(Rect rect, PlushToy toy, float scale, bool grayscale)
     {
-        if (!grayscale && toy.HandGraphic is Graphic_ToyFace face && DrawStyled(rect, face, scale * face.IconScale))
+        var face = toy.HandGraphic as Graphic_ToyFace;
+        if (!grayscale && face != null && DrawStyled(rect, face, scale * face.IconScale))
             return;
-        float defScale = GenUI.IconDrawScale(toy.def);
+        float defScale = GenUI.IconDrawScale(toy.def) * (face?.room ?? 1f);
         Widgets.ThingIcon(rect, toy, 1f, null, stackOfOne: false, scale * toy.IconScale / (defScale > 0f ? defScale : 1f), grayscale);
     }
 
@@ -503,15 +546,18 @@ public static class ToyGraphics
         }
 
         // Keep the art's proportions; the longer side is GroundSize times the art's fit. A
-        // size with no width or no height has no proportions to keep.
+        // size with no width or no height has no proportions to keep. A face whose toy
+        // material turns the art gets the room for it on top (the header's Turn).
+        float turn = fish ? FishLean : 0f;
         Vector2 size = source.drawSize;
         float longest = Mathf.Max(size.x, size.y);
         if (size.x <= 0f || size.y <= 0f)
             size = Vector2.one;
-        float fit = ToyFit.For(mat.mainTexture, size);
+        float fit = ToyFit.For(mat.mainTexture, size, turn);
         size *= GroundSize * fit / Mathf.Max(size.x, size.y);
-        Material toyMat = plain ? null : ToyMaterialFor(mat, longest, size);
-        return new Graphic_ToyFace(mat, toyMat, source, color, size, fit, mirrored: fish || source.EastFlipped);
+        Material toyMat = plain ? null : ToyMaterialFor(mat, longest, size, turn);
+        float room = toyMat != null ? ToyFit.Room(size.x, size.y, turn) : 1f;
+        return new Graphic_ToyFace(mat, toyMat, source, color, size * room, fit, mirrored: fish || source.EastFlipped, room, turn);
     }
 
     // The graphic a kind's look draws (the header has the path), or null where the kind has
@@ -569,11 +615,24 @@ public static class ToyGraphics
     // A texture's ToyFit.CentreOf as the toy shaders take it (_PLT_Centre). A fragment
     // shader's v runs down the art, from its top row, where ToyFit measures up from the
     // bottom row, as a readback hands the pixels over (1.7.5041 rev1065). Taking the one for
-    // the other moves every body the wrong way, up and down only.
-    public static Vector4 ShaderCentre(Texture texture)
+    // the other moves every body the wrong way, up and down only. quad and turn are those
+    // the art is measured with (ToyFit.CentreOf).
+    public static Vector4 ShaderCentre(Texture texture, Vector2 quad = default, float turn = 0f)
     {
-        Vector2 centre = ToyFit.CentreOf(texture);
+        Vector2 centre = ToyFit.CentreOf(texture, quad, turn);
         return new Vector4(centre.x, 1f - centre.y, 0f, 0f);
+    }
+
+    // The turn that levels art leaning `turn` degrees, drawn artSize in cells, as the toy
+    // shaders take it (_PLT_Turn): the cosine and sine of the lean, the room and the quad's
+    // width over its height. The shader samples, so it turns the quad's UV the way the art
+    // leans, and its own arithmetic allows for v running down (PLT_ToyUv). No turn is the
+    // shader's default.
+    public static Vector4 ShaderTurn(Vector2 artSize, float turn)
+    {
+        float radians = turn * Mathf.Deg2Rad;
+        return new Vector4(Mathf.Cos(radians), Mathf.Sin(radians), ToyFit.Room(artSize.x, artSize.y, turn),
+            artSize.x > 0f && artSize.y > 0f ? artSize.x / artSize.y : 1f);
     }
 
     // A toy shader by its ShaderDef's name. Never null and never unsupported for a ShaderDef,
@@ -583,9 +642,11 @@ public static class ToyGraphics
 
     // The art of mat under the toy shader that matches its own, with the ink that brings its
     // outline up to ToyOutline.Target when drawn at size (art authored authoredSize cells
-    // long) and its body's centre at the middle of the quad. Null when the shader has no toy
-    // counterpart; any other face gets one, though it needs no ink.
-    private static Material ToyMaterialFor(Material mat, float authoredSize, Vector2 size)
+    // long), its body's centre at the middle of the quad and the turn that levels a lean of
+    // `turn` degrees. size is the art's own, without a turned face's room: the ink is a share
+    // of the art, in the texture's UV. Null when the shader has no toy counterpart; any
+    // other face gets one, though it needs no ink.
+    private static Material ToyMaterialFor(Material mat, float authoredSize, Vector2 size, float turn)
     {
         if (!HasToyShader(mat.shader))
             return null;
@@ -599,7 +660,7 @@ public static class ToyGraphics
         // as a share of GroundSize, handed over in UV units of each axis of the quad. Where
         // the art has enough of its own the width is 0 and the material adds no ink.
         float drawn = Mathf.Max(size.x, size.y);
-        float own = ToyOutline.OwnOnToy(ToyFit.OutlineOf(mat.mainTexture), drawn, authoredSize, GroundSize);
+        float own = ToyOutline.OwnOnToy(ToyFit.OutlineOf(mat.mainTexture, size, turn), drawn, authoredSize, GroundSize);
         float width = ToyOutline.InkWidth(own);
         var toyMat = new Material(shader)
         {
@@ -614,7 +675,8 @@ public static class ToyGraphics
         }
         toyMat.SetVector(InkId, new Vector4(width * GroundSize / size.x, width * GroundSize / size.y,
             ToyOutline.Strength(width), 0f));
-        toyMat.SetVector(CentreId, ShaderCentre(mat.mainTexture));
+        toyMat.SetVector(CentreId, ShaderCentre(mat.mainTexture, size, turn));
+        toyMat.SetVector(TurnId, ShaderTurn(size, turn));
         toyMaterials.Add(toyMat);
         return toyMat;
     }

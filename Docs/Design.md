@@ -281,6 +281,9 @@ What the design deliberately left out is in `TODOs.md`.
 - **A toy can be of a fish** (sections 2, 3.4, 4.1, 4.2, 4.5, 8 and 12, Decided 2027-01-01):
   a seventh toy type category, on by default, of the catchable fish of Odyssey and of fishing
   mods, which the game has as items. The first cut's pool was pawn kinds alone.
+- **A fish toy is drawn level** (sections 4.2, 4.3 and 4.7, Changed 2027-01-01): the game's
+  fish and Vanilla Fishing Expanded's are all drawn on one diagonal, so the toy shaders turn
+  a fish's art 25 degrees. The first cut of the fish drew the picture as it is, nose down.
 
 ## Engine facts
 

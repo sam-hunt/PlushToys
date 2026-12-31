@@ -332,5 +332,17 @@ Proved by the probe's checks:
   Expanded loaded as well the same checks pass on 32 fish, the cell reads "Fish (32)
   (Odyssey)" and the mod's fish, the lobster among them, stand in the picker facing as the
   rest do. Not seen: the cell without Odyssey, with that mod's fish or with none.
+- Level fish (4.2; on 1.7.5041 rev1065, every DLC): every fish's face is turned 25 degrees,
+  has the room for it (1.33) and a toy material that carries the turn, and an animal's face
+  has neither. Read back from the art the game has loaded and levelled, the long axis of
+  the 12 of the game's 14 fish that have one lies a median of 3 degrees off level, the
+  dogfish furthest at 10, and the salmon, guppy, marlin and tilapia come to the fits their
+  levelled art gives when measured outside the game. The salmon, the marlin and the guppy
+  toys are level in their holders' hands and in the picker's cells, whole to the tips,
+  with the ribbon upright on the body, and lie on the ground at the tilt any loose toy
+  has. With Vanilla Fishing Expanded loaded as well the median is the same 3 degrees over
+  26 of 32 fish, and its fish are level in the picker but for the lobster, which is drawn
+  steeper and keeps 24 degrees of its lean. Not seen: a fish toy under "Use plain
+  shaders" or in an icon the game draws, which are expected to lean.
 
 What the probe cannot show is checked by eye in a colony and is not recorded here.
