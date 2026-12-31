@@ -16,7 +16,7 @@ Adds cute craftable plush toys that can be taken everywhere, played with, and sh
 
 ### Making toys!
 
-- Made from cloth, leather, wool or other textiles at a crafting spot or a tailor bench, no research needed.
+- Made from textiles at a crafting spot or a tailor bench, no research needed.
 - Choose the animal on the bill dialog, unfinished thing, or wait and see what you get. Supports
   most modded animals out of the box.
 - Children will go and get toys by themselves, adults will not.
