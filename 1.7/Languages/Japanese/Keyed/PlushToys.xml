@@ -229,8 +229,8 @@
   <!-- EN: Crafting -->
   <PLT_SectionCrafting>製作</PLT_SectionCrafting>
 
-  <!-- EN: What a toy takes to make. A toy that takes more work or more cloth will also be worth more. -->
-  <PLT_SectionCraftingDesc>ぬいぐるみを作るのに必要なものです.工数や布が多くかかるほど,ぬいぐるみの価値も上がります.</PLT_SectionCraftingDesc>
+  <!-- EN: What a toy takes to make. A toy that takes more work or more textiles will also be worth more. -->
+  <PLT_SectionCraftingDesc>ぬいぐるみを作るのに必要なものです.工数や織物の量が多いほど,ぬいぐるみの価値も上がります.</PLT_SectionCraftingDesc>
 
   <!-- EN: Work to make a toy -->
   <PLT_ToyWork>ぬいぐるみの工数</PLT_ToyWork>
@@ -238,11 +238,11 @@
   <!-- EN: The amount of work it takes to make a toy. -->
   <PLT_ToyWorkDesc>ぬいぐるみを1つ作るのにかかる工数です.</PLT_ToyWorkDesc>
 
-  <!-- EN: Cloth to make a toy -->
-  <PLT_ToyCloth>ぬいぐるみに使う布</PLT_ToyCloth>
+  <!-- EN: Textiles to make a toy -->
+  <PLT_ToyCloth>ぬいぐるみに使う織物</PLT_ToyCloth>
 
-  <!-- EN: The amount of cloth needed to make one toy. -->
-  <PLT_ToyClothDesc>ぬいぐるみを1つ作るのに必要な布の数です.</PLT_ToyClothDesc>
+  <!-- EN: The amount of cloth or other textiles needed to make one toy. -->
+  <PLT_ToyClothDesc>ぬいぐるみを1つ作るのに必要な,布などの織物の量です.</PLT_ToyClothDesc>
 
   <!-- EN: Downed or dead holders -->
   <PLT_SectionDownedOrDead>持っている人のダウンと死亡</PLT_SectionDownedOrDead>

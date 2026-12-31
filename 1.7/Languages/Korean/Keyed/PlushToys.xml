@@ -229,8 +229,8 @@
   <!-- EN: Crafting -->
   <PLT_SectionCrafting>제작</PLT_SectionCrafting>
 
-  <!-- EN: What a toy takes to make. A toy that takes more work or more cloth will also be worth more. -->
-  <PLT_SectionCraftingDesc>인형을 만드는 데 드는 작업량과 재료입니다. 작업량이나 천이 많이 들수록 인형의 시장 가치도 올라갑니다.</PLT_SectionCraftingDesc>
+  <!-- EN: What a toy takes to make. A toy that takes more work or more textiles will also be worth more. -->
+  <PLT_SectionCraftingDesc>인형을 만드는 데 드는 작업량과 재료입니다. 작업량이나 옷감이 많이 들수록 인형의 시장 가치도 올라갑니다.</PLT_SectionCraftingDesc>
 
   <!-- EN: Work to make a toy -->
   <PLT_ToyWork>인형 제작 작업량</PLT_ToyWork>
@@ -238,11 +238,11 @@
   <!-- EN: The amount of work it takes to make a toy. -->
   <PLT_ToyWorkDesc>인형 하나를 만드는 데 필요한 작업량입니다.</PLT_ToyWorkDesc>
 
-  <!-- EN: Cloth to make a toy -->
-  <PLT_ToyCloth>인형 제작에 드는 천</PLT_ToyCloth>
+  <!-- EN: Textiles to make a toy -->
+  <PLT_ToyCloth>인형 제작에 드는 옷감</PLT_ToyCloth>
 
-  <!-- EN: The amount of cloth needed to make one toy. -->
-  <PLT_ToyClothDesc>인형 하나를 만드는 데 필요한 천의 양입니다.</PLT_ToyClothDesc>
+  <!-- EN: The amount of cloth or other textiles needed to make one toy. -->
+  <PLT_ToyClothDesc>인형 하나를 만드는 데 필요한 천이나 다른 옷감의 양입니다.</PLT_ToyClothDesc>
 
   <!-- EN: Downed or dead holders -->
   <PLT_SectionDownedOrDead>인형을 든 사람이 쓰러지거나 사망할 때</PLT_SectionDownedOrDead>

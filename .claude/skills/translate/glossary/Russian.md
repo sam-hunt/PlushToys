@@ -24,6 +24,8 @@ mod's terms and decisions; mechanics and shared vocabulary live in
 | learning rate | качество обучения | Biotech `LearningRateFactor.label`, the blackboard's `inspectString` | |
 | work to make / work amount | объём работ | Core `WorkToMake.label`, Keyed `WorkAmount` | |
 | cloth / crafting spot / hand and electric tailor bench | ткань / рабочее место / стол портного, швейная машинка | Core labels | |
+| textiles (the material group) | текстиль (m., no plural) | Core `Textiles.label` (ThingCategoryDef) `текстиль` | In the game it covers leather and wool too, which everyday `текстиль` does not. So never `кожа и другой текстиль`: name the group first (`из любого текстиля, будь то ткань, кожа или шерсть`) |
+| leather / wool | кожа / шерсть | Core `Leathers.label`, `Wools.label` (ThingCategoryDef) | Workshop page only; both as mass nouns in the singular |
 | bill / Details | задание / детали | Core Keyed `TabBills`, `AddBill`, `Details` | |
 | styling station / dye | туалетный столик / краситель | Ideology `StylingStation.label`, Core `Dye.label` | |
 | baby / child / adult | младенец / ребёнок / взрослый | Biotech Keyed `DevelopmentStage_*` | |

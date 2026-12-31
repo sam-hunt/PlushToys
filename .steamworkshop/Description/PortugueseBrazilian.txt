@@ -5,7 +5,7 @@ Faça bichinhos de pelúcia fofinhos, com a cara dos animais do jogo, para a sua
 [hr][/hr]
 [h2]Mãos à obra![/h2]
 [list]
-[*]Faça as pelúcias com pano, em um ponto de fabricação ou em uma mesa de alfaiate. Não precisa de pesquisa.
+[*]Faça as pelúcias com pano, couro, lã ou outros têxteis, em um ponto de fabricação ou em uma mesa de alfaiate. Não precisa de pesquisa.
 [*]Escolha o animal nos detalhes da tarefa ou na própria pelúcia enquanto ela ainda está sendo feita. Ou não escolha nada e veja que bicho vai dar. A maioria dos animais de outros mods funciona de cara.
 [*]As crianças vão atrás de uma pelúcia por conta própria. Já os adultos só pegam uma se você mandar.
 [/list]
@@ -31,7 +31,7 @@ Faça bichinhos de pelúcia fofinhos, com a cara dos animais do jogo, para a sua
 [*]Escolha se também vai ter pelúcia de insetoides, mecanoides, drones e entidades.
 [*]Mude o tamanho das pelúcias ou esconda as que os colonos estão segurando, sem perder os efeitos.
 [*]Ajuste os bônus e a penalidade de manipulação.
-[*]Defina quanto trabalho e quanto pano cada pelúcia exige.
+[*]Defina a quantidade de trabalho e de têxteis que cada pelúcia exige.
 [/list]
 
 [hr][/hr]

@@ -33,6 +33,8 @@ Chinese labels do not inflect.
 | work to make / work amount | 工作量 | Core `WorkToMake.label`, Keyed `WorkAmount` | |
 | market value | 市场价值 | Core `MarketValue.label` | |
 | cloth | 布 | Core `Cloth.label` | |
+| textiles (the material group) | 织物 | Core `Textiles.label` | The amount a toy takes is 织物用量, beside 工作量 |
+| leather / wool | 皮革 / 毛料 | Core `Leathers.label`, `Wools.label` | Workshop page only. Not 羊毛, which is sheep wool alone (Core `WoolSheep.label`) |
 | crafting spot / tailor bench | 手工加工点 / 裁缝台 | Core `CraftingSpot.label`, `HandTailoringBench.label` | |
 | bill / Details | 清单 / 详细 | Core Keyed `TabBills`, `Details` | |
 | unfinished | 未完成的 | Core `UnfinishedApparel.label` | |

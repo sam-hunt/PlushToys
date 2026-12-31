@@ -24,6 +24,8 @@ common vocabulary live in `l10n/languages/Korean.md`.
 | baby / child / adult | 아기 / 어린이 / 성인 | Core `LifeStageDef` labels | Prose on the Workshop page, in descriptions: 아이, 어른, as vanilla prose does |
 | preteen | 9~12세 어린이 | Biotech `HumanlikePreTeenager.label` = 어린이 | Same word as `HumanlikeChild`, so the size rows tell the two apart by age; the child row says 9세 미만 어린이 |
 | cloth | 천 | Core `Cloth.label` | |
+| textiles | 옷감 | Core `Textiles.label` (ThingCategoryDef) | The material group: cloth, leather, wool and the rest. 천 is the one material |
+| leather / wool | 가죽 / 털 | Core `Leathers.label`, `Wools.label` (ThingCategoryDef) | Workshop page only. 양털 is sheep's wool alone (Core `WoolSheep.label`) |
 | crafting spot / tailor bench | 간이 제작 장소 / 재봉 작업대 | Core labels | |
 | bill | 계획서 | Core `TabBills`, `AddBill` | |
 | unfinished | 미완성 | Core `UnfinishedItem` | |

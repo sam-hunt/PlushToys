@@ -229,8 +229,8 @@
   <!-- EN: Crafting -->
   <PLT_SectionCrafting>Herstellung</PLT_SectionCrafting>
 
-  <!-- EN: What a toy takes to make. A toy that takes more work or more cloth will also be worth more. -->
-  <PLT_SectionCraftingDesc>Was die Herstellung eines Kuscheltiers kostet. Je mehr Arbeit oder Stoff in einem Kuscheltier steckt, desto mehr ist es wert.</PLT_SectionCraftingDesc>
+  <!-- EN: What a toy takes to make. A toy that takes more work or more textiles will also be worth more. -->
+  <PLT_SectionCraftingDesc>Was die Herstellung eines Kuscheltiers kostet. Je mehr Arbeit oder Textilien in einem Kuscheltier stecken, desto mehr ist es wert.</PLT_SectionCraftingDesc>
 
   <!-- EN: Work to make a toy -->
   <PLT_ToyWork>Herstellungsaufwand pro Kuscheltier</PLT_ToyWork>
@@ -238,11 +238,11 @@
   <!-- EN: The amount of work it takes to make a toy. -->
   <PLT_ToyWorkDesc>Wie viel Arbeit die Herstellung eines Kuscheltiers erfordert.</PLT_ToyWorkDesc>
 
-  <!-- EN: Cloth to make a toy -->
-  <PLT_ToyCloth>Stoff pro Kuscheltier</PLT_ToyCloth>
+  <!-- EN: Textiles to make a toy -->
+  <PLT_ToyCloth>Textilien pro Kuscheltier</PLT_ToyCloth>
 
-  <!-- EN: The amount of cloth needed to make one toy. -->
-  <PLT_ToyClothDesc>Wie viel Stoff für ein Kuscheltier benötigt wird.</PLT_ToyClothDesc>
+  <!-- EN: The amount of cloth or other textiles needed to make one toy. -->
+  <PLT_ToyClothDesc>Die Menge an Stoff oder anderen Textilien, die für ein Kuscheltier benötigt wird.</PLT_ToyClothDesc>
 
   <!-- EN: Downed or dead holders -->
   <PLT_SectionDownedOrDead>Wenn Besitzer zu Boden gehen oder sterben</PLT_SectionDownedOrDead>

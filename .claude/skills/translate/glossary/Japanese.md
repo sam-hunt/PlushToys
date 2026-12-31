@@ -22,6 +22,9 @@ Machine-assisted first pass, pending native review. Shared mechanics and vocabul
 | baby / child / adult | 赤ん坊 / 子供 / 大人 | Biotech Keyed `Baby`, `DevelopmentStage_Child`, `DevelopmentStage_Adult` | |
 | preteen | 9歳以上の子供 | ages of the life stage | See below |
 | cloth | 布 | Core `Cloth.label` | |
+| textiles | 織物 | Core `Textiles.label` (ThingCategoryDef) | The word means woven goods, so running text that lists 革 under it says 「織物」に分類される素材 |
+| leather | 革 | Core `Leathers.label` (ThingCategoryDef) | Workshop page only |
+| wool | 毛, 動物の毛 | Core `Wools.label` (ThingCategoryDef) 毛 | Workshop page only, 動物の毛 in running text. Not 羊毛, which is sheep wool alone (`WoolSheep.label`) |
 | crafting spot / tailor bench | 工芸作業場 / ミシン台 | Core `CraftingSpot.label`, `HandTailoringBench.label` | The electric bench is 電動ミシン台 |
 | bill / Details | 加工 / 詳細 | Core Keyed `TabBills`, `Details` | 加工の詳細画面 as in `GameplayTips.RenamingBills` |
 | unfinished X | X(未完成) | Core `UnfinishedApparel.label` | |

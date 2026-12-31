@@ -229,8 +229,8 @@
   <!-- EN: Crafting -->
   <PLT_SectionCrafting>Изготовление</PLT_SectionCrafting>
 
-  <!-- EN: What a toy takes to make. A toy that takes more work or more cloth will also be worth more. -->
-  <PLT_SectionCraftingDesc>Что нужно, чтобы сшить игрушку. Чем больше на неё уйдёт работы или ткани, тем дороже она будет стоить.</PLT_SectionCraftingDesc>
+  <!-- EN: What a toy takes to make. A toy that takes more work or more textiles will also be worth more. -->
+  <PLT_SectionCraftingDesc>Что нужно, чтобы сшить игрушку. Чем больше на неё уйдёт работы или текстиля, тем дороже она будет стоить.</PLT_SectionCraftingDesc>
 
   <!-- EN: Work to make a toy -->
   <PLT_ToyWork>Объём работ на одну игрушку</PLT_ToyWork>
@@ -238,11 +238,11 @@
   <!-- EN: The amount of work it takes to make a toy. -->
   <PLT_ToyWorkDesc>Сколько работы нужно, чтобы сшить игрушку.</PLT_ToyWorkDesc>
 
-  <!-- EN: Cloth to make a toy -->
-  <PLT_ToyCloth>Ткань на одну игрушку</PLT_ToyCloth>
+  <!-- EN: Textiles to make a toy -->
+  <PLT_ToyCloth>Текстиль на одну игрушку</PLT_ToyCloth>
 
-  <!-- EN: The amount of cloth needed to make one toy. -->
-  <PLT_ToyClothDesc>Сколько ткани уйдёт на одну игрушку.</PLT_ToyClothDesc>
+  <!-- EN: The amount of cloth or other textiles needed to make one toy. -->
+  <PLT_ToyClothDesc>Сколько ткани или другого текстиля уйдёт на одну игрушку.</PLT_ToyClothDesc>
 
   <!-- EN: Downed or dead holders -->
   <PLT_SectionDownedOrDead>Если хозяин игрушки обездвижен или погиб</PLT_SectionDownedOrDead>

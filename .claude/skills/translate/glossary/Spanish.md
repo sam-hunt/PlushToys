@@ -24,6 +24,8 @@ blind read of the Spanish alone. Shared mechanics and vocabulary are in
 | bill | proyecto | Core Keyed `TabBills`, `AddBill` | Counterintuitive; not `orden` or `factura` |
 | crafting spot / tailor bench | punto de artesanía / mesa de sastrería | Core `CraftingSpot.label`, `HandTailoringBench.label` | |
 | cloth | tela | Core `Cloth.label` | |
+| textiles | textiles (m. pl.) | Core `Textiles.label` (ThingCategoryDef) | The material group; `tela` is one of them, so `tela u otros textiles` |
+| leather / wool | cuero / lana | Core `Leathers.label` (`cueros`), `Wools.label` (`lanas`); singular as in `Leather_Light.label` (`cuero ligero`), `WoolSheep.label` (`lana de oveja`) | Mass singular in running text. Not `piel`, which vanilla uses for furs |
 | styling station / dye | tocador / tinte, teñir | Ideology `StylingStation.label`, Core `Dye.label` | |
 | tainted | mancillado | Core Keyed `WasWornByCorpse` | |
 | downed | incapacitado | Core Keyed `DownedLower` | |

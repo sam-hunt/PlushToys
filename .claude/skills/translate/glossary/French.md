@@ -18,6 +18,9 @@ Machine-assisted, pending native review. Mechanics and shared vocabulary:
 | toy box | coffre à jouets | Biotech `ToyBox.label` | |
 | preteen | préadolescent | Biotech `HumanlikePreTeenager.label` | |
 | cloth | tissu | Core `Cloth.label` | |
+| textiles | textiles (m.) | Core `Textiles.label` | the material group; `tissu` stays the word for cloth alone |
+| leather | cuir | Core `Leathers.label` `cuirs`, `Leather_Plain.label` `cuir` | singular in running text |
+| wool | laine | Core `Wools.label` `laines`, `WoolSheep.label` `laine de mouton` | singular in running text |
 | crafting spot | lieu d'assemblage | Core `CraftingSpot.label` | |
 | tailor bench | établi de tissage | Core `HandTailoringBench.label`, `ElectricTailoringBench.label` | the Workshop page drops manuel / électrique |
 | bill | tâche | Core Keyed `AddBill`, `TabBills` | |

@@ -229,8 +229,8 @@
   <!-- EN: Crafting -->
   <PLT_SectionCrafting>制作</PLT_SectionCrafting>
 
-  <!-- EN: What a toy takes to make. A toy that takes more work or more cloth will also be worth more. -->
-  <PLT_SectionCraftingDesc>制作玩偶所需的工作量和用布量。两者越高，玩偶的市场价值也越高。</PLT_SectionCraftingDesc>
+  <!-- EN: What a toy takes to make. A toy that takes more work or more textiles will also be worth more. -->
+  <PLT_SectionCraftingDesc>制作玩偶所需的工作量和织物用量。两者越高，玩偶的市场价值也越高。</PLT_SectionCraftingDesc>
 
   <!-- EN: Work to make a toy -->
   <PLT_ToyWork>制作玩偶的工作量</PLT_ToyWork>
@@ -238,11 +238,11 @@
   <!-- EN: The amount of work it takes to make a toy. -->
   <PLT_ToyWorkDesc>制作一只玩偶所需的工作量。</PLT_ToyWorkDesc>
 
-  <!-- EN: Cloth to make a toy -->
-  <PLT_ToyCloth>制作玩偶的用布量</PLT_ToyCloth>
+  <!-- EN: Textiles to make a toy -->
+  <PLT_ToyCloth>制作玩偶的织物用量</PLT_ToyCloth>
 
-  <!-- EN: The amount of cloth needed to make one toy. -->
-  <PLT_ToyClothDesc>制作一只玩偶需要多少布。</PLT_ToyClothDesc>
+  <!-- EN: The amount of cloth or other textiles needed to make one toy. -->
+  <PLT_ToyClothDesc>制作一只玩偶需要多少布或其他织物。</PLT_ToyClothDesc>
 
   <!-- EN: Downed or dead holders -->
   <PLT_SectionDownedOrDead>持有者倒地或死亡</PLT_SectionDownedOrDead>

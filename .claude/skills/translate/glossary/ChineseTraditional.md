@@ -21,6 +21,9 @@ review. Shared mechanics and vocabulary: `l10n/languages/ChineseTraditional.md`.
 | learning rate bonus (setting) | 學習速度加成 | Biotech `LearningRateFactor.label` 學習速度 | the row changes that stat |
 | learning rate (toy box line, activity) | 學習效率 | Biotech `Blackboard` inspectString 學習效率 | vanilla itself uses two words |
 | cloth | 棉布 | Core `Cloth.label` | |
+| textiles | 紡織品 | Core `Textiles.label` (`ThingCategories.xml`) | not 織物, which is the stuff category `Fabric.label` |
+| leather (prose) | 皮革 | Core `Leathery.noun`, `Stat_Race_LeatherType_Desc` | the category `Leathers.label` is 毛皮, which reads as fur beside cloth and wool |
+| wool (prose) | 羊毛 | Core `Stat_Animal_WoolAmountDesc`, `Alpaca.description`; items are `WoolSheep.label` 綿羊毛 | the category `Wools.label` is 毛線, which reads as knitting yarn |
 | crafting spot / tailor bench | 手工製作點 / 裁縫桌 | Core `CraftingSpot.label`, `HandTailoringBench.label` | |
 | bill / Details | 工作 / 細項 | Core Keyed `AddBill`, `Details` | written 工作細項 so it is not read as "while working" |
 | unfinished plush toy | 絨毛玩偶半成品 | Core `UnfinishedApparel.label`, Keyed `UnfinishedItem` {0}半成品 | |

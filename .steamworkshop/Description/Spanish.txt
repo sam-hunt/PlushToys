@@ -5,7 +5,7 @@ Llena tu colonia de peluches adorables. Tus colonos podrán coserlos, llevarlos 
 [hr][/hr]
 [h2]¡A coser peluches![/h2]
 [list]
-[*]Se hacen con tela en un punto de artesanía o en una mesa de sastrería, sin necesidad de investigar nada.
+[*]Se hacen con tela, cuero, lana u otros textiles en un punto de artesanía o en una mesa de sastrería, sin necesidad de investigar nada.
 [*]Elige el animal en los detalles del proyecto o mientras el peluche esté sin acabar, o déjalo al azar y llévate una sorpresa. La mayoría de los animales de otros mods funcionan sin configurar nada.
 [*]Los niños irán a por uno por su cuenta. Los adultos, solo si se lo ordenas.
 [/list]
@@ -31,7 +31,7 @@ Llena tu colonia de peluches adorables. Tus colonos podrán coserlos, llevarlos 
 [*]Decide si quieres peluches de insectoides, mecanoides, drones y entidades.
 [*]Cambia el tamaño de los peluches u ocúltalos cuando alguien los lleve en la mano: sus efectos se mantienen.
 [*]Ajusta a tu gusto las bonificaciones y cuánto se reduce la manipulación.
-[*]Elige cuánto trabajo y cuánta tela cuesta fabricarlos.
+[*]Elige la cantidad de trabajo y de textiles que hace falta para fabricarlos.
 [/list]
 
 [hr][/hr]

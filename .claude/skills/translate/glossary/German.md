@@ -6,7 +6,7 @@ and vocabulary live in `l10n/languages/German.md`.
 
 | English | German | Grounding | Notes |
 |---|---|---|---|
-| plush toy, toy | Kuscheltier (n.), pl. Kuscheltiere | Coined: vanilla has no plush toy. The everyday word a German child uses and a toy shop's category name | One word for both English forms. Not Plüschtier or Stofftier (correct, less warm; Stofftier only defines it once, in the item description), not Spielzeug (any toy), never `ausgestopft` (vanilla's word, and it means taxidermy) |
+| plush toy, toy | Kuscheltier (n.), pl. Kuscheltiere | Coined: vanilla has no plush toy. The everyday word a German child uses and a toy shop's category name | One word for both English forms. Not Plüschtier (correct, less warm) or Stofftier (names cloth, and a toy can be leather or wool), not Spielzeug (any toy; it only defines the item once, in its description, as `Spielzeug in Tierform`), never `ausgestopft` (vanilla's word, and it means taxidermy) |
 | Plush Toys! (the mod's name, `PLT_SettingsCategory`) | Kuscheltiere! | the core term in the form a title takes, with the English name's exclamation mark | No Workshop page; the name shows in the settings list |
 | Plush Toys (mod name) | Kuscheltiere | the same word | |
 | toy play | mit Kuscheltier spielen | Coined after Biotech LearningDesireDef `Floordrawing` (auf dem Boden zeichnen), `Radiotalking` (über Funk reden) | Nominalised as `beim Spielen mit Kuscheltier` in the toy box line |
@@ -19,6 +19,7 @@ and vocabulary live in `l10n/languages/German.md`.
 | preteen, child | ältere Kinder, jüngere Kinder | Biotech `HumanlikePreTeenager.label` and Core `HumanlikeChild.label` are both `Kind` | The two size tooltips name the ages (9 to 12, under 9) so the rows can be told apart |
 | adult, baby | Erwachsener, Baby (pl. Babys) | Core Keyed `Adult`, `Babies` | |
 | cloth | Stoff | Core `Cloth.label` | |
+| textiles | Textilien (pl.) | Core ThingCategoryDef `Textiles.label` | The material group: cloth, leather, wool and the rest. Plural only, so an amount is `Die Menge an ...`, not `Wie viel ...` |
 | work to make | Herstellungsaufwand | Core `WorkToMake.label` | |
 | bill | Auftrag | Core Keyed `TabBills` | |
 | unfinished | unfertig | Core Keyed `UnfinishedItem`, Royalty `UnfinishedPiano.label` | `PLT_UnfinishedToyLabel` is `unfertiges {0}`: the toy is always neuter, and Core's `UnfinishedItem` would look the composed label's gender up, miss and print `unfertiger` |

@@ -21,6 +21,8 @@ and shared vocabulary: `l10n/languages/PortugueseBrazilian.md`.
 | manipulation / mood | manipulação / humor | Core `Manipulation.label`, `Mood.label` | |
 | preteen | pré-adolescente | Biotech `HumanlikePreTeenager.label` | |
 | cloth | pano | Core `Cloth.label` | never `tecido` |
+| textiles | têxteis (m. pl.) | Core `Textiles.label` (ThingCategoryDef) | The material group a toy is made from. Never `tecidos`, which would leave out leather |
+| leather / wool (page) | couro / lã | Core `Leathers.label` "couros", `Wools.label` "lãs" (ThingCategoryDef); singular as in `Leather_Plain.label` "couro liso", `WoolSheep.label` "lã de ovelha" | Singular mass nouns in prose |
 | crafting spot | ponto de fabricação | Core `CraftingSpot.label` | |
 | tailor bench | mesa de alfaiate | Core `HandTailoringBench.label`, `ElectricTailoringBench.label` | |
 | bill / details | tarefa / detalhes | Core Keyed `TabBills`, `Details` | |
