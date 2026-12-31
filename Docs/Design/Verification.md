@@ -328,7 +328,9 @@ Proved by the probe's checks:
   salmon, a marlin and a guppy toy lie under the size ladder and are held by an adult each,
   one fish apiece with the ribbon on its body, facing as the animal toys beside them do, and
   the god mode picker lists the fish among the animals by name. The fit, the centre and the
-  outline checks pass with the fish's art among the looks they measure. Not seen: a fishing
-  mod's fish, and the cell without Odyssey.
+  outline checks pass with the fish's art among the looks they measure. With Vanilla Fishing
+  Expanded loaded as well the same checks pass on 32 fish, the cell reads "Fish (32)
+  (Odyssey)" and the mod's fish, the lobster among them, stand in the picker facing as the
+  rest do. Not seen: the cell without Odyssey, with that mod's fish or with none.
 
 What the probe cannot show is checked by eye in a colony and is not recorded here.

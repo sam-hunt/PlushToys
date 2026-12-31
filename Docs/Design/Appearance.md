@@ -188,8 +188,8 @@ fish, in place of steps 1 to 3 and the facing of step 4.
   as any animal does, and none is unsupported.
 - Every fish in both sets is drawn head to the west, where an animal's side view faces east,
   so a fish's face is mirrored and a fish toy faces as the others do.
-- **Verify:** another mod's fish drawn facing east would come out backwards, and no fishing
-  mod's fish have been looked at in game. The game's own have (section 15).
+- **Verify:** another mod's fish drawn facing east would come out backwards. The game's own
+  and Vanilla Fishing Expanded's have been looked at in game (section 15).
 
 Facts that shape this:
 
