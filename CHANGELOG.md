@@ -18,9 +18,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-31
+
 ### Changed
 
-- A plush toy can now be made from leather, wool and other textiles as well as cloth, mixed freely. A toy's bill takes cloth only until you tick other textiles in its details. Human leather cannot be used.
+- Plush toys can now be made from any textile except human leather. Bills use only cloth until you allow others in their details.
 
 ## [1.1.0] - 2026-12-30
 
@@ -59,6 +61,7 @@ Initial release.
 - Machine-assisted translations for nine languages.
 - Requires RimWorld 1.7; 1.6 is not supported.
 
-[Unreleased]: https://github.com/sam-hunt/PlushToys/compare/v1.1.0...HEAD
+[Unreleased]: https://github.com/sam-hunt/PlushToys/compare/v1.2.0...HEAD
+[1.2.0]: https://github.com/sam-hunt/PlushToys/releases/tag/v1.2.0
 [1.1.0]: https://github.com/sam-hunt/PlushToys/releases/tag/v1.1.0
 [1.0.0]: https://github.com/sam-hunt/PlushToys/releases/tag/v1.0.0

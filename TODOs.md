@@ -1,8 +1,6 @@
 # TODOs
 
-- update the steam workshop description localizations with the artist credit line
-
-## Future maybes
+## Future maybes?
 
 - **Show-off bubble with the toy really held:** specified in `Docs/Specs/DynamicShowOffBubble.md`, not built. Until then the show-off symbol is the fixed thrumbo silhouette with its bow.
   - **Ribbon in the game's own icons** (Gear tab, trade rows, the info card): deferred, to be built with or after the bubble, since it is the same baked picture handed over as `UIIconOverride` (the spec's section 9, Design.md 4.8).
