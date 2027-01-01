@@ -18,7 +18,7 @@ blind read of the Spanish alone. Shared mechanics and vocabulary are in
 | holding (a toy) | con un peluche en la mano; llevar | coined | Label shape as Core `EnvironmentCold` (`con frío`) |
 | held (layer) | en la mano | coined | Vanilla layers name a place on the body (`piel`, `ojos`) |
 | toys not being held | peluches que nadie lleva | coined | The tooltips name the ground and storage (`en el suelo o almacenado`). Not `peluches sueltos` (loose from what?) |
-| toy types | categorías (the six toggles, the section) / tipos (the counted kinds) | coined | One word for both contradicts itself in `PLT_ToyTypesSummaryNone` |
+| toy types | categorías (the seven toggles, the section) / tipos (the counted kinds) | coined | One word for both contradicts itself in `PLT_ToyTypesSummaryNone` |
 | older (a look) | con más años | coined | Needs no agreement and suits an animal or a machine. `mayor` also reads as "larger" |
 | holder | portador | Core `Apparel_ArmorMarineHelmetPrestige.description` | |
 | bill | proyecto | Core Keyed `TabBills`, `AddBill` | Counterintuitive; not `orden` or `factura` |
@@ -34,6 +34,7 @@ blind read of the Spanish alone. Shared mechanics and vocabulary are in
 | learning rate bonus / learning rate | Bonificación de tasa de aprendizaje / Tasa de aprendizaje; `ritmo de aprendizaje` in the activity's description | Biotech `SchoolDesk` statLabel, `Blackboard` inspectString and `Blackboard.description` | |
 | preteen | preadolescente | Biotech `HumanlikePreTeenager.label` | |
 | insectoids, mechanoids, dryads, entities, drones | insectoides, mecanoides, dríadas, entidades, drones | Biotech Keyed `MechsSection`, Ideology `DryadPlural`, Anomaly `EntitiesSection`, Odyssey `Drone.label` | |
+| fish | peces | Odyssey `Fish.label` | Not `pescado`, which is fish as food |
 | cells, `c` | casillas, `{0} c` | Core `MoveSpeed.description`, `MoveSpeed.formatString` (`{0} c/s`, spaced) | |
 | raider / blunt weapon | asaltante / arma contundente | Ideology `Raider.label` (MemeDef), Core `Apparel_AdvancedHelmet.description` | |
 | Rename / Misc / Default | Renombrar / Varios / Por defecto | Core Keyed `RenameAnimal`, `MiscRecordsCategory`, `Default` | |

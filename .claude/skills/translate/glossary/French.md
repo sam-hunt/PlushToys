@@ -31,11 +31,12 @@ Machine-assisted, pending native review. Mechanics and shared vocabulary:
 | learning rate bonus | bonus d'apprentissage | Biotech `CompStatEntrySchoolDesk.statLabel` | `Bonus de repos` is its twin |
 | manipulation, mood | manipulation, humeur | Core `Manipulation.label`, `Mood.label` | |
 | insectoid, mechanoid, dryad, entity, drone | insectoïde, mécanoïde, dryade, entité, drone | Core `Spelopede.description`, `Mechanoid.pawnSingular`; Keyed `DryadPlural`; Anomaly `Entities.label`; Odyssey `Drone.label` | |
+| fish | poissons | Odyssey `Fish.label` | |
 | raider | pillard | Core prose, 39 uses against 13 of `pilleur` | |
 | requires X | nécessite X | Anomaly Keyed `HoldingPlatformRequiresStrength` | |
 | c (cells) | c, spaced | Core `MoveSpeed.formatString` `{0} c/s` | |
 | rest rate | taux de repos | Core `RestRateMultiplier.label` `multiplicateur de taux de repos` | |
-| toy type (toggled category) | type | coined | the six toggles only |
+| toy type (toggled category) | type | coined | the seven toggles only |
 | toy type (counted kind) | modèle | coined | the numbers in the summaries; `type` would clash with the toggles |
 | force target to wear | Obliger la cible à porter | Core Keyed `ForceTargetToWear` | cited on the Workshop page |
 | storage | stockée(s) | plain French, `Zones de stockage` in Core Keyed `StockpilePlural` | `un stockage` is not idiomatic |

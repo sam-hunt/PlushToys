@@ -178,6 +178,12 @@
   <!-- EN: When enabled, new toys can look like drones. When disabled, they cannot. Default: {0}. -->
   <PLT_ToyTypeDronesDesc>Если включено, новые игрушки смогут изображать дронов. Если отключено, таких игрушек больше не появится. По умолчанию: {0}.</PLT_ToyTypeDronesDesc>
 
+  <!-- EN: Fish -->
+  <PLT_ToyTypeFish>Рыбы</PLT_ToyTypeFish>
+
+  <!-- EN: When enabled, new toys can look like fish. When disabled, they cannot. Default: {0}. -->
+  <PLT_ToyTypeFishDesc>Если включено, новые игрушки смогут изображать рыб. Если отключено, таких игрушек больше не появится. По умолчанию: {0}.</PLT_ToyTypeFishDesc>
+
   <!-- EN: Hide undiscovered entities -->
   <PLT_HideUndiscoveredEntities>Скрывать необнаруженных тварей</PLT_HideUndiscoveredEntities>
 

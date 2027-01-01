@@ -33,6 +33,7 @@ mod's terms and decisions; mechanics and shared vocabulary live in
 | entities | твари | Anomaly `Entities.pawnsPlural` | `тёмные феномены` is the faction and the codex section |
 | (un)discovered entity | (не)обнаруженная тварь; `Скрывать необнаруженных тварей` | Anomaly Keyed `VoidMonolithRequiresDiscoveryShort` `Необнаруженные твари`, `MessageEntityDiscovered` `Обнаружена новая тварь` | The codex tile (`UndiscoveredEntity`) says `Тварь не найдена`, a sentence that does not fit a label |
 | insectoids / mechanoids / dryads / drones | инсектоиды / механоиды / дриады / дроны | Core, Ideology `DryadPlural`, Odyssey `Drone_*` | |
+| fish | рыбы (acc. рыб) | Odyssey `Fish.label` | |
 | downed | обездвижен | Anomaly Keyed `EntityDowned`, Biotech `MechControllerDowned` | |
 | tainted | снято с трупа | Core Keyed `WasWornByCorpse`, `NotTainted` | |
 | raider / the colony | налётчик / поселение | Biotech `Difficulty_ChildRaidersAllowed_Label`; upstream row | |

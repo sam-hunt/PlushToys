@@ -35,6 +35,7 @@ common vocabulary live in `l10n/languages/Korean.md`.
 | downed | 쓰러짐 | Core `Downed.label` | |
 | styling station | 화장대 | Ideology `StylingStation.label` | |
 | insectoid / mechanoid / dryad / entity / drone | 곤충 / 메카노이드 / 나무지기 / 실체 / 드론 | Core `Insect.pawnSingular`, `Mechanoid.label`; Ideology `DryadPlural`; Anomaly `EntitiesSection`; Odyssey `Drone.label` | |
+| fish | 물고기 | Odyssey `Fish.label` | Not 생선, which is fish as food |
 | raider | 습격자 | Core `Difficulty_RaidLootPointsFactor_Info` | |
 | prisoner | 수감자 | Core `Prisoner` | |
 | blunt weapon | 둔기 | Core weapon tool labels | |

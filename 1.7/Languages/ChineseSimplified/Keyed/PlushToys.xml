@@ -178,6 +178,12 @@
   <!-- EN: When enabled, new toys can look like drones. When disabled, they cannot. Default: {0}. -->
   <PLT_ToyTypeDronesDesc>启用后，新玩偶可以做成无人机的样子。禁用后，新玩偶不会做成无人机。默认：{0}。</PLT_ToyTypeDronesDesc>
 
+  <!-- EN: Fish -->
+  <PLT_ToyTypeFish>鱼类</PLT_ToyTypeFish>
+
+  <!-- EN: When enabled, new toys can look like fish. When disabled, they cannot. Default: {0}. -->
+  <PLT_ToyTypeFishDesc>启用后，新玩偶可以做成鱼类的样子。禁用后，新玩偶不会做成鱼类。默认：{0}。</PLT_ToyTypeFishDesc>
+
   <!-- EN: Hide undiscovered entities -->
   <PLT_HideUndiscoveredEntities>隐藏未发现的实体</PLT_HideUndiscoveredEntities>
 

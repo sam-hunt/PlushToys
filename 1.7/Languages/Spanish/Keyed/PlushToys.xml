@@ -178,6 +178,12 @@
   <!-- EN: When enabled, new toys can look like drones. When disabled, they cannot. Default: {0}. -->
   <PLT_ToyTypeDronesDesc>Cuando esté activado, los peluches nuevos podrán tener forma de dron. Cuando esté desactivado, no podrán. Por defecto: {0}.</PLT_ToyTypeDronesDesc>
 
+  <!-- EN: Fish -->
+  <PLT_ToyTypeFish>Peces</PLT_ToyTypeFish>
+
+  <!-- EN: When enabled, new toys can look like fish. When disabled, they cannot. Default: {0}. -->
+  <PLT_ToyTypeFishDesc>Cuando esté activado, los peluches nuevos podrán tener forma de pez. Cuando esté desactivado, no podrán. Por defecto: {0}.</PLT_ToyTypeFishDesc>
+
   <!-- EN: Hide undiscovered entities -->
   <PLT_HideUndiscoveredEntities>Ocultar las entidades no descubiertas</PLT_HideUndiscoveredEntities>
 

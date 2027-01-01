@@ -178,6 +178,12 @@
   <!-- EN: When enabled, new toys can look like drones. When disabled, they cannot. Default: {0}. -->
   <PLT_ToyTypeDronesDesc>Wenn aktiviert, können neue Kuscheltiere Drohnen darstellen. Wenn deaktiviert, gibt es keine neuen Drohnen-Kuscheltiere. Standard: {0}.</PLT_ToyTypeDronesDesc>
 
+  <!-- EN: Fish -->
+  <PLT_ToyTypeFish>Fische</PLT_ToyTypeFish>
+
+  <!-- EN: When enabled, new toys can look like fish. When disabled, they cannot. Default: {0}. -->
+  <PLT_ToyTypeFishDesc>Wenn aktiviert, können neue Kuscheltiere Fische darstellen. Wenn deaktiviert, gibt es keine neuen Fisch-Kuscheltiere. Standard: {0}.</PLT_ToyTypeFishDesc>
+
   <!-- EN: Hide undiscovered entities -->
   <PLT_HideUndiscoveredEntities>Unentdeckte Entitäten ausblenden</PLT_HideUndiscoveredEntities>
 

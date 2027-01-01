@@ -15,7 +15,7 @@ and shared vocabulary: `l10n/languages/PortugueseBrazilian.md`.
 | toy box | caixa de brinquedo | Biotech `ToyBox.label` | |
 | learning rate (toy box line, toy play description) | taxa de aprendizado | Biotech `Blackboard` inspectString | |
 | learning rate bonus (slider) | Bônus no fator de aprendizado | Biotech `LearningRateFactor.label` "fator de aprendizado" | The slider changes this stat |
-| toy types / the six toggles | tipos de pelúcia / categorias | coined | `tipos` counts the individual kinds; the toggles are categories in `PLT_ToyTypesSummaryNone` |
+| toy types / the seven toggles | tipos de pelúcia / categorias | coined | `tipos` counts the individual kinds; the toggles are categories in `PLT_ToyTypesSummaryNone` |
 | fainter | com traços mais finos | coined | Outline weight, not faded colour, so not `apagadas` |
 | rest rate | taxa de descanso | Core `RestRateMultiplier.label` "multiplicador de taxa de descanso" | |
 | manipulation / mood | manipulação / humor | Core `Manipulation.label`, `Mood.label` | |
@@ -31,6 +31,7 @@ and shared vocabulary: `l10n/languages/PortugueseBrazilian.md`.
 | downed | abatido | Core `Downed.label` | |
 | styling station | estação de estilismo | Ideology `StylingStation.label` | |
 | insectoid / mechanoid / dryad / entity / drone | insetoide / mecanoide / dríade / entidade / drone | Core `DefeatedInsectHive` stage label; Biotech Keyed `Mechanoid`; Ideology `DryadPlural`; Anomaly `Entities.label`; Odyssey `Drone_Hunter.label` | |
+| fish | peixes | Odyssey `Fish.label` | |
 | storage | armazenamento | Core Keyed `MessageAlreadyInStorage` | |
 | work to make | trabalho para fazer | Core `WorkToMake.label` | |
 | Show ... (toggle) | Exibir ... | Core Keyed `ShowApparel`, `ShowHeadgear` | |

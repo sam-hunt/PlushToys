@@ -31,6 +31,7 @@ review. Shared mechanics and vocabulary: `l10n/languages/ChineseTraditional.md`.
 | downed | 倒地 | Core `Downed.label` | |
 | styling station | 梳妝台 | Ideology `StylingStation.label` | |
 | insectoid / mechanoid / dryad / entity / drone | 蟲族 / 機械族 / 樹精 / 實體 / 無人機 | Core `Spelopede.description`, `Mechanoid.label`; Ideology `DryadPlural`; Anomaly `Entities.label`; Odyssey `Drone.label` | |
+| fish | 魚類 | Odyssey `Fish.label` 魚 | 類 marks the category |
 | raider | 襲擊者 | Core `GameplayTips.DroppingChunksWillForceDoorsOpen` | |
 | blunt weapon | 鈍擊武器 | Core `BluntDamageMultiplier.description` | |
 | apparel | 衣物 | Core `Apparel.label` | |

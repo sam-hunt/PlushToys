@@ -44,6 +44,7 @@ Chinese labels do not inflect.
 | pastel | 淡色 | Core `Structure_Pink` 淡粉, `Structure_YellowPastel` 淡黄 | |
 | insectoids | 虫族 | Core `Insect.pawnsPlural` | |
 | mechanoids / dryads / entities / drones | 机械族 / 树精 / 实体 / 无人机 | Core `Mechanoid.pawnsPlural`, Ideology `DryadPlural`, Anomaly `EntitiesSection`, Odyssey `Drone.label` | |
+| fish | 鱼类 | Odyssey `Fish_*` species labels (鲈鱼) | Not `Fish.label` 渔获, which is the catch |
 | raiders | 袭击者 | Biotech `Difficulty_ChildRaidersAllowed_Label` 儿童袭击者 | |
 | cells, `{0}c` | 格 | Core `CrawlSpeed.formatString` {0}格/秒 | |
 | Never / Any time | 从不 / 随时 | Core Keyed `Never`; 随时 is plain usage (Ideology has 任意时候) | |

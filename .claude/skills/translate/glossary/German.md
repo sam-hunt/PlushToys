@@ -28,6 +28,7 @@ and vocabulary live in `l10n/languages/German.md`.
 | styling station | Styling-Station | Ideology `StylingStation.label` | |
 | insectoids | Insekten | Core FactionDef `Insect.pawnsPlural` (English: insects) | Vanilla German calls these creatures Insekten; the noun `Insektoid` occurs once, for an implanter |
 | mechanoids, dryads, entities, drones | Mechanoiden, Dryaden, Entitäten, Drohnen | Core `Mechanoid.pawnsPlural`, Ideology Keyed `DryadPlural`, Anomaly `Entities.label`, Odyssey `Drone_Hunter.labelPlural` | |
+| fish | Fische, Fisch-Kuscheltier | Odyssey `Fish.label` | |
 | cells, c | Zellen | Core `MoveSpeed.description` | Written out: vanilla abbreviates to `Z` only inside `Z/s` |
 | requires {0} | benötigt {0} | Anomaly Keyed `HoldingPlatformRequiresStrength` | |
 | Misc | Diverses | Core `Misc.label` | |
@@ -51,7 +52,7 @@ and vocabulary live in `l10n/languages/German.md`.
   into `Raupen`, and the first row loaded for a key wins, so a mod cannot
   correct it. A new animal whose compound form differs gets a row, with the exact label as
   its key.
-- **Types:** `Kuscheltierarten` are the single kinds that are counted (Husky, Elch). The six
+- **Types:** `Kuscheltierarten` are the single kinds that are counted (Husky, Elch). The seven
   toggles are `Kategorien`, under the heading `Vorlagen für neue Kuscheltiere`.
 - **Fainter toys:** weaker outlines (`schwächer`, `schlechter zu erkennen`), not `blasser`,
   which means faded colour.

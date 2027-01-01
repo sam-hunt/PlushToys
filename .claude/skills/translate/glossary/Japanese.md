@@ -36,6 +36,7 @@ Machine-assisted first pass, pending native review. Shared mechanics and vocabul
 | pastel | パステルカラー | Core `Structure_*Pastel` パステル〜 | |
 | insectoid | 虫 | Core `Insect.pawnSingular`, `CorpsesInsect.label` | |
 | mechanoid / dryad / drone | メカノイド / ドライアド / ドローン | Core, Ideology `DryadPlural`, Odyssey `Drone.label` | |
+| fish | 魚 | Odyssey `Fish.label` | |
 | entity | 「存在」 | Anomaly `Entities.label` | The brackets are part of vanilla's term |
 | undiscovered entity | 未知の「存在」 | Anomaly Keyed `UndiscoveredEntity` | In a sentence, まだ発見していない「存在」 (Anomaly Keyed `UndiscoveredItemDesc`) |
 | outfit stand | 衣服スタンド | Odyssey `Building_OutfitStand.label` | The kid outfit stand is 子供服スタンド |

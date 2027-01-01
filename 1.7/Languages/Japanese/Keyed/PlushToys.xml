@@ -178,6 +178,12 @@
   <!-- EN: When enabled, new toys can look like drones. When disabled, they cannot. Default: {0}. -->
   <PLT_ToyTypeDronesDesc>有効にすると,新しいぬいぐるみがドローンの姿になることがあります.無効にすると,ドローンの姿にはなりません.デフォルト: {0}.</PLT_ToyTypeDronesDesc>
 
+  <!-- EN: Fish -->
+  <PLT_ToyTypeFish>魚</PLT_ToyTypeFish>
+
+  <!-- EN: When enabled, new toys can look like fish. When disabled, they cannot. Default: {0}. -->
+  <PLT_ToyTypeFishDesc>有効にすると,新しいぬいぐるみが魚の姿になることがあります.無効にすると,魚の姿にはなりません.デフォルト: {0}.</PLT_ToyTypeFishDesc>
+
   <!-- EN: Hide undiscovered entities -->
   <PLT_HideUndiscoveredEntities>未知の「存在」を非表示</PLT_HideUndiscoveredEntities>
 
