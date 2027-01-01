@@ -8,8 +8,10 @@ every item marked Proposed. It is not a specification of the current build:
   decompile-verified call paths live in the header comment of the file they describe
   (`CLAUDE.md`, "Where documentation lives") and are kept current there. This design is updated
   when a decision changes, not when a value is tuned.
-- A part known to have moved since the first cut carries a **Changed** marker, and the list
-  below names them all. Anything else may still have drifted; check the file header.
+- **It describes the current state, and git holds the history.** When a decision changes, its
+  text is rewritten to say what is true now, with no note of what it replaced. The **Changed**
+  markers and the "Since the first cut" list below predate this rule and take no new entries.
+- Any part may have drifted from the code; check the file header.
 - Section 15 lists what the visual probe showed.
 
 ## Status markers
@@ -18,7 +20,7 @@ every item marked Proposed. It is not a specification of the current build:
 |---|---|
 | **Decided** | Made by the maintainer, on 2026-12-13 unless the text says otherwise. |
 | **Proposed** | The lead's recommendation. Built, and still open to change. |
-| **Changed** | Decided differently after the first cut. The text gives the current state and says what it replaced. |
+| **Changed** | Decided differently after the first cut. The text gives the current state and says what it replaced. No longer added. |
 | **Rejected** | Considered and dropped, with the reason. |
 | **Verify** | Can only be settled in a running game. Everything else was read from the decompile. |
 

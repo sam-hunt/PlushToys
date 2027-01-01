@@ -240,11 +240,10 @@ vanilla skips then.
 
 ## 8. Documents to update with the build
 
-- `Docs/Design/Effects.md`, section 7, item 6 ("Showed off"): a **Changed** sub-point with
-  what was decided and why, and the rejected ways above.
+- `Docs/Design/Effects.md`, section 7, item 6 ("Showed off"): a sub-point with what
+  was decided and why, and the rejected ways above.
 - `Docs/Design/Integration.md`: one row in section 11's table; the symbol's line in
   section 13.
-- `Docs/Design.md`: an entry in "Since the first cut".
 - `Docs/Design/Verification.md`, section 15: what the probe showed. What is left for a
   colony goes in `TODOs.md`, under the check by eye.
 - The header comments of the files touched (`Defs/InteractionDefs/ShowOffToy.xml` and the
