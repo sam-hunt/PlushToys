@@ -28,7 +28,7 @@ Llena tu colonia de peluches adorables. Tus colonos podrán coserlos, llevarlos 
 [hr][/hr]
 [h1]Ajustes[/h1]
 [list]
-[*]Decide si quieres peluches de insectoides, mecanoides, drones y entidades.
+[*]Decide si quieres peluches de peces, insectoides, mecanoides, drones y entidades.
 [*]Cambia el tamaño de los peluches u ocúltalos cuando alguien los lleve en la mano: sus efectos se mantienen.
 [*]Ajusta a tu gusto las bonificaciones y cuánto se reduce la manipulación.
 [*]Elige la cantidad de trabajo y de textiles que hace falta para fabricarlos.
@@ -39,7 +39,7 @@ Llena tu colonia de peluches adorables. Tus colonos podrán coserlos, llevarlos 
 [list]
 [*]Puedes añadirlo sin problemas a una partida ya empezada, pero quitarlo después puede dar errores.
 [*]Compatible de serie con Combat Extended, Simple Baby Carry, The Sims Traits, Toddlers y Vanilla Expanded Framework.
-[*]Con los DLC da más de sí: Biotech (niños), Ideology (tinte y dríadas), Anomaly (entidades) y Odyssey (drones).
+[*]Con los DLC da más de sí: Biotech (niños), Ideology (tinte y dríadas), Anomaly (entidades) y Odyssey (peces y drones).
 [/list]
 
 [hr][/hr]

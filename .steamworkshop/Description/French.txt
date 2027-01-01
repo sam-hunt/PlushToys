@@ -28,7 +28,7 @@ Vos colons peuvent désormais coudre d'adorables peluches à l'image des animaux
 [hr][/hr]
 [h1]Paramètres[/h1]
 [list]
-[*]Autorisez ou excluez les insectoïdes, les mécanoïdes, les drones et les entités.
+[*]Autorisez ou excluez les poissons, les insectoïdes, les mécanoïdes, les drones et les entités.
 [*]Changez la taille des peluches à l'écran, ou masquez celles qu'on tient en main : leurs effets restent actifs.
 [*]Ajustez les bonus et le malus de manipulation.
 [*]Réglez la quantité de travail et de textiles nécessaire à la fabrication.
@@ -39,7 +39,7 @@ Vos colons peuvent désormais coudre d'adorables peluches à l'image des animaux
 [list]
 [*]Vous pouvez ajouter ce mod à une partie en cours, mais il est déconseillé de le retirer ensuite.
 [*]Prise en charge intégrée de Combat Extended, Simple Baby Carry, The Sims Traits, Toddlers et Vanilla Expanded Framework.
-[*]Fonctionnalités supplémentaires avec Biotech (enfants), Ideology (teinture, dryades), Anomaly (entités) et Odyssey (drones).
+[*]Fonctionnalités supplémentaires avec Biotech (enfants), Ideology (teinture, dryades), Anomaly (entités) et Odyssey (poissons, drones).
 [/list]
 
 [hr][/hr]
