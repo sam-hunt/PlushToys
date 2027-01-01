@@ -31,14 +31,13 @@ Worn apparel touches none of that code.
   including modded gloves. Two toys do conflict, which gives one toy per pawn.
 - No vanilla or DLC apparel uses the `Hands` group. In the human body it holds the hand and its
   five fingers on each side (the arm is `Arms`). On our own layer the group means two things:
-  - The pawn needs at least one hand or finger left to hold a toy (`HasPartsToWear`).
-    **Changed:** a hand inside an artificial arm counts. A bionic, archotech or prosthetic
-    arm goes on the shoulder and the game marks every part under it missing, the hand and
-    fingers included, so by vanilla's test a pawn with both arms replaced has no hand. A
-    postfix on `ApparelUtility.HasPartsToWear` says yes for the toy when a part of its group
-    sits under an added part (`HediffSet.AncestorHasDirectlyAddedParts`, the test vanilla's
-    capacity maths uses for such a part). The first cut left such a pawn unable to hold a
-    toy.
+  - The pawn needs at least one hand or finger left to hold a toy (`HasPartsToWear`). A hand
+    inside an artificial arm counts. A bionic, archotech or prosthetic arm goes on the shoulder
+    and the game marks every part under it missing, the hand and fingers included, so by
+    vanilla's test a pawn with both arms replaced has no hand. A postfix on
+    `ApparelUtility.HasPartsToWear` says yes for the toy when a part of its group sits under an
+    added part (`HediffSet.AncestorHasDirectlyAddedParts`, the test vanilla's capacity maths
+    uses for such a part).
   - The toy takes a quarter of every sharp, blunt or heat hit to a hand or finger
     (`ArmorUtility`, a direct group match), and is destroyed at 0 hit points.
   - **With Combat Extended** the armour maths is CE's own (`ArmorUtilityCE`), which reaches
@@ -70,7 +69,7 @@ One def, `PLT_PlushToy`, `thingClass` `PlushToys.PlushToy` (a subclass of `Appar
   stay: a toy left outdoors wears down and an unwanted one can be burned.
 - `CompColorable` stays (setting `Apparel.DesiredColor` logs an error without it). The
   animal's art ignores the toy's own colour; it is the colour of the toy's ribbon (section
-  4.8, **Changed**: the first cut had no ribbon and a dyed toy looked unchanged).
+  4.8).
 - `thingCategories`: `ApparelMisc`. `tradeTags`: `Clothing` (section 3.7). No `apparel.tags`, no
   `defaultOutfitTags`.
 - Not made from stuff. `stackLimit` 1. `tradeNeverGenerateStacked` true. `smeltable` false.
@@ -91,7 +90,7 @@ One def, `PLT_PlushToy`, `thingClass` `PlushToys.PlushToy` (a subclass of `Appar
 | `developmentalStageFilter` | `Baby, Child, Adult` | default is Adult only; every wear path checks it, and life-stage changes drop apparel whose filter excludes the new stage. No vanilla apparel lists `Baby`. The field is on the loaded def and another mod can rewrite it: see Toddlers below. |
 | `wearPerDay` | 0 | no daily wear-out |
 | `careIfDamaged` | false | no tattered apparel thought |
-| `careIfWornByCorpse` | true (**Changed**) | a toy is tainted by its holder's death, as clothes are; see below |
+| `careIfWornByCorpse` | true | a toy is tainted by its holder's death, as clothes are; see below |
 | `countsAsClothingForNudity` | false | Ideology "covered" precepts ignore layers and would count it as clothing |
 | `canBeDesiredForIdeo` | false | never an ideoligion's desired apparel |
 | `canBeGeneratedToSatisfyWarmth` | false | safeguard |
@@ -101,25 +100,23 @@ One def, `PLT_PlushToy`, `thingClass` `PlushToys.PlushToy` (a subclass of `Appar
 `apparel.drawData` and `apparel.parentTagDef` are read only on the `wornGraphicPath` branch, so
 they do nothing here; the node properties carry both.
 
-**The stage filter under Toddlers (Proposed 2026-12-22).** Toddlers decides what a baby may
-wear by rewriting `developmentalStageFilter` on the loaded apparel defs, at startup and
-whenever its settings are written: every def that lists `Child`, from any mod, loses `Baby`
-unless its "Baby apparel" setting allows it, and by default that is a short list of its own.
-A toddler is the Baby stage too. So with Toddlers no baby or toddler could hold a toy: Force
-wear was refused and `Pawn_ApparelTracker.Wear` logged a warning and left the toy unworn.
-`ToddlersCompat.KeepToyForBabies` puts `Baby` back on the toy's def, at every play-data load
-and from a postfix on Toddlers' method (found by name), which covers either load order and
-a change of its setting. The patch that hands generated children a toy (section 3.7) asks
-the filter before it makes one, as it asks for the body parts, so a filter narrowed by
-anything else costs no warning and no stray toy.
+**The stage filter under Toddlers (Proposed 2026-12-22).** Toddlers decides what a baby may wear
+by rewriting `developmentalStageFilter` on the loaded apparel defs, at startup and whenever its
+settings are written: every def that lists `Child`, from any mod, loses `Baby` unless its "Baby
+apparel" setting allows it, and by default that is a short list of its own. A toddler is the
+Baby stage too. So with Toddlers alone no baby or toddler could hold a toy: Force wear would be
+refused and `Pawn_ApparelTracker.Wear` would log a warning and leave the toy unworn.
+`ToddlersCompat.KeepToyForBabies` puts `Baby` back on the toy's def, at every play-data load and
+from a postfix on Toddlers' method (found by name), which covers either load order and a change
+of its setting. The patch that hands generated children a toy (section 3.7) asks the filter
+before it makes one, as it asks for the body parts, so a filter narrowed by anything else costs
+no warning and no stray toy.
 
-**Tainted toys (Changed, by the maintainer on 2026-12-14; the first cut set
-`careIfWornByCorpse` false so that a toy was never tainted).** `Apparel.Notify_PawnKilled` sets
-the tainted flag on a held toy, and so does a holder rising as a corpse-like mutant. Both
-read `careIfWornByCorpse` at each death, so the "Taint toys on death" setting (Decided
-2026-12-19, on by default) is that field written on the loaded def and needs no patch.
-Switched off, a death leaves the toy clean; a toy already tainted stays tainted. What the
-flag brings, all of it vanilla:
+**Tainted toys (Decided 2026-12-14).** `Apparel.Notify_PawnKilled` sets the tainted flag on a
+held toy, and so does a holder rising as a corpse-like mutant. Both read `careIfWornByCorpse` at
+each death, so the "Taint toys on death" setting (Decided 2026-12-19, on by default) is that
+field written on the loaded def and needs no patch. Switched off, a death leaves the toy clean;
+a toy already tainted stays tainted. What the flag brings, all of it vanilla:
 
 - The tainted mark on the label and in the inspect text, a tenth of the market value
   (`StatPart_WornByCorpse`), and no sale to any trader (`TradeUtility.PlayerSellableNow`).
@@ -148,14 +145,14 @@ downed pawn keeps the toy in its hand. A postfix there drops the toy beside the 
   too, and not for a baby, which is always downed.
 - Only on a map, as for a weapon: a holder who dies or is downed in a caravan or a
   container keeps the toy. A captured or traded pawn keeps it as well, with its clothes.
-- **Forbidden only for a hostile holder (Changed 2026-12-21).** A toy its holder lets go
-  of, here or by losing its hands (section 3.4), lands forbidden only when the holder's
-  faction is hostile to the player. That is vanilla's own test for apparel a pawn swaps for
-  another piece (`Pawn_ApparelTracker.Wear`) and for a thing dropped from a pawn's hands
+- **Forbidden only for a hostile holder.** A toy its holder lets go of, here or by losing its
+  hands (section 3.4), lands forbidden only when the holder's faction is hostile to the player.
+  That is vanilla's own test for apparel a pawn swaps for another piece
+  (`Pawn_ApparelTracker.Wear`) and for a thing dropped from a pawn's hands
   (`Pawn_CarryTracker.TryDropCarriedThing`), and a toy is both. So a colonist's toy can be
-  hauled and taken up again, as can a visitor's, a quest child's or a faction-less
-  holder's, and a raider's lies forbidden like the weapon beside it. It replaced "forbidden
-  unless the holder is the player's", a test no vanilla drop uses.
+  hauled and taken up again, as can a visitor's, a quest child's or a faction-less holder's, and
+  a raider's lies forbidden like the weapon beside it.
+  - **Rejected: forbidden unless the holder is the player's.** No vanilla drop uses that test.
   - **Rejected: vanilla's weapon rule.** A dropped weapon is forbidden whoever dropped it,
     but that leans on the pawn fetching the weapon again once it is up, by a job that can
     ignore the flag. Nothing fetches a toy (below), so a colonist child's toy would lie
@@ -181,9 +178,9 @@ Saved in `ExposeData`:
 
 - `PawnKindDef kind` (`Scribe_Defs`, so it survives mod list changes)
 - `ThingDef item` (`Scribe_Defs`, saved as `toyItem` beside `toyKind`), the fish of a fish toy
-  (section 4.1, **Changed** 2027-01-01). A look has a kind or an item, never both. A save from
-  before fish has no such node and loads unchanged.
-- `int lifeStageIndex` (always 0 in the first cut, stored for later)
+  (section 4.1). A look has a kind or an item, never both. A save without the node (from a
+  version before fish) loads unchanged.
+- `int lifeStageIndex` (the life stage whose art the look is, section 4.1)
 - `bool female`, `int altIndex` (-1 for none)
 - `string nickname` (null for none) and `bool nicknameTyped` (section 4.5)
 
@@ -204,7 +201,7 @@ Behaviour:
   same at that moment (no owner, not yet spawned) and placing the toy there would double-spawn
   it. Instead a Harmony prefix on `Notify_LostBodyPart` handles each worn toy that no longer
   passes `HasPartsToWear`: `TryDrop` at the pawn when it is on a map (forbidden only for a
-  hostile holder, section 3.3; **Changed**), else `TryMoveToInventory`. Vanilla's loop then finds nothing of ours
+  hostile holder, section 3.3), else `TryMoveToInventory`. Vanilla's loop then finds nothing of ours
   to remove. A holder whose arms are artificial keeps the toy (section 3.2) until the arm
   itself is lost.
   - **Rejected (2026-12-21): destroying the toy, as a rule or as a setting.** Vanilla's
@@ -223,16 +220,16 @@ Behaviour:
   `InitFakePawn_HookForMods` applies it to the rebuilt toy. The fake pawn's apparel is added
   without `Wear`, so it gets no hediff and the toy has no wearer. A statue saved before this
   existed, or whose animal's mod is gone, keeps the rolled look. Drawing is in section 5.
-  - **Changed (2026-12-23; Proposed): the nickname is kept, and the statue's description
-    names the toy.** The first cut dropped the nickname, and nothing of a statue showed it:
-    the fake pawn is private to `CompStatue` and only ever drawn, and every text a statue
-    has (its title, the description in its Art tab, the "Subject" line of its inspect pane)
-    is built from the subject pawn alone. The snapshot now carries the nickname to the
-    rebuilt toy, and a postfix on `CompStatue.GenerateImageDescription` ends the description
-    with one sentence from the `PLT_StatueToy` rule pack: "The statue holds a husky plush
-    toy named Bella in one hand." It is resolved with the toy's rules (`ToyGrammar`) and
-    under the statue's own description seed, so it reads the same each time. The letter for
-    a masterwork or legendary statue quotes the description, so it has the sentence too.
+  - **The nickname is kept, and the statue's description names the toy (Proposed).** Nothing
+    vanilla shows of a statue would carry either: the fake pawn is private to `CompStatue` and
+    only ever drawn, and every text a statue has (its title, the description in its Art tab, the
+    "Subject" line of its inspect pane) is built from the subject pawn alone. So the snapshot
+    carries the nickname to the rebuilt toy, and a postfix on
+    `CompStatue.GenerateImageDescription` ends the description with one sentence from the
+    `PLT_StatueToy` rule pack: "The statue holds a husky plush toy named Bella in one hand." It
+    is resolved with the toy's rules (`ToyGrammar`) and under the statue's own description seed,
+    so it reads the same each time. The letter for a masterwork or legendary statue quotes the
+    description, so it has the sentence too.
     - The sentence names the rebuilt toy, so the text and the drawing always agree: a
       statue with no snapshot names the animal it rolled, with no nickname.
     - A relic has no nickname (section 4.5), so its statue names the animal alone.
@@ -304,12 +301,11 @@ the manipulation factor in section 6. The toy is not drawn while the weapon is (
   `Clothing` is the tag vanilla's makeable clothing carries: every trader with a clothing line
   buys toys, and its market-value pool can roll one (a low chance per trader; the pool holds
   every clothing def). The toy is Neolithic, so tribal traders qualify too.
-- **Bulk goods traders stock them outright, at every tech tier (Changed 2026-12-23).** An XML
-  patch adds a `StockGenerator_SingleDef` (0 to 2 toys) to `Caravan_Neolithic_BulkGoods`,
-  `Caravan_Outlander_BulkGoods` and `Orbital_BulkGoods`. Trader stock goes through
-  `MakeThing`, so each toy rolls its animal from the enabled pool, and gets a trader-item
-  quality. The first cut put that generator on the two exotic goods traders, which have no
-  clothing line and so no longer deal in toys at all.
+- **Bulk goods traders stock them outright, at every tech tier.** An XML patch adds a
+  `StockGenerator_SingleDef` (0 to 2 toys) to `Caravan_Neolithic_BulkGoods`,
+  `Caravan_Outlander_BulkGoods` and `Orbital_BulkGoods`. Trader stock goes through `MakeThing`,
+  so each toy rolls its animal from the enabled pool, and gets a trader-item quality. The exotic
+  goods traders have no clothing line, so they do not deal in toys at all.
 - **Children arrive holding one.** A postfix on `PawnApparelGenerator.GenerateStartingApparelFor`
   gives a generated baby or child a toy with a chance taken from the settings (25% by default; at
   0 the postfix returns before any `Rand` call), through the same steps vanilla's own gear uses
@@ -348,13 +344,12 @@ the manipulation factor in section 6. The toy is not drawn while the weapon is (
   supplies no `recipeMaker`, so all of it is written out.
 - No research prerequisite. Both benches need Complex clothing, which Lost Tribe starts without;
   the crafting spot is what lets a tribal colony make a toy from the start.
-- `costList`: **50 Cloth** (Decided 2026-12-21, **Changed**: the first cut had 35, and
-  it rose with the work below), the default of a settings row (section 12). Not stuff-based
-  (stuff colour would tint the animal texture and enable the human leather thought).
-- **Any textile but human leather makes a toy** (Decided 2026-12-30, **Changed**: the first
-  cut took cloth only), for a colony that has moved past cloth or sits where cotton does not
-  grow. The 50 can be cloth, leathers, wools and whatever a mod has put in the game's
-  `Textiles` category, mixed freely.
+- `costList`: **50 Cloth** (Decided 2026-12-21), the default of a settings row (section 12).
+  Not stuff-based (stuff colour would tint the animal texture and enable the human leather
+  thought).
+- **Any textile but human leather makes a toy** (Decided 2026-12-30), for a colony that has
+  moved past cloth or sits where cotton does not grow. The 50 can be cloth, leathers, wools and
+  whatever a mod has put in the game's `Textiles` category, mixed freely.
   - The toy still has no stuff, so a toy looks, is named and is worth the same whatever went
     in, and no thought follows from it. A toy's market value is the game's sum over the cost
     list, which stays Cloth, so costly textiles put into a toy are lost to its value: 50
@@ -377,21 +372,19 @@ the manipulation factor in section 6. The toy is not drawn while the weapon is (
     `Bill_PlushToy` fills with the recipe's default as it loads. The Details window gives
     vanilla's list the right column less the height of the Animal section (section 8), which
     sits under it.
-- `WorkToMake` 6000 (Decided 2026-12-24, **Changed**; vanilla kid romper 2000, T-shirt 1600,
-  cowboy hat 1800; Thrumbo Plushie 3200), the default of a settings row (section 12). The
-  first cut had 2500, then it was 5000, and 6000 reads as a clean 100 in the unit the game
-  shows the player, a sixtieth of the stat rounded up. What a toy gives sits on top
-  of anything vanilla apparel offers, so it costs more work than any of them, and the longer
-  make is also how long the unfinished toy's animal can still be changed (section 8). The
+- `WorkToMake` 6000 (Decided 2026-12-24; vanilla kid romper 2000, T-shirt 1600, cowboy hat 1800;
+  Thrumbo Plushie 3200), the default of a settings row (section 12). It reads as a clean 100 in
+  the unit the game shows the player, a sixtieth of the stat rounded up. What a toy gives sits
+  on top of anything vanilla apparel offers, so it costs more work than any of them, and the
+  longer make is also how long the unfinished toy's animal can still be changed (section 8). The
   toy's market value follows the work and the cloth, as it has no `MarketValue` of its own.
   Quality from the crafter.
-- `unfinishedThingDef` `PLT_UnfinishedPlushToy` (**Changed**): our own def with no stuff and
-  a texture of its own (a half-sewn toy on its cloth), as Core has one unfinished def per
-  product family. With no stuff the label reads "unfinished" plus the product's label.
-  `UnfinishedApparel` is stuff-based and would name and tint itself after the cloth. The first
-  cut borrowed Core's `UnfinishedMask`, a cut piece of cloth that is listed as "unfinished
-  mask" in the stockpile filter.
-  Its thing class is ours too (`UnfinishedPlushToy`): it holds the animal and the ribbon colour
-  the finished toy takes, names the animal in its label and carries the "Choose animal" gizmo
-  (section 8).
+- `unfinishedThingDef` `PLT_UnfinishedPlushToy`: our own def with no stuff and a texture of its
+  own (a half-sewn toy on its cloth), as Core has one unfinished def per product family. With no
+  stuff the label reads "unfinished" plus the product's label. **Rejected:** Core's
+  `UnfinishedApparel`, which is stuff-based and would name and tint itself after the cloth, and
+  its `UnfinishedMask`, a cut piece of cloth that the stockpile filter lists as "unfinished
+  mask". Its thing class is ours too (`UnfinishedPlushToy`): it holds the animal and the ribbon
+  colour the finished toy takes, names the animal in its label and carries the "Choose animal"
+  gizmo (section 8).
 - `useIngredientsForColor` false.

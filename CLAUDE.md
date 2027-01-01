@@ -18,14 +18,13 @@ Odyssey. Combat Extended is supported as Biotech is, from
 Sims Traits are supported from `Source/1.7/Compat/` alone, with no load root.
 
 **Design:** `Docs/Design.md` is the index of the scoped design: its status, the markers
-(Decided / Proposed / Changed / Rejected / Verify) and a map from section number to the file
-under `Docs/Design/` that holds it. It is the first-cut design, amended since: where it and the
-code disagree the code is right. Section numbers are identifiers that code and def comments
-cite, so never renumber one. `TODOs.md` is the ledger of what was left out of it. Read the
-design section for a feature before building it, and when a decision changes rewrite it there
-to say what is true now. The design docs describe the current state and git holds the history:
-add no **Changed** marker, no "was X" note and no entry to the index's "Since the first cut"
-list. The ones already there predate this rule.
+(Decided / Proposed / Rejected / Verify) and a map from section number to the file under
+`Docs/Design/` that holds it. Where it and the code disagree the code is right. Section numbers
+are identifiers that code and def comments cite, so never renumber one. `TODOs.md` is the
+ledger of what was left out of it. Read the design section for a feature before building it,
+and when a decision changes rewrite it there to say what is true now. The design docs describe
+the current state and git holds the history: no note of what changed, when, or what was there
+before.
 
 **Status:** all eight build steps of Design.md section 14 are coded, plus the Proposed additions
 (first-load allowance, statues, world presence, toy play polish), the size settings, held

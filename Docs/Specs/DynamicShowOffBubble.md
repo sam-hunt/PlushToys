@@ -170,9 +170,8 @@ nothing per show-off, so this build adds no saved state.
 
 - The bubble needs none of it: the prefix of 3.3 reads the toy the initiator holds at the
   moment the bubble is made.
-- The log once named the toy's animal and nickname, from a saved table beside the log. That
-  was removed the same day; Design.md section 7, item 6 has what it took and why it went.
-  A picture in the log row would have needed the same parts (section 4).
+- A log that names the toy's animal and nickname is Rejected; Design.md section 7, item 6 has
+  what it takes and why. A picture in the log row would need the same parts (section 4).
 
 ## 4. Rejected ways
 

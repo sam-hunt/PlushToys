@@ -33,10 +33,10 @@ tentacle arm (`Hediffs_BodyParts_Prosthetic.xml`: `childScale`, per-facing flip)
   a carried holder while the setting for it is off (both below).
   Only swimming sets that flag; a bed hides the body through the bed def
   (`bed_showSleeperBody`), not the flag.
-- **Full hands (Changed on 2026-12-16, asked for by the maintainer; the exact rule below is
-  Proposed. The first cut drew the toy beside a drawn weapon and a carried thing).** The toy is not drawn while the holder carries something
-  (a hauled thing, a baby, another pawn) or while vanilla draws the holder's weapon. Only the
-  drawing changes: the toy is still worn, with its benefits and its cost.
+- **Full hands (Decided 2026-12-16; the exact rule below is Proposed).** The toy is not drawn
+  while the holder carries something (a hauled thing, a baby, another pawn) or while vanilla
+  draws the holder's weapon. Only the drawing changes: the toy is still worn, with its benefits
+  and its cost.
   - The weapon test is vanilla's own, not a rule of ours: the conditions of
     `PawnRenderNodeWorker_Carried.CanDrawNow` and
     `PawnRenderUtility.DrawEquipmentAndApparelExtras`, so the toy goes exactly when a weapon
@@ -80,22 +80,20 @@ tentacle arm (`Hediffs_BodyParts_Prosthetic.xml`: `childScale`, per-facing flip)
     of its slings or carriers has its hands free and keeps its toy, by the mod's own list
     of which apparel those are. Nothing in the draw parms changes at the pickup, so the
     same watch covers it.
-- **A carried holder (Changed on 2026-12-21, asked for by the maintainer; the first cut always
-  drew a carried holder's toy).** The "Show toys held by carried people" setting (section 12),
-  on by default, says if a holder that another pawn is carrying is drawn with its toy. Off
-  hides the node only, as "Show held toys" does. Carried means in a pawn's arms (a baby, a
-  downed pawn being rescued or captured) or hauled as a corpse; a hauled corpse's pawn is held
-  by the corpse, not the carrier, so it has a test of its own. A portrait keeps the toy.
-  - **A baby in Simple Baby Carry's carry has no toy drawn, whatever the setting says
-    (Decided 2026-12-23).** That mod draws such a baby itself, in the carrier's arms or
-    sling, and not through the baby's tree: it asks each node's worker whether the node
-    draws, each by itself, and draws the node's graphic at the middle of the baby's body
-    at the body's size, with none of the node's offset, tilt, scale or layer. A toy drawn
-    so covers the baby, and a ribbon was drawn with no toy under it whenever the toy's
-    worker said no and the ribbon's was asked all the same. So the toy's worker says no
-    for a baby in that carry, and the ribbon's worker asks the toy's, whoever calls it.
-    In a sling the mod draws only the baby's head, so no toy showed there before either.
-    Its pod draws the baby through the baby's own tree, toy and all.
+- **A carried holder (Decided 2026-12-21).** The "Show toys held by carried people" setting
+  (section 12), on by default, says if a holder that another pawn is carrying is drawn with its
+  toy. Off hides the node only, as "Show held toys" does. Carried means in a pawn's arms (a
+  baby, a downed pawn being rescued or captured) or hauled as a corpse; a hauled corpse's pawn
+  is held by the corpse, not the carrier, so it has a test of its own. A portrait keeps the toy.
+  - **A baby in Simple Baby Carry's carry has no toy drawn, whatever the setting says (Decided
+    2026-12-23).** That mod draws such a baby itself, in the carrier's arms or sling, and not
+    through the baby's tree: it asks each node's worker whether the node draws, each by itself,
+    and draws the node's graphic at the middle of the baby's body at the body's size, with none
+    of the node's offset, tilt, scale or layer. A toy drawn so would cover the baby, and a
+    ribbon asked by itself would be drawn with no toy under it. So the toy's worker says no for
+    a baby in that carry, and the ribbon's worker asks the toy's, whoever calls it. In a sling
+    the mod draws only the baby's head, so no toy would show there in any case. Its pod draws
+    the baby through the baby's own tree, toy and all.
   - Being carried is not in the draw parms, and neither a pickup nor a put-down rebuilds the
     tree. A pickup changes the parms only by chance (a baby leaving a crib loses its bed, one
     lifted off the floor may keep the facing it lay in), so the rule needs a watch.
@@ -129,15 +127,14 @@ tentacle arm (`Hediffs_BodyParts_Prosthetic.xml`: `childScale`, per-facing flip)
     its ribbon; a stand facing north shows no toy, as a holder seen from behind; and a stand
     that holds a weapon shows no toy, since the stand always draws its weapon where the toy
     would be, as a holder's drawn weapon fills its hands.
-  - **"Show toys on outfit stands" (section 12, Changed 2026-12-30, by the maintainer), on
-    by default, hides the toy when off.** "Show held toys" does not reach a stand, where
-    as first built it hid the toy there too: a stand is there to show what is on it, so a
-    player who hides toys in hands can still have one on show. It is also the way out
+  - **"Show toys on outfit stands" (section 12, Decided 2026-12-30), on by default, hides the
+    toy when off.** "Show held toys" does not reach a stand: a stand is there to show what is
+    on it, so a player who hides toys in hands can still have one on show. It is also the way out
     where the drawing goes wrong on another mod's stand, the one draw path here that
     reads a building's own art. A statue has no such toggle: its toy is part of the
     sculpture (above).
   - Height is not the hand's. The mannequin is a torso on a base, with no arms or legs, and
-    the base is where a holder's legs would be, so a toy at hand height lay across the base.
+    the base is where a holder's legs would be, so a toy at hand height would lie across the base.
     The toy's middle is level with the middle of the torso instead, and the two middles are
     one measure of art: the point the toy shaders put at the middle of a toy's quad
     (section 4.7), taken of the torso's own texture. No number is tuned by eye, so the kid
@@ -163,49 +160,46 @@ that apparel, so the child reads the toy from its parent. Its graphic is pooled 
 a change of colour dirties the holder's tree (`Apparel.Notify_ColorChanged`), which is all
 that gives the node a new one.
 
-**Layer (Changed, by the maintainer on 2026-12-14; the first cut drew the toy facing north too,
-behind the body at layer -5).** A node's layer is absolute, not relative to its parent, and is
+**Layer (Decided 2026-12-14).** A node's layer is absolute, not relative to its parent, and is
 clamped to -10..100. The body's apparel starts at 20, the head is 50, and the weapon node is 90
 (-10 facing north). The toy sits above body apparel for south, east and west (and below the
-weapon's layer, though the two are never drawn together: "Full hands" above). Facing north it is not drawn at all: `visibleFacing` lists the other three, and the base
-worker's `CanDrawNow` reads it. Only a standing holder can face north: a lying humanlike is
-drawn facing south, east or west (`PawnRenderer.LayingFacing`), so sleepers, babies, the downed
-and corpses always show their toy.
+weapon's layer, though the two are never drawn together: "Full hands" above). Facing north it is
+not drawn at all: `visibleFacing` lists the other three, and the base worker's `CanDrawNow`
+reads it. Only a standing holder can face north: a lying humanlike is drawn facing south, east
+or west (`PawnRenderer.LayingFacing`), so sleepers, babies, the downed and corpses always show
+their toy.
 
-**Position (Changed, by the maintainer on 2026-12-14; the first cut held the toy further out, on
-the side opposite the weapon, upright, and set `flip` for west).** Per-facing offsets in
-`drawData`, low and just off the torso's centre line: to the viewer's left facing south, ahead
-of the holder side-on. A carried weapon sits at (0, -0.22) facing south, (+0.22, -0.22) east,
-(-0.22, -0.22) west and (0, -0.11) north, scaled by the life stage's
-`equipmentDrawDistanceFactor`: the same place, which is why the toy gives way to it.
+**Position (Decided 2026-12-14).** Per-facing offsets in `drawData`, low and just off the
+torso's centre line: to the viewer's left facing south, ahead of the holder side-on. A carried
+weapon sits at (0, -0.22) facing south, (+0.22, -0.22) east, (-0.22, -0.22) west and (0, -0.11)
+north, scaled by the life stage's `equipmentDrawDistanceFactor`: the same place, which is why
+the toy gives way to it.
 
 - An east-only offset is mirrored for west automatically.
 - The toy is tilted by `rotationOffset`, clockwise facing south and east and by the same angle
   anticlockwise facing west. A rotation is not mirrored for west, so west names its own.
 - The sprite faces the way the holder does with no `flip` anywhere: the body mesh set already
-  holds a mirrored mesh for west, and `flip` on top of it turned the animal back to face east.
+  holds a mirrored mesh for west, and `flip` on top of it would turn the animal back to face east.
   The node flips only for art that is itself mirrored (a kind that ships only a west texture).
   The base worker negates the tilt whenever the node flips, so the toy's worker undoes that:
   mirrored art is tilted like any other.
 
-**Scale** (**Changed**: the def pinned the node's `drawSize` at 0.35 for every age, and one
-"Size of held toys" setting scaled that). Nothing scales a node by age except its mesh. Leave
-`overrideMeshSize` unset, so the mesh follows the life stage's body width (baby 0.95, child
-1.125, adult 1.5), and leave the node's `drawSize` unset too: the worker's `ScaleFor` applies
-the share of that body the typical toy's longer side takes, read from the "Size of toys held
-by adults, preteens, children and babies" settings (section 12). A teenager counts as an adult,
-as the body widths split, and a preteen has a row of its own although its body mesh is a
-child's, because the game sets its head higher on the body (section 12). At the defaults (50%,
-60%, 60% and 55%) that side is 0.75 of a cell in an adult's hand, about 0.68 in a child's or a
-preteen's and about 0.52 in a baby's.
-Set `scaleOffsetByBodySize` so the offsets shrink with the body. The graphic's own `drawSize`
-plays no part in a node (`ScaleFor` reads it only for animation graphic states), so the hand
-uses the same graphic as the ground. The body mesh is square, so `ScaleFor` also applies the
-art's own proportions for a kind whose `drawSize` is not square, and with them the fit that
-evens out how large each animal's body is drawn (section 4.7). **Verify** by eye. The share is
-the player's setting on a pawn; a statue takes the row's default, never the setting. The toy
-grows and shrinks about the node's own place, so the hand offsets stand at any setting, and
-the ribbon follows because a child node is drawn inside its parent's scale.
+**Scale.** Nothing scales a node by age except its mesh. Leave `overrideMeshSize` unset, so the
+mesh follows the life stage's body width (baby 0.95, child 1.125, adult 1.5), and leave the
+node's `drawSize` unset too: the worker's `ScaleFor` applies the share of that body the typical
+toy's longer side takes, read from the "Size of toys held by adults, preteens, children and
+babies" settings (section 12). A teenager counts as an adult, as the body widths split, and a
+preteen has a row of its own although its body mesh is a child's, because the game sets its head
+higher on the body (section 12). At the defaults (50%, 60%, 60% and 55%) that side is 0.75 of a
+cell in an adult's hand, about 0.68 in a child's or a preteen's and about 0.52 in a baby's. Set
+`scaleOffsetByBodySize` so the offsets shrink with the body. The graphic's own `drawSize` plays
+no part in a node (`ScaleFor` reads it only for animation graphic states), so the hand uses the
+same graphic as the ground. The body mesh is square, so `ScaleFor` also applies the art's own
+proportions for a kind whose `drawSize` is not square, and with them the fit that evens out how
+large each animal's body is drawn (section 4.7). **Verify** by eye. The share is the player's
+setting on a pawn; a statue takes the row's default, never the setting. The toy grows and
+shrinks about the node's own place, so the hand offsets stand at any setting, and the ribbon
+follows because a child node is drawn inside its parent's scale.
 
 **Threading and caches.**
 
@@ -223,7 +217,7 @@ the ribbon follows because a child node is drawn inside its parent's scale.
   whose `RecacheRequested` reports it, as a carried holder has.
 - "Every holder" includes corpses, which no `PawnsFinder` list holds while they are on a map:
   `ToyUtility.DirtyAllHolders` sweeps each map's corpses itself. A statue's fake pawn is in
-  no list at all and is not swept (**Changed**): no setting changes how a statue's toy is
+  no list at all and is not swept: no setting but "Use plain shaders" changes how a statue's toy is
   drawn, and the toy shader materials last through a settings change (section 4.6). A node
   keeps its graphic until its tree is dirtied, so should a face's toy material ever be
   destroyed under one, `Graphic_ToyFace` falls back to its pooled material (the animal's
@@ -233,14 +227,12 @@ the ribbon follows because a child node is drawn inside its parent's scale.
 
 **Other rules.**
 
-- **Corpses and tainted toys (Changed, by the maintainer on 2026-12-14; the first cut listed
-  `Fresh, Rotting` and drew no toy on a dessicated corpse, and a later cut tinted the toy by
-  the holder's rot stage).** `rotDrawMode` lists all three modes, so a corpse keeps its toy in
-  hand down to the skeleton, unless the "Drop toys on death" setting has dropped it beside
-  the body (section 3.3). The node has no rot rule of its own. The toy follows vanilla's
-  idiom for apparel, which is the tainted flag and not the rot stage: a tainted toy is drawn
-  rotten on any holder, from the moment of death, and stays so in a living hand (sections 3.3
-  and 4.4).
+- **Corpses and tainted toys (Decided 2026-12-14).** `rotDrawMode` lists all three modes, so a
+  corpse keeps its toy in hand down to the skeleton, unless the "Drop toys on death" setting has
+  dropped it beside the body (section 3.3). The node has no rot rule of its own. The toy follows
+  vanilla's idiom for apparel, which is the tainted flag and not the rot stage: a tainted toy is
+  drawn rotten on any holder, from the moment of death, and stays so in a living hand (sections
+  3.3 and 4.4).
   - The node's graphic is the toy's Tainted face, one material for every draw. The worker
     chooses no material and sets no colour.
   - A look that depends on the holder or the toy's state is always a face picked when the

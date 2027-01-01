@@ -4,7 +4,7 @@ Part of the [Plush Toys design](../Design.md), which explains the status markers
 every section number to its file. Section numbers run across the whole design, so a
 reference to "section N" may point into another file.
 
-## 6. The cost: one hand (Decided: Manipulation x0.7; a setting moves it, Changed 2026-12-23)
+## 6. The cost: one hand (Decided: Manipulation x0.7, with a setting that moves it)
 
 Holding a toy multiplies **Manipulation by 0.7**.
 
@@ -49,45 +49,40 @@ Implementation:
   destroyed). The hediff is saved with the pawn, so loading needs nothing. The hediff class
   overrides `ShouldRemove` to true when the pawn wears no toy, so a missed removal heals itself.
 - The factor lives in XML and is the main balance dial.
-- **Changed (2026-12-23, asked for by the maintainer; the range is Proposed): a setting
-  moves the factor.** "Manipulation while holding a toy" (section 12) is the share a holder
-  keeps, 50% to 110% in steps of 5, and the XML's 0.7 is its default. It stays a factor, so
-  no setting can take a pawn to zero. At 100% the toy costs nothing and the hediff, which
-  stays on the holder, is hidden from the health tab (`Hediff_HoldingToy.Visible`); over
-  100% the toy adds to Manipulation, the small allowance every effect row has on the side
-  it was not designed for. A pawn's capacities are cached, so a change dirties every
-  holder's when the settings window closes.
+- **A setting moves the factor (Decided 2026-12-23; the range is Proposed).** "Manipulation
+  while holding a toy" (section 12) is the share a holder keeps, 50% to 110% in steps of 5, and
+  the XML's 0.7 is its default. It stays a factor, so no setting can take a pawn to zero. At
+  100% the toy costs nothing and the hediff, which stays on the holder, is hidden from the
+  health tab (`Hediff_HoldingToy.Visible`); over 100% the toy adds to Manipulation, the small
+  allowance every effect row has on the side it was not designed for. A pawn's capacities are
+  cached, so a change dirties every holder's when the settings window closes.
 
-## 7. Benefits (all Decided in scope; trimmed 2026-12-23, Changed)
+## 7. Benefits (Decided)
 
 Children have no recreation need in 1.7 (`Joy` is Adult only). Children are served by the
-Biotech Learning need, babies by the Biotech Play need. Numbers are first-cut proposals.
+Biotech Learning need, babies by the Biotech Play need. Numbers are Proposed where the text
+does not say otherwise.
 
-**Changed (2026-12-23, by the maintainer after a balance review): the stack was trimmed.**
-The first cut balanced each benefit against vanilla on its own and none against the
-others. Together a child at normal quality had +7 mood at all times (+9 with a bonded or
-venerated animal), a lower break threshold worth about two more, and +10% learning, for a
-Manipulation cost that touches a child's chores and nothing a baby does; and vanilla has
-no apparel that gives mood to every wearer. What changed, each under its item below:
+**The benefits are balanced as one stack (Decided 2026-12-23),** not each against vanilla on
+its own. They add up on one holder, the Manipulation cost touches a child's chores and nothing
+a baby does, and vanilla has no apparel that gives mood to every wearer. So:
 
-- The bonded or venerated animal thought (item 5) and the slept-with memory (item 7) are
-  gone, which leaves one mood thought: +5 for a child, +4 for a baby, +2 for an adult.
-- The break threshold offset (item 2) is gone. It was mood under another name, and in
-  vanilla only traits and hediffs move that stat.
-- Learning is +5% while holding and +15% more during toy play (items 2 and 3), where it
-  was +10% while holding. A child's toy now trades chores for learning.
-- Toy play with a baby no longer also takes the boost of a toy near the baby (items 4
-  and 8).
+- There is one mood thought: +5 for a child, +4 for a baby, +2 for an adult. A second one for a
+  bonded or venerated animal (item 5) or for sleeping with the toy (item 7) is Rejected.
+- There is no mental break threshold offset (item 2), which is mood under another name.
+- Learning is +5% while holding and +15% more during toy play (items 2 and 3), so a child's
+  toy trades chores for learning.
+- Play with a baby has one boost, a toy near the baby (item 8).
 
 | # | Mechanic | Needs | Build |
 |---|---|---|---|
 | 1 | Mood thought while holding | Core | `ThoughtDef` + `ThoughtWorker` |
 | 2 | Stat offsets while holding | Core, Biotech for learning | XML |
 | 3 | "Toy play" learning activity | Biotech | 3 defs, 2 classes |
-| 4 | Baby play with the toy (**Rejected** 2026-12-24) | | removed |
-| 5 | Bonded or venerated animal bonus (**Rejected** 2026-12-23) | | removed |
+| 4 | Baby play with the toy (**Rejected** 2026-12-24) | | none |
+| 5 | Bonded or venerated animal bonus (**Rejected** 2026-12-23) | | none |
 | 6 | "Showed off plush toy" interaction | Core | 2 defs, 1 class |
-| 7 | "Slept with plush toy" memory (**Rejected** 2026-12-23) | | removed |
+| 7 | "Slept with plush toy" memory (**Rejected** 2026-12-23) | | none |
 | 8 | Toy near a baby boosts play | Biotech | Harmony postfix |
 
 1. **Mood.** Situational thought, stages baby +4, child +5, adult +2.
@@ -98,47 +93,43 @@ no apparel that gives mood to every wearer. What changed, each under its item be
    in `ThoughtWorker.MoodMultiplier`. Side effects for free: a baby's mood drives the crying and
    giggling curves, and parents get the vanilla happy-child thoughts once a child's mood passes
    60%.
-   - **Changed (2026-12-23, asked for by the maintainer, who set the range): settings set
-     the mood.** Three rows (section 12), one for each stage of the thought, in mood points
-     as the game shows them: adults, children and babies, -5 to +10 in steps of 1, with the
-     XML's +2, +5 and +4 as their defaults. Each is written onto its stage's
-     `baseMoodEffect`, as the stat rows are written onto their def (item 2). Below zero
-     the thought is a bad one, and at zero it is not given
+   - **Settings set the mood (Decided 2026-12-23, the range with it).** Three rows (section 12),
+     one for each stage of the thought, in mood points as the game shows them: adults, children
+     and babies, -5 to +10 in steps of 1, with the XML's +2, +5 and +4 as their defaults. Each
+     is written onto its stage's `baseMoodEffect`, as the stat rows are written onto their def
+     (item 2). Below zero the thought is a bad one, and at zero it is not given
      (`ThoughtWorker_HoldingToy`). Quality still multiplies the row.
-   - **Changed (2026-12-27, by the maintainer): a Childish adult gets the child's mood.**
-     With The Sims Traits (section 2), an adult with the Childish trait takes the child's
-     stage: its text, its +5 and its settings row. The child's number is what makes up for
-     a child's lack of a recreation need, and that trait takes the need from an adult too,
-     giving it the Learning need and toy play in its place. It is a stage the worker
-     picks and not a second thought, so there is still one mood thought, and no new text.
-     The first cut picked the stage by developmental stage alone. By default that adult
-     puts its toy away after toy play (section 2), so it has the mood while it plays and
-     while it holds a toy the player had it wear.
+   - **A Childish adult gets the child's mood (Decided 2026-12-27).** With The Sims Traits
+     (section 2), an adult with the Childish trait takes the child's stage: its text, its +5 and
+     its settings row. The child's number is what makes up for a child's lack of a recreation
+     need, and that trait takes the need from an adult too, giving it the Learning need and toy
+     play in its place. It is a stage the worker picks and not a second thought, so there is
+     still one mood thought, and no new text. By default that adult puts its toy away after toy
+     play (section 2), so it has the mood while it plays and while it holds a toy the player had
+     it wear.
 2. **Stats.** `equippedStatOffsets` (applied to worn apparel by `StatWorker`):
    `RestRateMultiplier` +0.05. `LearningRateFactor` +0.05 is a Biotech stat, so add it with
    a patch from the Biotech compat root.
-   - **Changed (2026-12-23, by the maintainer): no break threshold offset, and learning
-     +0.05.** The first cut also had `MentalBreakThreshold` -0.02, and `LearningRateFactor`
-     +0.10. The threshold offset did what two points of mood do, out of sight, and vanilla
-     moves that stat by traits and hediffs alone, never by apparel. Half of the learning
-     moved into toy play (item 3): vanilla ties its own learning bonuses to an activity
-     (a school desk's blackboards count only for a lesson at that desk), and the offset
-     while holding is the one benefit the toy's Manipulation cost never touches.
-   - **Changed (2026-12-24, by the maintainer): quality leaves the offsets alone.** Each is
-     the def's number for a toy of any quality. The first cut multiplied them by the toy's
-     quality factor (`ToyUtility.QualityFactor`, 0.6 awful to 1.5 legendary) through a stat
-     part of the mod's own, added at startup to the two vanilla stats the def offsets. That
-     moved a +5% offset between +3% and +7.5%, too little to be worth a part on stats every
-     pawn reads. Quality still scales the mood (item 1) and the toy play bonus (item 3).
-   - **Changed (2026-12-23, asked for by the maintainer; the ranges are Proposed): a setting
-     moves each offset** (section 12). The XML values are the rows' defaults, read off the
-     def when defs load and written back onto it, as the family's def-backed settings are
-     (`PlushToysSettings.Effects.cs` holds the lifecycle and the engine facts). Rest runs
-     from -10% to +25% in steps of 1, and learning from -10% to +30% in steps of 5. Each
-     range reaches a little onto the side the toy was not designed for (a toy that
-     distracts a child from learning). The good ends sit under vanilla's own: Quick sleeper
-     is +50% rest, and a blackboard or the child labor precept +20% learning. The break
-     threshold had a row too, which went with its offset.
+   - **No break threshold offset (Decided 2026-12-23).** An offset to `MentalBreakThreshold`
+     does what points of mood do, out of sight, and vanilla moves that stat by traits and
+     hediffs alone, never by apparel.
+   - **Most of the learning is in toy play (item 3; Decided 2026-12-23).** Vanilla ties its
+     own learning bonuses to an activity (a school desk's blackboards count only for a lesson
+     at that desk), and the offset while holding is the one benefit the toy's Manipulation
+     cost never touches, so it is the smaller part.
+   - **Quality leaves the offsets alone (Decided 2026-12-24).** Each is the def's number for a
+     toy of any quality. Multiplied by the toy's quality factor (`ToyUtility.QualityFactor`,
+     0.6 awful to 1.5 legendary) a +5% offset would run between +3% and +7.5%, too little to
+     be worth a stat part on stats every pawn reads. Quality scales the mood (item 1) and the
+     toy play bonus (item 3).
+   - **A setting moves each offset (Decided 2026-12-23; the ranges are Proposed)** (section 12).
+     The XML values are the rows' defaults, read off the def when defs load and written back
+     onto it, as the family's def-backed settings are (`PlushToysSettings.Effects.cs` holds the
+     lifecycle and the engine facts). Rest runs from -10% to +25% in steps of 1, and learning
+     from -10% to +30% in steps of 5. Each range reaches a little onto the side the toy was not
+     designed for (a toy that distracts a child from learning). The good ends sit under
+     vanilla's own: Quick sleeper is +50% rest, and a blackboard or the child labor precept +20%
+     learning.
 3. **Toy play** (name Decided). `LearningDesireDef` `PLT_ToyPlay` + `JobDef` + a
    `LearningGiver` subclass + a `JobDriver`.
    - **How often (Decided: a plain random activity).** A child has two active desires, redrawn
@@ -151,29 +142,26 @@ no apparel that gives mood to every wearer. What changed, each under its item be
      `FailOnChildLearningConditions()`, for `job.def.learningDuration` of play at most, the
      length of a sky dreaming. Growth points follow the Learning need level, so no further
      hook is needed. The job ends if the toy leaves the child's hand.
-   - **Play in motion (Changed 2026-12-24, by the maintainer).** The play is a loop, the one
-     vanilla's nature running has: a stop of 300 to 600 ticks, a walk to another spot no
-     more than about 5 cells off in the same room, and round again, with the need fed
-     through both. At each stop the child turns east, south or west at random, never north,
-     since the toy is not drawn on a holder seen from behind, and hops on the spot or sways
-     from side to side (`ForcedBodyOffset`, as vanilla's dance and its walking play with a
-     baby move a pawn). Outdoors or in a huge room there is no next spot and the child plays
-     on where it stands, turning and moving the same. No sound, no motes: vanilla gives a
-     child's activities none of the latter, and its play sound was left for another day.
-     The first cut was one toil at one spot, sky dreaming's without the lying down: nothing
-     moved, nothing set the facing, and a child that had walked in heading north played
-     for hours with no toy drawn.
-   - **The toy's learning bonus (Changed 2026-12-23, by the maintainer).** Toy play fills
-     the Learning need 0.15 x the toy's quality factor faster than a plain activity (15%
-     at normal; `ToyUtility.QualityFactor`), on top of the child's learning rate, which
-     holds the toy's own +5% (item 2). The two multiply to about 1.21, a lesson at a school
-     desk with one blackboard (1.2), and a legendary toy's 1.32 stays under two (1.4). A
-     desk needs a room and an adult to teach; the toy needs 50 cloth and the hand the child
-     would work with. The driver adds the bonus share to the need itself, before vanilla's
-     call adds the plain share and checks for the end, so none of the vanilla body is
-     restated. It is a constant with no settings row,
-     and the activity's description tells the player. The first cut had no bonus here:
-     toy play was worth what sky dreaming is.
+   - **Play in motion (Decided 2026-12-24).** The play is a loop, the one vanilla's nature
+     running has: a stop of 300 to 600 ticks, a walk to another spot no more than about 5 cells
+     off in the same room, and round again, with the need fed through both. At each stop the
+     child turns east, south or west at random, never north, since the toy is not drawn on a
+     holder seen from behind, and hops on the spot or sways from side to side
+     (`ForcedBodyOffset`, as vanilla's dance and its walking play with a baby move a pawn).
+     Outdoors or in a huge room there is no next spot and the child plays on where it stands,
+     turning and moving the same. No sound, no motes: vanilla gives a child's activities none of
+     the latter, and its play sound is left for another day. At one spot, as sky dreaming is,
+     nothing would move and nothing would set the facing, so a child that had walked in heading
+     north would play for hours with no toy drawn.
+   - **The toy's learning bonus (Decided 2026-12-23).** Toy play fills the Learning need 0.15 x
+     the toy's quality factor faster than a plain activity (15% at normal;
+     `ToyUtility.QualityFactor`), on top of the child's learning rate, which holds the toy's own
+     +5% (item 2). The two multiply to about 1.21, a lesson at a school desk with one blackboard
+     (1.2), and a legendary toy's 1.32 stays under two (1.4). A desk needs a room and an adult
+     to teach; the toy needs 50 cloth and the hand the child would work with. The driver adds
+     the bonus share to the need itself, before vanilla's call adds the plain share and checks
+     for the end, so none of the vanilla body is restated. It is a constant with no settings
+     row, and the activity's description tells the player.
    - **Where (Proposed).** Before playing the child walks to a random free cell of its own
      bedroom, or failing that of the room it is in; outdoors or in a huge room it plays where it
      stands. Nothing is reserved, as with sky dreaming. The spots after the first are in
@@ -204,7 +192,7 @@ no apparel that gives mood to every wearer. What changed, each under its item be
      - **Rejected: blackboard-style stacking** (0.2 a box, up to three) and **the box's own
        `BabyPlayGainFactor`** (1.25) as the multiplier: either lets a child alone with a toy
        out-learn a taught lesson.
-     - Skill experience from play was left for later (`TODOs.md`): vanilla's solo activities
+     - Skill experience from play is left for later (`TODOs.md`): vanilla's solo activities
        give none.
    - **Play follows the fetch (Proposed).** When the giver sends the child for a stored toy it
      also puts the play job at the head of the child's job queue, which the think tree serves
@@ -212,52 +200,49 @@ no apparel that gives mood to every wearer. What changed, each under its item be
      child would draw its next activity afresh. If the fetch fails the queued job ends at once
      (no toy held) and is not requeued.
    - `iconPath` is required (the need bar draws it).
-4. **Baby play (Rejected 2026-12-24, by the maintainer; it was built).** A play type of
-   its own for a carer and a baby with a toy on either of them: a `BabyPlayDef`, a giver
-   and a subclass of vanilla's static play driver that multiplied the play gain by 1 + 0.2 x
-   the toy's quality factor, drawn at random among vanilla's play types. It was vanilla's
-   static play with one number changed: the same sound, bubble, log lines and report, so a
-   player could not tell it from the play beside it, and its 1.2 sat a step over the 1.1 a
-   toy near the baby gives any play (item 8). Vanilla's play types are narrow and closed,
-   and reusing one bought nothing to see. Item 8 is what a toy does for a baby's play now.
-   A play of the toy's own, built fresh as the child's toy play was, is in `TODOs.md`.
-5. **Bonded or venerated animal (Rejected 2026-12-23, by the maintainer; it was built).** A
-   second small thought (+2) when the toy's race matched a living bonded animal of the pawn
-   or an animal its ideoligion venerates. It added little: with Ideology the venerated
-   animal is the whole ideoligion's and the player picks a toy's animal (section 8), so
-   it was +2 for every holder and no personal tie, and it cost a second thought worker
-   polled for every pawn. A relic still takes a venerated animal (section 9).
+4. **Baby play (Rejected 2026-12-24, by the maintainer).** A play type of its own for a carer
+   and a baby with a toy on either of them: a `BabyPlayDef`, a giver and a subclass of
+   vanilla's static play driver that multiplies the play gain by 1 + 0.2 x the toy's quality
+   factor, drawn at random among vanilla's play types. It is vanilla's static play with one
+   number changed: the same sound, bubble, log lines and report, so a player cannot tell it
+   from the play beside it, and its 1.2 sits a step over the 1.1 a toy near the baby gives
+   any play (item 8). Vanilla's play types are narrow and closed, and reusing one buys
+   nothing to see. Item 8 is what a toy does for a baby's play. A play of the toy's own,
+   built fresh as the child's toy play is, is in `TODOs.md`.
+5. **Bonded or venerated animal (Rejected 2026-12-23, by the maintainer).** A second small
+   thought (+2) when the toy's race matches a living bonded animal of the pawn or an animal
+   its ideoligion venerates. It adds little: with Ideology the venerated animal is the whole
+   ideoligion's and the player picks a toy's animal (section 8), so it is +2 for every holder
+   and no personal tie, and it costs a second thought worker polled for every pawn. A relic
+   still takes a venerated animal (section 9).
 6. **Showed off.** A custom `InteractionWorker` with `RandomSelectionWeight` 0.02 when the
    initiator holds a toy (chitchat is 1); the recipient gets a small `Thought_MemorySocial`
    (+opinion). Babies cannot initiate. The worker refuses an Inhumanized pawn on either side,
    and the memory lists Inhumanized among its `nullifyingHediffs` under a `MayRequire` list
-   item (**Changed**, section 2), which empties a memory gained before the hediff. The def needs a `symbol` texture and rule pack text.
-   - **The log says "plush toy" (Changed 2026-12-24, by the maintainer).** "Ann showed off
-     her plush toy to Bob." The entry is vanilla's own plain `PlayLogEntry_Interaction`,
-     built from the def's rules, and the mod keeps nothing per show-off.
-   - **Rejected (2026-12-24, by the maintainer; it was built): the log names the animal and
-     the toy**, "Ann showed off her husky plush toy Bella to Bob." `TryInteractWith` builds
-     the entry itself after the worker's `Interacted`, and what a worker can hand back is
-     saved as def references, so naming the toy needed three parts: a record left pending
-     by the worker and tied to the entry by a prefix on `PlayLog.Add`, a saved table from
-     log entry id to the kind and the nickname in a game component, and a postfix on
-     `LogEntry.GenerateGrammarRequest`, which every log entry of every kind passes
-     through. That was about 145 lines, two patches on shared paths and saved state, for a
-     line in a log that is seldom read. A `LogEntry` subclass in place of the table was
-     weighed and saves little: the entry still has to be swapped in at `PlayLog.Add`, and
-     `PlayLogEntry_Interaction.ToGameStringFromPOV_Worker` calls the base
-     `GenerateGrammarRequest` non-virtually, so an override is never reached. The toy's
-     identity at a show-off is the speech bubble's to carry
-     (`Docs/Specs/DynamicShowOffBubble.md`).
-7. **Slept with (Rejected 2026-12-23, by the maintainer; it was built).** A one-day +2
-   memory for a pawn that slept holding a toy, from a postfix on
-   `Pawn.Notify_AddBedThoughts()`. The game gives bed memories once a day to a sleeper, so
-   for anyone who keeps a toy the memory never lapsed: it was a second holding thought
-   that the holding thought's numbers did not count.
+   item (section 2), which empties a memory gained before the hediff. The def needs a `symbol`
+   texture and rule pack text.
+   - **The log says "plush toy" (Decided 2026-12-24).** "Ann showed off her plush toy to Bob."
+     The entry is vanilla's own plain `PlayLogEntry_Interaction`, built from the def's rules,
+     and the mod keeps nothing per show-off.
+   - **Rejected (2026-12-24, by the maintainer): the log names the animal and the toy**, "Ann
+     showed off her husky plush toy Bella to Bob." `TryInteractWith` builds the entry itself
+     after the worker's `Interacted`, and what a worker can hand back is saved as def
+     references, so naming the toy needs three parts: a record left pending by the worker and
+     tied to the entry by a prefix on `PlayLog.Add`, a saved table from log entry id to the kind
+     and the nickname in a game component, and a postfix on `LogEntry.GenerateGrammarRequest`,
+     which every log entry of every kind passes through. That is about 145 lines, two patches on
+     shared paths and saved state, for a line in a log that is seldom read. A `LogEntry`
+     subclass in place of the table saves little: the entry still has to be swapped in at
+     `PlayLog.Add`, and `PlayLogEntry_Interaction.ToGameStringFromPOV_Worker` calls the base
+     `GenerateGrammarRequest` non-virtually, so an override is never reached. The toy's identity
+     at a show-off is the speech bubble's to carry (`Docs/Specs/DynamicShowOffBubble.md`).
+7. **Slept with (Rejected 2026-12-23, by the maintainer).** A one-day +2 memory for a pawn
+   that slept holding a toy, from a postfix on `Pawn.Notify_AddBedThoughts()`. The game gives
+   bed memories once a day to a sleeper, so for anyone who keeps a toy the memory would never
+   lapse: it is a second holding thought that the holding thought's numbers do not count.
 8. **Toy near a baby (Decided: in, since Harmony is already required).** Postfix on
    `BabyPlayUtility.GetRoomPlayGainFactors` (`static float (Pawn baby)`): if the baby holds a
    toy (checked on `baby.apparel`; worn things are not in the room's list), or one lies in the
    room within 9.9 cells, multiply once by 1.1. Vanilla hard-codes this bonus to
    `BabyDecoration`; ours stacks with it. Each play job reads the value once, at its start.
-   - The boost is 1.1, the same as a baby decoration, for every play a baby has. While
-     item 4 was in, its own play read the room factor without this boost.
+   - The boost is 1.1, the same as a baby decoration, for every play a baby has.

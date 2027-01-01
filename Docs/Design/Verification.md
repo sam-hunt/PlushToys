@@ -56,25 +56,23 @@ by eye):
   dessicated corpse, held by a living pawn, and on the ground beside clean ones. The corpses'
   toys are redrawn after a settings change.
 - The size ladder (chicken to hive queen, then the hare, the rat and the alligator, in a child's
-  hand, an adult's hand and on the ground): the bodies are about one size, where the hare, the
-  deer and the thrumbo were small and the guinea pig, the cat and the centipede large (section
-  4.7; on 1.7.5041 rev1065). The picker's cells show the same. The bodies sit in one place:
-  the thrumbo and the alpaca, whose art is high in its texture, and the goat, whose art is
-  low, lie on one line with the rest on the
-  ground and sit at the hand like the rest, where the thrumbo sat up by the holder's chin.
-  With the toy shader the large animals carry an outline as bold
-  as the small ones' and their interiors are not darkened. All three shaders compile and draw
-  with no error in the log. A ground toy of 1.35 cells and a held one at 52.5%
-  of an adult's body were seen once in the ladder, ribbons in place.
+  hand, an adult's hand and on the ground): the bodies are about one size, the hare, the deer
+  and the thrumbo beside the guinea pig, the cat and the centipede (section 4.7; on 1.7.5041
+  rev1065). The picker's cells show the same. The bodies sit in one place: the thrumbo and the
+  alpaca, whose art is high in its texture, and the goat, whose art is low, lie on one line with
+  the rest on the ground and sit at the hand like the rest. With the toy shader the large
+  animals carry an outline as bold as the small ones' and their interiors are not darkened. All
+  three shaders compile and draw with no error in the log. A ground toy of 1.35 cells and a held
+  one at 52.5% of an adult's body were seen once in the ladder, ribbons in place.
 - The outlines by eye, with the amount measured from the art (4.6; on 1.7.5041 rev1065): the
   piglet and the grown pig carry one outline, as do the two ostriches; the hare, the guinea
   pig and the cat are outlined about as boldly as the husky and the deer; the rat is no
   heavier than they are. The bluebird and the chicken, whose own outlines are over the
-  target, are drawn as before and stay the boldest of the ladder.
+  target, are given no ink and are the boldest of the ladder.
 - The picker's cells carry the toy shader's outline (4.6): the horse, the mammoth, the snail
   and the megasloth are outlined about as boldly as the guinea pigs beside them, with soft
   edges and their colours unchanged (on 1.7.5041 rev1065). The husky in the rename window
-  and on the Choose animal gizmo carries the same rim, at the size and place it had.
+  and on the Choose animal gizmo carries the same rim.
 - Older-stage looks on the ground beside their animal's first look: the darker boar (the one
   draw under the `CutoutSkin` toy shader) keeps its pink shading and carries the outline, and
   the antlered elk, the stag and the doe, the dark ostrich and the worn scyther each draw as
@@ -257,10 +255,10 @@ Proved by the probe's checks:
   gives when measured outside the game, to within 0.01. Measuring all 216 textures took about
   a third of a second. With the measurements dropped first, the picker measures the art of
   the rows in view while it draws them, and its cells come out as in the shot.
-- The centre (4.7): the thrumbo, alpaca, goat and sea lion measure in the running
-  game the centre their art gives outside it, to the third decimal, and every toy material
-  carries its texture's. Which way the art moves on screen is seen, not checked: in the
-  picker a horse that sat 8 pixels above the middle of its 126 pixel cell sits 2 above it.
+- The centre (4.7): the thrumbo, alpaca, goat and sea lion measure in the running game the
+  centre their art gives outside it, to the third decimal, and every toy material carries its
+  texture's. Which way the art moves on screen is seen, not checked: in the picker a horse whose
+  art is 8 pixels above the middle of its 126 pixel cell sits 2 above it.
 - The outline (4.6): the hare, rat, bluebird, guinea pig, pig, thrumbo and elephant measure
   in the running game what their art gives outside it, to within a hundredth of their
   outline, and the hive queen, read at half size, to within a seventh. The piglet and the
