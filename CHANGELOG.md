@@ -18,9 +18,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.3.0] - 2027-01-01
+
 ### Added
 
-- Plush toys can now look like fish, from Odyssey or from fishing mods such as Vanilla Fishing Expanded. A new Fish toy type in the mod settings turns them off.
+- Plush toys can now look like fish from Odyssey and Vanilla Fishing Expanded.
 
 ### Changed
 
@@ -69,7 +71,8 @@ Initial release.
 - Machine-assisted translations for nine languages.
 - Requires RimWorld 1.7; 1.6 is not supported.
 
-[Unreleased]: https://github.com/sam-hunt/PlushToys/compare/v1.2.0...HEAD
+[Unreleased]: https://github.com/sam-hunt/PlushToys/compare/v1.3.0...HEAD
+[1.3.0]: https://github.com/sam-hunt/PlushToys/releases/tag/v1.3.0
 [1.2.0]: https://github.com/sam-hunt/PlushToys/releases/tag/v1.2.0
 [1.1.0]: https://github.com/sam-hunt/PlushToys/releases/tag/v1.1.0
 [1.0.0]: https://github.com/sam-hunt/PlushToys/releases/tag/v1.0.0
