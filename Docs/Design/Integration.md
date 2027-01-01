@@ -49,7 +49,7 @@ coloured DLC names).
 | Display: Pastel ribbon colors at styling stations (Ideology, section 4.8) | toggle | on |
 | Display: Show toys on outfit stands (Odyssey, section 5) | toggle | on |
 | Animals | toggle | on |
-| Insectoids | toggle | off |
+| Insectoids | toggle | on |
 | Mechanoids | toggle | off |
 | Dryads (Ideology) | toggle | on |
 | Entities (Anomaly) | toggle | off |

@@ -39,7 +39,7 @@ Adds cute craftable plush toys that can be taken everywhere, played with, and sh
 [list]
 [*]Safe to add, not safe to remove.
 [*]Built-in support for Combat Extended, Simple Baby Carry, The Sims Traits, Toddlers, and Vanilla Expanded Framework.
-[*]Extra integration with Biotech (children), Ideology (dye, dryads), Anomaly (entities) and Odyssey (drones, fish).
+[*]Extra integration with Biotech (children), Ideology (dye, dryads), Anomaly (entities) and Odyssey (fish, drones).
 [/list]
 
 [hr][/hr]

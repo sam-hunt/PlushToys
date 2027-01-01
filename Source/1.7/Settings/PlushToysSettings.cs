@@ -19,9 +19,11 @@ public enum AnimalChange
 // The mod's settings: the stored values and their defaults. The window that edits them is the
 // other half of this partial class (PlushToysSettings.Window.cs).
 //
-// Defaults follow Design.md section 12: animals, dryads and fish are in the pool, the
-// categories a colony would not sew a cuddly toy of are out. Each default is one constant here, which the
-// field, the scribe, the reset and the row's tooltip all read.
+// Defaults follow Design.md section 12: animals, dryads, insectoids and fish are in the pool,
+// the categories a colony would not sew a cuddly toy of are out. Each default is one constant
+// here, which the field, the scribe, the reset and the row's tooltip all read. The scribe
+// writes only a value that differs from its default, so changing a default also changes it
+// for every player who had left the setting there.
 //
 // The sliders are the warcasket family's Tunable, which saves a value only once the player
 // has moved it off the default and resets by forgetting it, so each one's constant is read
@@ -46,7 +48,7 @@ public partial class PlushToysSettings : ModSettings
     private const float HeldToySizeBabyDefault = 55f;
     private const bool AnimalsDefault = true;
     private const bool DryadsDefault = true;
-    private const bool InsectoidsDefault = false;
+    private const bool InsectoidsDefault = true;
     private const bool MechanoidsDefault = false;
     private const bool DronesDefault = false;
     private const bool EntitiesDefault = false;

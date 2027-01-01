@@ -16,7 +16,7 @@ automatically. Survey of the base game and DLCs:
 |---|---|---|---|
 | Animals | 101 | Core 58, Biotech 2, Odyssey 41 | on |
 | Dryads | 8 | Ideology | on |
-| Insectoids | 6 | Core 3, Odyssey 3 | off |
+| Insectoids | 6 | Core 3, Odyssey 3 | on |
 | Mechanoids | 24 | Core 7, Biotech 16, Odyssey 1 | off |
 | Drones | 3 | Odyssey | off |
 | Anomaly entities | 15 | Anomaly | off |
@@ -38,7 +38,7 @@ automatically. Survey of the base game and DLCs:
     stages, sex or alternate skins.
   - The pool lists kinds and fish together as toy types, and the roll for a new toy is
     uniform over the enabled ones, fish included: with every DLC and the default categories,
-    14 of the survey's 123, and with Vanilla Fishing Expanded as well, 32 of 141.
+    14 of the survey's 129, and with Vanilla Fishing Expanded as well, 32 of 147.
   - A relic's venerated animal (section 9) is a pawn kind, since only an animal can be
     venerated.
 - Exclude any kind whose graphic class is `Graphic_ActivityStaged` (the fleshmass nucleus); it
